@@ -18,6 +18,10 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   runPHP step does locally. Keep its page list in step with `blueprint-gold.json`.
 - Category review: the owner fills `migration/REVIEW-WORKSHEET.xlsx`; `merge_review.py --write` copies
   the choices into the CSV as `confidence=human`, which `apply_plan.py` treats like `definite`.
+- Admin panel: mu-plugin `takht-panel.php` + `takht-panel/panel.{js,css}` (wp-admin → «پنل تخت جمشید»,
+  plain JS on the core REST API, tokens copied from the theme). It deliberately has no delete action.
+  Categories the owner sets there are flagged with post meta `_takht_reviewed`; the panel's CSV export
+  goes back into the mapping with `merge_review.py --from-panel`.
 - Decided 2026-11-14: old users / newsletter subscribers are not migrated; the two "Hello" QA
   matches are kept.
 - Nothing is deployed. Do not deploy, and do not touch any production server, without the
