@@ -256,7 +256,7 @@
 			<section class="tp-card"><h2>دسته‌ها <small class="tp-pill dim">${num(cats.length)}</small></h2>
 				<p class="tp-fine">عدد هر ردیف تعداد مقاله‌های منتشرشدهٔ همان دسته است. نشانی (slug) دسته‌ها ثابت می‌ماند تا آدرس‌ها و ریدایرکت‌ها خراب نشوند؛ فقط نام قابل تغییر است.</p>
 				<ul class="tp-tree">${mains.map((m) => row(m) + cats.filter((c) => c.parent === m.id).map((c) => row(c, true)).join('')).join('')}</ul>
-				${C.canTerms ? `<form class="tp-inline" data-add><label><span>زیردستهٔ تازه</span><input name="name" required placeholder="نام فارسی"></label><label><span>نشانی انگلیسی</span><input name="slug" dir="ltr" required pattern="[a-z0-9-]+" placeholder="for-example"></label><label><span>زیرِ</span><select name="parent">${mains.filter((m) => m.slug !== 'archive').map((m) => `<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select></label><button class="tp-btn gold" type="submit">افزودن</button></form>` : ''}
+				${C.canTerms ? `<form class="tp-inline" data-add><label><span>زیردستهٔ تازه</span><input name="name" required placeholder="نام فارسی"></label><label><span>نشانی انگلیسی</span><input name="slug" dir="ltr" required pattern="[a-z0-9]+(-[a-z0-9]+)*" title="فقط حروف کوچک انگلیسی، عدد و خط تیره" placeholder="for-example" autocapitalize="off" spellcheck="false"><small>فقط حروف کوچک انگلیسی، عدد و خط تیره</small></label><label><span>زیرِ</span><select name="parent">${mains.filter((m) => m.slug !== 'archive').map((m) => `<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select></label><button class="tp-btn gold" type="submit">افزودن</button></form>` : ''}
 			</section>
 			<section class="tp-card"><h2>برچسب‌های باشگاه <small class="tp-pill dim">${num(tags.length)}</small></h2>
 				<div class="tp-chips">${tags.map((t) => `<a href="${esc(t.link)}" target="_blank" rel="noopener">${esc(t.name)}<b>${num(t.count)}</b></a>`).join('') || empty('برچسبی نیست')}</div>
@@ -269,7 +269,12 @@
 			f.addEventListener('submit', (e) => { e.preventDefault(); busy(f.querySelector('[type=submit]'), async () => { await api({ path: '/wp/v2/categories/' + c.id, method: 'POST', data: { name: f.querySelector('input').value } }); toast('نام دسته عوض شد.'); categories(); }); });
 		}));
 		const add = main.querySelector('[data-add]');
-		if (add) add.addEventListener('submit', (e) => { e.preventDefault(); busy(add.querySelector('[type=submit]'), async () => { await api({ path: '/wp/v2/categories', method: 'POST', data: { name: add.name.value, slug: add.slug.value, parent: Number(add.parent.value) } }); toast('زیردسته ساخته شد.'); loadOverview(); categories(); }); });
+		if (add) add.addEventListener('submit', (e) => {
+			e.preventDefault();
+			// checked here as well: the address becomes part of public URLs and cannot be changed from the panel later
+			if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(add.slug.value)) { add.slug.focus(); return toast('نشانی انگلیسی فقط می‌تواند حروف کوچک انگلیسی، عدد و خط تیره داشته باشد.', true); }
+			if (S.cats.some((c) => c.slug === add.slug.value)) { add.slug.focus(); return toast('دسته‌ای با این نشانی از قبل هست.', true); }
+			busy(add.querySelector('[type=submit]'), async () => { await api({ path: '/wp/v2/categories', method: 'POST', data: { name: add.name.value, slug: add.slug.value, parent: Number(add.parent.value) } }); toast('زیردسته ساخته شد.'); loadOverview(); categories(); }); });
 	}
 
 	/* ---------- pages ---------- */
