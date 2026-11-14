@@ -7,6 +7,12 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
 - Active theme: `new-site/wp-content/themes/takht-gold` — a WordPress port of the static
   dark-and-gold design in `design-reference/static-site/`. `assets/css/base.css` is that design's
   CSS copied unchanged; WordPress-specific CSS goes in the theme's `style.css`.
+- `assets/css/ui21.css` + `assets/js/ui21.js` (2026-11-14): interaction layer adapted from 21st.dev
+  components, rewritten as plain CSS/JS in the theme's own tokens (search palette with Ctrl+K,
+  zoom-from-tile lightbox, expanding season cards, featured home card, nav pill, reading progress).
+  The palette and lightbox logic live in `app.js`. Dropping the two `tg-ui21` enqueue lines in
+  `functions.php` returns the plain static look. 21st.dev account is on the free tier (2 code
+  retrievals a day; search is free); its key is a network secret on the cloud environment.
 - The older newspaper theme `themes/takht` is abandoned; keep it, don't build on it.
 - Import file: `migration/export/takht-wordpress-v2.xml`, built by
   `migration/scripts/apply_plan.py` + `make_wxr.py --v2` from `migration/CATEGORY-MAPPING.csv`.

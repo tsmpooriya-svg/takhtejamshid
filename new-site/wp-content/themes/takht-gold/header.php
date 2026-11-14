@@ -67,11 +67,17 @@ $tg_cup = '<svg viewBox="0 0 32 32" width="%1$d" height="%1$d"><path d="M10 7h12
 	<div class="search-panel">
 		<form class="search-bar" role="search" action="<?php echo esc_url( home_url( '/' ) ); ?>" method="get">
 			<?php echo tg_icon( 'search', 22 ); // phpcs:ignore ?>
-			<input type="search" name="s" id="searchInput" placeholder="جستجو در مقاله‌ها و گزارش‌ها" autocomplete="off" aria-label="عبارت جستجو">
+			<input type="search" name="s" id="searchInput" placeholder="جستجو در مقاله‌ها، صفحه‌ها و دسته‌ها" autocomplete="off" aria-label="عبارت جستجو" role="combobox" aria-expanded="false" aria-controls="searchResults" aria-autocomplete="list">
 			<button type="button" class="search-close" id="searchClose" aria-label="بستن"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 		</form>
-		<div class="search-meta" id="searchMeta">برای جستجو تایپ کنید</div>
-		<div class="search-results" id="searchResults"></div>
+		<div class="search-meta" id="searchMeta" aria-live="polite">نام بازیکن، تیم یا سال را تایپ کنید</div>
+		<div class="search-body">
+			<div class="search-results" id="searchResults" role="listbox" aria-label="نتیجه‌ها"></div>
+			<div class="search-preview" id="searchPreview" aria-hidden="true"></div>
+		</div>
+		<div class="search-foot" aria-hidden="true">
+			<span><kbd>↑</kbd><kbd>↓</kbd> جابه‌جایی</span><span><kbd>Enter</kbd> باز کردن</span><span><kbd>Esc</kbd> بستن</span><span class="sf-open"><kbd>Ctrl</kbd><kbd>K</kbd> جستجو از هر صفحه</span>
+		</div>
 	</div>
 </div>
 

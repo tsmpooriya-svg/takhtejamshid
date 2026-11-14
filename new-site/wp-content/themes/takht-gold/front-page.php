@@ -6,7 +6,7 @@ get_header();
 $stats   = tg_stats();
 $seasons = tg_seasons();
 $legends = array_slice( tg_legends(), 0, 6 );
-$latest  = get_posts( array( 'numberposts' => 8 ) );
+$latest  = get_posts( array( 'numberposts' => 9 ) ); // 9 = one featured card (2x2) + 8, see ui21.css
 $photos  = array_slice( array_values( array_filter( tg_gallery_index(), fn( $x ) => '' !== $x[1] ) ), 0, 18 );
 
 // hero plates: photos from the cup seasons first, like the static site
@@ -97,7 +97,7 @@ foreach ( $latest as $p ) {
 			<div><span class="kicker">مقاله‌ها و گزارش‌ها</span><h2 class="section-title">تازه‌های آرشیو</h2></div>
 			<a class="link-more" href="<?php echo esc_url( tg_url( 'archive' ) ); ?>">ورود به آرشیو کامل <?php echo tg_icon( 'arrow' ); // phpcs:ignore ?></a>
 		</div>
-		<div class="cards-grid"><?php foreach ( $latest as $p ) { echo tg_card( $p ); } // phpcs:ignore ?></div>
+		<div class="cards-grid cards-featured"><?php foreach ( $latest as $p ) { echo tg_card( $p ); } // phpcs:ignore ?></div>
 	</section>
 
 	<?php if ( $photos ) : ?>

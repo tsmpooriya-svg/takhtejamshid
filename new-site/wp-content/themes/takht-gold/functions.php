@@ -32,12 +32,41 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'tg-base', $uri . '/assets/css/base.css', array( 'tg-fonts' ), TG_VERSION );
 	wp_enqueue_style( 'tg-wp', get_stylesheet_uri(), array( 'tg-base' ), TG_VERSION );
 	wp_enqueue_script( 'tg-app', $uri . '/assets/js/app.js', array(), TG_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+	// ui21.*: motion and interaction patterns adapted from 21st.dev components; removing these two lines restores the plain static design.
+	wp_enqueue_style( 'tg-ui21', $uri . '/assets/css/ui21.css', array( 'tg-wp' ), TG_VERSION );
+	wp_enqueue_script( 'tg-ui21', $uri . '/assets/js/ui21.js', array(), TG_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 	wp_localize_script( 'tg-app', 'TG', array(
 		'search'   => esc_url_raw( rest_url( 'takht/v1/search' ) ),
 		'gallery'  => esc_url_raw( rest_url( 'takht/v1/gallery' ) ),
 		'searchUrl' => esc_url_raw( home_url( '/' ) ),
+		'nav'      => tg_palette_nav(),
 	) );
 } );
+
+/** Pages and main categories offered by the search palette before (and while) the visitor types. */
+function tg_palette_nav() {
+	$nav = get_transient( 'tg_palette_nav' );
+	if ( is_array( $nav ) ) {
+		return $nav;
+	}
+	$nav = array();
+	foreach ( array( 'home' => array( 'خانه', 'صفحهٔ اول' ), 'archive' => array( 'آرشیو کامل', 'همهٔ مقاله‌ها و گزارش‌ها' ), 'seasons' => array( 'فصل‌ها', 'شش فصل جام، ۱۳۵۲ تا ۱۳۵۷' ), 'legends' => array( 'افسانه‌ها', 'بازیکنان و مربیان' ), 'gallery' => array( 'گالری تصاویر', 'عکس‌های تاریخی' ), 'about' => array( 'درباره', 'دربارهٔ جام و این آرشیو' ) ) as $key => $l ) {
+		$nav[] = array( 't' => $l[0], 's' => $l[1], 'u' => tg_url( $key ), 'g' => 'صفحه‌ها' );
+	}
+	$cats = get_categories( array( 'parent' => 0, 'hide_empty' => true, 'orderby' => 'count', 'order' => 'DESC' ) );
+	foreach ( $cats as $c ) {
+		if ( 'archive' === $c->slug ) {
+			continue;
+		}
+		$n = (int) $c->count;
+		foreach ( get_categories( array( 'parent' => $c->term_id, 'hide_empty' => true ) ) as $kid ) {
+			$n += (int) $kid->count;
+		}
+		$nav[] = array( 't' => $c->name, 's' => tg_num( $n ) . ' مقاله', 'u' => get_category_link( $c ), 'g' => 'دسته‌ها' );
+	}
+	set_transient( 'tg_palette_nav', $nav, 10 * MINUTE_IN_SECONDS );
+	return $nav;
+}
 
 add_action( 'wp_head', function () {
 	echo "<script>document.documentElement.classList.remove('no-js')</script>\n";

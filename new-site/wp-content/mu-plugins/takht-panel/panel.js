@@ -92,7 +92,7 @@
 		main.innerHTML = `
 			<section class="tp-stats">
 				${[['published', 'مقالهٔ منتشرشده', '#articles'], ['drafts', 'پیش‌نویس', '#articles?status=draft'], ['waiting', 'در انتظار دسته‌بندی', '#review'], ['categories', 'دسته', '#categories'], ['tags', 'برچسب باشگاه', '#categories'], ['pages', 'برگه', '#pages']]
-					.map(([k, l, h], i) => `<a class="tp-stat${k === 'waiting' && o.waiting ? ' hot' : ''}" href="${h}" style="--i:${i}"><b>${num(o[k])}</b><span>${l}</span></a>`).join('')}
+					.map(([k, l, h], i) => `<a class="tp-stat${k === 'waiting' && o.waiting ? ' hot' : ''}" href="${h}" style="--i:${i}"><b data-n="${Number(o[k]) || 0}">${num(o[k])}</b><span>${l}</span></a>`).join('')}
 			</section>
 			<section class="tp-card tp-progress">
 				<div><h2>بازبینی دسته‌ها</h2><p>${o.waiting ? `${num(o.waiting)} مقاله هنوز در «آرشیو» است و دسته‌اش را شما باید تعیین کنید.` : 'همهٔ مقاله‌ها دسته دارند.'} تا امروز ${num(o.reviewed)} مقاله را در این پنل دسته‌بندی کرده‌اید.</p></div>
@@ -110,6 +110,16 @@
 			<section class="tp-card"><h2>دسترسی سریع به وردپرس</h2><div class="tp-quick">
 				${[['upload.php', 'کتابخانهٔ رسانه'], ['nav-menus.php', 'فهرست‌ها (منو)'], ['users.php', 'کاربران و رمزها'], ['update-core.php', 'به‌روزرسانی‌ها'], ['edit.php', 'فهرست کامل نوشته‌ها'], ['site-health.php', 'سلامت سایت']]
 					.map(([u, l]) => `<a class="tp-btn ghost" href="${esc(C.admin + u)}">${l}</a>`).join('')}</div></section>`;
+		ticker();
+	}
+	// stat numbers count up once (the 21st.dev "Number Ticker" pattern)
+	function ticker() {
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		main.querySelectorAll('.tp-stat b[data-n]').forEach((el) => {
+			const target = Number(el.dataset.n), t0 = performance.now();
+			const step = (now) => { const p = Math.min(1, (now - t0) / 800); el.textContent = num(Math.round(target * (1 - Math.pow(1 - p, 3)))); if (p < 1 && el.isConnected) requestAnimationFrame(step); };
+			requestAnimationFrame(step);
+		});
 	}
 
 	/* ---------- articles ---------- */

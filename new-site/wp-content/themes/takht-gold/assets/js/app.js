@@ -55,12 +55,39 @@
 	var mq = window.matchMedia('(min-width:901px)');
 	(mq.addEventListener ? mq.addEventListener.bind(mq, 'change') : mq.addListener.bind(mq))(function () { if (mq.matches) setMenu(false); });
 
-	/* ---------- search overlay (live results from the REST endpoint) ---------- */
-	var so = $('#searchOverlay'), si = $('#searchInput'), sMeta = $('#searchMeta'), sBox = $('#searchResults');
-	var items = [], sel = -1, req = 0;
-	function openSearch() { so.inert = false; so.classList.add('open'); so.setAttribute('aria-hidden', 'false'); lockScroll(true); si.focus(); setTimeout(function () { si.focus(); }, 60); }
-	function closeSearch() { blurInside(so); so.inert = true; so.classList.remove('open'); so.setAttribute('aria-hidden', 'true'); lockScroll(false); }
-	function mark(title, q) {
+	/* ---------- search palette ----------
+	   Structure and behaviour ported from the 21st.dev "Command Palette" component (vovalopuh13): grouped
+	   results, fuzzy matching with the matched letters marked, a preview pane that tilts with the cursor,
+	   Arrow / Home / End / Enter / Esc, combobox + listbox semantics. Pages and categories are matched in
+	   the browser; articles come from the REST endpoint. */
+	var so = $('#searchOverlay'), si = $('#searchInput'), sMeta = $('#searchMeta'), sBox = $('#searchResults'), sPrev = $('#searchPreview'), sPanel = $('.search-panel', so);
+	var NAV = TG.nav || [], rows = [], posts = [], postsTotal = 0, sel = -1, req = 0, lastQ = '';
+	var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	var norm = function (t) { return String(t || '').toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[‌‍ً-ْ]/g, ''); };
+	/** Subsequence match on normalised text: matched indexes of `text` and a score (lower is better), or null. */
+	function fuzzy(text, q) {
+		q = norm(q).replace(/\s+/g, '');
+		if (!q) return { idx: [], score: 0 };
+		var map = [], s = '';
+		for (var i = 0; i < text.length; i++) { var c = norm(text[i]); if (c && c !== ' ') { s += c; map.push(i); } }
+		var at = s.indexOf(q);
+		if (at >= 0) return { idx: q.split('').map(function (_, k) { return map[at + k]; }), score: at * 0.5 };
+		var idx = [], j = 0;
+		for (var k = 0; k < s.length && j < q.length; k++) if (s[k] === q[j]) { idx.push(map[k]); j++; }
+		return j === q.length ? { idx: idx, score: 20 + idx[idx.length - 1] - idx[0] } : null;
+	}
+	/** The title with matched letters marked; neighbouring letters share one <mark> so Persian joins survive. */
+	function lit(text, idx) {
+		if (!idx.length) return esc(text);
+		var on = {}, out = '', open = false;
+		idx.forEach(function (i) { on[i] = 1; });
+		for (var i = 0; i < text.length; i++) {
+			if (on[i] && !open) { out += '<mark>'; open = true; } else if (!on[i] && open) { out += '</mark>'; open = false; }
+			out += esc(text[i]);
+		}
+		return out + (open ? '</mark>' : '');
+	}
+	function markWords(title, q) {
 		var out = esc(title);
 		q.split(/\s+/).filter(function (t) { return t.length > 1; }).forEach(function (t) {
 			out = out.replace(new RegExp('(' + esc(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<mark>$1</mark>');
@@ -68,43 +95,83 @@
 		return out;
 	}
 	var cup = '<svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 7h12v3a6 6 0 0 1-12 0V7Z"/><path d="M10 8H7v2a3 3 0 0 0 3 3M22 8h3v2a3 3 0 0 1-3 3M16 16v4M12 24h8l-1-3h-6l-1 3Z"/></svg>';
-	var runSearch = debounce(function (q) {
-		q = q.trim();
-		if (!q) { sMeta.textContent = 'برای جستجو تایپ کنید'; sBox.innerHTML = ''; items = []; return; }
+	var goIcon = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>';
+	function navMatches(q) {
+		if (!q) return NAV.map(function (n) { return { type: 'nav', group: n.g, title: n.t, sub: n.s, link: n.u, html: esc(n.t) }; });
+		return NAV.map(function (n) {
+			var a = fuzzy(n.t, q), b = a ? null : fuzzy((n.s || '') + ' ' + n.g, q);
+			return a || b ? { type: 'nav', group: 'برو به', title: n.t, sub: n.s, link: n.u, html: lit(n.t, a ? a.idx : []), score: a ? a.score : 60 + b.score } : null;
+		}).filter(Boolean).sort(function (x, y) { return x.score - y.score; }).slice(0, 5);
+	}
+	function renderPalette() {
+		var q = lastQ, groups = [];
+		rows = navMatches(q).concat(posts.map(function (it) { return { type: 'post', group: 'مقاله‌ها', title: it.title, sub: it.cat + (it.date ? ' · ' + it.date : ''), link: it.link, thumb: it.thumb, html: markWords(it.title, q) }; }));
+		rows.forEach(function (r, i) {
+			r.i = i;
+			var g = groups.filter(function (x) { return x.name === r.group; })[0];
+			if (!g) { g = { name: r.group, rows: [] }; groups.push(g); }
+			g.rows.push(r);
+		});
+		sel = rows.length ? Math.min(Math.max(sel, 0), rows.length - 1) : -1;
+		sBox.innerHTML = groups.map(function (g, gi) {
+			return '<div class="search-group" role="group" aria-labelledby="sg' + gi + '"><div class="search-group-name" id="sg' + gi + '">' + esc(g.name) + '</div>' + g.rows.map(function (r) {
+				return '<a class="search-item' + (r.type === 'nav' ? ' is-nav' : '') + (r.i === sel ? ' sel' : '') + '" id="so' + r.i + '" role="option" aria-selected="' + (r.i === sel) + '" data-i="' + r.i + '" href="' + esc(r.link) + '">' +
+					(r.type === 'nav' ? '<div class="si-noimg si-go">' + goIcon + '</div>' : (r.thumb ? '<img src="' + esc(r.thumb) + '" alt="" loading="lazy">' : '<div class="si-noimg">' + cup + '</div>')) +
+					'<div><b>' + r.html + '</b><small>' + esc(r.sub || '') + '</small></div></a>';
+			}).join('') + '</div>';
+		}).join('') + (q && postsTotal > posts.length ? '<a class="search-all" href="' + esc(TG.searchUrl) + '?s=' + encodeURIComponent(q) + '">همهٔ ' + faNum(postsTotal) + ' نتیجه ←</a>' : '');
+		paintSel(false);
+	}
+	function paintSel(scroll) {
+		$$('.search-item', sBox).forEach(function (el) { var on = +el.dataset.i === sel; el.classList.toggle('sel', on); el.setAttribute('aria-selected', String(on)); if (on && scroll) el.scrollIntoView({ block: 'nearest' }); });
+		if (sel >= 0) si.setAttribute('aria-activedescendant', 'so' + sel); else si.removeAttribute('aria-activedescendant');
+		var r = rows[sel];
+		if (sPrev) sPrev.innerHTML = r ? '<div class="sp-card">' + (r.thumb ? '<img src="' + esc(r.thumb) + '" alt="">' : '<div class="sp-noimg">' + cup + '</div>') + '<span class="sp-kind">' + esc(r.group) + '</span><b>' + esc(r.title) + '</b><small>' + esc(r.sub || '') + '</small><span class="sp-hint">Enter برای باز کردن</span></div>' : '';
+	}
+	function setSel(i, scroll) { if (!rows.length) return; sel = (i + rows.length) % rows.length; paintSel(scroll); }
+	var fetchPosts = debounce(function (q) {
 		var mine = ++req;
-		sMeta.textContent = 'در حال جستجو…';
 		fetch(TG.search + (TG.search.indexOf('?') < 0 ? '?' : '&') + 'q=' + encodeURIComponent(q))
 			.then(function (r) { return r.json(); })
 			.then(function (d) {
 				if (mine !== req) return;
-				items = d.items || []; sel = items.length ? 0 : -1;
-				sMeta.textContent = items.length ? faNum(d.total) + ' نتیجه برای «' + q + '»' : 'نتیجه‌ای برای «' + q + '» یافت نشد';
-				sBox.innerHTML = items.map(function (it, i) {
-					return '<a class="search-item' + (i === sel ? ' sel' : '') + '" href="' + esc(it.link) + '">' +
-						(it.thumb ? '<img src="' + esc(it.thumb) + '" alt="" loading="lazy">' : '<div class="si-noimg">' + cup + '</div>') +
-						'<div><b>' + mark(it.title, q) + '</b><small>' + esc(it.cat) + (it.date ? ' · ' + esc(it.date) : '') + '</small></div></a>';
-				}).join('') + (d.total > items.length ? '<a class="search-all" href="' + esc(TG.searchUrl) + '?s=' + encodeURIComponent(q) + '">همهٔ ' + faNum(d.total) + ' نتیجه ←</a>' : '');
+				posts = d.items || []; postsTotal = d.total || 0; renderPalette();
+				sMeta.textContent = rows.length ? faNum(postsTotal) + ' مقاله برای «' + q + '»' : 'نتیجه‌ای برای «' + q + '» یافت نشد';
 			})
 			.catch(function () { if (mine === req) sMeta.textContent = 'جستجو ممکن نشد؛ Enter را بزنید تا صفحهٔ نتایج باز شود'; });
 	}, 180);
-	function moveSel(d) {
-		if (!items.length) return;
-		sel = (sel + d + items.length) % items.length;
-		$$('.search-item', sBox).forEach(function (el, i) { el.classList.toggle('sel', i === sel); });
-		var cur = $$('.search-item', sBox)[sel]; if (cur) cur.scrollIntoView({ block: 'nearest' });
+	function runSearch(q) {
+		lastQ = q = q.trim(); so.classList.toggle('has-q', !!q); sel = 0;
+		if (!q) { req++; posts = []; postsTotal = 0; renderPalette(); sMeta.textContent = 'نام بازیکن، تیم یا سال را تایپ کنید'; return; }
+		renderPalette(); sMeta.textContent = 'در حال جستجو…'; fetchPosts(q);
 	}
+	function openSearch() { if (so.classList.contains('open')) return; so.inert = false; so.classList.add('open'); so.setAttribute('aria-hidden', 'false'); si.setAttribute('aria-expanded', 'true'); lockScroll(true); if (!rows.length) runSearch(si.value); si.focus(); setTimeout(function () { si.focus(); }, 60); }
+	function closeSearch() { blurInside(so); so.inert = true; so.classList.remove('open'); so.setAttribute('aria-hidden', 'true'); si.setAttribute('aria-expanded', 'false'); lockScroll(false); }
 	$('#searchBtn').addEventListener('click', function (e) { e.preventDefault(); openSearch(); });
 	$$('[data-open-search]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); openSearch(); }); });
 	$('#mmSearch').addEventListener('click', function () { setMenu(false); openSearch(); });
 	$('#searchClose').addEventListener('click', closeSearch);
 	so.addEventListener('click', function (e) { if (e.target === so) closeSearch(); });
+	sBox.addEventListener('mousemove', function (e) { var it = e.target.closest('.search-item'); if (it && +it.dataset.i !== sel) setSel(+it.dataset.i, false); });
 	si.addEventListener('input', function () { runSearch(si.value); });
 	si.addEventListener('keydown', function (e) {
-		if (e.key === 'ArrowDown') { e.preventDefault(); moveSel(1); }
-		else if (e.key === 'ArrowUp') { e.preventDefault(); moveSel(-1); }
-		else if (e.key === 'Enter' && items[sel]) { e.preventDefault(); location.href = items[sel].link; }
+		if (e.key === 'ArrowDown') { e.preventDefault(); setSel(sel + 1, true); }
+		else if (e.key === 'ArrowUp') { e.preventDefault(); setSel(sel - 1, true); }
+		else if (e.key === 'Home' && rows.length && !si.value) { e.preventDefault(); setSel(0, true); }
+		else if (e.key === 'End' && rows.length && !si.value) { e.preventDefault(); setSel(rows.length - 1, true); }
+		else if (e.key === 'PageDown') { e.preventDefault(); setSel(Math.min(rows.length - 1, sel + 5), true); }
+		else if (e.key === 'PageUp') { e.preventDefault(); setSel(Math.max(0, sel - 5), true); }
+		else if (e.key === 'Enter' && rows[sel]) { e.preventDefault(); location.href = rows[sel].link; }
 		else if (e.key === 'Escape') closeSearch();
 	});
+	// light that follows the cursor, and a slight tilt on the preview card
+	if (sPanel && !reduceMotion && window.matchMedia('(pointer:fine)').matches) {
+		sPanel.addEventListener('mousemove', function (e) {
+			var r = sPanel.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+			sPanel.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); sPanel.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+			sPanel.style.setProperty('--ry', ((x - 0.5) * 10).toFixed(2) + 'deg'); sPanel.style.setProperty('--rx', ((0.5 - y) * 8).toFixed(2) + 'deg');
+		});
+	}
 
 	/* ---------- lightbox ---------- */
 	var lb = $('#lightbox'), lbImg = $('#lbImg'), lbCap = $('#lbCap'), lbCount = $('#lbCount');
@@ -117,10 +184,24 @@
 		lbCap.innerHTML = html || 'بدون توضیح';
 		lbCount.textContent = faNum(lbI + 1) + ' / ' + faNum(lbList.length);
 	}
-	function openLb(list, i) {
+	// The photo grows out of the tile that was clicked (shared-element zoom, after the 21st.dev "Masonry Lightbox").
+	function zoomFrom(el) {
+		if (!el || reduceMotion || !lbImg.animate) return;
+		var from = el.getBoundingClientRect();
+		var go = function () {
+			var to = lbImg.getBoundingClientRect(); if (!to.width || !from.width) return;
+			lbImg.animate([
+				{ transform: 'translate(' + (from.left + from.width / 2 - to.left - to.width / 2) + 'px,' + (from.top + from.height / 2 - to.top - to.height / 2) + 'px) scale(' + (from.width / to.width) + ',' + (from.height / to.height) + ')', borderRadius: '12px', opacity: 0.6 },
+				{ transform: 'none', opacity: 1 }
+			], { duration: 460, easing: 'cubic-bezier(.2,.9,.25,1.08)' });
+		};
+		if (lbImg.complete && lbImg.naturalWidth) go(); else lbImg.addEventListener('load', go, { once: true });
+	}
+	function openLb(list, i, fromEl) {
 		if (!list.length) return;
 		lbList = list; lbI = Math.max(0, i); renderLb();
 		lb.inert = false; lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); lockScroll(true);
+		zoomFrom(fromEl);
 		$('#lbClose').focus();
 	}
 	function closeLb() { blurInside(lb); lb.inert = true; lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true'); lockScroll(false); }
@@ -138,7 +219,7 @@
 		wall.addEventListener('click', function (e) {
 			var f = e.target.closest('figure'); if (!f) return;
 			var figs = $$('figure', wall);
-			openLb(wallList(wall), figs.indexOf(f));
+			openLb(wallList(wall), figs.indexOf(f), f);
 		});
 	});
 
@@ -151,7 +232,7 @@
 		imgs.forEach(function (im, i) {
 			if (im.closest('a') && !/\.(jpe?g|png|gif|webp)(\?|$)/i.test(im.closest('a').getAttribute('href') || '')) return; // real links stay links
 			im.tabIndex = 0; im.setAttribute('role', 'button');
-			var open = function (e) { e.preventDefault(); openLb(list, i); };
+			var open = function (e) { e.preventDefault(); openLb(list, i, im); };
 			(im.closest('a') || im).addEventListener('click', open);
 			im.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') open(e); });
 		});
@@ -190,6 +271,8 @@
 			if (e.key === 'Escape') closeLb();
 			else if (e.key === 'ArrowLeft') lbMove(1);
 			else if (e.key === 'ArrowRight') lbMove(-1);
+		} else if ((e.key === 'k' || e.key === 'K' || e.key === 'ن') && (e.ctrlKey || e.metaKey) && !e.altKey) {
+			e.preventDefault(); if (so.classList.contains('open')) closeSearch(); else { setMenu(false); openSearch(); }
 		} else if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) {
 			e.preventDefault(); openSearch();
 		} else if (e.key === 'Escape') { closeSearch(); setMenu(false); }
