@@ -18,6 +18,9 @@
 | `migration/scripts/` | اسکریپت‌های استخراج، دسته‌بندی، ساخت WXR و QA |
 | `migration/CATEGORY-*.{md,csv}`, `MENU-PROPOSAL.md` | تحلیل و نگاشت دسته‌بندی‌ها |
 | `migration/QA-REPORT.md`, `migration/qa-runs/` | گزارش‌های QA (آخرین: `run4-gold-*`) |
+| `DEPLOY.md` | **راهنمای قدم‌به‌قدم انتشار روی هاست** و روش بازبینی دسته‌ها |
+| `new-site/wp-content/mu-plugins/takht-setup.php` | ابزار یک‌بارمصرف «راه‌اندازی تخت جمشید» برای هاست واقعی |
+| `migration/REVIEW-WORKSHEET.xlsx` | برگه بازبینی ۳۳۵ مقاله‌ای که هنوز در «آرشیو» هستند |
 | `design-reference/static-site/` | سورس طرح استاتیک که قالب از روی آن ساخته شد |
 
 ## چه چیزهایی در این مخزن نیست

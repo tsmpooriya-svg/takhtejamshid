@@ -13,6 +13,13 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   Never edit the export by hand; change the CSV / scripts and regenerate.
 - Last full QA: `migration/qa-runs/run4-gold-qa-results.json` — all checks pass; the only flag is
   "pages=6" (5 pages the theme needs + a draft Privacy Policy the owner chose to keep).
+- Deployment is prepared but not done: `DEPLOY.md` is the owner's checklist; on a real host the
+  mu-plugin `takht-setup.php` (Tools → راه‌اندازی تخت جمشید) does what the Playground blueprint's
+  runPHP step does locally. Keep its page list in step with `blueprint-gold.json`.
+- Category review: the owner fills `migration/REVIEW-WORKSHEET.xlsx`; `merge_review.py --write` copies
+  the choices into the CSV as `confidence=human`, which `apply_plan.py` treats like `definite`.
+- Decided 2026-11-14: old users / newsletter subscribers are not migrated; the two "Hello" QA
+  matches are kept.
 - Nothing is deployed. Do not deploy, and do not touch any production server, without the
   owner's explicit go-ahead.
 

@@ -94,3 +94,17 @@ check or pass criterion was changed.
 - Nothing was deployed. The production site and server were not touched.
 - The original backup and `migration/export/` are unchanged.
 - Users (~83,500) and newsletter subscribers (~84,000) were not migrated; that decision is still open.
+
+## Decisions recorded 2026-11-14
+
+The owner asked for everything outstanding to be carried out; the open items above were closed on the
+recommendations already given. Neither changes any content.
+
+- **The two "Hello" matches (Joomla ids 423 and 510): keep.** Both are genuine articles.
+- **Users and newsletter subscribers: not migrated.** The data stays only in the owner's backup, so this
+  can still be reversed later.
+
+Added the same day (no change to the import file or to any check): `DEPLOY.md`, the one-time setup
+tool `new-site/wp-content/mu-plugins/takht-setup.php`, the review worksheet
+`migration/REVIEW-WORKSHEET.xlsx` with `scripts/make_review_sheet.py` / `merge_review.py`, and the
+`new_url` column of `export/url_map.csv` (filled by `scripts/fill_url_map.py`).
