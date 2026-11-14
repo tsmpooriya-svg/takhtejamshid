@@ -8,7 +8,7 @@ Article rows: one request per Joomla article id (the redirect ignores `catid`/`I
 redirects to the home page is a draft: it has no public URL, so `new_url` stays empty.
 Menu rows (`id` is a menu Itemid): the row's own old URL is requested; K2 links are marked gone (410).
 """
-import collections, csv, urllib.request, urllib.error, urllib.parse
+import collections, csv, http.cookiejar, urllib.request, urllib.error, urllib.parse
 
 BASE = 'http://127.0.0.1:9400'
 PATH = 'migration/export/url_map.csv'
@@ -19,7 +19,9 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-opener = urllib.request.build_opener(NoRedirect)
+jar = http.cookiejar.CookieJar()
+urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar)).open(BASE + '/?s=qa', timeout=300)   # Playground auto-login
+opener = urllib.request.build_opener(NoRedirect, urllib.request.HTTPCookieProcessor(jar))
 
 
 def target(old):
