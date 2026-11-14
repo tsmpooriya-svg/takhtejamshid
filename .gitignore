@@ -1,0 +1,25 @@
+# This folder is also a full cPanel backup of the old site (password hashes, SSL keys,
+# mail, the 270 MB database dump with ~84,000 user records, configuration.php with the
+# database password). NONE of that may ever be committed.
+#
+# So this file works as a whitelist: ignore everything, then allow only the project.
+
+/*
+!/.gitignore
+!/README.md
+!/CLAUDE.md
+!/.21st/
+!/.claude/
+!/migration/
+!/new-site/
+!/design-reference/
+
+# local Claude settings may hold machine-specific permissions
+/.claude/*
+!/.claude/launch.json
+
+# personal data / not needed in the repo
+/migration/data/contact_details.json
+/migration/qa-results.partial.json
+*.tmp
+__pycache__/

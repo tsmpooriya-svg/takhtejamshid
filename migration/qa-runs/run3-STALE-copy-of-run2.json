@@ -1,0 +1,774 @@
+{
+ "run": {
+  "started": "2026-11-13 05:26:39",
+  "complete": true,
+  "sections_done": [
+   {
+    "section": "0_login",
+    "finished": "05:26:44",
+    "elapsed_sec": 4
+   },
+   {
+    "section": "0_fetch_posts",
+    "finished": "05:27:06",
+    "elapsed_sec": 26
+   },
+   {
+    "section": "1_counts",
+    "finished": "05:27:11",
+    "elapsed_sec": 32
+   },
+   {
+    "section": "1b_exact_match",
+    "finished": "05:27:13",
+    "elapsed_sec": 33
+   },
+   {
+    "section": "2_possible_demo",
+    "finished": "05:27:15",
+    "elapsed_sec": 35
+   },
+   {
+    "section": "3_hello",
+    "finished": "05:27:17",
+    "elapsed_sec": 37
+   },
+   {
+    "section": "4_categories",
+    "finished": "05:27:18",
+    "elapsed_sec": 38
+   },
+   {
+    "section": "6_images",
+    "finished": "05:27:20",
+    "elapsed_sec": 40
+   },
+   {
+    "section": "6b_links",
+    "finished": "05:28:40",
+    "elapsed_sec": 120
+   },
+   {
+    "section": "7_persian_text",
+    "finished": "05:28:40",
+    "elapsed_sec": 120
+   },
+   {
+    "section": "8a_article_redirects",
+    "finished": "06:24:32",
+    "elapsed_sec": 3472
+   },
+   {
+    "section": "8b_category_redirects",
+    "finished": "06:25:02",
+    "elapsed_sec": 3503
+   },
+   {
+    "section": "8c_k2_urls",
+    "finished": "06:27:23",
+    "elapsed_sec": 3643
+   },
+   {
+    "section": "8d_misc_redirects",
+    "finished": "06:27:28",
+    "elapsed_sec": 3648
+   },
+   {
+    "section": "9_php_and_templates",
+    "finished": "06:27:37",
+    "elapsed_sec": 3657
+   },
+   {
+    "section": "summary",
+    "finished": "06:27:37",
+    "elapsed_sec": 3657
+   }
+  ],
+  "finished": "2026-11-13 06:27:37",
+  "default_post_1_status_at_start": 404
+ },
+ "1_counts": {
+  "published": 1075,
+  "expected_published": 1075,
+  "published_ok": true,
+  "drafts": 18,
+  "expected_drafts": 18,
+  "drafts_ok": true,
+  "total": 1093,
+  "expected_total": 1093,
+  "export_published": 1075,
+  "export_drafts": 18,
+  "other_statuses": {
+   "pending": 0,
+   "private": 0,
+   "future": 0,
+   "trash": 0
+  },
+  "pages": 1
+ },
+ "1b_exact_match": {
+  "key": "normalised title + local datetime (exact)",
+  "paired": 1093,
+  "same_key_groups_paired_by_text_length": [],
+  "export_articles_missing_in_wp": [],
+  "wp_posts_not_in_export": [],
+  "status_mismatches": [],
+  "text_mismatches": []
+ },
+ "2_possible_demo_REVIEW_ONLY": [],
+ "2b_posts_without_joomla_origin": [],
+ "3_hello_REVIEW_ONLY": [
+  {
+   "wp_id": 430,
+   "title": "ایران و صربستان لیگ جهانی والیبال 2016 - Iran vs Serbia 2016 FIVB Volleyball World League",
+   "date": "2016-07-02T00:58:50",
+   "contexts": [
+    "Marandi 19 * Alireza Mobasheri 20 * Head coach : Raúl Lozano * Assistant : Juan Manuel Cichello * * دفاع منسجم صربستان با محوریت شماره 18 , مارکو پودراس کانین ............ Milos Nikic ,"
+   ],
+   "origin": {
+    "joomla_id": 510,
+    "created": "2016-07-01 21:28:50",
+    "joomla_category": "Joomla 2.5",
+    "hits": 42790
+   },
+   "chars": 25518,
+   "persian_chars": 12676,
+   "images": 109
+  },
+  {
+   "wp_id": 348,
+   "title": "1974 Asian Games",
+   "date": "2015-08-13T17:56:51",
+   "contexts": [
+    "Closing the Asian Games in Tehran - the glorious night with song , Goodbye Tehran and say hello to Lahore..... Pakistan of hosting host the next round , which unfortunately dropped out "
+   ],
+   "origin": {
+    "joomla_id": 423,
+    "created": "2015-08-13 14:26:51",
+    "joomla_category": "Joomla 2.5",
+    "hits": 86852
+   },
+   "chars": 54718,
+   "persian_chars": 26854,
+   "images": 84
+  }
+ ],
+ "4_categories": {
+  "total_terms": 14,
+  "with_posts": 13,
+  "wp_published_counts": {
+   "Uncategorized": 0,
+   "آرشیو": 970,
+   "آقای گل سال ۱۳۵۲": 3,
+   "آقای گل سال ۱۳۵۳": 2,
+   "آقای گل سال ۱۳۵۴": 3,
+   "آقای گل سال ۱۳۵۵": 3,
+   "آقای گل سال ۱۳۵۶": 3,
+   "آقای گل سال ۱۳۵۷": 3,
+   "مسابقات سال ۵۲": 12,
+   "مسابقات سال ۵۳": 12,
+   "مسابقات سال ۵۴": 16,
+   "مسابقات سال ۵۵": 16,
+   "مسابقات سال ۵۶": 16,
+   "مسابقات سال ۵۷": 16
+  },
+  "expected_published_counts": {
+   "مسابقات سال ۵۲": 12,
+   "مسابقات سال ۵۳": 12,
+   "مسابقات سال ۵۴": 16,
+   "مسابقات سال ۵۵": 16,
+   "مسابقات سال ۵۶": 16,
+   "مسابقات سال ۵۷": 16,
+   "آرشیو": 970,
+   "آقای گل سال ۱۳۵۲": 3,
+   "آقای گل سال ۱۳۵۳": 2,
+   "آقای گل سال ۱۳۵۴": 3,
+   "آقای گل سال ۱۳۵۵": 3,
+   "آقای گل سال ۱۳۵۶": 3,
+   "آقای گل سال ۱۳۵۷": 3
+  },
+  "counts_match": true,
+  "names_with_latin_digits": [],
+  "names_without_persian": [
+   "Uncategorized"
+  ],
+  "wrong_assignments": []
+ },
+ "6_images": {
+  "img_tags_found_by_parser": 8952,
+  "img_tags_found_by_regex": 8952,
+  "parser_and_regex_agree": true,
+  "img_tags_without_src": 0,
+  "img_tags_without_alt_attribute": 7,
+  "unique_images": 7681,
+  "local": 7681,
+  "external": [],
+  "missing_total": 173,
+  "missing_before_migration_known": 173,
+  "known_missing_list_size": 173,
+  "missing_NEW_caused_by_migration": [],
+  "http_sample_checked": 80,
+  "http_sample_failed": [],
+  "featured_images_in_export": 0,
+  "featured_missing_on_disk": [],
+  "featured_missing_new": []
+ },
+ "6b_links": {
+  "a_tags_found_by_parser": 486,
+  "a_tags_found_by_regex": 486,
+  "parser_and_regex_agree": true,
+  "unique_links": 57,
+  "summary": {
+   "internal_ok": 0,
+   "internal_redirected": 26,
+   "internal_broken": 0,
+   "external": 30,
+   "other": 1
+  },
+  "internal_ok": [],
+  "internal_redirected": [
+   {
+    "href": "/%20%20%20%20%20http:/takhtejamshidcup.com/index.php?option=com_content&view=article&id=378&Itemid=924",
+    "uses": 3,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/مرحله-اول-مقدماتی/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=125&catid=89&Itemid=675",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/ابومسلم-مشهد-aboumoslem/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=340&catid=78&Itemid=891",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/منصور-برزگر/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=409&catid=78&Itemid=958",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/توپ-طلا-1349/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=414&catid=78&Itemid=949",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/علی-کاوه/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=415&catid=78&Itemid=986",
+    "uses": 2,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/جام-تخت-جمشید/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=440&catid=78&Itemid=965",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/iran-australia-g/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=470&catid=78&Itemid=1053",
+    "uses": 2,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/همایون-بهزادی-بدرود/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=478&catid=78&Itemid=1006",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/ایران-و-استرالیا-مقدماتی-جام-جهانی-مون/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=482&catid=78&Itemid=1007",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/ایران-استرالیا-مقدماتی-جام-جهانی-مونی/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=496&catid=78&Itemid=1027",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/athletics-at-the-1974-asian-games/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=510&catid=78",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/ایران-و-صربستان-لیگ-جهانی-والیبال-2016-iran-vs-serbia-2016/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=515&catid=78&Itemid=1056",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/1973-afc-youth-championship/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=526:2016-08-28-11-26-02&catid=78:joomla-25&Itemid=1037",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/والیبال-مقدماتی-المپیک-توکیو-1342/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=530&catid=78",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/football-at-the-1974-asian-games/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=549&catid=78",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/بیژن-رفیعی/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=564&catid=78&Itemid=1054",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/منصور-پورحیدری-بدرود/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=573&catid=78",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/حسین-کلانی-3/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=579&catid=78",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/1974-afc-youth-championshi/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=585&catid=78",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/iran-vs-china-world-cup-2018-asian-qualifiers/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=591&catid=78",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/brazil-independence-cup/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=592&catid=78",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/interview-with-dr-joao-havelange-independence-cup/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=609&catid=78",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/پاسخ-به-ایمیل-ها/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=621&catid=78",
+    "uses": 3,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/brazil-independence-cup-2/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=622&catid=78",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/حسن-روشن-3/",
+    "final_status": 200
+   },
+   {
+    "href": "/index.php?option=com_content&view=article&id=658&catid=78",
+    "uses": 1,
+    "status": 301,
+    "location": "http://127.0.0.1:9400/پاسخ-به-ایمیل-ها-۲/",
+    "final_status": 200
+   }
+  ],
+  "internal_broken": [],
+  "external_hosts": [
+   [
+    "fa.wikipedia.org",
+    17
+   ],
+   [
+    "en.wikipedia.org",
+    5
+   ],
+   [
+    "fa.m.wikipedia.org",
+    2
+   ],
+   [
+    "www.facebook.com",
+    2
+   ],
+   [
+    "fr.wikipedia.org",
+    1
+   ],
+   [
+    "www.hamshahrionline.ir",
+    1
+   ],
+   [
+    "www.the-afc.com",
+    1
+   ],
+   [
+    "www.youtube.com",
+    1
+   ]
+  ],
+  "external_not_checked": "external sites are not requested by this script",
+  "other": [
+   {
+    "href": "mailto:b.babak.babak@gmail.com",
+    "uses": 3
+   }
+  ]
+ },
+ "7_persian_text": {
+  "posts_with_mojibake_or_replacement_char": [],
+  "titles_with_persian": 1049,
+  "titles_latin_only": [
+   "Brazil Chile 1989",
+   "....",
+   "Gerd Müller",
+   "Rivellino",
+   "Bobby Charlton",
+   "Brazil Independence Cup",
+   "Iran vs Kuwait 1972",
+   "Cruzeiro in Tehran",
+   "Iran vs Portugal 1972 INDEPENDENC CUP",
+   "Interview with Dr. João Havelange - Independence Cup",
+   "Brazil Independence Cup",
+   "Iran vs China World Cup 2018 Asian Qualifiers",
+   "1974 Asian Games Opening Ceremony",
+   "1975 Asian Athletics Championships",
+   "1974 AFC Youth Championshi",
+   "Athletics at the 1966 Asian Games",
+   "Asian Games 1966 Medal",
+   "Volleyball at the 1958 Asian Games",
+   "Football at the 1974 Asian Games",
+   "1964 Tokyo Olympics Weightlifting",
+   "1964 Summer Olympics",
+   "1973 AFC Youth Championship",
+   "1959 FILA Wrestling World Championships",
+   "1968 Summer Olympics",
+   "Women's Volleyball Asian Games 1970",
+   "Athletics at the 1974 Asian Games",
+   "1966 Asian Games",
+   "Iran & Australia",
+   "Iran & kuwait H",
+   "Iran & Australia G",
+   "1970 Asian Games",
+   "1974 Asian Games",
+   "1973 FILA Wrestling World Championships",
+   "1978 FILA Wrestling World Championships",
+   "Iran & South Korea G",
+   "Iran & Hong Kong G",
+   "China PR 1976",
+   "Kuwait 1976",
+   "Iran 1976",
+   "Iran & Israel 1968",
+   "Iran & Burma",
+   "Burma & Israel",
+   "Iran & Republic of China",
+   "Iran & Hong Kong"
+  ]
+ },
+ "8_redirects": {
+  "articles": {
+   "published_tested": 1075,
+   "expected_status": 301,
+   "failures": []
+  },
+  "draft_articles_do_not_leak": {
+   "tested": 18,
+   "failures": []
+  },
+  "categories": {
+   "tested": 15,
+   "expected_status": 301,
+   "failures": [],
+   "rows": [
+    {
+     "joomla_cat_id": 78,
+     "expected_category": "آرشیو",
+     "status": 301,
+     "location": "http://127.0.0.1:9400/category/archive/",
+     "expected_location": "http://127.0.0.1:9400/category/archive/",
+     "final_status": 200
+    },
+    {
+     "joomla_cat_id": 87,
+     "expected_category": "مسابقات سال ۵۲",
+     "status": 301,
+     "location": "http://127.0.0.1:9400/category/cat-87/",
+     "expected_location": "http://127.0.0.1:9400/category/cat-87/",
+     "final_status": 200
+    },
+    {
+     "joomla_cat_id": 88,
+     "expected_category": "مسابقات سال ۵۳",
+     "status": 301,
+     "location": "http://127.0.0.1:9400/category/cat-88/",
+     "expected_location": "http://127.0.0.1:9400/category/cat-88/",
+     "final_status": 200
+    },
+    {
+     "joomla_cat_id": 89,
+     "expected_category": "مسابقات سال ۵۴",
+     "status": 301,
+     "location": "http://127.0.0.1:9400/category/cat-89/",
+     "expected_location": "http://127.0.0.1:9400/category/cat-89/",
+     "final_status": 200
+    },
+    {
+     "joomla_cat_id": 90,
+     "expected_category": "مسابقات سال ۵۵",
+     "status": 301,
+     "location": "http://127.0.0.1:9400/category/cat-90/",
+     "expected_location": "http://127.0.0.1:9400/category/cat-90/",
+     "final_status": 200
+    },
+    {
+     "joomla_cat_id": 91,
+     "expected_category": "مسابقات سال ۵۶",
+     "status": 301,
+     "location": "http://127.0.0.1:9400/category/cat-91/",
+     "expected_location": "http://127.0.0.1:9400/category/cat-91/",
+     "final_status": 200
+    },
+    {
+     "joomla_cat_id": 92,
+     "expected_category": "مسابقات سال ۵۷",
+     "status": 301,
+     "location": "http://127.0.0.1:9400/category/cat-92/",
+     "expected_location": "http://127.0.0.1:9400/category/cat-92/",
+     "final_status": 200
+    },
+    {
+     "joomla_cat_id": 93,
+     "expected_category": "آقای گل سال ۱۳۵۲",
+     "status": 301,
+     "location": "http://127.0.0.1:9400/category/cat-93/",
+     "expected_location": "http://127.0.0.1:9400/category/cat-93/",
+     "final_status": 200
+    },
+    {
+     "joomla_cat_id": 94,
+     "expected_category": "آقای گل سال ۱۳۵۳",
+     "status": 301,
+     "location": "http://127.0.0.1:9400/category/cat-94/",
+     "expected_location": "http://127.0.0.1:9400/category/cat-94/",
+     "final_status": 200
+    },
+    {
+     "joomla_cat_id": 95,
+     "expected_category": "آقای گل سال ۱۳۵۴",
+     "status": 301,
+     "location": "http://127.0.0.1:9400/category/cat-95/",
+     "expected_location": "http://127.0.0.1:9400/category/cat-95/",
+     "final_status": 200
+    },
+    {
+     "joomla_cat_id": 96,
+     "expected_category": "آقای گل سال ۱۳۵۵",
+     "status": 301,
+     "location": "http://127.0.0.1:9400/category/cat-96/",
+     "expected_location": "http://127.0.0.1:9400/category/cat-96/",
+     "final_status": 200
+    },
+    {
+     "joomla_cat_id": 97,
+     "expected_category": "آقای گل سال ۱۳۵۶",
+     "status": 301,
+     "location": "http://127.0.0.1:9400/category/cat-97/",
+     "expected_location": "http://127.0.0.1:9400/category/cat-97/",
+     "final_status": 200
+    },
+    {
+     "joomla_cat_id": 98,
+     "expected_category": "آقای گل سال ۱۳۵۷",
+     "status": 301,
+     "location": "http://127.0.0.1:9400/category/cat-98/",
+     "expected_location": "http://127.0.0.1:9400/category/cat-98/",
+     "final_status": 200
+    },
+    {
+     "joomla_cat_id": 99,
+     "expected_category": "آرشیو",
+     "status": 301,
+     "location": "http://127.0.0.1:9400/category/archive/",
+     "expected_location": "http://127.0.0.1:9400/category/archive/",
+     "final_status": 200
+    },
+    {
+     "joomla_cat_id": 100,
+     "expected_category": "آرشیو",
+     "status": 301,
+     "location": "http://127.0.0.1:9400/category/archive/",
+     "expected_location": "http://127.0.0.1:9400/category/archive/",
+     "final_status": 200
+    }
+   ]
+  },
+  "k2": {
+   "tested": 166,
+   "expected_status": 410,
+   "failures": []
+  },
+  "misc": [
+   {
+    "url": "/index.php?option=com_content&view=article&id=999999",
+    "status": 301,
+    "expected": 301,
+    "ok": true,
+    "location": "http://127.0.0.1:9400/"
+   },
+   {
+    "url": "/index.php?Itemid=435",
+    "status": 301,
+    "expected": 301,
+    "ok": true,
+    "location": "http://127.0.0.1:9400/"
+   },
+   {
+    "url": "/index.php?option=com_search&searchword=دهداری",
+    "status": 301,
+    "expected": 301,
+    "ok": true,
+    "location": "http://127.0.0.1:9400/?s=دهداری"
+   },
+   {
+    "url": "/index.php?option=com_users&view=login",
+    "status": 301,
+    "expected": 301,
+    "ok": true,
+    "location": "http://127.0.0.1:9400/"
+   },
+   {
+    "url": "/index.php",
+    "status": 301,
+    "expected": 301,
+    "ok": true,
+    "location": "http://127.0.0.1:9400/"
+   },
+   {
+    "url": "/",
+    "status": 200,
+    "expected": 200,
+    "ok": true,
+    "location": ""
+   }
+  ]
+ },
+ "9_php_and_templates": {
+  "templates": [
+   {
+    "template": "home",
+    "url": "/",
+    "status": 200,
+    "php_error": false,
+    "has_footer": true,
+    "bytes": 46276
+   },
+   {
+    "template": "category",
+    "url": "/category/archive/",
+    "status": 200,
+    "php_error": false,
+    "has_footer": true,
+    "bytes": 50814
+   },
+   {
+    "template": "category page 2",
+    "url": "/category/archive/page/2/",
+    "status": 200,
+    "php_error": false,
+    "has_footer": true,
+    "bytes": 49997
+   },
+   {
+    "template": "search",
+    "url": "/?s=پرسپولیس",
+    "status": 200,
+    "php_error": false,
+    "has_footer": true,
+    "bytes": 50589
+   },
+   {
+    "template": "search no results",
+    "url": "/?s=zzzzqqq",
+    "status": 200,
+    "php_error": false,
+    "has_footer": true,
+    "bytes": 38019
+   },
+   {
+    "template": "404",
+    "url": "/this-page-does-not-exist/",
+    "status": 404,
+    "php_error": false,
+    "has_footer": true,
+    "bytes": 35156
+   },
+   {
+    "template": "feed",
+    "url": "/feed/",
+    "status": 200,
+    "php_error": false,
+    "has_footer": true,
+    "bytes": 62943
+   },
+   {
+    "template": "date archive",
+    "url": "/2020/11/",
+    "status": 200,
+    "php_error": false,
+    "has_footer": true,
+    "bytes": 49448
+   }
+  ],
+  "article_pages_rendered": 1075,
+  "article_pages_with_php_errors": []
+ },
+ "request_errors": [],
+ "summary": {
+  "errors": [
+   "unexpected extra content: {'pending': 0, 'private': 0, 'future': 0, 'trash': 0}, pages=1"
+  ],
+  "passed": false,
+  "needs_human_review": {
+   "possible_demo_posts": 0,
+   "hello_results": 2
+  }
+ }
+}

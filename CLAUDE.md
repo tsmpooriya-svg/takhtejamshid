@@ -1,0 +1,37 @@
+# Notes for Claude
+
+Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian football history,
+1350s Jalali). Old site: Joomla 2.5. New site: WordPress + custom theme. See README.md for the map.
+
+## Current state (2026-11-14)
+- Active theme: `new-site/wp-content/themes/takht-gold` — a WordPress port of the static
+  dark-and-gold design in `design-reference/static-site/`. `assets/css/base.css` is that design's
+  CSS copied unchanged; WordPress-specific CSS goes in the theme's `style.css`.
+- The older newspaper theme `themes/takht` is abandoned; keep it, don't build on it.
+- Import file: `migration/export/takht-wordpress-v2.xml`, built by
+  `migration/scripts/apply_plan.py` + `make_wxr.py --v2` from `migration/CATEGORY-MAPPING.csv`.
+  Never edit the export by hand; change the CSV / scripts and regenerate.
+- Last full QA: `migration/qa-runs/run4-gold-qa-results.json` — all checks pass; the only flag is
+  "pages=6" (5 pages the theme needs + a draft Privacy Policy the owner chose to keep).
+- Nothing is deployed. Do not deploy, and do not touch any production server, without the
+  owner's explicit go-ahead.
+
+## Owner's standing rules
+- Never delete or move articles, and never assign a category on a guess: every assignment must
+  be traceable to the author's old menu, the old category, or an explicit word in the title.
+- Preserve all earlier QA logs and reports, including invalid/aborted ones (label them, don't delete).
+- Report findings and wait for approval before structural changes.
+- The owner writes in Persian; answer in Persian.
+
+## Things to know
+- Photos (`/images/…`, ~1 GB) are NOT in the repo. Locally the site works without them; 173
+  photos were already missing on the old site (`migration/export/missing_images.json`).
+- Old Joomla URLs (`index.php?option=com_content&…&id=N`) are 301-redirected by the mu-plugin via
+  post meta `_joomla_id` and term meta `_joomla_cat_id`. K2 URLs return 410 (K2 held only demo
+  text and injected spam).
+- Article bodies contain long runs of `&nbsp;`; the theme uses `overflow-wrap:anywhere` so they
+  don't widen the page on phones.
+- 335 articles still need human category review (`confidence=review` in CATEGORY-MAPPING.csv);
+  they sit in the «آرشیو» category until then.
+- Local WordPress: `.claude/launch.json` → `wordpress-gold` (port 9400). The QA script expects
+  that server. The QA run takes ~50 minutes; don't restart the server while it runs.

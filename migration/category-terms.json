@@ -1,0 +1,335 @@
+[
+ {
+  "name": "آرشیو",
+  "slug": "archive",
+  "parent": "",
+  "description": "مطالبی که هنوز دسته‌بندی نشده‌اند",
+  "joomla_cat_ids": [
+   78,
+   100,
+   82,
+   9,
+   99
+  ]
+ },
+ {
+  "name": "جام تخت جمشید",
+  "slug": "takht-jamshid-cup",
+  "parent": "",
+  "description": "شش فصل لیگ سراسری فوتبال ایران، ۱۳۵۲ تا ۱۳۵۷: تیم‌ها، فصل‌ها و آقای گل‌ها",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "جام ۱۳۵۲",
+  "slug": "season-1352",
+  "parent": "takht-jamshid-cup",
+  "description": "",
+  "joomla_cat_ids": [
+   87
+  ]
+ },
+ {
+  "name": "جام ۱۳۵۳",
+  "slug": "season-1353",
+  "parent": "takht-jamshid-cup",
+  "description": "",
+  "joomla_cat_ids": [
+   88
+  ]
+ },
+ {
+  "name": "جام ۱۳۵۴",
+  "slug": "season-1354",
+  "parent": "takht-jamshid-cup",
+  "description": "",
+  "joomla_cat_ids": [
+   89
+  ]
+ },
+ {
+  "name": "جام ۱۳۵۵",
+  "slug": "season-1355",
+  "parent": "takht-jamshid-cup",
+  "description": "",
+  "joomla_cat_ids": [
+   90
+  ]
+ },
+ {
+  "name": "جام ۱۳۵۶",
+  "slug": "season-1356",
+  "parent": "takht-jamshid-cup",
+  "description": "",
+  "joomla_cat_ids": [
+   91
+  ]
+ },
+ {
+  "name": "جام ۱۳۵۷",
+  "slug": "season-1357",
+  "parent": "takht-jamshid-cup",
+  "description": "",
+  "joomla_cat_ids": [
+   92
+  ]
+ },
+ {
+  "name": "چهره‌ها",
+  "slug": "people",
+  "parent": "",
+  "description": "بازیکنان، مربیان و مدیران ورزش ایران",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "ستارگان",
+  "slug": "stars",
+  "parent": "people",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "رشته‌های دیگر",
+  "slug": "other-sports",
+  "parent": "",
+  "description": "والیبال، کشتی، بسکتبال و دیگر رشته‌ها، بازی‌های آسیایی و المپیک",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "دو و میدانی",
+  "slug": "athletics",
+  "parent": "other-sports",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "خبر و یادمان",
+  "slug": "news",
+  "parent": "",
+  "description": "خبرها، تبریک‌ها و یاد درگذشتگان",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "یادمان",
+  "slug": "memorials",
+  "parent": "news",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "تیم ملی",
+  "slug": "national-team",
+  "parent": "",
+  "description": "بازی‌ها و تورنمنت‌های تیم ملی فوتبال ایران",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "بازی‌های تیم ملی",
+  "slug": "national-team-matches",
+  "parent": "national-team",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "جام ملت‌های آسیا",
+  "slug": "asian-cup",
+  "parent": "national-team",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "والیبال",
+  "slug": "volleyball",
+  "parent": "other-sports",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "بزرگان",
+  "slug": "legends",
+  "parent": "people",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "آقای گل‌ها",
+  "slug": "top-scorers",
+  "parent": "takht-jamshid-cup",
+  "description": "",
+  "joomla_cat_ids": [
+   93,
+   94,
+   95,
+   96,
+   97,
+   98
+  ]
+ },
+ {
+  "name": "یادداشت‌ها و مقالات",
+  "slug": "features",
+  "parent": "",
+  "description": "مقالات تحلیلی، روزنامه‌نگاری ورزشی و یادداشت‌های سایت",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "یادداشت‌های سایت",
+  "slug": "site-notes",
+  "parent": "features",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "مسابقات و جام‌ها",
+  "slug": "competitions",
+  "parent": "",
+  "description": "بازی‌های باشگاهی، دربی تهران و جام‌های داخلی بیرون از جام تخت جمشید",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "بازی‌های باشگاهی",
+  "slug": "club-matches",
+  "parent": "competitions",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "کشتی",
+  "slug": "wrestling",
+  "parent": "other-sports",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "جام جهانی و مقدماتی",
+  "slug": "world-cup-and-qualifiers",
+  "parent": "national-team",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "جام منطقه‌ای و عمران",
+  "slug": "regional-cup",
+  "parent": "competitions",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "بسکتبال",
+  "slug": "basketball",
+  "parent": "other-sports",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "ورزش بانوان",
+  "slug": "women",
+  "parent": "",
+  "description": "ورزش زنان ایران در همه رشته‌ها",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "والیبال بانوان",
+  "slug": "women-volleyball",
+  "parent": "women",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "وزنه‌برداری",
+  "slug": "weightlifting",
+  "parent": "other-sports",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "بسکتبال بانوان",
+  "slug": "women-basketball",
+  "parent": "women",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "جام حذفی",
+  "slug": "hazfi-cup",
+  "parent": "competitions",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "جام‌های دیگر",
+  "slug": "other-cups",
+  "parent": "competitions",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "مشتزنی",
+  "slug": "boxing",
+  "parent": "other-sports",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "دربی تهران",
+  "slug": "tehran-derby",
+  "parent": "competitions",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "بازی‌های آسیایی",
+  "slug": "asian-games",
+  "parent": "other-sports",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "شنا و واترپلو",
+  "slug": "swimming",
+  "parent": "other-sports",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "باشگاه‌ها",
+  "slug": "clubs",
+  "parent": "",
+  "description": "روایت باشگاه‌ها در سال‌های مختلف",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "تیم‌های جوانان",
+  "slug": "youth-teams",
+  "parent": "national-team",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "جام اسپندی",
+  "slug": "espandi-cup",
+  "parent": "competitions",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "فوتبال جهان",
+  "slug": "world-football",
+  "parent": "",
+  "description": "جام جهانی و چهره‌ها و تیم‌های فوتبال جهان",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "جام جهانی",
+  "slug": "world-cup",
+  "parent": "world-football",
+  "description": "",
+  "joomla_cat_ids": []
+ },
+ {
+  "name": "خبر",
+  "slug": "daily-news",
+  "parent": "news",
+  "description": "",
+  "joomla_cat_ids": []
+ }
+]

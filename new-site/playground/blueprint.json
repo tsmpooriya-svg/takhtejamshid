@@ -1,0 +1,39 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "landingPage": "/",
+  "login": true,
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "steps": [
+    {
+      "step": "setSiteOptions",
+      "options": {
+        "blogname": "جام تخت جمشید",
+        "blogdescription": "روایت ورزش ایران، از زمین خاکی تا جام جهانی",
+        "timezone_string": "Asia/Tehran",
+        "posts_per_page": 15
+      }
+    },
+    {
+      "step": "setSiteLanguage",
+      "language": "fa_IR"
+    },
+    {
+      "step": "activateTheme",
+      "themeFolderName": "takht"
+    },
+    {
+      "step": "importWxr",
+      "file": {
+        "resource": "vfs",
+        "path": "/import/takht-wordpress-v2.xml"
+      }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; global $wp_rewrite; $wp_rewrite->set_permalink_structure('/%postname%/'); $wp_rewrite->flush_rules(true); wp_delete_post(1, true); wp_delete_post(2, true); $a = get_term_by('slug', 'archive', 'category'); if ($a) { update_option('default_category', $a->term_id); wp_delete_term(1, 'category'); }"
+    }
+  ]
+}

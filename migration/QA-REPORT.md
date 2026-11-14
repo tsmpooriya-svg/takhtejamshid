@@ -1,0 +1,96 @@
+# QA report — takhtejamshidcup.com migration (local copy only)
+
+**Status: 1 check fails, on one default WordPress draft page that the owner decided to keep. Nothing was deleted.**
+
+- Final report: `migration/qa-results.json` (run 2, `"complete": true`)
+- Run 2 copy: `migration/qa-runs/run2-qa-results.json`, progress log: `migration/qa-runs/run2-progress.log`
+- Run 1 (preserved unchanged): `migration/qa-runs/run1-qa-results.json`, `run1-stdout.txt`, `run1-qa.py`
+- Script: `migration/scripts/qa.py` (read-only: GET requests only)
+
+## Run 2
+
+| | |
+|---|---|
+| Started / finished | 2026-11-13 05:26:39 / 06:27:37 (61 minutes) |
+| Default WordPress post (id 1) at start | HTTP 404, so the run happened after its deletion |
+| Requests that failed or timed out | 0 |
+| Theme under test | v2.1 templates (ticker, season strip, footer, share row) |
+
+One theme change was made **after** run 2: thumbnails now skip a missing image and use the article's
+next one (`takht_image_url()` in `functions.php`). It has not been through a full QA run.
+
+## Pass / fail per check
+
+| # | Check | Result | Detail |
+|---|---|---|---|
+| 1 | Published articles | PASS | 1,075 of 1,075 |
+| 1 | Drafts | PASS | 18 of 18 (total 1,093) |
+| 1 | No other content | **FAIL** | 1 page exists (see Failures) |
+| 1b | Exact match, title + date and time | PASS | 1,093 paired; 0 missing, 0 extra, 0 status or text differences |
+| 2 | Demo / sample content | PASS | 0 posts flagged; 0 posts without a Joomla origin |
+| 3 | "Hello" search results | REVIEW | 2 results, both genuine articles (see below) |
+| 4 | Categories | PASS | counts match the export; 0 wrong assignments; 13 used categories, all with Persian names and Persian digits |
+| 6 | Images | PASS | 8,952 `<img>` tags (parser and regex agree); 0 new missing; 80 of 80 sampled images load over HTTP |
+| 6b | Links | PASS | 0 broken internal links |
+| 7 | Persian text | PASS | 0 posts with broken encoding |
+| 8a | Article redirects | PASS | 1,075 of 1,075 return 301 to the right post; destination title matches |
+| 8a | Drafts not exposed | PASS | 18 of 18 old draft URLs go to the home page |
+| 8b | Category redirects | PASS | 15 of 15 return 301 to the right category |
+| 8c | K2 URLs | PASS | 166 of 166 return 410 |
+| 8d | Other Joomla URLs | PASS | 6 of 6 as expected |
+| 9 | PHP errors / templates | PASS | 0 errors on 1,075 article pages and 8 templates (home, category, paged category, search, empty search, 404, feed, date archive) |
+
+Not covered by the script: check 5 ("On This Day" shows only genuine content) and the visual part of
+check 7 (RTL layout, Persian dates and digits). Both were checked by eye on screenshots. "On This Day"
+picks from the same 1,075 published posts, all of which have a verified Joomla origin.
+
+## Failures
+
+| Item | URL | Expected | Actual | ID |
+|---|---|---|---|---|
+| Extra page | `/?page_id=3` (not public) | 0 pages | 1 page: "Privacy Policy", status `draft` | WordPress page id 3 |
+
+This is the draft WordPress creates on every new install. It is not published and not linked anywhere.
+**Decision (2026-11-13): keep it**, as the starting point for a real privacy page. The check will keep
+reporting this page; it is an accepted exception, not a migration error.
+
+## Needs your decision (nothing was changed)
+
+| WP id | Joomla id | Title | Why it matched "Hello" | Recommendation |
+|---|---|---|---|---|
+| 348 | 423 | 1974 Asian Games | text: "…Goodbye Tehran and say hello to Lahore…" | keep: 54,718 characters, 84 images, 86,852 views |
+| 430 | 510 | ایران و صربستان لیگ جهانی والیبال 2016 | the name "Juan Manuel Cic**hello**" | keep: 25,518 characters, 109 images, 42,790 views |
+
+## Pre-existing source problems (not caused by the migration)
+
+These existed on the old Joomla site before any migration work.
+
+1. **173 missing images.** The files are referenced by articles but are not in the backup (nor in
+   `images.zip`). Full list: `migration/export/missing_images.json`. New missing images caused by the
+   migration: **0**.
+2. **7 images without an `alt` attribute.**
+3. **26 internal links still use old Joomla addresses.** All 26 redirect correctly (301) to the new
+   posts. One of them is written with leading spaces in the source (`"     http://takhtejamshidcup.com/…"`,
+   used 3 times); browsers trim the spaces, so it works.
+4. **4 articles had impossible dates** (for example `0837-03-23`). They use their last-modified date;
+   the original value is kept in `_takht_date_note`.
+5. **Mixed content inside articles**: decorative lines typed as `______` and `........`. Left as the
+   author wrote them.
+6. **K2 held only template demo text and injected spam** (163 items). Not migrated; their URLs return 410.
+
+## Run 1 vs run 2
+
+Run 1 (04:39–05:24) reported one extra failure: "1 image missing that was not missing before". That
+was a bug in the QA script, not a migration problem: `/images/1000070 13.jpg` has a space in its name,
+and the script compared the URL-encoded form (`1000070%2013.jpg`) against the known-missing list. The
+comparison now decodes the path first. Every other result is identical in both runs.
+
+Changes to the script between the runs: timestamped progress log, atomic partial saves after each
+section (`qa-results.partial.json`), recording of failed requests, and the comparison fix above. No
+check or pass criterion was changed.
+
+## Not done
+
+- Nothing was deployed. The production site and server were not touched.
+- The original backup and `migration/export/` are unchanged.
+- Users (~83,500) and newsletter subscribers (~84,000) were not migrated; that decision is still open.

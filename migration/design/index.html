@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سه مسیر طراحی — جام تخت جمشید</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&family=Noto+Naskh+Arabic:wght@400;600;700&family=Lalezar&display=swap" rel="stylesheet">
+<script src="data.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+body{font-family:Vazirmatn,system-ui,sans-serif;background:#ecebe6;color:#1d1d1b}
+
+/* ---------- switcher (not part of the designs) ---------- */
+.switch{position:sticky;top:0;z-index:50;background:#1d1d1b;color:#fff;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;font-size:14px}
+.switch b{margin-inline-end:auto;font-weight:700}
+.switch button{font:inherit;border:1px solid #555;background:transparent;color:#fff;padding:6px 12px;border-radius:6px;cursor:pointer}
+.switch button[aria-pressed=true]{background:#fff;color:#1d1d1b;border-color:#fff}
+.switch .sep{width:1px;height:22px;background:#555}
+.brief{max-width:1200px;margin:16px auto 0;padding:0 16px;font-size:14px;line-height:1.9;color:#444}
+.frame{max-width:1200px;margin:12px auto 48px;padding:0 16px}
+.frame>section{border-radius:10px;overflow:hidden;box-shadow:0 1px 0 #0001,0 8px 30px #0000001a}
+[hidden]{display:none!important}
+
+/* =========================================================
+   A — روزنامه (Newspaper Front Page)
+   ========================================================= */
+.A{--paper:#f4efe1;--ink:#211c17;--muted:#6b6257;--red:#a8432f;--rule:#2118;background:var(--paper);color:var(--ink);font-family:"Noto Naskh Arabic",serif}
+.A .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.A .top{display:flex;justify-content:space-between;font-family:Vazirmatn;font-size:13px;color:var(--muted);padding:12px 0;border-bottom:1px solid var(--rule)}
+.A .mast{text-align:center;padding:22px 0 14px;border-bottom:4px double var(--ink)}
+.A .mast h1{font-family:Lalezar;font-weight:400;font-size:clamp(44px,8vw,84px);line-height:1;color:var(--ink)}
+.A .mast p{font-size:15px;color:var(--muted);margin-top:6px}
+.A nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px;font-family:Vazirmatn;font-weight:500;font-size:15px;padding:12px 0;border-bottom:1px solid var(--ink)}
+.A nav a:hover{color:var(--red)}
+.A .front{display:grid;grid-template-columns:2fr 1fr;gap:0;padding:24px 0;border-bottom:1px solid var(--rule)}
+.A .lead{padding-inline-end:24px;border-inline-end:1px solid var(--rule)}
+.A .kick{font-family:Vazirmatn;font-size:13px;font-weight:700;color:var(--red)}
+.A .lead h2{font-size:clamp(28px,4vw,42px);line-height:1.35;margin:6px 0 12px;font-weight:700}
+.A .lead img{width:100%;aspect-ratio:16/10;object-fit:cover;filter:grayscale(.35) sepia(.15)}
+.A .cap{font-size:13px;color:var(--muted);margin-top:6px;font-family:Vazirmatn}
+.A .lead p{font-size:18px;line-height:2;margin-top:12px}
+.A .side{padding-inline-start:24px}
+.A .side article{padding:0 0 16px;margin-bottom:16px;border-bottom:1px solid var(--rule)}
+.A .side article:last-child{border:0}
+.A .side h3{font-size:20px;line-height:1.6;font-weight:700;margin:4px 0}
+.A .side p{font-size:15px;line-height:1.9;color:#3d362f}
+.A .meta{font-family:Vazirmatn;font-size:12px;color:var(--muted)}
+.A .onthisday{background:var(--ink);color:var(--paper);padding:18px 22px;margin:24px 0;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.A .onthisday .d{font-family:Lalezar;font-size:46px;line-height:1;color:#e9b98a;text-align:center}
+.A .onthisday h4{font-size:20px;margin-bottom:4px}
+.A .cols{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink)}
+.A .cols article{padding:18px 16px;border-inline-start:1px solid var(--rule)}
+.A .cols article:first-child{border:0;padding-inline-start:0}
+.A .cols img{aspect-ratio:4/3;object-fit:cover;width:100%;filter:grayscale(.35) sepia(.15);margin-bottom:10px}
+.A .cols h3{font-size:17px;line-height:1.7}
+.A .sechead{font-family:Vazirmatn;font-weight:900;font-size:15px;border-bottom:2px solid var(--ink);padding:26px 0 6px;display:flex;justify-content:space-between}
+.A .sechead a{font-weight:500;color:var(--red)}
+.A footer{border-top:4px double var(--ink);margin-top:32px;padding:20px 0 28px;font-family:Vazirmatn;font-size:13px;color:var(--muted);text-align:center}
+/* A article */
+.A .art{max-width:720px;margin:0 auto;padding:36px 0}
+.A .art h1{font-size:clamp(30px,5vw,48px);line-height:1.35;margin:8px 0 14px}
+.A .art .by{font-family:Vazirmatn;font-size:14px;color:var(--muted);padding-bottom:16px;border-bottom:1px solid var(--rule);margin-bottom:22px}
+.A .art p{font-size:19px;line-height:2.15;margin-bottom:18px}
+.A .art p:first-of-type{font-size:21px;font-weight:600}
+.A .art figure{margin:26px -60px}
+.A .art figure img{width:100%;filter:grayscale(.3) sepia(.15)}
+.A .art figcaption{font-family:Vazirmatn;font-size:13px;color:var(--muted);padding:8px 60px 0}
+
+/* =========================================================
+   B — آلبوم (Photo Museum, dark, era-led)
+   ========================================================= */
+.B{--bg:#0f1412;--panel:#18201d;--text:#ece7dc;--muted:#a49d8f;--gold:#d4a54a;--green:#2f6b4f;background:var(--bg);color:var(--text)}
+.B .bar{display:flex;align-items:center;gap:24px;padding:18px 32px;position:absolute;inset-inline:0;top:0;z-index:2}
+.B .logo{font-family:Lalezar;font-size:28px;color:var(--text)}
+.B .logo span{color:var(--gold)}
+.B .bar nav{display:flex;gap:22px;font-size:15px;color:#ddd}
+.B .bar .s{margin-inline-start:auto;border:1px solid #fff4;border-radius:999px;padding:7px 16px;font-size:14px;color:#ddd}
+.B .heroB{position:relative;min-height:640px;display:flex;align-items:flex-end}
+.B .heroB img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.2) contrast(1.05)}
+.B .heroB::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#0f1412 6%,#0f1412cc 32%,#0f141220 70%,#0f141280)}
+.B .heroB .in{position:relative;z-index:1;padding:0 32px 48px;max-width:760px}
+.B .era{display:inline-block;font-size:13px;color:var(--gold);font-weight:700;margin-bottom:12px}
+.B .heroB h2{font-size:clamp(34px,6vw,64px);line-height:1.25;font-weight:900}
+.B .heroB p{font-size:17px;line-height:2;color:#d8d2c5;margin:14px 0 22px;max-width:620px}
+.B .btn{display:inline-block;background:var(--gold);color:#1a1408;font-weight:700;padding:11px 22px;border-radius:6px}
+.B .years{display:flex;overflow-x:auto;gap:0;border-block:1px solid #ffffff1c;padding:0 32px;scrollbar-width:none}
+.B .years button{font:inherit;background:none;border:0;color:var(--muted);padding:18px 22px;font-size:20px;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.B .years button[aria-pressed=true]{color:var(--text);border-color:var(--gold)}
+.B .yinfo{padding:24px 32px 6px;display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.B .yinfo h3{font-size:26px}
+.B .yinfo p{color:var(--muted);font-size:14px}
+.B .gal{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:150px;gap:8px;padding:16px 32px 40px}
+.B .gal a{position:relative;overflow:hidden;border-radius:4px;background:var(--panel)}
+.B .gal a:nth-child(1){grid-column:span 3;grid-row:span 3}
+.B .gal a:nth-child(2),.B .gal a:nth-child(3){grid-column:span 3;grid-row:span 2}
+.B .gal a:nth-child(n+4){grid-column:span 2;grid-row:span 2}
+.B .gal img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.B .gal a:hover img{transform:scale(1.04)}
+.B .gal .t{position:absolute;inset-inline:0;bottom:0;padding:40px 14px 12px;background:linear-gradient(transparent,#000c);font-weight:700;font-size:16px;line-height:1.6}
+.B .people{padding:8px 32px 48px}
+.B .people h3{font-size:20px;margin-bottom:16px}
+.B .prow{display:flex;gap:18px;overflow-x:auto;padding-bottom:6px}
+.B .prow a{flex:0 0 120px;text-align:center;font-size:14px}
+.B .prow img{width:120px;height:120px;border-radius:50%;object-fit:cover;margin-bottom:8px;border:2px solid #ffffff22;filter:grayscale(.6)}
+.B footer{padding:24px 32px;border-top:1px solid #ffffff1c;color:var(--muted);font-size:13px}
+/* B article */
+.B .artB .cover{position:relative;height:560px}
+.B .artB .cover img{width:100%;height:100%;object-fit:cover;filter:grayscale(.2)}
+.B .artB .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--bg),transparent 60%)}
+.B .artB .head{position:relative;margin-top:-170px;z-index:1;max-width:780px;margin-inline:auto;padding:0 24px}
+.B .artB h1{font-size:clamp(32px,5vw,56px);line-height:1.3;font-weight:900}
+.B .artB .by{color:var(--muted);font-size:14px;margin:12px 0 30px}
+.B .artB .body{max-width:700px;margin:0 auto;padding:0 24px 48px}
+.B .artB p{font-family:"Noto Naskh Arabic",serif;font-size:19px;line-height:2.15;color:#ddd6c8;margin-bottom:18px}
+.B .artB figure{margin:34px -120px}
+.B .artB figure img{width:100%;border-radius:4px}
+.B .artB figcaption{color:var(--muted);font-size:13px;padding:8px 120px 0}
+
+/* =========================================================
+   C — دانشنامه (Encyclopedia / database, search-first)
+   ========================================================= */
+.C{--bg:#fbfbfa;--card:#fff;--text:#16211c;--muted:#5e6b65;--line:#e3e6e3;--pri:#1f5c46;--pri-soft:#e6f0eb;--acc:#b5482e;background:var(--bg);color:var(--text)}
+.C header{display:flex;align-items:center;gap:20px;padding:14px 28px;border-bottom:1px solid var(--line);background:var(--card)}
+.C .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px}
+.C .logo i{width:34px;height:34px;border-radius:8px;background:var(--pri);color:#fff;display:grid;place-items:center;font-style:normal;font-family:Lalezar;font-size:20px}
+.C header nav{display:flex;gap:18px;font-size:14px;color:var(--muted);font-weight:500}
+.C header nav a[aria-current]{color:var(--pri)}
+.C .searchHero{padding:44px 28px 30px;text-align:center;border-bottom:1px solid var(--line);background:linear-gradient(var(--pri-soft),var(--bg))}
+.C .searchHero h1{font-size:clamp(24px,3.6vw,36px);font-weight:900}
+.C .searchHero p{color:var(--muted);margin:8px 0 20px}
+.C .sbox{max-width:640px;margin:0 auto;display:flex;background:#fff;border:1.5px solid var(--pri);border-radius:10px;overflow:hidden}
+.C .sbox input{flex:1;border:0;font:inherit;font-size:16px;padding:14px 16px;outline:none;min-width:0}
+.C .sbox button{font:inherit;border:0;background:var(--pri);color:#fff;font-weight:700;padding:0 22px}
+.C .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.C .chip{font-size:13px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--muted)}
+.C .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.C .stats div{background:var(--card);padding:16px 22px}
+.C .stats b{display:block;font-size:24px;font-weight:900;color:var(--pri)}
+.C .stats span{font-size:13px;color:var(--muted)}
+.C .grid{display:grid;grid-template-columns:240px 1fr 280px;gap:24px;padding:24px 28px 40px}
+.C aside h4,.C .feed h4{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:10px}
+.C .facet{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.C .facet label{display:flex;justify-content:space-between;font-size:14px;padding:5px 0}
+.C .facet label span{color:var(--muted);font-size:12px}
+.C .feed .row{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.C .feed .row:hover{border-color:var(--pri)}
+.C .feed img{width:96px;height:72px;object-fit:cover;border-radius:6px}
+.C .feed h3{font-size:16px;line-height:1.6}
+.C .feed p{font-size:13px;color:var(--muted);line-height:1.8;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.C .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--pri);background:var(--pri-soft);border-radius:4px;padding:1px 6px;margin-inline-end:6px}
+.C .box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.C .box ol{list-style:none;counter-reset:n}
+.C .box li{counter-increment:n;display:flex;gap:10px;font-size:14px;padding:7px 0;border-top:1px solid var(--line);line-height:1.7}
+.C .box li:first-child{border:0}
+.C .box li::before{content:counter(n,persian);font-weight:900;color:var(--acc);min-width:16px}
+.C footer{border-top:1px solid var(--line);padding:18px 28px;color:var(--muted);font-size:13px;background:var(--card)}
+/* C article */
+.C .crumb{font-size:13px;color:var(--muted);padding:16px 28px 0}
+.C .artC{display:grid;grid-template-columns:1fr 300px;gap:32px;padding:12px 28px 48px;max-width:1120px;margin:0 auto}
+.C .artC h1{font-size:clamp(28px,4vw,40px);font-weight:900;line-height:1.4}
+.C .artC .by{font-size:13px;color:var(--muted);margin:8px 0 20px;display:flex;gap:14px;flex-wrap:wrap}
+.C .artC .toc{background:var(--pri-soft);border-radius:10px;padding:14px 18px;margin-bottom:22px;font-size:14px}
+.C .artC .toc b{display:block;margin-bottom:6px}
+.C .artC p{font-family:"Noto Naskh Arabic",serif;font-size:18px;line-height:2.1;margin-bottom:16px}
+.C .artC figure{margin:20px 0}
+.C .artC figure img{border-radius:8px;width:100%}
+.C .artC figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.C .infobox{position:sticky;top:64px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.C .infobox img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.C .infobox h3{padding:12px 16px 4px;font-size:17px}
+.C .infobox dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;padding:8px 16px 16px;font-size:14px}
+.C .infobox dt{color:var(--muted)}
+.C .rel{border-top:1px solid var(--line);padding:12px 16px}
+.C .rel a{display:block;font-size:14px;padding:5px 0;color:var(--pri)}
+
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+ .A .front{grid-template-columns:1fr}.A .lead{border:0;padding:0}.A .side{padding:20px 0 0}
+ .A .cols{grid-template-columns:1fr 1fr}.A .cols article{border:0;padding:14px 0}.A .cols article:nth-child(even){padding-inline-start:14px}
+ .A .art figure,.B .artB figure{margin-inline:0}.A .art figcaption,.B .artB figcaption{padding-inline:0}
+ .A .wrap{padding:0 16px}
+ .B .bar{padding:14px 16px}.B .bar nav{display:none}.B .heroB .in,.B .yinfo,.B .gal,.B .people,.B .years{padding-inline:16px}
+ .B .heroB{min-height:520px}.B .gal{grid-template-columns:1fr 1fr;grid-auto-rows:130px}
+ .B .gal a:nth-child(n){grid-column:span 1;grid-row:span 1}.B .gal a:nth-child(1){grid-column:span 2;grid-row:span 2}
+ .B .artB .cover{height:380px}
+ .C header{padding:12px 16px}.C header nav{display:none}.C .stats{grid-template-columns:1fr 1fr}
+ .C .grid{grid-template-columns:1fr;padding:16px}.C aside.f{order:2}.C .artC{grid-template-columns:1fr;padding:12px 16px 40px}.C .infobox{position:static}
+}
+</style>
+</head>
+<body>
+<div class="switch" role="toolbar" aria-label="انتخاب طرح">
+  <b>پیش‌نمایش طراحی جدید</b>
+  <button data-d="A" aria-pressed="true">الف · روزنامه</button>
+  <button data-d="B" aria-pressed="false">ب · آلبوم</button>
+  <button data-d="C" aria-pressed="false">ج · دانشنامه</button>
+  <span class="sep"></span>
+  <button data-p="home" aria-pressed="true">صفحه اصلی</button>
+  <button data-p="article" aria-pressed="false">صفحه مقاله</button>
+</div>
+<p class="brief" id="brief"></p>
+<div class="frame" id="frame"></div>
+
+<script>
+const S = window.SITE, I = S.items, ART = S.article;
+const fa = n => Number(n).toLocaleString('fa-IR');
+const jd = d => { try { return new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'long',day:'numeric'}).format(new Date(d)); } catch(e){ return d; } };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clean = s => String(s).replace(/[=_*\-]{3,}/g,' ').replace(/^[\s*•.]+/,'').replace(/\s*\.{3,}\s*/g,'… ').replace(/\s+/g,' ').trim();
+const cut = (s,n) => (s=clean(s)).length>n ? s.slice(0,n).replace(/\s+\S*$/,'')+'…' : s;
+const img = (x,alt='') => `<img src="${esc(x.img||x)}" alt="${esc(alt||x.title||'')}" loading="lazy">`;
+const paras = (from,to) => ART.paras.slice(from,to).map(p=>`<p>${esc(p)}</p>`).join('');
+const fig = (i,cls='') => ART.imgs[i] ? `<figure class="${cls}"><img src="${esc(ART.imgs[i])}" alt="" loading="lazy"><figcaption>عکس آرشیوی — ${esc(ART.title)}</figcaption></figure>` : '';
+
+const BRIEF = {
+ A:'<b>الف · روزنامه:</b> صفحه اول یک روزنامه ورزشی دهه ۵۰. پرتراکم و متن‌محور، با تیتر اصلی، ستون‌ها و بخش «در چنین روزی». رنگ‌ها از قالب فعلی (کرم و آجری) گرفته شده تا هویت سایت حفظ شود. مناسب خواننده‌ای که هر روز برای خبر و مطلب تازه سر می‌زند.',
+ B:'<b>ب · آلبوم:</b> موزه عکس. تیره و عکس‌محور، با مرور بر اساس سال (۱۳۵۲ تا ۱۳۵۷) و چهره‌ها. تراکم کم و هر عکس بزرگ. مناسب جذب مخاطب جدید و شبکه‌های اجتماعی؛ به عکس خوب برای هر مطلب وابسته است.',
+ C:'<b>ج · دانشنامه:</b> پایگاه داده جست‌وجومحور. جست‌وجو و فیلتر در بالا، فهرست فشرده و جعبه اطلاعات کنار مقاله (مثل ویکی‌پدیا). مناسب پژوهشگر و کسی که دنبال یک بازیکن یا بازی مشخص است؛ نیاز به برچسب‌گذاری درست مقالات دارد.'
+};
+
+function A(page){
+  const L=I[0], side=I.slice(1,4), cols=I.slice(4,8), more=I.slice(8,12);
+  const head = `<div class="wrap"><div class="top"><span>${jd(new Date())}</span><span>آرشیو فوتبال و ورزش ایران از ۱۳۴۰</span></div>
+   <div class="mast"><h1>جام تخت جمشید</h1><p>روایت ورزش ایران، از زمین خاکی تا جام جهانی</p></div>
+   <nav><a href="#">خبرها</a><a href="#">چهره‌ها</a><a href="#">جام تخت جمشید</a><a href="#">تیم ملی</a><a href="#">بازی‌های آسیایی</a><a href="#">جام جهانی</a><a href="#">آقای گل‌ها</a><a href="#">جست‌وجو</a></nav></div>`;
+  const foot = `<div class="wrap"><footer>جام تخت جمشید · ${fa(1100)} مقاله آرشیوی · تماس با ما · خبرنامه</footer></div>`;
+  if(page==='article') return `<section class="A">${head}<div class="wrap"><article class="art">
+     <span class="kick">${esc('چهره‌ها')}</span><h1>${esc(ART.title)}</h1>
+     <div class="by">${jd(ART.date)} · ${fa(ART.hits)} بار خوانده شده · زمان مطالعه ${fa(Math.max(3,Math.round(ART.paras.join(' ').length/1200)))} دقیقه</div>
+     ${paras(0,3)}${fig(0)}${paras(3,7)}${fig(1)}${paras(7,11)}</article></div>${foot}</section>`;
+  return `<section class="A">${head}<div class="wrap">
+   <div class="front"><article class="lead"><span class="kick">تازه‌ترین</span><h2>${esc(L.title)}</h2>${img(L)}<div class="cap">${jd(L.date)}</div><p>${esc(cut(L.excerpt,240))}</p></article>
+   <div class="side">${side.map(x=>`<article><span class="meta">${jd(x.date)}</span><h3>${esc(x.title)}</h3><p>${esc(cut(x.excerpt,120))}</p></article>`).join('')}</div></div>
+   <div class="onthisday"><div class="d">${new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric'}).format(new Date())}<br><small style="font-size:18px">${new Intl.DateTimeFormat('fa-IR-u-ca-persian',{month:'long'}).format(new Date())}</small></div><div><h4>در چنین روزی: ${esc(I[12].title)}</h4><p style="font-size:15px;line-height:1.9;opacity:.85">${esc(cut(I[12].excerpt,170))}</p></div></div>
+   <div class="sechead"><span>چهره‌ها و بازی‌ها</span><a href="#">همه مطالب ←</a></div>
+   <div class="cols">${cols.map(x=>`<article>${img(x)}<span class="meta">${jd(x.date)}</span><h3>${esc(x.title)}</h3></article>`).join('')}</div>
+   <div class="sechead"><span>از آرشیو</span><a href="#">مرور آرشیو ←</a></div>
+   <div class="cols">${more.map(x=>`<article><span class="meta">${jd(x.date)}</span><h3>${esc(x.title)}</h3><p style="font-size:14px;line-height:1.9;color:#5a5148;margin-top:4px">${esc(cut(x.excerpt,90))}</p></article>`).join('')}</div>
+  </div>${foot}</section>`;
+}
+
+const YEARS=['۱۳۵۲','۱۳۵۳','۱۳۵۴','۱۳۵۵','۱۳۵۶','۱۳۵۷'];
+function B(page, y=2){
+  const bar = `<div class="bar"><span class="logo">تخت <span>جمشید</span></span><nav><a href="#">سال‌ها</a><a href="#">چهره‌ها</a><a href="#">تیم‌ها</a><a href="#">تازه‌ها</a></nav><span class="s">جست‌وجو…</span></div>`;
+  if(page==='article') return `<section class="B" style="position:relative">${bar}<article class="artB">
+     <div class="cover">${img(ART.imgs[0]||I[0].img, ART.title)}</div>
+     <div class="head"><span class="era">چهره‌ها · دهه ۵۰</span><h1>${esc(ART.title)}</h1><div class="by">${jd(ART.date)} · ${fa(ART.hits)} بازدید</div></div>
+     <div class="body">${paras(0,3)}${fig(1)}${paras(3,7)}${fig(2)}${paras(7,10)}</div></article>
+     <footer>جام تخت جمشید · آرشیو تصویری ورزش ایران</footer></section>`;
+  const H=I[4], g=I.slice(5+y,12+y), ppl=I.slice(14,22);
+  return `<section class="B" style="position:relative">${bar}
+   <div class="heroB">${img(H)}<div class="in"><span class="era">روایت هفته</span><h2>${esc(H.title)}</h2><p>${esc(cut(H.excerpt,180))}</p><a class="btn" href="#">خواندن روایت</a></div></div>
+   <div class="years" role="tablist">${YEARS.map((t,i)=>`<button role="tab" data-y="${i}" aria-pressed="${i===y}">جام ${t}</button>`).join('')}</div>
+   <div class="yinfo"><h3>جام تخت جمشید ${YEARS[y]}</h3><p>${fa(16)} مطلب · ${fa(120)} عکس · قهرمان، جدول و آقای گل</p></div>
+   <div class="gal">${g.map(x=>`<a href="#">${img(x)}<span class="t">${esc(x.title)}</span></a>`).join('')}</div>
+   <div class="people"><h3>چهره‌ها</h3><div class="prow">${ppl.map(x=>`<a href="#">${img(x)}${esc(cut(x.title,22))}</a>`).join('')}</div></div>
+   <footer>جام تخت جمشید · آرشیو تصویری ورزش ایران</footer></section>`;
+}
+
+function C(page){
+  const head = `<header><span class="logo"><i>ت</i>دانشنامه جام تخت جمشید</span><nav><a href="#" aria-current="page">خانه</a><a href="#">بازیکنان</a><a href="#">تیم‌ها</a><a href="#">فصل‌ها</a><a href="#">مسابقات</a><a href="#">خبرها</a></nav></header>`;
+  const foot = `<footer>دانشنامه جام تخت جمشید · ${fa(1100)} مدخل · داده‌ها از ۱۳۴۰ تا امروز</footer>`;
+  if(page==='article') return `<section class="C">${head}<div class="crumb">خانه › بازیکنان و تیم‌ها › ${esc(ART.title)}</div>
+    <div class="artC"><article><h1>${esc(ART.title)}</h1><div class="by"><span>${jd(ART.date)}</span><span>${fa(ART.hits)} بازدید</span><span><span class="tag">باشگاه</span><span class="tag">دهه ۵۰</span><span class="tag">جام تخت جمشید</span></span></div>
+     <div class="toc"><b>در این مدخل</b>۱. پیشینه · ۲. سال‌های جام تخت جمشید · ۳. بازیکنان شاخص · ۴. عکس‌ها</div>
+     ${paras(0,4)}${fig(0)}${paras(4,9)}</article>
+     <aside class="infobox">${img(ART.imgs[1]||ART.imgs[0]||I[0].img)}<h3>${esc(ART.title)}</h3>
+      <dl><dt>نوع</dt><dd>باشگاه فوتبال</dd><dt>دوره</dt><dd>۱۳۵۲ تا ۱۳۵۷</dd><dt>قهرمانی</dt><dd>۲ بار</dd><dt>مطالب مرتبط</dt><dd>${fa(24)}</dd></dl>
+      <div class="rel">${I.slice(3,7).map(x=>`<a href="#">${esc(x.title)}</a>`).join('')}</div></aside></div>${foot}</section>`;
+  return `<section class="C">${head}
+   <div class="searchHero"><h1>هر بازیکن، هر بازی، هر فصل</h1><p>جست‌وجو در ${fa(1100)} مقاله و ${fa(7682)} عکس آرشیوی فوتبال و ورزش ایران</p>
+    <div class="sbox"><input aria-label="جست‌وجو" placeholder="مثلاً: پرویز دهداری، جام ۱۳۵۴، بازی‌های آسیایی ۱۹۷۴"><button>جست‌وجو</button></div>
+    <div class="chips"><span class="chip">آقای گل‌ها</span><span class="chip">تیم ملی ۱۳۵۷</span><span class="chip">بازی‌های آسیایی تهران</span><span class="chip">جام ملت‌های آسیا</span><span class="chip">پرسپولیس</span><span class="chip">تاج</span></div></div>
+   <div class="stats"><div><b>${fa(1100)}</b><span>مقاله</span></div><div><b>${fa(7682)}</b><span>عکس</span></div><div><b>${fa(6)}</b><span>فصل جام تخت جمشید</span></div><div><b>${fa(13)}</b><span>سال انتشار</span></div></div>
+   <div class="grid">
+    <aside class="f"><h4>فیلتر</h4><div class="facet"><b style="font-size:14px">نوع مطلب</b><label>چهره‌ها <span>${fa(412)}</span></label><label>بازی‌ها <span>${fa(268)}</span></label><label>تیم‌ها <span>${fa(140)}</span></label><label>خبر <span>${fa(96)}</span></label></div>
+     <div class="facet"><b style="font-size:14px">دهه</b><label>دهه ۴۰ <span>${fa(180)}</span></label><label>دهه ۵۰ <span>${fa(520)}</span></label><label>دهه ۶۰ و بعد <span>${fa(310)}</span></label></div></aside>
+    <div class="feed"><h4>تازه‌ترین مدخل‌ها</h4>${I.slice(0,8).map((x,i)=>`<a class="row" href="#">${img(x)}<div><h3>${esc(x.title)}</h3><p><span class="tag">${['چهره','خبر','چهره','بازی','چهره','بازی','چهره','چهره'][i]}</span>${jd(x.date)} · ${esc(cut(x.excerpt,80))}</p></div></a>`).join('')}</div>
+    <aside><div class="box"><h4>پربازدیدترین</h4><ol>${[...I].sort((a,b)=>b.hits-a.hits).slice(0,6).map(x=>`<li>${esc(x.title)}</li>`).join('')}</ol></div>
+     <div class="box"><h4>جدول قهرمانان جام</h4><ol>${YEARS.map(y=>`<li>جام ${y}</li>`).join('')}</ol></div></aside>
+   </div>${foot}</section>`;
+}
+
+let d='A', p='home';
+const R={A,B,C};
+function render(){
+  document.getElementById('frame').innerHTML = R[d](p);
+  document.getElementById('brief').innerHTML = BRIEF[d];
+  document.querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.d===d));
+  document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.p===p));
+  document.querySelectorAll('.B .years button').forEach(b=>b.onclick=()=>{ document.getElementById('frame').innerHTML=B('home',+b.dataset.y); render.bind=0; bindYears(); });
+}
+function bindYears(){ document.querySelectorAll('.B .years button').forEach(b=>b.onclick=()=>{ document.getElementById('frame').innerHTML=B('home',+b.dataset.y); bindYears(); }); }
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{d=b.dataset.d;render();scrollTo(0,0)});
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{p=b.dataset.p;render();scrollTo(0,0)});
+const q=new URLSearchParams(location.search); if(q.get('d')) d=q.get('d'); if(q.get('p')) p=q.get('p');
+render(); bindYears();
+</script>
+</body>
+</html>

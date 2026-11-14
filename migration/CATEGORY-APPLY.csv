@@ -1,0 +1,1094 @@
+﻿joomla_id,title,status,wp_category_slug,wp_category_name,wp_parent_slug,club_tags,confidence,note
+97,پرسپولیس (Perspolise),publish,season-1352,جام ۱۳۵۲,takht-jamshid-cup,پرسپولیس,definite,
+98,پرسپولیس (Perspolise),publish,season-1353,جام ۱۳۵۳,takht-jamshid-cup,پرسپولیس,definite,
+99,تاج ( استقلال ),publish,season-1352,جام ۱۳۵۲,takht-jamshid-cup,تاج|استقلال,definite,
+100,پاس (PAS),publish,season-1352,جام ۱۳۵۲,takht-jamshid-cup,پاس,definite,
+101,عقاب,publish,season-1352,جام ۱۳۵۲,takht-jamshid-cup,عقاب,definite,
+102,ملوان بندر انزلی ( Malavan ),publish,season-1352,جام ۱۳۵۲,takht-jamshid-cup,ملوان,definite,
+103,صنعت نفت آبادان ( Sanat Naft Abadan F.C ),publish,season-1352,جام ۱۳۵۲,takht-jamshid-cup,صنعت نفت,definite,
+104,راه آهن ( Rah Ahan FC ),publish,season-1352,جام ۱۳۵۲,takht-jamshid-cup,راه آهن,definite,
+105,بانک ملی ( Bank Melli F.C ),publish,season-1352,جام ۱۳۵۲,takht-jamshid-cup,بانک ملی,definite,
+106,نورد اهواز,publish,season-1352,جام ۱۳۵۲,takht-jamshid-cup,نورد اهواز,definite,
+107,ذوب آهن اصفهان,publish,season-1352,جام ۱۳۵۲,takht-jamshid-cup,ذوب آهن,definite,
+108,برق تهران ( Bargh F.C ),publish,season-1352,جام ۱۳۵۲,takht-jamshid-cup,برق تهران,definite,
+109,ماشین سازی تبریز,publish,season-1352,جام ۱۳۵۲,takht-jamshid-cup,ماشین سازی,definite,
+110,تاج ( استقلال ),publish,season-1353,جام ۱۳۵۳,takht-jamshid-cup,تاج|استقلال,definite,
+111,هما (Homa),publish,season-1353,جام ۱۳۵۳,takht-jamshid-cup,هما,definite,
+112,پاس,publish,season-1353,جام ۱۳۵۳,takht-jamshid-cup,پاس,definite,
+113,صنعت نفت آبادان ( Sanat Naft Abadan F.C ),publish,season-1353,جام ۱۳۵۳,takht-jamshid-cup,صنعت نفت,definite,
+114,ملوان بندر انزلی ( Malavan ),publish,season-1353,جام ۱۳۵۳,takht-jamshid-cup,ملوان,definite,
+115,بانک ملی,publish,season-1353,جام ۱۳۵۳,takht-jamshid-cup,بانک ملی,definite,
+116,عقاب,publish,season-1353,جام ۱۳۵۳,takht-jamshid-cup,عقاب,definite,
+117,راه آهن ( Rah Ahan FC ),publish,season-1353,جام ۱۳۵۳,takht-jamshid-cup,راه آهن,definite,
+118,سپاهان اصفهان,publish,season-1353,جام ۱۳۵۳,takht-jamshid-cup,سپاهان,definite,
+119,ذوب آهن اصفهان,publish,season-1353,جام ۱۳۵۳,takht-jamshid-cup,ذوب آهن,definite,
+120,آب و برق اهواز,publish,season-1353,جام ۱۳۵۳,takht-jamshid-cup,آب و برق,definite,
+121,پرسپولیس,publish,season-1354,جام ۱۳۵۴,takht-jamshid-cup,پرسپولیس,definite,
+122,هما (Homa),publish,season-1354,جام ۱۳۵۴,takht-jamshid-cup,هما,definite,
+123,پاس (PAS),publish,season-1354,جام ۱۳۵۴,takht-jamshid-cup,پاس,definite,
+124,تاج ( استقلال ),publish,season-1354,جام ۱۳۵۴,takht-jamshid-cup,تاج|استقلال,definite,
+125,ابومسلم مشهد (aboumoslem),publish,season-1354,جام ۱۳۵۴,takht-jamshid-cup,ابومسلم,definite,
+126,دارایی,publish,season-1354,جام ۱۳۵۴,takht-jamshid-cup,دارایی,definite,
+127,ملوان انزلی,publish,season-1354,جام ۱۳۵۴,takht-jamshid-cup,ملوان,definite,
+128,صنعت نفت آبادان,publish,season-1354,جام ۱۳۵۴,takht-jamshid-cup,صنعت نفت,definite,
+129,ذوب آهن اصفهان ( Zobahan ),publish,season-1354,جام ۱۳۵۴,takht-jamshid-cup,ذوب آهن,definite,
+130,بانک ملی,publish,season-1354,جام ۱۳۵۴,takht-jamshid-cup,بانک ملی,definite,
+131,سپاهان اصفهان,publish,season-1354,جام ۱۳۵۴,takht-jamshid-cup,سپاهان,definite,
+132,آرارات,publish,season-1354,جام ۱۳۵۴,takht-jamshid-cup,آرارات,definite,
+133,نیرو اهواز,publish,season-1354,جام ۱۳۵۴,takht-jamshid-cup,نیرو اهواز,definite,
+134,برق شیراز,publish,season-1354,جام ۱۳۵۴,takht-jamshid-cup,برق شیراز,definite,
+135,راه آهن,publish,season-1354,جام ۱۳۵۴,takht-jamshid-cup,راه آهن,definite,
+136,تراکتور سازی,publish,season-1354,جام ۱۳۵۴,takht-jamshid-cup,تراکتور,definite,
+137,پاس (PAS),publish,season-1355,جام ۱۳۵۵,takht-jamshid-cup,پاس,definite,
+138,پرسپولیس,publish,season-1355,جام ۱۳۵۵,takht-jamshid-cup,پرسپولیس,definite,
+139,شهباز,publish,season-1355,جام ۱۳۵۵,takht-jamshid-cup,شهباز,definite,
+140,تاج ( استقلال ),publish,season-1355,جام ۱۳۵۵,takht-jamshid-cup,تاج|استقلال,definite,
+141,دارایی,publish,season-1355,جام ۱۳۵۵,takht-jamshid-cup,دارایی,definite,
+142,نیرو اهواز,publish,season-1355,جام ۱۳۵۵,takht-jamshid-cup,نیرو اهواز,definite,
+143,ملوان انزلی,publish,season-1355,جام ۱۳۵۵,takht-jamshid-cup,ملوان,definite,
+144,هما ( Homa f.c ),publish,season-1355,جام ۱۳۵۵,takht-jamshid-cup,هما,definite,
+145,ماشین سازی,publish,season-1355,جام ۱۳۵۵,takht-jamshid-cup,ماشین سازی,definite,
+146,بانک ملی,publish,season-1355,جام ۱۳۵۵,takht-jamshid-cup,بانک ملی,definite,
+147,برق شیراز,publish,season-1355,جام ۱۳۵۵,takht-jamshid-cup,برق شیراز,definite,
+148,آرارات,publish,season-1355,جام ۱۳۵۵,takht-jamshid-cup,آرارات,definite,
+149,صنعت نفت آبادان,publish,season-1355,جام ۱۳۵۵,takht-jamshid-cup,صنعت نفت,definite,
+150,سپاهان اصفهان,publish,season-1355,جام ۱۳۵۵,takht-jamshid-cup,سپاهان,definite,
+151,ذوب آهن اصفهان,publish,season-1355,جام ۱۳۵۵,takht-jamshid-cup,ذوب آهن,definite,
+152,ابومسلم مشهد (aboumoslem),publish,season-1355,جام ۱۳۵۵,takht-jamshid-cup,ابومسلم,definite,
+156,پاس,publish,season-1356,جام ۱۳۵۶,takht-jamshid-cup,پاس,definite,
+157,پرسپولیس,publish,season-1356,جام ۱۳۵۶,takht-jamshid-cup,پرسپولیس,definite,
+158,ملوان بندر انزلی,publish,season-1356,جام ۱۳۵۶,takht-jamshid-cup,ملوان,definite,
+159,تاج ( استقلال ),publish,season-1356,جام ۱۳۵۶,takht-jamshid-cup,تاج|استقلال,definite,
+160,تراکتور سازی,publish,season-1356,جام ۱۳۵۶,takht-jamshid-cup,تراکتور,definite,
+161,صنعت نفت آبادان,publish,season-1356,جام ۱۳۵۶,takht-jamshid-cup,صنعت نفت,definite,
+162,برق شیراز,publish,season-1356,جام ۱۳۵۶,takht-jamshid-cup,برق شیراز,definite,
+163,ذوب آهن اصفهان,publish,season-1356,جام ۱۳۵۶,takht-jamshid-cup,ذوب آهن,definite,
+164,نیرو اهواز,publish,season-1356,جام ۱۳۵۶,takht-jamshid-cup,نیرو اهواز,definite,
+165,شهباز,publish,season-1356,جام ۱۳۵۶,takht-jamshid-cup,شهباز,definite,
+166,ماشین سازی,publish,season-1356,جام ۱۳۵۶,takht-jamshid-cup,ماشین سازی,definite,
+167,هما,publish,season-1356,جام ۱۳۵۶,takht-jamshid-cup,هما,definite,
+168,سپاهان اصفهان,publish,season-1356,جام ۱۳۵۶,takht-jamshid-cup,سپاهان,definite,
+169,بانک ملی,publish,season-1356,جام ۱۳۵۶,takht-jamshid-cup,بانک ملی,definite,
+170,دارایی,publish,season-1356,جام ۱۳۵۶,takht-jamshid-cup,دارایی,definite,
+171,راه آهن,publish,season-1356,جام ۱۳۵۶,takht-jamshid-cup,راه آهن,definite,
+172,شهباز,publish,season-1357,جام ۱۳۵۷,takht-jamshid-cup,شهباز,definite,
+173,پرسپولیس,publish,season-1357,جام ۱۳۵۷,takht-jamshid-cup,پرسپولیس,definite,
+174,تاج ( استقلال ),publish,season-1357,جام ۱۳۵۷,takht-jamshid-cup,تاج|استقلال,definite,
+175,پاس,publish,season-1357,جام ۱۳۵۷,takht-jamshid-cup,پاس,definite,
+176,نیرو اهواز,publish,season-1357,جام ۱۳۵۷,takht-jamshid-cup,نیرو اهواز,definite,
+177,ملوان انزلی,publish,season-1357,جام ۱۳۵۷,takht-jamshid-cup,ملوان,definite,
+178,بانک ملی,publish,season-1357,جام ۱۳۵۷,takht-jamshid-cup,بانک ملی,definite,
+179,تراکتور سازی,publish,season-1357,جام ۱۳۵۷,takht-jamshid-cup,تراکتور,definite,
+180,ماشین سازی,publish,season-1357,جام ۱۳۵۷,takht-jamshid-cup,ماشین سازی,definite,
+181,صنعت نفت آبادان,publish,season-1357,جام ۱۳۵۷,takht-jamshid-cup,صنعت نفت,definite,
+182,برق شیراز,publish,season-1357,جام ۱۳۵۷,takht-jamshid-cup,برق شیراز,definite,
+183,ذوب آهن اصفهان,publish,season-1357,جام ۱۳۵۷,takht-jamshid-cup,ذوب آهن,definite,
+184,رستاخیز خرمشهر,publish,season-1357,جام ۱۳۵۷,takht-jamshid-cup,رستاخیز خرمشهر,definite,
+185,ابومسلم مشهد (aboumoslem),publish,season-1357,جام ۱۳۵۷,takht-jamshid-cup,ابومسلم,definite,
+186,دارایی,publish,season-1357,جام ۱۳۵۷,takht-jamshid-cup,دارایی,definite,
+187,هما,publish,season-1357,جام ۱۳۵۷,takht-jamshid-cup,هما,definite,
+188,همایون بهزادی ( Homayoun Behzadi ),publish,stars,ستارگان,people,,definite,
+469,محمد وجدان زاده,publish,athletics,دو و میدانی,other-sports,,definite,
+470,همایون بهزادی .... بدرود,publish,memorials,یادمان,news,,definite,
+189,غفور جهانی,publish,stars,ستارگان,people,,definite,
+465,Iran & Australia,publish,national-team-matches,بازی‌های تیم ملی,national-team,,rule,
+190,علی جباری,publish,stars,ستارگان,people,,definite,
+900,تیم ملی 1341,publish,national-team-matches,بازی‌های تیم ملی,national-team,,rule,
+191,مسعود آذری,publish,stars,ستارگان,people,,definite,
+192,عزیز اسپندار ( Aziz Espandar ),publish,stars,ستارگان,people,,definite,
+193,ناصر حجازی,publish,stars,ستارگان,people,,definite,
+194,اصغر شرفی,publish,stars,ستارگان,people,,definite,
+1130,بهروز رهبری فرد,publish,archive,آرشیو,,,review,awaiting review
+195,علی نیاکانی,publish,stars,ستارگان,people,,definite,
+196,مسعود مژدهی,publish,stars,ستارگان,people,,definite,
+197,غلامحسین مظلومی ( Gholam Hossein Mazlomi ),publish,stars,ستارگان,people,,definite,
+198,ابراهیم قاسمپور (Ebrahim Ghasempour),publish,stars,ستارگان,people,,definite,
+199,حسن روشن,publish,stars,ستارگان,people,,definite,
+200,علی پروین,publish,stars,ستارگان,people,,definite,
+913,علی دایی,publish,archive,آرشیو,,,review,awaiting review
+914,اکبر کارگر جم,publish,archive,آرشیو,,,review,awaiting review
+201,نصر الله عبداللهی,publish,stars,ستارگان,people,,definite,
+202,حسین کلانی,publish,stars,ستارگان,people,,definite,
+618,ایران قهرمان جام ملتهای آسیا 1968,publish,asian-cup,جام ملت‌های آسیا,national-team,,rule,
+547,والیبال مقدماتی المپیک توکیو 1964,publish,volleyball,والیبال,other-sports,,definite,
+203,آلن ویتل ( Alan Whittle ),publish,stars,ستارگان,people,,definite,
+204,صفر ایرانپاک ( Safar Iranpak ),publish,stars,ستارگان,people,,definite,
+972,حسن حبیبی,publish,legends,بزرگان,people,,rule,
+205,غلامحسین مظلومی ( 15 گل ),publish,top-scorers,آقای گل‌ها,takht-jamshid-cup,,definite,
+206,غفورجهانی (13 گل),publish,top-scorers,آقای گل‌ها,takht-jamshid-cup,,definite,
+207,سیاوش حیدری (10 گل),publish,top-scorers,آقای گل‌ها,takht-jamshid-cup,,definite,
+209,عزیز اسپندار (10 گل),publish,top-scorers,آقای گل‌ها,takht-jamshid-cup,,definite,
+210,اصغر شرفی (9 گل),publish,top-scorers,آقای گل‌ها,takht-jamshid-cup,,definite,
+211,غلام حسین مظلومی (10 گل),publish,top-scorers,آقای گل‌ها,takht-jamshid-cup,,definite,
+212,ناصر نورایی (18 گل),publish,top-scorers,آقای گل‌ها,takht-jamshid-cup,,definite,
+213,علی نیاکانی (11 گل),publish,top-scorers,آقای گل‌ها,takht-jamshid-cup,,definite,
+214,ذوالفقار نظام آزادی (11 گل),publish,top-scorers,آقای گل‌ها,takht-jamshid-cup,,definite,
+215,غلام حسین مظلومی (19 گل),publish,top-scorers,آقای گل‌ها,takht-jamshid-cup,,definite,
+216,غفورجهانی (9 گل),publish,top-scorers,آقای گل‌ها,takht-jamshid-cup,,definite,
+217,حبیب شریفی (8 گل),publish,top-scorers,آقای گل‌ها,takht-jamshid-cup,,definite,
+218,عزیز اسپندار (16 گل),publish,top-scorers,آقای گل‌ها,takht-jamshid-cup,,definite,
+219,حسین فرکی (11 گل),publish,top-scorers,آقای گل‌ها,takht-jamshid-cup,,definite,
+220,محمد رضا عادلخانی (10 گل),publish,top-scorers,آقای گل‌ها,takht-jamshid-cup,,definite,
+221,حسین فرکی (8 گل),publish,top-scorers,آقای گل‌ها,takht-jamshid-cup,,definite,
+222,پرویز مظلومی (7 گل),publish,top-scorers,آقای گل‌ها,takht-jamshid-cup,,definite,
+223,حمید مجد تیموری (6 گل),publish,top-scorers,آقای گل‌ها,takht-jamshid-cup,,definite,
+224,محمود ابراهیم زاده (6 گل),publish,top-scorers,آقای گل‌ها,takht-jamshid-cup,,definite,
+225,محمود ابراهیم زاده (11 گل),publish,top-scorers,آقای گل‌ها,takht-jamshid-cup,,definite,
+228,وبسایت جام تخت جمشید 2 هادی نراقی,publish,site-notes,یادداشت‌های سایت,features,,rule,
+229,وبسایت جام تخت جمشید 3 علی جباری,publish,site-notes,یادداشت‌های سایت,features,,rule,
+230,وبسایت جام تخت جمشید سهام میر فخرایی و حمید علیدوستی,publish,site-notes,یادداشت‌های سایت,features,,rule,
+231,وبسایت جام تخت جمشید کارگرجم,publish,site-notes,یادداشت‌های سایت,features,,rule,
+232,حسن حبیبی,publish,legends,بزرگان,people,,definite,
+233,پرویز دهداری ( Parviz Dehdari ),publish,legends,بزرگان,people,,definite,
+234,پرویز ابوطالب ( Parviz Abotaleb ),publish,legends,بزرگان,people,,definite,
+235,بهمن صالح نیا ( Bahman Salehnia ),publish,legends,بزرگان,people,,definite,
+236,حشمت مهاجرانی ( Heshmat Mohajerani ),publish,legends,بزرگان,people,,definite,
+237,جلال طالبی ( Jalal Talebi ),publish,legends,بزرگان,people,,definite,
+238,علی عبده ( Ali Abdoh ),publish,legends,بزرگان,people,,definite,
+257,حمید علیدوستی,publish,stars,ستارگان,people,,definite,
+239,محمدرضا عادلخانی,publish,stars,ستارگان,people,,definite,
+240,محمدرضا عادلخانی ( Mohammad Reza Adelkhani ),publish,stars,ستارگان,people,,rule,
+241,ابراهیم آشتیانی,publish,stars,ستارگان,people,,definite,
+242,محمد صادقی,publish,stars,ستارگان,people,,definite,
+959,پرسپولیس و بانک ملی 1352,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|بانک ملی,rule,
+506,پرویز سیروس پور,publish,archive,آرشیو,,,review,awaiting review
+243,مصطفی عرب,publish,stars,ستارگان,people,,definite,
+244,آرشاویر ملکی,publish,stars,ستارگان,people,,definite,
+245,نوری خدایاری,publish,stars,ستارگان,people,,definite,
+246,حسین کازرانی,publish,stars,ستارگان,people,,definite,
+247,کارو حقوردیان,publish,stars,ستارگان,people,,definite,
+248,جعفر کاشانی,publish,stars,ستارگان,people,,definite,
+665,کیان,publish,archive,آرشیو,,,review,awaiting review
+619,اکبر کارگرجم,publish,stars,ستارگان,people,,rule,
+249,ناصر میرزایی,publish,stars,ستارگان,people,,definite,
+250,محمد برزمهری,publish,stars,ستارگان,people,,definite,
+612,Iran vs Kuwait 1972,publish,national-team-matches,بازی‌های تیم ملی,national-team,,rule,
+251,ایرج دانایی فرد,publish,stars,ستارگان,people,,definite,
+614,حسن روشن,publish,stars,ستارگان,people,,rule,
+602,کشتی المپیک توکیو 1964,publish,wrestling,کشتی,other-sports,,rule,
+252,علیرضا عزیزی,publish,stars,ستارگان,people,,definite,
+253,جواد الله وردی,publish,stars,ستارگان,people,,definite,
+254,حسن نظری,publish,stars,ستارگان,people,,definite,
+255,مجید حلوایی,publish,stars,ستارگان,people,,definite,
+256,محمود خوردبین,publish,stars,ستارگان,people,,definite,
+258,ناصر محمدخانی,publish,stars,ستارگان,people,,definite,
+259,عبدالعلی چنگیز,publish,stars,ستارگان,people,,definite,
+260,عبدالرضا برزگری,publish,stars,ستارگان,people,,definite,
+261,غلامحسین پیروانی,publish,stars,ستارگان,people,,definite,
+262,غلامرضا نعلچگر,publish,stars,ستارگان,people,,definite,
+263,محمد پنجعلی,publish,stars,ستارگان,people,,definite,
+264,محمدرضا زادمهر,publish,stars,ستارگان,people,,definite,
+265,حسین فداکار,publish,stars,ستارگان,people,,definite,
+266,حسین فرکی,publish,stars,ستارگان,people,,definite,
+267,حمید درخشان,publish,stars,ستارگان,people,,definite,
+268,سعید مراغه چیان,publish,stars,ستارگان,people,,definite,
+269,محمد مایلی کهن,publish,stars,ستارگان,people,,definite,
+270,بهتاش فریبا,publish,stars,ستارگان,people,,definite,
+271,هادی نراقی,publish,stars,ستارگان,people,,definite,
+272,علی شجاعی,publish,stars,ستارگان,people,,definite,
+273,عباس کارگر,publish,stars,ستارگان,people,,definite,
+274,محراب شاهرخی,publish,stars,ستارگان,people,,definite,
+275,غلام وفاخواه,publish,stars,ستارگان,people,,definite,
+276,اکبر کارگرجم,publish,stars,ستارگان,people,,definite,
+277,رضا وطنخواه,publish,stars,ستارگان,people,,definite,
+278,رضا قفلساز,publish,stars,ستارگان,people,,definite,
+279,ایرج امیدوار,publish,stars,ستارگان,people,,definite,
+280,اسماعیل کشتکار,publish,stars,ستارگان,people,,definite,
+281,آندرانیک اسکندریان,publish,stars,ستارگان,people,,definite,
+282,احمد رزمی,publish,stars,ستارگان,people,,definite,
+283,کریم غیاثی,publish,stars,ستارگان,people,,definite,
+284,اسماعیل حاج رحیمی پور,publish,stars,ستارگان,people,,definite,
+285,جعفر نامدار ( Jafar Namdar ),publish,legends,بزرگان,people,,definite,
+666,جعفر کاشانی,publish,stars,ستارگان,people,,rule,
+286,والیبال,publish,volleyball,والیبال,other-sports,,rule,
+287,جام اول پاسارگارد,publish,volleyball,والیبال,other-sports,,definite,
+288,جام دوم پاسارگارد,publish,volleyball,والیبال,other-sports,,definite,
+289,جام سوم پاسارگارد,publish,volleyball,والیبال,other-sports,,definite,
+290,دخانیات 1354,publish,volleyball,والیبال,other-sports,,definite,
+291,پرسپولیس 1354,publish,volleyball,والیبال,other-sports,,definite,
+292,تاج 1354,publish,volleyball,والیبال,other-sports,,definite,
+293,تاج 1355,publish,volleyball,والیبال,other-sports,,definite,
+294,پرسپولیس 1355,publish,volleyball,والیبال,other-sports,,definite,
+295,بزرگان والیبال 1,publish,volleyball,والیبال,other-sports,,definite,
+296,حسن کرد,publish,volleyball,والیبال,other-sports,,definite,
+297,مسعود صالحیه,publish,volleyball,والیبال,other-sports,,definite,
+298,مصطفی ذوقی,publish,volleyball,والیبال,other-sports,,definite,
+299,هوشنگ ملک لو,publish,volleyball,والیبال,other-sports,,definite,
+300,عزیز پرتوی,publish,volleyball,والیبال,other-sports,,definite,
+301,محمد حیدرخان,publish,volleyball,والیبال,other-sports,,definite,
+302,امیر حیدری,publish,volleyball,والیبال,other-sports,,definite,
+303,محمود چایچی,publish,volleyball,والیبال,other-sports,,definite,
+304,مهدی رزاقی,publish,volleyball,والیبال,other-sports,,definite,
+305,حسن شمشیری,publish,volleyball,والیبال,other-sports,,definite,
+306,تیم ملی,publish,national-team-matches,بازی‌های تیم ملی,national-team,,rule,
+307,جام ملتهای آسیا 1968 (AFC CUP),publish,asian-cup,جام ملت‌های آسیا,national-team,,definite,
+308,Iran & Hong Kong,publish,asian-cup,جام ملت‌های آسیا,national-team,,definite,
+309,Iran & Republic of China,publish,asian-cup,جام ملت‌های آسیا,national-team,,definite,
+310,Burma & Israel,publish,asian-cup,جام ملت‌های آسیا,national-team,,definite,
+311,Iran & Burma,publish,asian-cup,جام ملت‌های آسیا,national-team,,definite,
+312,Iran & Israel 1968,publish,asian-cup,جام ملت‌های آسیا,national-team,,definite,
+443,حسین فکری,publish,legends,بزرگان,people,,definite,
+313,جام ملتهای آسیا 1976,publish,asian-cup,جام ملت‌های آسیا,national-team,,definite,
+314,Iran 1976,publish,asian-cup,جام ملت‌های آسیا,national-team,,definite,
+315,Kuwait 1976,publish,asian-cup,جام ملت‌های آسیا,national-team,,definite,
+316,China PR 1976,publish,archive,آرشیو,,,review,awaiting review
+317,مقدماتی جام جهانی 1978,publish,world-cup-and-qualifiers,جام جهانی و مقدماتی,national-team,,definite,
+318,Iran & Hong Kong G,publish,world-cup-and-qualifiers,جام جهانی و مقدماتی,national-team,,definite,
+319,Iran & South Korea G,publish,world-cup-and-qualifiers,جام جهانی و مقدماتی,national-team,,definite,
+320,رسول دره شوریان,publish,stars,ستارگان,people,,definite,
+321,ایرج سلیمانی,publish,stars,ستارگان,people,,definite,
+322,رضا چیتگر,publish,volleyball,والیبال,other-sports,,definite,
+323,فرزاد فرهادیان,publish,volleyball,والیبال,other-sports,,definite,
+324,ایرج مظفری,publish,volleyball,والیبال,other-sports,,definite,
+325,عبدالله موحد,publish,wrestling,کشتی,other-sports,,definite,
+326,کشتی ( Wrestling ),publish,wrestling,کشتی,other-sports,,rule,
+327,جام منطقه ای 1349,publish,regional-cup,جام منطقه‌ای و عمران,competitions,,rule,
+328,بزرگان والیبال 2,publish,volleyball,والیبال,other-sports,,rule,
+329,ناصر میر فخرایی,publish,volleyball,والیبال,other-sports,,definite,
+330,مهدی صابرپور,publish,volleyball,والیبال,other-sports,,definite,
+331,تاج 1349,publish,regional-cup,جام منطقه‌ای و عمران,competitions,تاج,definite,
+332,پاس 1349,publish,regional-cup,جام منطقه‌ای و عمران,competitions,پاس,definite,
+333,پرسپولیس 1349,publish,regional-cup,جام منطقه‌ای و عمران,competitions,پرسپولیس,definite,
+334,تاج آبادان 1349,publish,regional-cup,جام منطقه‌ای و عمران,competitions,تاج,definite,
+335,کارگر آبادان 1349,publish,regional-cup,جام منطقه‌ای و عمران,competitions,,definite,
+336,تاج شیراز,publish,regional-cup,جام منطقه‌ای و عمران,competitions,تاج,definite,
+337,برق تهران,publish,regional-cup,جام منطقه‌ای و عمران,competitions,برق تهران,definite,
+338,آریا مشهد,publish,regional-cup,جام منطقه‌ای و عمران,competitions,,definite,
+339,عباس رجبیه فرد,publish,stars,ستارگان,people,,definite,
+340,منصور برزگر,publish,wrestling,کشتی,other-sports,,definite,
+341,بسکتبال,publish,basketball,بسکتبال,other-sports,,rule,
+342,امیر ایلیاوی,publish,basketball,بسکتبال,other-sports,,definite,
+343,ابراهیم جوادی,publish,wrestling,کشتی,other-sports,,definite,
+344,یدالله کارگر پیشه,publish,volleyball,والیبال,other-sports,,definite,
+345,امیر سبکتکین,publish,basketball,بسکتبال,other-sports,,definite,
+346,خسرو نیاکیان,publish,volleyball,والیبال,other-sports,,definite,
+347,ناهید حسینی,publish,women-volleyball,والیبال بانوان,women,,definite,
+348,گارنیک شهبندری,publish,stars,ستارگان,people,,definite,
+349,محسن فره وشی,publish,wrestling,کشتی,other-sports,,definite,
+350,رضا سوخته سرایی,publish,wrestling,کشتی,other-sports,,definite,
+351,جاوید نجفی,publish,volleyball,والیبال,other-sports,,definite,
+352,وزنه برداری,publish,weightlifting,وزنه‌برداری,other-sports,,rule,
+353,محمد نصیری,publish,weightlifting,وزنه‌برداری,other-sports,,definite,
+354,علیرضا خورشیدی,publish,stars,ستارگان,people,,definite,
+355,پری فردی,publish,women-volleyball,والیبال بانوان,women,,definite,
+356,اصغر رزاقی,publish,volleyball,والیبال,other-sports,,definite,
+357,عزت جانملکی,publish,stars,ستارگان,people,,definite,
+358,فریدون معینی,publish,stars,ستارگان,people,,definite,
+359,بیوک وطنخواه,publish,archive,آرشیو,,,review,awaiting review
+360,دو و میدانی,publish,athletics,دو و میدانی,other-sports,,rule,
+361,تیمور غیاثی,publish,athletics,دو و میدانی,other-sports,,definite,
+362,مهین کوره چیان,publish,women-basketball,بسکتبال بانوان,women,,definite,
+363,زدراکو رایکوف,publish,legends,بزرگان,people,,definite,
+364,علیرضا سلیمانی,publish,wrestling,کشتی,other-sports,,definite,
+365,شمس الدین سید عباسی,publish,wrestling,کشتی,other-sports,,definite,
+366,رمضان خدر,publish,wrestling,کشتی,other-sports,,definite,
+367,نینا زرگر صالح,publish,women-basketball,بسکتبال بانوان,women,,definite,
+368,جام حذفی,publish,hazfi-cup,جام حذفی,competitions,,rule,
+369,اولین دوره جام حذفی 1355,publish,hazfi-cup,جام حذفی,competitions,,definite,
+370,مسابقات یک شانزدهم نهایی,publish,hazfi-cup,جام حذفی,competitions,,definite,
+371,نادر کاشانی,publish,basketball,بسکتبال,other-sports,,definite,
+372,سعید خلخالی,publish,basketball,بسکتبال,other-sports,,definite,
+373,مظفر بنی هاشمی,publish,basketball,بسکتبال,other-sports,,definite,
+374,محسن خلخالی,publish,basketball,بسکتبال,other-sports,,definite,
+375,مسابقات بسکتبال,publish,basketball,بسکتبال,other-sports,,rule,
+376,بسکتبال قهرمانی ایران 1354,publish,basketball,بسکتبال,other-sports,,definite,
+377,مسابقات یک هشتم نهایی,publish,hazfi-cup,جام حذفی,competitions,,definite,
+378,مرحله اول مقدماتی,publish,basketball,بسکتبال,other-sports,,definite,
+379,همایون شاهرخی,publish,archive,آرشیو,,,review,awaiting review
+380,مرحله دوم مقدماتی,publish,basketball,بسکتبال,other-sports,,definite,
+381,ماری تت,publish,women-volleyball,والیبال بانوان,women,,definite,
+382,فینال جام حذفی 1355,publish,hazfi-cup,جام حذفی,competitions,,definite,
+383,نیمه نهایی بسکتبال قهرمانی ایران 1354,publish,basketball,بسکتبال,other-sports,,definite,
+384,غلامرضا قصاب,publish,wrestling,کشتی,other-sports,,definite,
+385,رضا انتظاری,publish,athletics,دو و میدانی,other-sports,,definite,
+386,ایران و انتخابی جام جهانی 1978 آرژانتین,publish,world-cup-and-qualifiers,جام جهانی و مقدماتی,national-team,,definite,
+950,جام کوروش بزرگ 1350,publish,other-cups,جام‌های دیگر,competitions,,rule,
+951,رضا عادلخانی,publish,archive,آرشیو,,,review,awaiting review
+387,ایران و هلند,publish,world-cup-and-qualifiers,جام جهانی و مقدماتی,national-team,,definite,
+1066,استقلال و راه آهن 1366,publish,club-matches,بازی‌های باشگاهی,competitions,استقلال|راه آهن,rule,
+388,ذوب آهن 1355,publish,volleyball,والیبال,other-sports,,definite,
+389,دخانیات,publish,volleyball,والیبال,other-sports,,definite,
+390,ماشالله فرخ منش,publish,volleyball,والیبال,other-sports,,definite,
+391,ثریا یگانه,publish,women-volleyball,والیبال بانوان,women,,definite,
+392,جلال کشمیری,publish,athletics,دو و میدانی,other-sports,,definite,
+393,عزیز کریم آبادی,publish,athletics,دو و میدانی,other-sports,,definite,
+394,محمد حسن محبی,publish,wrestling,کشتی,other-sports,,definite,
+395,مشتزنی ( بوکس ),publish,boxing,مشتزنی,other-sports,,definite,
+396,ماسیس هامبارسومیان,publish,boxing,مشتزنی,other-sports,,definite,
+397,جبار فعلی,publish,boxing,مشتزنی,other-sports,,definite,
+398,اکبر افتخاری,publish,archive,آرشیو,,,review,awaiting review
+399,عزیز اصلی,publish,archive,آرشیو,,,review,awaiting review
+400,مهدی لواسانی,publish,archive,آرشیو,,,review,awaiting review
+401,مهدی لواسانی,publish,archive,آرشیو,,,review,awaiting review
+402,مهدی لواسانی,publish,archive,آرشیو,,,review,awaiting review
+403,مهدی لواسانی,publish,archive,آرشیو,,,review,awaiting review
+404,1978 FILA Wrestling World Championships,publish,wrestling,کشتی,other-sports,,definite,
+586,ناصر حجازی,publish,stars,ستارگان,people,,rule,
+405,اکبر یداللهی,publish,wrestling,کشتی,other-sports,,definite,
+406,مهوش شفائی,publish,women,ورزش بانوان,,,definite,sub «women-fencing» has 2 articles (<5): kept in main
+407,1973 FILA Wrestling World Championships,publish,wrestling,کشتی,other-sports,,definite,
+408,نصرالله دهنوی,publish,weightlifting,وزنه‌برداری,other-sports,,definite,
+409,توپ طلا 1349,publish,features,یادداشت‌ها و مقالات,,,definite,
+410,محمدرضا نوایی,publish,wrestling,کشتی,other-sports,,definite,
+411,فیروز عبادی,publish,boxing,مشتزنی,other-sports,,definite,
+412,محمد آذر حزین,publish,boxing,مشتزنی,other-sports,,definite,
+415,جام تخت جمشید,publish,takht-jamshid-cup,جام تخت جمشید,,,definite,
+650,جواد قراب,publish,archive,آرشیو,,,review,awaiting review
+416,توپ طلای دنیای ورزش,publish,features,یادداشت‌ها و مقالات,,,definite,
+417,دربی چهاردهم تهران,publish,tehran-derby,دربی تهران,competitions,,rule,
+413,عکاسان ورزشی,publish,features,یادداشت‌ها و مقالات,,,definite,
+414,علی کاوه,publish,features,یادداشت‌ها و مقالات,,,definite,
+418,مشتزنی قهرمان آسیا 1971,publish,boxing,مشتزنی,other-sports,,definite,
+419,هما 1354,publish,volleyball,والیبال,other-sports,,definite,
+420,تاج 57 - 1356,publish,volleyball,والیبال,other-sports,,definite,
+421,جام ستاره ها,publish,volleyball,والیبال,other-sports,,definite,
+422,جام ستاره ها ( 1355 ),publish,volleyball,والیبال,other-sports,,definite,
+423,1974 Asian Games,publish,asian-games,بازی‌های آسیایی,other-sports,,definite,
+424,داوود ملکی,publish,weightlifting,وزنه‌برداری,other-sports,,definite,
+425,مسعود تابش,publish,archive,آرشیو,,,review,awaiting review
+426,منصور پور حیدری,publish,stars,ستارگان,people,,definite,
+427,رضا مشحون,publish,basketball,بسکتبال,other-sports,,definite,
+428,ژاله سید هادیزاده,publish,women-volleyball,والیبال بانوان,women,,definite,
+429,مسعود ماهتابانی,publish,basketball,بسکتبال,other-sports,,definite,
+430,سیمین شفیقی,publish,women-basketball,بسکتبال بانوان,women,,definite,
+431,توپ طلا 1350,publish,features,یادداشت‌ها و مقالات,,,definite,
+432,توپ طلا 1352,publish,features,یادداشت‌ها و مقالات,,,definite,
+433,علی پاکیزه جم,publish,archive,آرشیو,,,review,awaiting review
+434,شنا و واترپلو,publish,swimming,شنا و واترپلو,other-sports,,definite,
+435,حیدر شنجانی,publish,swimming,شنا و واترپلو,other-sports,,definite,
+436,حسین نسیم,publish,swimming,شنا و واترپلو,other-sports,,definite,
+437,فریدون جلیلی,publish,swimming,شنا و واترپلو,other-sports,,definite,
+438,1970 Asian Games,publish,asian-games,بازی‌های آسیایی,other-sports,,definite,
+439,محمود نامجو,publish,weightlifting,وزنه‌برداری,other-sports,,definite,
+440,Iran & Australia G,publish,world-cup-and-qualifiers,جام جهانی و مقدماتی,national-team,,definite,
+441,Iran & kuwait H,publish,world-cup-and-qualifiers,جام جهانی و مقدماتی,national-team,,definite,
+442,مریم صدارتی,publish,women,ورزش بانوان,,,definite,sub «women-athletics» has 4 articles (<5): kept in main
+444,بسکتبال,publish,women-basketball,بسکتبال بانوان,women,,definite,
+445,والیبال,publish,women-volleyball,والیبال بانوان,women,,definite,
+446,دو و میدانی,publish,women,ورزش بانوان,,,definite,sub «women-athletics» has 4 articles (<5): kept in main
+447,دربی پانزدهم تهران,publish,tehran-derby,دربی تهران,competitions,,rule,
+448,توران شادپور,publish,women,ورزش بانوان,,,definite,sub «women-athletics» has 4 articles (<5): kept in main
+449,محمد خرمی,publish,wrestling,کشتی,other-sports,,definite,
+450,روحی پند نواز,publish,women-volleyball,والیبال بانوان,women,,definite,
+451,کمال خلیلیان,publish,archive,آرشیو,,,review,awaiting review
+452,بسکتبال باشگاههای تهران 1351,publish,basketball,بسکتبال,other-sports,,definite,
+453,پریچهر جمشیدی,publish,women-volleyball,والیبال بانوان,women,,definite,
+454,پرویز جلایر,publish,weightlifting,وزنه‌برداری,other-sports,,definite,
+455,منصور مهدی زاده,publish,wrestling,کشتی,other-sports,,definite,
+456,مسابقات جهانی,publish,wrestling,کشتی,other-sports,,definite,
+457,فیروز محمدی,publish,swimming,شنا و واترپلو,other-sports,,definite,
+458,اشرف وحیدیان,publish,women-volleyball,والیبال بانوان,women,,definite,
+459,حسن ابراهیم زاده,publish,boxing,مشتزنی,other-sports,,definite,
+460,دیانا پارسیان,publish,women-volleyball,والیبال بانوان,women,,definite,
+461,شهین داودی فر,publish,women-basketball,بسکتبال بانوان,women,,definite,
+462,حمید شیرزادگان,publish,archive,آرشیو,,,review,awaiting review
+463,زیبا افلاطون,publish,women-basketball,بسکتبال بانوان,women,,definite,
+464,شمشیربازی با,publish,women,ورزش بانوان,,,definite,sub «women-fencing» has 2 articles (<5): kept in main
+466,محمود محب,publish,archive,آرشیو,,,review,awaiting review
+467,جمیس پارسیان,publish,archive,آرشیو,,,review,awaiting review
+468,جواد قراب,publish,archive,آرشیو,,,review,awaiting review
+471,جهانگیر عبدالباقر,publish,wrestling,کشتی,other-sports,,definite,
+472,عبدالله حاج احمدی,publish,archive,آرشیو,,,review,awaiting review
+473,فرامرز آصف,publish,athletics,دو و میدانی,other-sports,,definite,
+474,برنو ویشمان Berno Wischmann,publish,archive,آرشیو,,,review,awaiting review
+475,مسابقات باشگاهی,publish,women-volleyball,والیبال بانوان,women,,definite,
+476,والیبال بانوان باشگاههای تهران 1352,publish,women-volleyball,والیبال بانوان,women,,definite,
+477,مهوش کمالی فرد,publish,women-volleyball,والیبال بانوان,women,,definite,
+478,ایران و استرالیا مقدماتی جام جهانی مونیخ ( برگشت - تهران ),publish,world-cup-and-qualifiers,جام جهانی و مقدماتی,national-team,,definite,
+479,محمد علی فرخیان,publish,wrestling,کشتی,other-sports,,definite,
+480,مقدماتی جام جهانی 1974,publish,world-cup-and-qualifiers,جام جهانی و مقدماتی,national-team,,definite,
+481,ایران و استرالیا,publish,world-cup-and-qualifiers,جام جهانی و مقدماتی,national-team,,definite,
+482,ایران استرالیا مقدماتی جام جهانی مونیخ ( رفت - سیدنی ),publish,world-cup-and-qualifiers,جام جهانی و مقدماتی,national-team,,definite,
+483,گارد,publish,archive,آرشیو,,,review,awaiting review
+484,صفر ایرانپاک و چاپ یک تصویر صفر ایرانپاک و چاپ یک تصویر,publish,archive,آرشیو,,,review,awaiting review
+485,1966 Asian Games,publish,asian-games,بازی‌های آسیایی,other-sports,,definite,
+486,بازیهای آسیایی asian games,publish,asian-games,بازی‌های آسیایی,other-sports,,definite,
+487,بسکتبال بانوان 1349 ( باشگاههای تهران ),publish,women-basketball,بسکتبال بانوان,women,,definite,
+488,مینا فتحی,publish,women-volleyball,والیبال بانوان,women,,definite,
+489,بسکتبال باشگاههای تهران,publish,basketball,بسکتبال,other-sports,,definite,
+490,بسکتبال باشگاههای تهران 1352,publish,basketball,بسکتبال,other-sports,,definite,
+491,بسکتبال باشگاههای تهران 1353,publish,basketball,بسکتبال,other-sports,,definite,
+492,ایران الیاس ون,publish,women,ورزش بانوان,,,definite,sub «women-table-tennis» has 2 articles (<5): kept in main
+493,زهرا حسینی,publish,women,ورزش بانوان,,,definite,sub «women-athletics» has 4 articles (<5): kept in main
+494,جام منطقه ای 1350,publish,regional-cup,جام منطقه‌ای و عمران,competitions,,definite,
+495,پرسپولیس 1350,publish,clubs,باشگاه‌ها,,پرسپولیس,rule,
+496,Athletics at the 1974 Asian Games,publish,asian-games,بازی‌های آسیایی,other-sports,,definite,
+497,امیر میر صادقی,publish,other-sports,رشته‌های دیگر,,,definite,sub «table-tennis» has 3 articles (<5): kept in main
+498,غلامرضا فیروز فر,publish,archive,آرشیو,,,review,awaiting review
+499,تنیس روی میز,publish,women,ورزش بانوان,,,definite,sub «women-table-tennis» has 2 articles (<5): kept in main
+500,علی دانایی فرد,publish,legends,بزرگان,people,,definite,
+501,مسابقات فوتبال قهرمانی ایران 1339 ( ساری ),publish,regional-cup,جام منطقه‌ای و عمران,competitions,,definite,
+502,علی والی,publish,weightlifting,وزنه‌برداری,other-sports,,definite,
+503,پطروس نظربگیان,publish,boxing,مشتزنی,other-sports,,definite,
+504,زهره شهمایی,publish,archive,آرشیو,,,review,awaiting review
+505,مسابقات باشگاهی,publish,women-basketball,بسکتبال بانوان,women,,definite,
+507,غلامرضا توانایی,publish,volleyball,والیبال,other-sports,,definite,
+508,امامعلی حبیبی,publish,wrestling,کشتی,other-sports,,definite,
+509,سهیلا روحانی,publish,women-basketball,بسکتبال بانوان,women,,definite,
+510,ایران و صربستان لیگ جهانی والیبال 2016 - Iran vs Serbia 2016 FIVB Volleyball World League,publish,volleyball,والیبال,other-sports,,definite,
+511,Women's Volleyball Asian Games 1970,publish,volleyball,والیبال,other-sports,,rule,
+512,1968 Summer Olympics,publish,other-sports,رشته‌های دیگر,,,rule,sub «olympics» has 4 articles (<5): kept in main
+513,قاسم فارسی,publish,features,یادداشت‌ها و مقالات,,,definite,
+514,1959 FILA Wrestling World Championships,publish,wrestling,کشتی,other-sports,,rule,
+515,1973 AFC Youth Championship,publish,youth-teams,تیم‌های جوانان,national-team,,definite,
+516,علیرضا دبیر,publish,archive,آرشیو,,,review,awaiting review
+517,امیر احتشام زاده,publish,other-sports,رشته‌های دیگر,,,definite,sub «table-tennis» has 3 articles (<5): kept in main
+518,منوچهر مهران,publish,features,یادداشت‌ها و مقالات,,,definite,
+519,تنیس روی میز آقایان,publish,other-sports,رشته‌های دیگر,,,definite,sub «table-tennis» has 3 articles (<5): kept in main
+520,حمید کرلو,publish,archive,آرشیو,,,review,awaiting review
+521,نخستین مسابقه ای تیم ملی والیبال بانوان 1342,publish,women-volleyball,والیبال بانوان,women,,definite,
+522,نخستین تیم ملی 1344,publish,women-basketball,بسکتبال بانوان,women,,definite,
+523,مسابقات ملی لالو,publish,women-volleyball,والیبال بانوان,women,,definite,
+524,دربی شانزدهم تهران 16,publish,tehran-derby,دربی تهران,competitions,,rule,
+525,فریده منوچهری,publish,archive,آرشیو,,,review,awaiting review
+526,والیبال مقدماتی المپیک توکیو 1342,publish,women-volleyball,والیبال بانوان,women,,definite,
+527,جعفر سلماسی,publish,archive,آرشیو,,,review,awaiting review
+528,1964 Summer Olympics,publish,other-sports,رشته‌های دیگر,,,rule,sub «olympics» has 4 articles (<5): kept in main
+529,1964 Tokyo Olympics Weightlifting,publish,weightlifting,وزنه‌برداری,other-sports,,rule,
+530,Football at the 1974 Asian Games,publish,asian-games,بازی‌های آسیایی,other-sports,,rule,
+531,پرویز قلیچ خانی,publish,archive,آرشیو,,,review,awaiting review
+532,علی جباری,publish,stars,ستارگان,people,,rule,
+533,علی جباری,publish,stars,ستارگان,people,,rule,
+534,مقدماتی المپیک مونیخ,publish,national-team,تیم ملی,,,definite,sub «olympics» has 4 articles (<5): kept in main
+535,تاج جام تخت جمشید 1352,publish,takht-jamshid-cup,جام تخت جمشید,,تاج,rule,
+536,مسابقات تیم ملی,publish,women-basketball,بسکتبال بانوان,women,,definite,
+537,جوانان,publish,youth-teams,تیم‌های جوانان,national-team,,definite,
+538,حسین توکلی,publish,archive,آرشیو,,,review,awaiting review
+539,تیم ارتش در چین 1977,publish,archive,آرشیو,,,review,awaiting review
+540,بسکتبال باشگاههای تهران 1352,publish,basketball,بسکتبال,other-sports,,rule,
+616,حسین کلانی,publish,stars,ستارگان,people,,rule,
+541,کلاس مربیگری والیبال 1975,publish,volleyball,والیبال,other-sports,,rule,
+542,Volleyball at the 1958 Asian Games,publish,volleyball,والیبال,other-sports,,definite,
+543,اکبر شکراللهی,publish,archive,آرشیو,,,review,awaiting review
+544,هوشنگ کارگر نژاد ثی,publish,archive,آرشیو,,,review,awaiting review
+545,Asian Games 1966 Medal,publish,women-volleyball,والیبال بانوان,women,,definite,
+733,ایران و هند 1964,publish,national-team-matches,بازی‌های تیم ملی,national-team,,rule,
+546,جهانگیر قوام,publish,archive,آرشیو,,,review,awaiting review
+548,گارد,publish,archive,آرشیو,,,review,awaiting review
+549,بیژن رفیعی,publish,archive,آرشیو,,,review,awaiting review
+550,تاج 1356,publish,clubs,باشگاه‌ها,,تاج,rule,
+551,علی پروین,publish,stars,ستارگان,people,,rule,
+552,گل دقیقه 88 تاج پرسپولیس,publish,archive,آرشیو,,,review,awaiting review
+553,گیتی محبان,publish,archive,آرشیو,,,review,awaiting review
+554,فوتبال باشگاههای تهران 45 - 1344,publish,archive,آرشیو,,,review,awaiting review
+555,توفیق جهانبخت,publish,archive,آرشیو,,,review,awaiting review
+556,فروشگاه آیتم 203,publish,archive,آرشیو,,,review,awaiting review
+557,آیتم,publish,archive,آرشیو,,,review,awaiting review
+558,فروشگاه آیتم 201,publish,archive,آرشیو,,,review,awaiting review
+559,فروشگاه آیتم 206,publish,archive,آرشیو,,,review,awaiting review
+560,فروشگاه آیتم 204,publish,archive,آرشیو,,,review,awaiting review
+561,فروشگاه آیتم 205,publish,archive,آرشیو,,,review,awaiting review
+562,فروشگاه آیتم 207,publish,archive,آرشیو,,,review,awaiting review
+563,اعظم اسکندری,publish,archive,آرشیو,,,review,awaiting review
+564,منصور پورحیدری ..... بدرود,publish,memorials,یادمان,news,,definite,
+565,دنیای ورزش مجله دربی شش تایی ها,publish,tehran-derby,دربی تهران,competitions,,rule,
+566,مشتزنی قهرمان آسیا 1973,publish,boxing,مشتزنی,other-sports,,rule,
+567,Athletics at the 1966 Asian Games,publish,athletics,دو و میدانی,other-sports,,rule,
+568,گودرز حبیبی,publish,archive,آرشیو,,,review,awaiting review
+569,تاج ورزشی,publish,archive,آرشیو,,,review,awaiting review
+576,جلال طالبی,publish,legends,بزرگان,people,,rule,
+570,ابراهیم سیف پور,publish,archive,آرشیو,,,review,awaiting review
+571,یادمان,publish,memorials,یادمان,news,,definite,
+572,جام اسپندی,publish,espandi-cup,جام اسپندی,competitions,,rule,
+573,حسین کلانی,publish,stars,ستارگان,people,,rule,
+873,محراب شاهرخی,publish,stars,ستارگان,people,,rule,
+574,تیم فوتبال و تدارک برای انتخابی المپیک 1964,publish,national-team,تیم ملی,,,rule,sub «olympics» has 4 articles (<5): kept in main
+575,مقدماتی المپیک 1964,publish,national-team,تیم ملی,,,definite,sub «olympics» has 4 articles (<5): kept in main
+588,پرسپولیس جشن قهرمانی 96 - 1395,publish,archive,آرشیو,,,review,awaiting review
+577,منوچهر برومند,publish,weightlifting,وزنه‌برداری,other-sports,,definite,
+578,مفاخر مطبوعات ورزشی,publish,features,یادداشت‌ها و مقالات,,,definite,
+579,1974 AFC Youth Championshi,publish,youth-teams,تیم‌های جوانان,national-team,,rule,
+580,تیم ملی,publish,volleyball,والیبال,other-sports,,definite,
+581,1975 Asian Athletics Championships,publish,athletics,دو و میدانی,other-sports,,rule,
+582,پرسپولیس 1356,publish,clubs,باشگاه‌ها,,پرسپولیس,rule,
+583,1974 Asian Games Opening Ceremony,publish,asian-games,بازی‌های آسیایی,other-sports,,rule,
+584,لیگ جهانی والیبال - FIVB Volleyball World League,publish,volleyball,والیبال,other-sports,,definite,
+585,Iran vs China World Cup 2018 Asian Qualifiers,publish,world-cup-and-qualifiers,جام جهانی و مقدماتی,national-team,,rule,
+587,شاهین در جام اسپندی,publish,espandi-cup,جام اسپندی,competitions,شاهین,rule,
+589,ایرج مظفری,publish,volleyball,والیبال,other-sports,,rule,
+590,جام تخت جمشید,publish,takht-jamshid-cup,جام تخت جمشید,,,rule,
+591,Brazil Independence Cup,publish,other-cups,جام‌های دیگر,competitions,,rule,
+592,Interview with Dr. João Havelange - Independence Cup,publish,other-cups,جام‌های دیگر,competitions,,rule,
+593,عطا بهمنش در گذشت,publish,memorials,یادمان,news,,rule,
+594,Iran vs Portugal 1972 INDEPENDENC CUP,publish,national-team-matches,بازی‌های تیم ملی,national-team,,rule,
+595,مجید حلوایی,publish,stars,ستارگان,people,,rule,
+596,پاس در جام اسپندی,publish,espandi-cup,جام اسپندی,competitions,پاس,rule,
+597,محمود خوردبین,publish,stars,ستارگان,people,,rule,
+598,Cruzeiro in Tehran,publish,archive,آرشیو,,,review,awaiting review
+599,تورنمنت بین المللی تبریز 1355,publish,other-cups,جام‌های دیگر,competitions,,rule,
+601,ورزش بانوان نوستالژی,publish,women,ورزش بانوان,,,rule,
+600,جوانان جام تخت جمشید,publish,takht-jamshid-cup,جام تخت جمشید,,,rule,
+603,وبسایت جام تخت جمشید 6 حمید جاسمیان,publish,site-notes,یادداشت‌های سایت,features,,rule,
+604,صنعت نفت آبادان 1353,publish,clubs,باشگاه‌ها,,صنعت نفت,rule,
+605,وبسایت جام تخت جمشید 1 هادی طاووسی,publish,site-notes,یادداشت‌های سایت,features,,rule,
+606,هما جام تخت جمشید 1353,publish,takht-jamshid-cup,جام تخت جمشید,,هما,rule,
+607,حسن حبیبی,publish,legends,بزرگان,people,,rule,
+608,پرسپولیس 1350,publish,clubs,باشگاه‌ها,,پرسپولیس,rule,
+609,پاسخ به ایمیل ها,publish,site-notes,یادداشت‌های سایت,features,,rule,
+610,سالگرد جشن قهرمانی تاج در جام تخت جمشید,publish,takht-jamshid-cup,جام تخت جمشید,,تاج,rule,
+611,آرارات,publish,clubs,باشگاه‌ها,,آرارات,rule,
+613,نوجوانان ایران 1354,publish,youth-teams,تیم‌های جوانان,national-team,,rule,
+615,حسن حبیبی,publish,legends,بزرگان,people,,rule,
+617,راه آهن در جام اسپندی,publish,espandi-cup,جام اسپندی,competitions,راه آهن,rule,
+620,فوتبال ایران و اولین تماس بین المللی,draft,archive,آرشیو,,,review,awaiting review
+621,Brazil Independence Cup,publish,other-cups,جام‌های دیگر,competitions,,rule,
+622,حسن روشن,publish,stars,ستارگان,people,,rule,
+623,پرویز کوزه کنانی,publish,archive,آرشیو,,,review,awaiting review
+624,مهدی مهدوی کیا,publish,archive,آرشیو,,,review,awaiting review
+625,شاهین آبادان,publish,archive,آرشیو,,,review,awaiting review
+626,پرسپولیس و پاس 1356,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|پاس,rule,
+627,والیبال بازیهای آسیایی 1970,publish,volleyball,والیبال,other-sports,,rule,
+628,تاج قهرمان جام باشگاه های آسیا 1970,publish,other-cups,جام‌های دیگر,competitions,تاج,rule,
+629,تیم ملی ایران 1350,publish,national-team-matches,بازی‌های تیم ملی,national-team,,rule,
+630,دربی دهم تهران,publish,tehran-derby,دربی تهران,competitions,,rule,
+631,جعفر کاشانی,publish,stars,ستارگان,people,,rule,
+632,شمس الدین سید عباسی,publish,archive,آرشیو,,,review,awaiting review
+633,مسعود صالحیه,publish,volleyball,والیبال,other-sports,,rule,
+634,فرامرز ظلی,publish,archive,آرشیو,,,review,awaiting review
+636,جلال طالبی,publish,legends,بزرگان,people,,rule,
+635,محمد دستجردی,publish,archive,آرشیو,,,review,awaiting review
+637,مهین کوره چیان,publish,archive,آرشیو,,,review,awaiting review
+638,Bobby Charlton,publish,archive,آرشیو,,,review,awaiting review
+639,حسن حبیبی,publish,legends,بزرگان,people,,rule,
+640,غلامحسین مظلومی,publish,stars,ستارگان,people,,rule,
+641,تاج 1354,publish,clubs,باشگاه‌ها,,تاج,rule,
+642,پرسپولیس 1354,publish,clubs,باشگاه‌ها,,پرسپولیس,rule,
+643,تیم کشتی ارتش 1972,publish,wrestling,کشتی,other-sports,,rule,
+644,مجید حلوایی,publish,stars,ستارگان,people,,rule,
+645,علی کاوه,publish,archive,آرشیو,,,review,awaiting review
+646,وحدت 1362,publish,archive,آرشیو,,,review,awaiting review
+647,بیژن ذوالفقار نسب,publish,archive,آرشیو,,,review,awaiting review
+648,محمود ملاقاسمی,publish,archive,آرشیو,,,review,awaiting review
+649,کمال خلیلیان - حسن نظری - حبیب شریفی,publish,archive,آرشیو,,,review,awaiting review
+651,جام یونس شکوری ( افتتاحیه 1397 ),publish,other-cups,جام‌های دیگر,competitions,,rule,
+652,هادی طاووسی,publish,archive,آرشیو,,,review,awaiting review
+653,تیم ملی بسکتبال بانوان ایران 1344,publish,women,ورزش بانوان,,,rule,
+654,تاج 1347,publish,clubs,باشگاه‌ها,,تاج,rule,
+655,شهباز و جشن صعود,publish,archive,آرشیو,,,review,awaiting review
+656,ابراهیم آشتیانی,publish,stars,ستارگان,people,,rule,
+657,ایرج دانایی فرد,publish,stars,ستارگان,people,,rule,
+658,پاسخ به ایمیل ها 2,publish,site-notes,یادداشت‌های سایت,features,,rule,
+659,ملوان,publish,clubs,باشگاه‌ها,,ملوان,rule,
+660,Rivellino,publish,archive,آرشیو,,,review,awaiting review
+661,استقلال و پیام 1362,publish,archive,آرشیو,,,review,awaiting review
+662,ایران و پاکستان ( جام عمران منطقه ای ),publish,national-team-matches,بازی‌های تیم ملی,national-team,,rule,
+663,ایرج دانایی فرد در گذشت,publish,memorials,یادمان,news,,rule,
+664,پرسپولیس و تهرانجوان 1360 - جام باشگاههای تهران,publish,other-cups,جام‌های دیگر,competitions,پرسپولیس,rule,
+667,پاس 1351,publish,clubs,باشگاه‌ها,,پاس,rule,
+668,هادی نراقی,publish,stars,ستارگان,people,,rule,
+669,آندرانیک اسکندریان,publish,stars,ستارگان,people,,rule,
+670,جام ملتهای آسیا 2019,publish,asian-cup,جام ملت‌های آسیا,national-team,,rule,
+671,جام ملتهای آسیا,publish,asian-cup,جام ملت‌های آسیا,national-team,,rule,
+672,جام ملتهای اسیا 1968,publish,other-cups,جام‌های دیگر,competitions,,rule,
+673,جام ملتهای اسیا 1968,publish,other-cups,جام‌های دیگر,competitions,,rule,
+674,وبسایت جام تخت جمشید 7 حسن حبیبی,publish,site-notes,یادداشت‌های سایت,features,,rule,
+675,جام ملتهای آسیا 1972,publish,asian-cup,جام ملت‌های آسیا,national-team,,rule,
+676,ایران و هند 1964,publish,national-team-matches,بازی‌های تیم ملی,national-team,,rule,
+677,جام ایران 1353,publish,other-cups,جام‌های دیگر,competitions,,rule,
+678,تیم ارتش 1344,publish,clubs,باشگاه‌ها,,ارتش,rule,
+679,تاج و زسکا شوروی 1351,publish,archive,آرشیو,,,review,awaiting review
+680,ابومسلم مشهد 1354,publish,clubs,باشگاه‌ها,,ابومسلم,rule,
+681,پرسپولیس و هما 1365,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|هما,rule,
+682,استقلال و راه آهن 1366,publish,club-matches,بازی‌های باشگاهی,competitions,استقلال|راه آهن,rule,
+683,پاس و بانک ملی 1355,publish,club-matches,بازی‌های باشگاهی,competitions,پاس|بانک ملی,rule,
+684,پرسپولیس و صنعت نفت 1355,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|صنعت نفت,rule,
+685,فاتحان جام جهانی 1966,publish,world-cup,جام جهانی,world-football,,rule,
+686,علیرضا حاج قاسم و مهدی حاج محمد,publish,archive,آرشیو,,,review,awaiting review
+687,پرسپولیس و عقاب 1352 ( جام اتحاد ),publish,other-cups,جام‌های دیگر,competitions,پرسپولیس|عقاب,rule,
+688,حسن حبیبی,publish,legends,بزرگان,people,,rule,
+689,حمید جاسمیان,publish,archive,آرشیو,,,review,awaiting review
+690,تاج و هما 1355,publish,club-matches,بازی‌های باشگاهی,competitions,تاج|هما,rule,
+921,علی کاوه,publish,archive,آرشیو,,,review,awaiting review
+691,کشتی پهلوانی 1337,publish,wrestling,کشتی,other-sports,,rule,
+692,رضا عادلخانی,publish,archive,آرشیو,,,review,awaiting review
+693,گوردون بنکس در گذشت ...,publish,memorials,یادمان,news,,rule,
+694,جوانان ایران 1353,publish,youth-teams,تیم‌های جوانان,national-team,,rule,
+695,غفور جهانی,publish,stars,ستارگان,people,,rule,
+696,جوانان اصفهان 1352,publish,archive,آرشیو,,,review,awaiting review
+697,ناصر حجازی و اکبر مالکی,publish,archive,آرشیو,,,review,awaiting review
+698,ایران و مجارستان 1356,publish,national-team-matches,بازی‌های تیم ملی,national-team,,rule,
+699,دارایی و آرارات 1354,publish,club-matches,بازی‌های باشگاهی,competitions,دارایی|آرارات,rule,
+700,تیم والیبال تاج 1353,publish,volleyball,والیبال,other-sports,,rule,
+701,تیم جوانان ایران 1975,publish,youth-teams,تیم‌های جوانان,national-team,,rule,
+702,تاریخ فوتبال ایران,publish,archive,آرشیو,,,review,awaiting review
+703,منصور برزگر,publish,archive,آرشیو,,,review,awaiting review
+705,جام عمران منطقه ای 1346,publish,regional-cup,جام منطقه‌ای و عمران,competitions,,rule,
+704,جام یونس شکوری,publish,other-cups,جام‌های دیگر,competitions,,rule,
+706,بازیهای آسیایی 1958,publish,asian-games,بازی‌های آسیایی,other-sports,,rule,
+707,پرسپولیس و ماشین سازی 1355,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|ماشین سازی,rule,
+708,محسن حاج نصرالله,publish,archive,آرشیو,,,review,awaiting review
+709,تاج و ارارات 1355,publish,archive,آرشیو,,,review,awaiting review
+710,حمید علیدوستی,publish,stars,ستارگان,people,,rule,
+711,پرویز دهداری,publish,legends,بزرگان,people,,rule,
+712,منصور امیر آصفی,publish,archive,آرشیو,,,review,awaiting review
+713,پرویز قلیچ خانی,publish,archive,آرشیو,,,review,awaiting review
+714,حسن کرد مسعود صالحیه,publish,archive,آرشیو,,,review,awaiting review
+715,00 فروشگاه جام تخت جمشید,publish,takht-jamshid-cup,جام تخت جمشید,,,rule,
+1188,مجید حلوایی و اوزه بیو,publish,archive,آرشیو,,,review,awaiting review
+1189,اسماعیل حاج رحیمی پور,publish,stars,ستارگان,people,,rule,
+716,غلامحسین مظلومی,publish,stars,ستارگان,people,,rule,
+717,Gerd Müller,publish,archive,آرشیو,,,review,awaiting review
+718,ایرج سلیمانی,publish,stars,ستارگان,people,,rule,
+895,آرژانتین 1977,publish,archive,آرشیو,,,review,awaiting review
+719,جام ملتهای آسیا 1972,publish,asian-cup,جام ملت‌های آسیا,national-team,,rule,
+720,تیم ب - جام ایران 1353,publish,other-cups,جام‌های دیگر,competitions,,rule,
+721,مرتضی یکه,publish,archive,آرشیو,,,review,awaiting review
+722,دربی تهران,publish,tehran-derby,دربی تهران,competitions,,rule,
+794,بایرن مونیخ,publish,archive,آرشیو,,,review,awaiting review
+723,دربی تهران,publish,tehran-derby,دربی تهران,competitions,,rule,
+724,مازندران لیگ قدس 1364,publish,archive,آرشیو,,,review,awaiting review
+725,....,publish,archive,آرشیو,,,review,awaiting review
+726,حمید درخشان,publish,stars,ستارگان,people,,rule,
+793,جعفر مختاری فر,publish,archive,آرشیو,,,review,awaiting review
+789,مهدی دینورزاده,publish,archive,آرشیو,,,review,awaiting review
+727,پاس و ذوب آهن 1355,publish,club-matches,بازی‌های باشگاهی,competitions,پاس|ذوب آهن,rule,
+792,ملوان بندر انزلی,publish,archive,آرشیو,,,review,awaiting review
+728,هما تهران 1361,publish,archive,آرشیو,,,review,awaiting review
+729,محمد بیاتی,publish,archive,آرشیو,,,review,awaiting review
+781,منوچهر مهران,draft,archive,آرشیو,,,review,awaiting review
+782,"حسین مبشر , حسین سرودی , منصور امیر آصفی",publish,archive,آرشیو,,,review,awaiting review
+738,حسن روشن,publish,stars,ستارگان,people,,rule,
+784,پرسپولیس و پاس 1354,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|پاس,rule,
+730,پرسپولیس 1348,publish,clubs,باشگاه‌ها,,پرسپولیس,rule,
+731,نصرالله عبداللهی,publish,archive,آرشیو,,,review,awaiting review
+732,پرسپولیس و هما 1354,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|هما,rule,
+734,جام آریامهر 1352,publish,other-cups,جام‌های دیگر,competitions,,rule,
+790,ایران و کره شمالی ( پیونگ یانگ 1351 ),publish,national-team-matches,بازی‌های تیم ملی,national-team,,rule,
+735,تاج و عقاب 1350,publish,club-matches,بازی‌های باشگاهی,competitions,تاج|عقاب,rule,
+736,پرسپولیس و پاس 1356 ( جام تخت جمشید - دور رفت ),publish,takht-jamshid-cup,جام تخت جمشید,,پرسپولیس|پاس,rule,
+737,تیم منتخب ( تهران ) و کایرات آلماتی 1342,publish,archive,آرشیو,,,review,awaiting review
+778,پاس 1352 جام تخت جمشید,publish,takht-jamshid-cup,جام تخت جمشید,,پاس,rule,
+739,بیژن رفیعی,draft,archive,آرشیو,,,review,awaiting review
+740,حسین کلانی,publish,stars,ستارگان,people,,rule,
+741,تاج آبادان 1351,publish,archive,آرشیو,,,review,awaiting review
+742,ایران و عربستان,publish,national-team-matches,بازی‌های تیم ملی,national-team,,rule,
+743,پیکان 1348,publish,archive,آرشیو,,,review,awaiting review
+744,مسعود مژدهی و عزت جانملکی,publish,archive,آرشیو,,,review,awaiting review
+745,بانک ملی 1354,publish,clubs,باشگاه‌ها,,بانک ملی,rule,
+746,پرسپولیس و ملوان,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|ملوان,rule,
+747,تورنمنت کشتی بغداد 1353,publish,wrestling,کشتی,other-sports,,rule,
+748,تیم فوتبال عقاب 1352,publish,archive,آرشیو,,,review,awaiting review
+749,تاج و تورپیدو کوتائیز شوروی 1341,publish,archive,آرشیو,,,review,awaiting review
+750,تیم ملی 1356,publish,national-team-matches,بازی‌های تیم ملی,national-team,,rule,
+788,پرسپولیس و ماشین سازی 1356,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|ماشین سازی,rule,
+751,تیم ملی بسکتبال 1352,publish,basketball,بسکتبال,other-sports,,rule,
+752,پرسپولیس و پاس 1350,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|پاس,rule,
+753,دارایی 1341,publish,clubs,باشگاه‌ها,,دارایی,rule,
+754,سعید مراغه چیان - هادی نراقی - ایرج دانایی فرد - شاهرخ مطیعی,publish,archive,آرشیو,,,review,awaiting review
+755,عبدالله موحد,publish,archive,آرشیو,,,review,awaiting review
+756,ایران و کره شمالی 1352 ( انتخابی جام جهانی 1974 مونیخ ),publish,world-cup-and-qualifiers,جام جهانی و مقدماتی,national-team,,rule,
+787,جام عمران منطقه ای 1349,publish,regional-cup,جام منطقه‌ای و عمران,competitions,,rule,
+757,محمدرضا زادمهر,publish,stars,ستارگان,people,,rule,
+758,مسابقات فوتبال جوانان ایران 1354,publish,youth-teams,تیم‌های جوانان,national-team,,rule,
+759,استقلال 1362,publish,clubs,باشگاه‌ها,,استقلال,rule,
+760,حمید شیرزادگان,publish,archive,آرشیو,,,review,awaiting review
+761,راه آهن 1352,publish,clubs,باشگاه‌ها,,راه آهن,rule,
+762,مهدی مناجاتی,publish,archive,آرشیو,,,review,awaiting review
+763,تاج 1339,publish,clubs,باشگاه‌ها,,تاج,rule,
+766,پرسپولیس و پاس 1356,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|پاس,rule,
+764,ایران و یوگوسلاوی 1357,publish,national-team-matches,بازی‌های تیم ملی,national-team,,rule,
+765,تراکتورسازی 1356,publish,archive,آرشیو,,,review,awaiting review
+767,منصور رشیدی,publish,archive,آرشیو,,,review,awaiting review
+780,جواد الله وردی,publish,stars,ستارگان,people,,rule,
+768,ایران و مجارستان المپیک مونیخ 1351,publish,other-sports,رشته‌های دیگر,,,rule,sub «olympics» has 4 articles (<5): kept in main
+769,برق شیراز 1354 ( جام تخت جمشید ),publish,takht-jamshid-cup,جام تخت جمشید,,برق شیراز,rule,
+770,پرسپولیس و بانک ملی 1354,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|بانک ملی,rule,
+771,حسن نظری,publish,stars,ستارگان,people,,rule,
+772,جشن شهباز ( شاهین ),publish,archive,آرشیو,,,review,awaiting review
+773,ذوب آهن 1354,publish,clubs,باشگاه‌ها,,ذوب آهن,rule,
+785,حسن حبیبی - علی میرزایی - غلامحسین نوریان,publish,archive,آرشیو,,,review,awaiting review
+786,علی جباری,publish,stars,ستارگان,people,,rule,
+783,استقلال و بانک ملی 1366,publish,club-matches,بازی‌های باشگاهی,competitions,استقلال|بانک ملی,rule,
+774,پاسخ به ایمیلها 3,publish,site-notes,یادداشت‌های سایت,features,,rule,
+779,تاج و هما 1354 ( دور رفت ),publish,club-matches,بازی‌های باشگاهی,competitions,تاج|هما,rule,
+775,جلال طالبی,publish,legends,بزرگان,people,,rule,
+776,پرسپولیس و ذوب آهن 1354,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|ذوب آهن,rule,
+777,بیژن رفیعی,publish,archive,آرشیو,,,review,awaiting review
+791,پرسپولیس 1352,publish,clubs,باشگاه‌ها,,پرسپولیس,rule,
+795,کشتی آزاد بازیهای آسیایی 1970,publish,wrestling,کشتی,other-sports,,rule,
+796,شاهین تهران,publish,archive,آرشیو,,,review,awaiting review
+797,غلامحسین پیروانی,publish,stars,ستارگان,people,,rule,
+798,هادی نراقی,publish,stars,ستارگان,people,,rule,
+799,تدارک تیم ملی برای المپیک 1976 مونترال,publish,other-sports,رشته‌های دیگر,,,rule,sub «olympics» has 4 articles (<5): kept in main
+800,محمد بیاتی,publish,archive,آرشیو,,,review,awaiting review
+801,پرسپولیس و هما 1356,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|هما,rule,
+802,جشن در بوئنس آیرس 1,publish,archive,آرشیو,,,review,awaiting review
+803,حشمت مهاجرانی,publish,legends,بزرگان,people,,rule,
+804,بایرمونیخ در تهران,publish,archive,آرشیو,,,review,awaiting review
+805,حسین بهاریان,publish,archive,آرشیو,,,review,awaiting review
+806,پرسپولیس و پاس 1350,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|پاس,rule,
+807,مسعود مژدهی,publish,stars,ستارگان,people,,rule,
+808,پرسپولیس و سپاهان 1374,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|سپاهان,rule,
+809,منصور برزگر,publish,archive,آرشیو,,,review,awaiting review
+810,عقاب 1351,publish,clubs,باشگاه‌ها,,عقاب,rule,
+811,برزیل 1986,publish,archive,آرشیو,,,review,awaiting review
+812,سعید مراغه چیان,publish,stars,ستارگان,people,,rule,
+813,کلاوس فیشر ( جام جهانی 1982 ),publish,world-cup,جام جهانی,world-football,,rule,
+814,ایران و هنگ کنگ 1356,publish,national-team-matches,بازی‌های تیم ملی,national-team,,rule,
+815,آرژانتین و بلغارستان 1986,publish,archive,آرشیو,,,review,awaiting review
+816,تیم جوانان ایران 1972,publish,youth-teams,تیم‌های جوانان,national-team,,rule,
+817,بنفیکا و آث میلان 1963,publish,archive,آرشیو,,,review,awaiting review
+818,پاسخ به ایمیل ها 4,draft,site-notes,یادداشت‌های سایت,features,,rule,
+819,انگلستان و اسکاتلند 1967,publish,archive,آرشیو,,,review,awaiting review
+820,سهام میر فخرایی,publish,archive,آرشیو,,,review,awaiting review
+821,گرگور لاتو,publish,archive,آرشیو,,,review,awaiting review
+822,عبدالعلی چنگیز و محسن گروسی,publish,archive,آرشیو,,,review,awaiting review
+823,پاسخ به ایمیل ها 4,publish,site-notes,یادداشت‌های سایت,features,,rule,
+824,اینترمیلان 1964 ( قهرمان جام باشگاه های اروپا ),publish,other-cups,جام‌های دیگر,competitions,,rule,
+825,حمید جاسمیان,publish,archive,آرشیو,,,review,awaiting review
+826,کریم بوستانی,publish,archive,آرشیو,,,review,awaiting review
+827,جرج بست,publish,archive,آرشیو,,,review,awaiting review
+828,حسن روشن,publish,stars,ستارگان,people,,rule,
+829,یوهان کرایف جام جهانی 1974,publish,world-cup,جام جهانی,world-football,,rule,
+830,پرسپولیس و ملوان ( جام حذفی 1356 ),publish,hazfi-cup,جام حذفی,competitions,پرسپولیس|ملوان,rule,
+847,علی کاوه,publish,archive,آرشیو,,,review,awaiting review
+848,آلن راجرز,publish,archive,آرشیو,,,review,awaiting review
+831,منتخب تهران تورنمنت بین المللی جام دوستی 1347,publish,other-cups,جام‌های دیگر,competitions,,rule,
+841,ایران و انتخابی المپیک 1980 مسکو,publish,national-team,تیم ملی,,,rule,sub «olympics» has 4 articles (<5): kept in main
+840,استقلال 1364,publish,clubs,باشگاه‌ها,,استقلال,rule,
+832,امیر قلعه نوعی مصطفی اردستانی صادق ورمزیار,publish,archive,آرشیو,,,review,awaiting review
+833,مجید حلوایی و حبیب علیزاده,publish,archive,آرشیو,,,review,awaiting review
+834,پله فینال جام جهانی 1958,publish,world-cup,جام جهانی,world-football,,rule,
+835,بازیهای آسیایی 1974,publish,asian-games,بازی‌های آسیایی,other-sports,,rule,
+839,جرزینهو,publish,archive,آرشیو,,,review,awaiting review
+836,سپ هربرگر,publish,archive,آرشیو,,,review,awaiting review
+837,پرسپولیس 1362,publish,clubs,باشگاه‌ها,,پرسپولیس,rule,
+846,ادر,publish,archive,آرشیو,,,review,awaiting review
+842,دربی چهل و سوم تهران,publish,tehran-derby,دربی تهران,competitions,,rule,
+838,جام عمران منطقه ای 1344,publish,regional-cup,جام منطقه‌ای و عمران,competitions,,rule,
+843,لو یاشین,publish,archive,آرشیو,,,review,awaiting review
+844,راه آهن و ذوب آهن 1353,publish,club-matches,بازی‌های باشگاهی,competitions,راه آهن|ذوب آهن,rule,
+845,دربی چهلم,publish,tehran-derby,دربی تهران,competitions,,rule,
+855,جعفر کاشانی و آخرین حضور ....,draft,archive,آرشیو,,,review,awaiting review
+849,منتخب آموزشگاههای تهران,publish,archive,آرشیو,,,review,awaiting review
+856,عبدالعلی چنگیز,publish,stars,ستارگان,people,,rule,
+850,فوتبال بازیهای آسیایی 1974,publish,asian-games,بازی‌های آسیایی,other-sports,,rule,
+851,فینال 1978,publish,archive,آرشیو,,,review,awaiting review
+852,شاهین بیانی و آبو امیریان,publish,archive,آرشیو,,,review,awaiting review
+853,پیراهن تیم ملی فوتبال دهه 40 شمسی,publish,national-team,تیم ملی,,,rule,
+854,جعفر کاشانی در گذشت,publish,memorials,یادمان,news,,rule,
+857,کنی دالگلیش,publish,archive,آرشیو,,,review,awaiting review
+896,پرسپولیس و برق شیراز - جام تخت جمشید 1355,publish,takht-jamshid-cup,جام تخت جمشید,,پرسپولیس|برق شیراز,rule,
+858,پرسپولیس و ذوب آهن 1353,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|ذوب آهن,rule,
+859,پله و یونس علیشیری,publish,archive,آرشیو,,,review,awaiting review
+860,پرویز ابوطالب,publish,legends,بزرگان,people,,rule,
+887,تاریخچه ایران و عراق,publish,archive,آرشیو,,,review,awaiting review
+861,هادی نراقی,publish,stars,ستارگان,people,,rule,
+884,بابی مور,publish,archive,آرشیو,,,review,awaiting review
+862,رضا شاهرودی,publish,archive,آرشیو,,,review,awaiting review
+863,امیر قلعه نوعی,publish,archive,آرشیو,,,review,awaiting review
+882,منصور پورحیدری,publish,archive,آرشیو,,,review,awaiting review
+864,ایتالیا 1983,publish,archive,آرشیو,,,review,awaiting review
+865,بازیهای آسیایی 1966,publish,asian-games,بازی‌های آسیایی,other-sports,,rule,
+866,علی پروین,publish,stars,ستارگان,people,,rule,
+886,کشتی آزاد 1367,publish,wrestling,کشتی,other-sports,,rule,
+867,غلامرضا تختی,publish,archive,آرشیو,,,review,awaiting review
+883,همایون بهزادی,publish,stars,ستارگان,people,,rule,
+872,پرویز دهداری,publish,legends,بزرگان,people,,rule,
+868,آرشیو ورزش ایران,publish,archive,آرشیو,,,review,awaiting review
+869,دخانیات قهرمان والیبال باشگاه های تهران 1352,publish,volleyball,والیبال,other-sports,,rule,
+871,حسن حبیبی,publish,legends,بزرگان,people,,rule,
+870,تاج بی تکرار ...,publish,archive,آرشیو,,,review,awaiting review
+880,رضا طباطبایی صدای امجدیه,publish,archive,آرشیو,,,review,awaiting review
+874,رستاخیر خرمشهر,publish,archive,آرشیو,,,review,awaiting review
+875,بانک ملی,publish,clubs,باشگاه‌ها,,بانک ملی,rule,
+876,بانک تجارت,publish,archive,آرشیو,,,review,awaiting review
+877,یحیی گل محمدی,publish,archive,آرشیو,,,review,awaiting review
+878,ایران و کره شمالی 1351,publish,national-team-matches,بازی‌های تیم ملی,national-team,,rule,
+879,تاج و صنعت نفت 1356,publish,club-matches,بازی‌های باشگاهی,competitions,تاج|صنعت نفت,rule,
+881,پرسپولیس 1363,publish,clubs,باشگاه‌ها,,پرسپولیس,rule,
+885,استقلال و جنوب اهواز 1371 ( جام ازادگان ),publish,other-cups,جام‌های دیگر,competitions,استقلال,rule,
+888,لرستان لیگ قدس 1366,publish,archive,آرشیو,,,review,awaiting review
+889,تاج و عقاب 1351,publish,club-matches,بازی‌های باشگاهی,competitions,تاج|عقاب,rule,
+890,برزیل و اروگوئه 1970,publish,archive,آرشیو,,,review,awaiting review
+891,کتاب خوزستانی ها در شهر آورد سرخابی,publish,archive,آرشیو,,,review,awaiting review
+892,حسن روشن,publish,stars,ستارگان,people,,rule,
+893,فرانسه 1966,publish,archive,آرشیو,,,review,awaiting review
+894,حسین کلانی,publish,stars,ستارگان,people,,rule,
+897,امیر حسین شاه زیدی,publish,archive,آرشیو,,,review,awaiting review
+898,یوهان نیسکنز,publish,archive,آرشیو,,,review,awaiting review
+899,"حسن روشن , علی کاوه , جعفر دهقان",publish,archive,آرشیو,,,review,awaiting review
+901,پرسپولیس 1354,publish,clubs,باشگاه‌ها,,پرسپولیس,rule,
+902,علی جباری عزیز,publish,archive,آرشیو,,,review,awaiting review
+903,بانک ملی و عقاب 1352,publish,club-matches,بازی‌های باشگاهی,competitions,عقاب|بانک ملی,rule,
+904,استقلال و آرارات 1363,publish,club-matches,بازی‌های باشگاهی,competitions,استقلال|آرارات,rule,
+905,فرهاد جلالی,publish,archive,آرشیو,,,review,awaiting review
+906,رضا وطنخواه عزیز,publish,archive,آرشیو,,,review,awaiting review
+907,مارتین پیترز عزیز ... بدرود,publish,memorials,یادمان,news,,rule,
+908,کارو حقوردیان,publish,stars,ستارگان,people,,rule,
+909,محمدرضا زادمهر و ایرج امیدوار,publish,archive,آرشیو,,,review,awaiting review
+910,علی جباری,publish,stars,ستارگان,people,,rule,
+911,لیورپول 1984,publish,archive,آرشیو,,,review,awaiting review
+912,زمین چهارصد دستگاه,publish,archive,آرشیو,,,review,awaiting review
+915,رضا وطنخواه,publish,stars,ستارگان,people,,rule,
+916,نصرالله عبداللهی,publish,archive,آرشیو,,,review,awaiting review
+917,تورنمنت بین المللی جوانان 1976,publish,other-cups,جام‌های دیگر,competitions,,rule,
+918,عزیز اصلی,publish,archive,آرشیو,,,review,awaiting review
+919,علیرضا خورشیدی,publish,stars,ستارگان,people,,rule,
+920,فرامرز رفیعی,draft,archive,آرشیو,,,review,awaiting review
+922,پرسپولیس 1378,publish,clubs,باشگاه‌ها,,پرسپولیس,rule,
+923,محمد نصیری و نصرالله دهنوی,publish,archive,آرشیو,,,review,awaiting review
+924,استقلال 1362,publish,clubs,باشگاه‌ها,,استقلال,rule,
+925,پرسپولیس و دارایی 1358 ( جام اسپندی ),publish,espandi-cup,جام اسپندی,competitions,پرسپولیس|دارایی,rule,
+926,کتاب یک دیوانه فوتبال,publish,archive,آرشیو,,,review,awaiting review
+927,یحیی گل محمدی,publish,archive,آرشیو,,,review,awaiting review
+928,علی جباری,publish,stars,ستارگان,people,,rule,
+929,مهدی مهدوی کیا,publish,archive,آرشیو,,,review,awaiting review
+930,دربی 19,publish,tehran-derby,دربی تهران,competitions,,rule,
+931,یحیی گل محمدی و فرهاد مجیدی دربی 91,draft,tehran-derby,دربی تهران,competitions,,rule,
+932,یحیی گل محمدی و فرهاد مجیدی دربی 91,publish,tehran-derby,دربی تهران,competitions,,rule,
+933,دربی 91 تهران,publish,tehran-derby,دربی تهران,competitions,,rule,
+934,امیر ارسلان مطهری,publish,archive,آرشیو,,,review,awaiting review
+935,علی کاوه,publish,archive,آرشیو,,,review,awaiting review
+936,آلن ویتل و آنتونی استوکس,publish,archive,آرشیو,,,review,awaiting review
+937,فرامرز رفیعی,publish,archive,آرشیو,,,review,awaiting review
+938,برزیل و آلمانغربی 1973,publish,archive,آرشیو,,,review,awaiting review
+939,فرشاد پیوس,publish,archive,آرشیو,,,review,awaiting review
+940,اوزه بیو,publish,archive,آرشیو,,,review,awaiting review
+941,استقلال لیگ قدس 1369,publish,archive,آرشیو,,,review,awaiting review
+942,"حسن حبیبی , علی میرزایی , حسین فرزامی",publish,archive,آرشیو,,,review,awaiting review
+943,فینال جام حذفی ایران 1371,publish,hazfi-cup,جام حذفی,competitions,,rule,
+944,پائولو روسی,publish,archive,آرشیو,,,review,awaiting review
+945,استقلال واشاش 1368,publish,archive,آرشیو,,,review,awaiting review
+946,فریدون معینی,publish,stars,ستارگان,people,,rule,
+947,مت بازبی,publish,archive,آرشیو,,,review,awaiting review
+948,امیر قلعه نوعی,publish,archive,آرشیو,,,review,awaiting review
+949,امجدیه سرخ سرخ ....,publish,archive,آرشیو,,,review,awaiting review
+952,ناصر نورایی,publish,archive,آرشیو,,,review,awaiting review
+953,لیورپول 1977,publish,archive,آرشیو,,,review,awaiting review
+954,جلال طالبی,publish,legends,بزرگان,people,,rule,
+955,پرسپولیس 1369,publish,clubs,باشگاه‌ها,,پرسپولیس,rule,
+956,جواد زرینچه,publish,archive,آرشیو,,,review,awaiting review
+957,Brazil Chile 1989,publish,archive,آرشیو,,,review,awaiting review
+958,محمد صادقی,publish,stars,ستارگان,people,,rule,
+960,منصور امیر آصفی,publish,archive,آرشیو,,,review,awaiting review
+961,استقلال و اکباتان 1363,publish,archive,آرشیو,,,review,awaiting review
+962,مارادونا,publish,archive,آرشیو,,,review,awaiting review
+963,علی دایی,publish,archive,آرشیو,,,review,awaiting review
+964,محمدرضا شکورزاده,publish,archive,آرشیو,,,review,awaiting review
+965,یوهان کرایف,publish,archive,آرشیو,,,review,awaiting review
+966,پرسپولیس لیگ برتر 1380,publish,archive,آرشیو,,,review,awaiting review
+967,ملوان و راه آهن 1353,publish,club-matches,بازی‌های باشگاهی,competitions,راه آهن|ملوان,rule,
+968,ولورهمپتون واندررز,publish,archive,آرشیو,,,review,awaiting review
+969,علی جباری,publish,stars,ستارگان,people,,rule,
+970,صفر ایرانپاک,publish,stars,ستارگان,people,,rule,
+971,آلمانغربی 1973,publish,archive,آرشیو,,,review,awaiting review
+973,هادی نراقی,publish,stars,ستارگان,people,,rule,
+974,توستائو یا پله ...... کدامیک ؟,publish,archive,آرشیو,,,review,awaiting review
+975,تیم ملی 1368,publish,national-team-matches,بازی‌های تیم ملی,national-team,,rule,
+976,ایرج قلیچ خانی,publish,archive,آرشیو,,,review,awaiting review
+977,مرتضی کرمانی مقدم,publish,archive,آرشیو,,,review,awaiting review
+978,توماژوفسکی,publish,archive,آرشیو,,,review,awaiting review
+979,جعفر مختاری فر,publish,archive,آرشیو,,,review,awaiting review
+980,جعفر کاشانی,publish,stars,ستارگان,people,,rule,
+981,هما 1366,publish,clubs,باشگاه‌ها,,هما,rule,
+982,فریبرز اسماعیلی,publish,archive,آرشیو,,,review,awaiting review
+983,جام عمران منطقه ای 1346,publish,regional-cup,جام منطقه‌ای و عمران,competitions,,rule,
+984,محمد پنجعلی,publish,stars,ستارگان,people,,rule,
+985,شاهین آبادان,publish,archive,آرشیو,,,review,awaiting review
+986,نعیم سعداوی و امیر هوشنگ شریفی,publish,archive,آرشیو,,,review,awaiting review
+987,بایرن مونیخ فاتح جام برندگان جام 1967,publish,other-cups,جام‌های دیگر,competitions,,rule,
+988,آبو امیریان,publish,archive,آرشیو,,,review,awaiting review
+989,اس اس آث میلان,publish,archive,آرشیو,,,review,awaiting review
+990,شکوه ستارگان 24,draft,archive,آرشیو,,,review,awaiting review
+991,جرج بست,publish,archive,آرشیو,,,review,awaiting review
+992,شکوه ستارگان 23,draft,archive,آرشیو,,,review,awaiting review
+993,"سعید نعیم آبادی , وحید قلیچ , فریبرز مرادی",publish,archive,آرشیو,,,review,awaiting review
+994,شکوه ستارگان 1,draft,archive,آرشیو,,,review,awaiting review
+995,شکوه ستارگان در حماسه وداع 1,publish,archive,آرشیو,,,review,awaiting review
+996,اصفهان لیگ قدس 1365,publish,archive,آرشیو,,,review,awaiting review
+997,منصور رشیدی,publish,archive,آرشیو,,,review,awaiting review
+998,شکوه ستارگان در حماسه وداع 2,publish,archive,آرشیو,,,review,awaiting review
+999,محمد مایلی کهن,publish,stars,ستارگان,people,,rule,
+1000,تیم ملی 1367,publish,national-team-matches,بازی‌های تیم ملی,national-team,,rule,
+1001,میشل پلاتینی,publish,archive,آرشیو,,,review,awaiting review
+1002,رضا احدی,publish,archive,آرشیو,,,review,awaiting review
+1003,جام اتحاد 1352,draft,other-cups,جام‌های دیگر,competitions,,rule,
+1004,همایون شاهرخی و مجید حلوایی,publish,archive,آرشیو,,,review,awaiting review
+1005,جام اتحاد 1352,publish,other-cups,جام‌های دیگر,competitions,,rule,
+1006,فرشاد پیوس,publish,archive,آرشیو,,,review,awaiting review
+1007,زیکو,publish,archive,آرشیو,,,review,awaiting review
+1008,پرویز قلیچ خانی,publish,archive,آرشیو,,,review,awaiting review
+1009,"گزارش AFC از تیم ملی ایران , دهه 70 میلادی",publish,national-team,تیم ملی,,,rule,
+1010,عباس سرخاب,publish,archive,آرشیو,,,review,awaiting review
+1011,شکوه ستارگان در حماسه وداع 3,publish,archive,آرشیو,,,review,awaiting review
+1012,تراکتور سازی و سپاهان 1354,publish,club-matches,بازی‌های باشگاهی,competitions,سپاهان|تراکتور,rule,
+1013,همایون بهزادی,draft,stars,ستارگان,people,,rule,
+1014,پرسپولیس و العربی کویت,publish,archive,آرشیو,,,review,awaiting review
+1015,دنیس لاو,publish,archive,آرشیو,,,review,awaiting review
+1016,سید مهدی ابطحی,publish,archive,آرشیو,,,review,awaiting review
+1017,علیرضا حاج قاسم و علی پروین,publish,archive,آرشیو,,,review,awaiting review
+1018,غلامرضا نعلچگر,publish,stars,ستارگان,people,,rule,
+1019,آرژانتین و آلمان 1977,publish,archive,آرشیو,,,review,awaiting review
+1020,نیرو اهواز 1354,publish,clubs,باشگاه‌ها,,نیرو اهواز,rule,
+1021,ضیاء عربشاهی,publish,archive,آرشیو,,,review,awaiting review
+1022,ریوه لینو,publish,archive,آرشیو,,,review,awaiting review
+1023,حسن روشن,publish,stars,ستارگان,people,,rule,
+1024,محمد دستجردی,publish,archive,آرشیو,,,review,awaiting review
+1025,فرانس بکن بائر,publish,archive,آرشیو,,,review,awaiting review
+1026,"تیم ملی ایران , انتخابی جام جهانی 1974",publish,world-cup-and-qualifiers,جام جهانی و مقدماتی,national-team,,rule,
+1027,اصغر حاجیلو,publish,archive,آرشیو,,,review,awaiting review
+1028,پرسپولیس و دریانوردان 1363,publish,archive,آرشیو,,,review,awaiting review
+1029,بابی چارلتون,publish,archive,آرشیو,,,review,awaiting review
+1030,هادی نراقی و مصطفی عرب,publish,archive,آرشیو,,,review,awaiting review
+1031,علی نیاکانی,publish,stars,ستارگان,people,,rule,
+1032,روبرتو بونین سی نا,publish,archive,آرشیو,,,review,awaiting review
+1033,تیم جوانان ایران 1977,publish,youth-teams,تیم‌های جوانان,national-team,,rule,
+1034,محمود خوردبین,publish,stars,ستارگان,people,,rule,
+1035,امیر قلعه نوعی و رضا احدی,publish,archive,آرشیو,,,review,awaiting review
+1036,ماشین سازی تبریز,publish,clubs,باشگاه‌ها,,ماشین سازی,rule,
+1058,ورنر کوهل مایر,publish,archive,آرشیو,,,review,awaiting review
+1037,محسن آشوری,publish,archive,آرشیو,,,review,awaiting review
+1038,مجید نامجو مطلق,publish,archive,آرشیو,,,review,awaiting review
+1039,مهدی عسگرخانی,publish,archive,آرشیو,,,review,awaiting review
+1040,شکوه ستارگان در حماسه وداع 4,publish,archive,آرشیو,,,review,awaiting review
+1041,پرسپولیس و دارایی,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|دارایی,rule,
+1042,ناصر حجازی,publish,stars,ستارگان,people,,rule,
+1043,آلبرتو تارنتینی,publish,archive,آرشیو,,,review,awaiting review
+1044,پرسپولیس 1371,publish,clubs,باشگاه‌ها,,پرسپولیس,rule,
+1045,آژاکس ( معجزه کوچک ),publish,archive,آرشیو,,,review,awaiting review
+1046,عبدالعلی چنگیز,publish,stars,ستارگان,people,,rule,
+1047,تهران و نفتچی باکو 1344,publish,archive,آرشیو,,,review,awaiting review
+1048,روماریو,publish,archive,آرشیو,,,review,awaiting review
+1049,هادی طاووسی,publish,archive,آرشیو,,,review,awaiting review
+1050,سعید مراغه چیان,publish,stars,ستارگان,people,,rule,
+1051,آلن کندی,publish,archive,آرشیو,,,review,awaiting review
+1052,حمید درخشان,publish,stars,ستارگان,people,,rule,
+1053,استقلال 1364,publish,clubs,باشگاه‌ها,,استقلال,rule,
+1054,آرسنال و منچستر یونایتد 1973,publish,archive,آرشیو,,,review,awaiting review
+1055,پرسپولیس و ماشین سازی 1374,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|ماشین سازی,rule,
+1056,راه آهن و صنعت نفت 1356,publish,club-matches,بازی‌های باشگاهی,competitions,راه آهن|صنعت نفت,rule,
+1057,علی جباری,publish,stars,ستارگان,people,,rule,
+1059,کریم باوی,publish,archive,آرشیو,,,review,awaiting review
+1064,غلامحسین مظلومی,publish,stars,ستارگان,people,,rule,
+1060,ابراهیم آشتیانی,publish,stars,ستارگان,people,,rule,
+1061,شاهرخ بیانی و شاهین بیانی,publish,archive,آرشیو,,,review,awaiting review
+1062,پرسپولیس و الهلال 1379 ( جام باشگاه های آسیا ),publish,other-cups,جام‌های دیگر,competitions,پرسپولیس,rule,
+1063,مجارستان و برزیل 1966 ( جام جهانی ),publish,world-cup,جام جهانی,world-football,,rule,
+1065,هلند 1978,publish,archive,آرشیو,,,review,awaiting review
+1067,کیان 1338,publish,archive,آرشیو,,,review,awaiting review
+1068,یوهان کرایف و توپ طلای 1971,draft,archive,آرشیو,,,review,awaiting review
+1069,مجتبی محرمی,publish,archive,آرشیو,,,review,awaiting review
+1070,رضا حسن زاده,publish,archive,آرشیو,,,review,awaiting review
+1071,روبرتو به ته گا,publish,archive,آرشیو,,,review,awaiting review
+1072,عقاب و بانک ملی,publish,club-matches,بازی‌های باشگاهی,competitions,عقاب|بانک ملی,rule,
+1073,پرسپولیس 1369,publish,clubs,باشگاه‌ها,,پرسپولیس,rule,
+1074,پرویز ابوطالب,publish,legends,بزرگان,people,,rule,
+1075,جاوید جهانگیری,publish,archive,آرشیو,,,review,awaiting review
+1076,داریوش یزدانی,publish,archive,آرشیو,,,review,awaiting review
+1077,ناصر نبوی,publish,archive,آرشیو,,,review,awaiting review
+1078,فرانسه و آلمان 1982,publish,archive,آرشیو,,,review,awaiting review
+1079,پرسپولیس و پیام 1365,publish,archive,آرشیو,,,review,awaiting review
+1089,لیورپول قهرمان لیگ برتر 2020 - 2019,publish,archive,آرشیو,,,review,awaiting review
+1080,امیر هاشمی مقدم,publish,archive,آرشیو,,,review,awaiting review
+1081,برزیل و فرانسه 1986,publish,archive,آرشیو,,,review,awaiting review
+1082,محراب شاهرخی و داریوش مصطفوی,publish,archive,آرشیو,,,review,awaiting review
+1088,تراکتورسازی و دارایی 1356,publish,archive,آرشیو,,,review,awaiting review
+1083,فروشگاه ورزشی بابی مور,publish,archive,آرشیو,,,review,awaiting review
+1084,محمدرضا خلعتبری,publish,archive,آرشیو,,,review,awaiting review
+1085,مهدی فنونی زاده,publish,archive,آرشیو,,,review,awaiting review
+1086,جام بین قاره ای 1989,publish,other-cups,جام‌های دیگر,competitions,,rule,
+1087,جلال طالبی,publish,legends,بزرگان,people,,rule,
+1090,علی اصغر مدیر روستا,publish,archive,آرشیو,,,review,awaiting review
+1091,اکبر کارگرجم,publish,stars,ستارگان,people,,rule,
+1092,دژان ساویسویچ,publish,archive,آرشیو,,,review,awaiting review
+1093,محراب شاهرخی و ایرج سلیمانی,publish,archive,آرشیو,,,review,awaiting review
+1094,تولد علی جباری عزیز,publish,daily-news,خبر,news,,rule,
+1095,حسین کلانی,publish,stars,ستارگان,people,,rule,
+1096,گونتر نتزر,publish,archive,آرشیو,,,review,awaiting review
+1097,ایرج دانایی فرد,publish,stars,ستارگان,people,,rule,
+1098,دربی تهران,publish,tehran-derby,دربی تهران,competitions,,rule,
+1099,بایرن مونیخ قهرمان جام باشگاه های اروپا,publish,other-cups,جام‌های دیگر,competitions,,rule,
+1100,شهر آورد 41,publish,archive,آرشیو,,,review,awaiting review
+1101,دربی 16,publish,tehran-derby,دربی تهران,competitions,,rule,
+1102,دربی منچستر,publish,tehran-derby,دربی تهران,competitions,,rule,
+1103,استقلال برنده ی دربی 92,publish,tehran-derby,دربی تهران,competitions,استقلال,rule,
+1104,شهباز 1356,publish,clubs,باشگاه‌ها,,شهباز,rule,
+1105,بازیهای آسیایی 1990 پکن,publish,asian-games,بازی‌های آسیایی,other-sports,,rule,
+1106,بارسلون رینوس میشل,publish,archive,آرشیو,,,review,awaiting review
+1107,پرسپولیس و عقاب 1350,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|عقاب,rule,
+1108,"دنیای ورزش , میلادت خجسته باد ....",publish,daily-news,خبر,news,,rule,
+1109,شکوه ستارگان در حماسه وداع 5,publish,archive,آرشیو,,,review,awaiting review
+1110,تراکتور قهرمان جام حذفی ایران,publish,hazfi-cup,جام حذفی,competitions,تراکتور,rule,
+1111,محسن آشوری,publish,archive,آرشیو,,,review,awaiting review
+1112,محمود شیرزادی,publish,archive,آرشیو,,,review,awaiting review
+1113,جعفر مختاری فر,publish,archive,آرشیو,,,review,awaiting review
+1114,گری لینه کر,publish,archive,آرشیو,,,review,awaiting review
+1115,پرسپولیس و دارایی,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|دارایی,rule,
+1116,صنعت نفت 1355,publish,clubs,باشگاه‌ها,,صنعت نفت,rule,
+1117,صفر ایرانپاک,publish,stars,ستارگان,people,,rule,
+1118,صمد مرفاوی,publish,archive,آرشیو,,,review,awaiting review
+1119,فرامرز ظلی,publish,archive,آرشیو,,,review,awaiting review
+1120,هوگو سانچز,publish,archive,آرشیو,,,review,awaiting review
+1121,پرسپولیس و بانک ملی 1356,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|بانک ملی,rule,
+1122,تراکتور قهرمان,publish,archive,آرشیو,,,review,awaiting review
+1123,استقلال 1365,publish,clubs,باشگاه‌ها,,استقلال,rule,
+1124,ابراهیم آشتیانی,publish,stars,ستارگان,people,,rule,
+1125,جلال بشرزاد,publish,archive,آرشیو,,,review,awaiting review
+1126,حماسه بزرگترین 1,publish,archive,آرشیو,,,review,awaiting review
+1127,تبریک به آبی دلان سراسر دنیا,publish,daily-news,خبر,news,,rule,
+1128,پاس 1350,publish,clubs,باشگاه‌ها,,پاس,rule,
+1129,استاد علی کاوه تولدت مبارک,publish,daily-news,خبر,news,,rule,
+1131,تیم ملی 1350,publish,national-team-matches,بازی‌های تیم ملی,national-team,,rule,
+1132,پرسپولیس تبریک تبریک تبریک,publish,daily-news,خبر,news,,rule,
+1133,میرشاد ماجدی,publish,archive,آرشیو,,,review,awaiting review
+1134,رضا وطنخواه,publish,stars,ستارگان,people,,rule,
+1135,جام ایران 1353,publish,other-cups,جام‌های دیگر,competitions,,rule,
+1136,پرسپولیس 2 - پاختاکور 0,publish,archive,آرشیو,,,review,awaiting review
+1137,ملوان و پرسپولیس 1353,publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|ملوان,rule,
+1138,حسن روشن,publish,stars,ستارگان,people,,rule,
+1139,تبریک تبریک تبریک,publish,daily-news,خبر,news,,rule,
+1140,تبریک به سرخپوشان ایران,publish,daily-news,خبر,news,,rule,
+1141,احمد نقوی,draft,archive,آرشیو,,,review,awaiting review
+1142,هما 1354,publish,clubs,باشگاه‌ها,,هما,rule,
+1143,جعفر کاشانی و مسیح مسیح نیا,publish,archive,آرشیو,,,review,awaiting review
+1144,تبریک به سرخدلان سراسر دنیا,publish,daily-news,خبر,news,,rule,
+1171,برزیل و فرانسه 1986,publish,archive,آرشیو,,,review,awaiting review
+1145,رئال مادرید,publish,archive,آرشیو,,,review,awaiting review
+1146,استقلال 1360,publish,clubs,باشگاه‌ها,,استقلال,rule,
+1147,خاطرات حسین فکری از سفر به داکا 1346,publish,archive,آرشیو,,,review,awaiting review
+1148,علی دایی,publish,archive,آرشیو,,,review,awaiting review
+1149,خسرو حاج خلیل,publish,archive,آرشیو,,,review,awaiting review
+1150,شاهرخ بیانی و جواد زرینچه,publish,archive,آرشیو,,,review,awaiting review
+1170,محسن گروسی,publish,archive,آرشیو,,,review,awaiting review
+1151,علیرضا عزیزی,publish,stars,ستارگان,people,,rule,
+1152,کمال کامیابی نیا,publish,archive,آرشیو,,,review,awaiting review
+1153,مهدی حاج محمد,publish,archive,آرشیو,,,review,awaiting review
+1154,صفر ایرانپاک,draft,stars,ستارگان,people,,rule,
+1155,پرسپولیس و شاهین 1359 ( دوستانه ),publish,club-matches,بازی‌های باشگاهی,competitions,پرسپولیس|شاهین,rule,
+1156,ابراهیم قاسمپور و حسین کازرانی,publish,archive,آرشیو,,,review,awaiting review
+1157,پل برایتنر,publish,archive,آرشیو,,,review,awaiting review
+1158,استقلال عشق اول ...,publish,archive,آرشیو,,,review,awaiting review
+1159,دیه گو مارادونا,publish,archive,آرشیو,,,review,awaiting review
+1160,ناصر محمد خانی و امیرخانی,publish,archive,آرشیو,,,review,awaiting review
+1161,گل قهرمانی استقلال 1362,publish,archive,آرشیو,,,review,awaiting review
+1162,یحیی گل محمدی,publish,archive,آرشیو,,,review,awaiting review
+1163,تاج و عقاب 1348,publish,club-matches,بازی‌های باشگاهی,competitions,تاج|عقاب,rule,
+1164,پرسپولیس,publish,clubs,باشگاه‌ها,,پرسپولیس,rule,
+1165,علی پروین,publish,stars,ستارگان,people,,rule,
+1166,تیم ملی 1360,publish,national-team-matches,بازی‌های تیم ملی,national-team,,rule,
+1167,پت جنینگز و پت رایز 1979,publish,archive,آرشیو,,,review,awaiting review
+1168,مهدی حاج محمد,publish,archive,آرشیو,,,review,awaiting review
+1169,یوهان کرایف,publish,archive,آرشیو,,,review,awaiting review
+1172,محمود یاوری در گذشت ....,publish,memorials,یادمان,news,,rule,
+1173,فرشاد پیوس,publish,archive,آرشیو,,,review,awaiting review
+1174,محمود یاوری بدرود استاد ...,publish,memorials,یادمان,news,,rule,
+1175,تاج و راه آهن 1354,publish,club-matches,بازی‌های باشگاهی,competitions,تاج|راه آهن,rule,
+1176,شاهین تهران,publish,archive,آرشیو,,,review,awaiting review
+1177,توستائو,publish,archive,آرشیو,,,review,awaiting review
+1178,استقلال و راه آهن 1362,publish,club-matches,بازی‌های باشگاهی,competitions,استقلال|راه آهن,rule,
+1179,پرسپولیس 1379,publish,clubs,باشگاه‌ها,,پرسپولیس,rule,
+1180,تیم ارتش 1342,publish,clubs,باشگاه‌ها,,ارتش,rule,
+1181,منچستر یونایتد و لیورپول,publish,archive,آرشیو,,,review,awaiting review
+1182,حسین کازرانی,publish,stars,ستارگان,people,,rule,
+1183,گونتر نتزر و هلموت شوئن 1,draft,archive,آرشیو,,,review,awaiting review
+1184,گونترنتزر,draft,archive,آرشیو,,,review,awaiting review
+1185,پرویز دهداری,publish,legends,بزرگان,people,,rule,
+1186,نصرت ایراندوست,publish,archive,آرشیو,,,review,awaiting review
+1187,مارادونا در گذشت,publish,memorials,یادمان,news,,rule,
+1190,سعید مراغه چیان و مصطفی اردستانی,publish,archive,آرشیو,,,review,awaiting review
+1191,غلامرضا توانایی,draft,volleyball,والیبال,other-sports,,rule,
+1192,آرارات 1359,publish,clubs,باشگاه‌ها,,آرارات,rule,
+1193,محمود شیرزادی و صفر ایرانپاک,publish,archive,آرشیو,,,review,awaiting review
+1194,حمید جاسمیان بستری شده است,publish,daily-news,خبر,news,,rule,
+1195,مهدی مهدوی کیا سرمربی تیم امید,publish,daily-news,خبر,news,,rule,

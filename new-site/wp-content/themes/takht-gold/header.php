@@ -1,0 +1,78 @@
+<?php
+/**
+ * Fixed nav, mobile menu and search overlay — same markup and classes as the static site.
+ */
+$tg_sec   = tg_section();
+$tg_stats = tg_stats();
+$tg_links = array(
+	'home'    => array( 'خانه', '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>' ),
+	'archive' => array( 'آرشیو', '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8"/><path d="M10 12h4"/>' ),
+	'seasons' => array( 'فصل‌ها', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/>' ),
+	'legends' => array( 'افسانه‌ها', '<path d="m12 3 2.6 5.6 6 .7-4.4 4.2 1.2 6L12 16.9 6.6 19.5l1.2-6L3.4 9.3l6-.7L12 3Z"/>' ),
+	'gallery' => array( 'گالری', '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 4.5-4.5 3 3L16 11l4 4"/>' ),
+	'about'   => array( 'درباره', '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>' ),
+);
+$tg_cup = '<svg viewBox="0 0 32 32" width="%1$d" height="%1$d"><path d="M10 7h12v3a6 6 0 0 1-12 0V7Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 8H7v2a3 3 0 0 0 3 3M22 8h3v2a3 3 0 0 1-3 3M16 16v4M12 24h8l-1-3h-6l-1 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+?><!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+<meta charset="<?php bloginfo( 'charset' ); ?>">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<?php wp_head(); ?>
+</head>
+<body <?php body_class(); ?>>
+<?php wp_body_open(); ?>
+<div class="pitch-bg" aria-hidden="true"></div>
+<a class="skip-link" href="#main">پرش به محتوا</a>
+
+<header class="nav" id="nav">
+	<div class="nav-inner">
+		<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?> - خانه">
+			<span class="brand-mark" aria-hidden="true"><?php printf( $tg_cup, 30 ); // phpcs:ignore ?></span>
+			<span class="brand-text"><b><?php bloginfo( 'name' ); ?></b><small>آرشیو فوتبال ایران</small></span>
+		</a>
+		<nav class="nav-links" aria-label="ناوبری اصلی">
+			<?php foreach ( $tg_links as $k => $l ) : ?>
+				<a href="<?php echo esc_url( tg_url( $k ) ); ?>"<?php echo $tg_sec === $k ? ' class="active" aria-current="page"' : ''; ?>><?php echo esc_html( $l[0] ); ?></a>
+			<?php endforeach; ?>
+		</nav>
+		<div class="nav-actions">
+			<a class="icon-btn" id="searchBtn" href="<?php echo esc_url( home_url( '/?s=' ) ); ?>" aria-label="جستجو در آرشیو" role="button"><?php echo tg_icon( 'search', 20 ); // phpcs:ignore ?></a>
+			<button class="icon-btn menu-toggle" id="menuToggle" aria-label="منو" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
+		</div>
+	</div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true" inert>
+	<div class="mm-head">
+		<span class="brand-mark gold" aria-hidden="true"><?php printf( $tg_cup, 28 ); // phpcs:ignore ?></span>
+		<div class="mm-head-text"><b><?php bloginfo( 'name' ); ?></b><small>آرشیو تاریخی فوتبال ایران</small></div>
+	</div>
+	<nav class="mobile-links" aria-label="ناوبری موبایل">
+		<?php foreach ( $tg_links as $k => $l ) : ?>
+			<a href="<?php echo esc_url( tg_url( $k ) ); ?>"<?php echo $tg_sec === $k ? ' class="active"' : ''; ?>>
+				<span class="mm-ico"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><?php echo $l[1]; // phpcs:ignore ?></svg></span>
+				<span class="mm-label"><?php echo esc_html( $l[0] ); ?></span>
+				<span class="mm-arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg></span>
+			</a>
+		<?php endforeach; ?>
+	</nav>
+	<div class="mm-foot">
+		<button class="mm-search" id="mmSearch"><?php echo tg_icon( 'search', 19 ); // phpcs:ignore ?> جستجو در آرشیو</button>
+		<div class="mm-stats"><span><b><?php echo esc_html( tg_num( $tg_stats['articles'] ) ); ?></b> مقاله</span><span><b><?php echo esc_html( tg_num( $tg_stats['photos'] ) ); ?></b> عکس</span><span><b><?php echo esc_html( tg_num( $tg_stats['seasons'] ) ); ?></b> فصل</span></div>
+	</div>
+</div>
+
+<div class="search-overlay" id="searchOverlay" aria-hidden="true" role="dialog" aria-label="جستجو" inert>
+	<div class="search-panel">
+		<form class="search-bar" role="search" action="<?php echo esc_url( home_url( '/' ) ); ?>" method="get">
+			<?php echo tg_icon( 'search', 22 ); // phpcs:ignore ?>
+			<input type="search" name="s" id="searchInput" placeholder="جستجو در مقاله‌ها و گزارش‌ها" autocomplete="off" aria-label="عبارت جستجو">
+			<button type="button" class="search-close" id="searchClose" aria-label="بستن"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+		</form>
+		<div class="search-meta" id="searchMeta">برای جستجو تایپ کنید</div>
+		<div class="search-results" id="searchResults"></div>
+	</div>
+</div>
+
+<main id="main">

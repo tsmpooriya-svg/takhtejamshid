@@ -1,0 +1,36 @@
+{
+  "project": "takhtejamshidcup.com redesign",
+  "stack": "WordPress classic theme (PHP + plain CSS/JS), RTL fa-IR — no React, no Tailwind",
+  "decision": {
+    "date": "2026-11-13",
+    "chosen": "A · Newspaper front page",
+    "merged_from_C": ["search-first box", "infobox (facts box) beside articles", "tags as chips"],
+    "rejected": ["B · Album (depends on a high-quality photo per post)", "C · Encyclopedia as the main layout (needs full re-tagging)"]
+  },
+  "tokens": {
+    "paper": "#f4efe1", "ink": "#1e1915", "muted": "#6f6558", "red": "#b0412a",
+    "pitch": "#123228", "amber": "#f2b544",
+    "fonts": { "display": "Lalezar (Arabic + Latin subsets)", "body": "Noto Naskh Arabic", "ui": "Vazirmatn" }
+  },
+  "signature_elements": [
+    "ink-print photos: sepia + halftone dots, real colour on hover",
+    "masthead with edition bar and two stat 'ears'",
+    "'on this day' as a stadium scoreboard",
+    "facts box as a perforated match ticket",
+    "season strip: the six cups (52–57) as giant numerals"
+  ],
+  "decisions": [
+    { "date": "2026-11-13", "what": "Premium refinement pass (theme v2.1)", "references_21st": [
+        { "component": "Marquee", "author": "diceui", "id": 27529, "used_for": "headline ticker in the edition bar — duplicated aria-hidden track, pause on hover/focus, edge fades, off under reduced motion; ported to CSS" },
+        { "component": "Masonry Lightbox", "author": "ayushmxxn", "id": 26223, "used_for": "article photo viewer — Esc to close, scroll lock, caption; ported to vanilla JS with focus trap and RTL arrow keys" },
+        { "component": "Bold Stats", "author": "uilayout.contact", "id": 18908, "used_for": "reference only for the season strip numerals" }
+      ],
+      "note": "21st components are React/Tailwind; patterns were ported by hand, nothing installed. AI generation is not enabled on the account." }
+  ],
+  "constraints": [
+    "self-host fonts (Google Fonts is unreliable in Iran)",
+    "no drop caps (breaks Persian letter joining)",
+    "keep /images/ paths unchanged so article HTML needs no rewriting",
+    "all motion must respect prefers-reduced-motion"
+  ]
+}

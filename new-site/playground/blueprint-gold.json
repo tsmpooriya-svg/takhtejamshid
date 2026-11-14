@@ -1,0 +1,39 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "landingPage": "/",
+  "login": true,
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "steps": [
+    {
+      "step": "setSiteOptions",
+      "options": {
+        "blogname": "جام تخت جمشید",
+        "blogdescription": "روایت ورزش ایران، از زمین خاکی تا جام جهانی",
+        "timezone_string": "Asia/Tehran",
+        "posts_per_page": 15
+      }
+    },
+    {
+      "step": "setSiteLanguage",
+      "language": "fa_IR"
+    },
+    {
+      "step": "activateTheme",
+      "themeFolderName": "takht-gold"
+    },
+    {
+      "step": "importWxr",
+      "file": {
+        "resource": "vfs",
+        "path": "/import/takht-wordpress-v2.xml"
+      }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; global $wp_rewrite; $wp_rewrite->set_permalink_structure('/%postname%/'); wp_delete_post(1, true); wp_delete_post(2, true); $a = get_term_by('slug', 'archive', 'category'); if ($a) { update_option('default_category', $a->term_id); wp_delete_term(1, 'category'); } $pages = json_decode('[[\"archive\", \"آرشیو کامل\", \"page-templates/archive.php\", \"\"], [\"seasons\", \"فصل\\u200cها\", \"page-templates/seasons.php\", \"\"], [\"legends\", \"افسانه\\u200cها\", \"page-templates/legends.php\", \"\"], [\"gallery\", \"گالری تصاویر\", \"page-templates/gallery.php\", \"\"], [\"about\", \"دربارهٔ جام تخت جمشید\", \"\", \"<p><b>جام تخت جمشید</b> نام لیگ برتر فوتبال ایران در سال\\u200cهای ۱۳۵۲ تا ۱۳۵۷ (۱۹۷۳–۱۹۷۸ میلادی) بود؛ نخستین لیگ سراسری و منظم فوتبال کشور که نامش را از تخت جمشید، پایتخت آیینی هخامنشیان، گرفته بود. این جام پیش از انقلاب و پیش از شکل\\u200cگیری لیگ آزادگان، مهم\\u200cترین آوردگاه فوتبال ایران به شمار می\\u200cرفت.</p><p>در این شش فصل، باشگاه\\u200cهایی چون <b>تاج (استقلال)</b>، <b>پرسپولیس</b>، شاهین، عقاب، راه\\u200cآهن، ملوان، پاس، آرارات، هما، ابومسلم، تراکتورسازی، ذوب\\u200cآهن، بانک ملی و دارایی به رقابت می\\u200cپرداختند و ورزشگاه\\u200cهای امجدیه و آزادی میزبان دیدارهای ماندگار بودند.</p><p>ستارگانی مانند حسن روشن، غفور جهانی، علی پروین، پرویز دهداری، همایون بهزادی، صفر ایرانپاک، ناصر حجازی، جعفر کاشانی و حسین کلانی در این دوران درخشیدند و نسل طلایی فوتبال ایران را رقم زدند.</p><hr><h2>این آرشیو</h2><p>این آرشیو، مجموعهٔ کاملی از گزارش\\u200cها، مصاحبه\\u200cها و تصاویر جام تخت جمشید را در خود جای داده است؛ همهٔ مقاله\\u200cها، تصاویر و توضیح\\u200cها برای مرور آسان دسته\\u200cبندی شده\\u200cاند تا این گنجینهٔ تاریخی فوتبال ایران در دسترس بماند.</p>\"]]', true); foreach ($pages as $p) { if (get_page_by_path($p[0])) continue; $id = wp_insert_post(array('post_type'=>'page','post_status'=>'publish','post_name'=>$p[0],'post_title'=>$p[1],'post_content'=>$p[3])); if ($p[2]) update_post_meta($id, '_wp_page_template', $p[2]); } $wp_rewrite->flush_rules(true);"
+    }
+  ]
+}

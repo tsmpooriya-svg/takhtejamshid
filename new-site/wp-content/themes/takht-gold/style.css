@@ -1,0 +1,66 @@
+/*
+Theme Name: Takht Jamshid Gold
+Theme URI: https://takhtejamshidcup.com
+Description: قالب تیره و طلایی آرشیو جام تخت جمشید؛ بازسازی طرح استاتیک (takhtejamshid-cup) روی وردپرس، با آدرس واقعی برای هر مقاله.
+Version: 1.0.0
+Requires at least: 6.4
+Requires PHP: 7.4
+Text Domain: takht-gold
+License: GPL-2.0-or-later
+*/
+
+/* The design itself lives in assets/css/base.css (copied unchanged from the static site).
+   This file only adds what WordPress-rendered markup needs. */
+
+/* ---------- WordPress page shell (replaces the static #view container) ---------- */
+.view{max-width:var(--maxw); margin:0 auto; padding:calc(var(--nav-h) + 40px) 24px 80px; min-height:80vh; position:relative; z-index:2}
+.screen-reader-text{position:absolute!important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+body.admin-bar .nav{top:32px}
+@media (max-width:782px){ body.admin-bar .nav{top:46px} }
+
+/* ---------- archive toolbar as a real GET form ---------- */
+.toolbar form{display:contents}
+.toolbar .search-field button{display:none}
+.filter-chips a.chip{display:inline-flex}
+
+/* ---------- pagination ---------- */
+.pagination{display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:36px}
+.pagination .page-numbers{min-width:44px; height:44px; display:inline-grid; place-items:center; padding:0 14px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--parchment-dim); font-weight:600; transition:border-color .15s var(--ease), color .15s var(--ease), background .15s var(--ease)}
+.pagination a.page-numbers:hover{border-color:var(--gold-deep); color:var(--gold-bright)}
+.pagination .current{background:var(--gold); color:#2a1e08; border-color:transparent}
+.pagination .dots{border:none; background:none}
+
+/* ---------- article body: raw post HTML (no .art-img classes) ---------- */
+/* Old articles contain long runs of &nbsp; that cannot wrap and would widen the page on phones. */
+.article-body{overflow-wrap:anywhere}
+.view{overflow-x:clip}
+.article-body img{height:auto; border-radius:12px; border:1px solid var(--line); margin:8px auto; cursor:zoom-in; filter:sepia(.2) contrast(1.03); transition:filter .3s var(--ease)}
+.article-body img:hover{filter:sepia(0)}
+.article-body img.alignleft,.article-body img[align=left]{float:left; margin:6px 0 12px 20px; max-width:46%}
+.article-body img.alignright,.article-body img[align=right]{float:right; margin:6px 20px 12px 0; max-width:46%}
+.article-body::after{content:""; display:block; clear:both}
+.article-body table{width:100%; border-collapse:collapse; font-size:.92rem; margin:20px 0; display:block; overflow-x:auto}
+.article-body td,.article-body th{border:1px solid var(--line); padding:8px 12px; vertical-align:top}
+.article-body table img{max-width:100%}
+.article-body hr{border:none; height:26px; margin:28px auto; max-width:300px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='26' viewBox='0 0 300 26'%3E%3Cg fill='none' stroke='%23a9822c' stroke-width='1.2'%3E%3Cpath d='M0 13h130M170 13h130'/%3E%3Cpath d='M150 4c-5 5-5 13 0 18 5-5 5-13 0-18Z'/%3E%3Ccircle cx='150' cy='13' r='2'/%3E%3C/g%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:center; opacity:.7}
+.article-body iframe,.article-body video{max-width:100%}
+.article-tags{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:16px}
+.article-tags a.tag:hover{border-color:var(--gold-deep); color:var(--gold-bright)}
+
+/* tag colours for WordPress main categories (base.css has the static groups) */
+.tag.cup{color:var(--gold); border-color:rgba(216,178,74,.4)}
+.tag.national{color:var(--lapis); border-color:rgba(91,135,166,.4)}
+.tag.competitions,.tag.clubs{color:var(--pitch); border-color:rgba(122,160,111,.4)}
+.tag.people{color:var(--gold-bright); border-color:rgba(241,210,122,.35)}
+
+/* ---------- search overlay: link results ---------- */
+.search-item{color:inherit}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none; display:none}
+.search-all{display:block; text-align:center; padding:14px; border-top:1px solid var(--line-soft); color:var(--gold-bright); font-weight:600}
+.search-all:hover{background:var(--ink-2)}
+
+/* ---------- static page content (about, etc.) ---------- */
+.page-body{max-width:860px; margin:0 auto}
+
+/* no-JS: content must stay visible */
+.no-js .reveal{opacity:1; transform:none}

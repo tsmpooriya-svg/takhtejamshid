@@ -1,0 +1,83 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "design-preview",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "wordpress",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "-y",
+        "@wp-playground/cli@3.1.22",
+        "server",
+        "--port",
+        "9400",
+        "--php",
+        "8.3",
+        "--mount-dir-before-install",
+        "./new-site/wp-content/themes/takht",
+        "/wordpress/wp-content/themes/takht",
+        "--mount-dir-before-install",
+        "./new-site/wp-content/mu-plugins",
+        "/wordpress/wp-content/mu-plugins",
+        "--mount-dir-before-install",
+        "./homedir/public_html/images",
+        "/wordpress/images",
+        "--mount-dir-before-install",
+        "./migration/export",
+        "/import",
+        "--blueprint",
+        "./new-site/playground/blueprint.json",
+        "--login"
+      ],
+      "port": 9400
+    },
+    {
+      "name": "static-site",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "C:/Users/PFR/Documents/ChatGPT/takhtejamshid-cup/tools/serve.mjs"
+      ],
+      "port": 8123
+    },
+    {
+      "name": "wordpress-gold",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "-y",
+        "@wp-playground/cli@3.1.22",
+        "server",
+        "--port",
+        "9400",
+        "--php",
+        "8.3",
+        "--mount-dir-before-install",
+        "./new-site/wp-content/themes/takht-gold",
+        "/wordpress/wp-content/themes/takht-gold",
+        "--mount-dir-before-install",
+        "./new-site/wp-content/mu-plugins",
+        "/wordpress/wp-content/mu-plugins",
+        "--mount-dir-before-install",
+        "./homedir/public_html/images",
+        "/wordpress/images",
+        "--mount-dir-before-install",
+        "./migration/export",
+        "/import",
+        "--blueprint",
+        "./new-site/playground/blueprint-gold.json",
+        "--login"
+      ],
+      "port": 9400
+    }
+  ]
+}
