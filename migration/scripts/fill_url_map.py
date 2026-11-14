@@ -26,7 +26,7 @@ opener = urllib.request.build_opener(NoRedirect, urllib.request.HTTPCookieProces
 
 def target(old):
     try:
-        opener.open(BASE + old, timeout=120)
+        opener.open(BASE + urllib.parse.quote(old, safe='/?&=:%+,;@~!*()'), timeout=120)   # some menu links hold spaces
     except urllib.error.HTTPError as e:
         if e.code == 301:
             loc = e.headers['Location']
