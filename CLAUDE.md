@@ -17,6 +17,9 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
 - Import file: `migration/export/takht-wordpress-v2.xml`, built by
   `migration/scripts/apply_plan.py` + `make_wxr.py --v2` from `migration/CATEGORY-MAPPING.csv`.
   Never edit the export by hand; change the CSV / scripts and regenerate.
+- QA run 5 (after ui21 + panel, `qa-runs/run5-ui21-NO-IMAGES-FOLDER-*`): everything equals run 4 except
+  the image check, which is invalid there because the cloud workspace has no `images/` folder.
+  Repeat the image check where the photos exist.
 - Last full QA: `migration/qa-runs/run4-gold-qa-results.json` — all checks pass; the only flag is
   "pages=6" (5 pages the theme needs + a draft Privacy Policy the owner chose to keep).
 - Deployment is prepared but not done: `DEPLOY.md` is the owner's checklist; on a real host the
