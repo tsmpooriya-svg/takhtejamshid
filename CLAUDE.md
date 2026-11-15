@@ -31,6 +31,11 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   no uploads; list under «پنل تخت جمشید ← گزارش‌های بازدیدکنندگان»). Missing body photos become a
   «این عکس را دارید؟» box, only when the site's `images/` folder exists. A report never edits an article.
   Screenshots `new-site/screenshots/reader-*` use generated placeholder photos.
+- «دسته‌ها» menu (2026-11-15): the owner said visitors could not see the non-football content. `tg_cat_tree()`
+  (functions.php, cached 10 min) feeds a mega menu in the top bar (`#navCats` / `#navMega` in header.php, logic in
+  app.js, CSS in style.css), a `<details>` list in the mobile menu, and the «همهٔ دسته‌های آرشیو» section under the
+  home hero (`#topics`). It lists only real categories with their real counts; the six old nav items are unchanged.
+  `migration/MENU-PROPOSAL.md` (replace the nav with 7 category items) is still only a proposal.
 - `DEPLOY.md` is referenced below but is not in the repository (noticed 2026-11-15); ask the owner before recreating it.
 - The older newspaper theme `themes/takht` is abandoned; keep it, don't build on it.
 - Import file: `migration/export/takht-wordpress-v2.xml`, built by

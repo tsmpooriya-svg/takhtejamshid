@@ -82,6 +82,25 @@ foreach ( $latest as $p ) {
 
 	<div class="divider-motif" aria-hidden="true"></div>
 
+	<?php $topics = array_values( array_filter( tg_cat_tree(), fn( $c ) => 'archive' !== $c['slug'] ) ); if ( $topics ) : ?>
+	<section class="section" id="topics">
+		<div class="section-head reveal">
+			<div><span class="kicker">فقط فوتبال نیست</span><h2 class="section-title">همهٔ دسته‌های آرشیو</h2></div>
+			<p class="section-sub">از جام تخت جمشید و تیم ملی تا والیبال، کشتی، بسکتبال و ورزش بانوان.</p>
+		</div>
+		<div class="topics-grid">
+			<?php foreach ( $topics as $c ) : ?>
+				<div class="topic reveal">
+					<a class="topic-main" href="<?php echo esc_url( $c['link'] ); ?>"><b><?php echo esc_html( $c['name'] ); ?></b><span><?php echo esc_html( tg_num( $c['total'] ) ); ?> مقاله</span></a>
+					<?php if ( $c['kids'] ) : ?>
+						<div class="topic-subs"><?php foreach ( $c['kids'] as $kid ) : ?><a href="<?php echo esc_url( $kid['link'] ); ?>"><?php echo esc_html( $kid['name'] ); ?></a><?php endforeach; ?></div>
+					<?php endif; ?>
+				</div>
+			<?php endforeach; ?>
+		</div>
+	</section>
+	<?php endif; ?>
+
 	<?php if ( $seasons ) : ?>
 	<section class="section" id="seasons">
 		<div class="section-head reveal">

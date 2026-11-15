@@ -55,6 +55,28 @@
 	var mq = window.matchMedia('(min-width:901px)');
 	(mq.addEventListener ? mq.addEventListener.bind(mq, 'change') : mq.addListener.bind(mq))(function () { if (mq.matches) setMenu(false); });
 
+	/* ---------- «دسته‌ها» menu: opens on hover or click, closes on Esc / outside / leaving ---------- */
+	var catsBtn = $('#navCats'), mega = $('#navMega'), megaT;
+	function setMega(open) {
+		clearTimeout(megaT);
+		if (!mega || nav.classList.contains('mega-open') === open) return;
+		if (!open && mega.contains(document.activeElement)) catsBtn.focus();
+		nav.classList.toggle('mega-open', open); mega.inert = !open; catsBtn.setAttribute('aria-expanded', String(open));
+	}
+	if (catsBtn && mega) {
+		var later = function (open, ms) { clearTimeout(megaT); megaT = setTimeout(function () { setMega(open); }, ms); };
+		catsBtn.addEventListener('click', function (e) { e.preventDefault(); setMega(!nav.classList.contains('mega-open')); });
+		catsBtn.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); setMega(true); var f = $('a', mega); if (f) f.focus(); } });
+		if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
+			[catsBtn, mega].forEach(function (el) {
+				el.addEventListener('mouseenter', function () { later(true, 90); });
+				el.addEventListener('mouseleave', function () { later(false, 260); });
+			});
+		}
+		document.addEventListener('click', function (e) { if (!mega.contains(e.target) && !catsBtn.contains(e.target)) setMega(false); });
+		nav.addEventListener('focusout', function (e) { if (e.relatedTarget && !mega.contains(e.relatedTarget) && e.relatedTarget !== catsBtn) setMega(false); });
+	}
+
 	/* ---------- search palette ----------
 	   Structure and behaviour ported from the 21st.dev "Command Palette" component (vovalopuh13): grouped
 	   results, fuzzy matching with the matched letters marked, a preview pane that tilts with the cursor,
@@ -275,7 +297,7 @@
 			e.preventDefault(); if (so.classList.contains('open')) closeSearch(); else { setMenu(false); openSearch(); }
 		} else if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) {
 			e.preventDefault(); openSearch();
-		} else if (e.key === 'Escape') { closeSearch(); setMenu(false); }
+		} else if (e.key === 'Escape') { closeSearch(); setMenu(false); setMega(false); }
 	});
 
 	/* broken images in cards / plates fade out instead of showing a broken icon */

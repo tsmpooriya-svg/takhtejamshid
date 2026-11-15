@@ -538,6 +538,45 @@ function tg_pagination( $query = null ) {
 	}
 }
 
+/**
+ * Every main category with its sub-categories, for the «دسته‌ها» menu and the home page:
+ * [ name, link, total articles (own + sub-categories), slug, kids => [ name, link, count ] ].
+ * Built from the real categories only; «آرشیو» (articles still waiting for a category) comes last.
+ */
+function tg_cat_tree() {
+	$tree = get_transient( 'tg_cat_tree' );
+	if ( is_array( $tree ) ) {
+		return $tree;
+	}
+	$order = array( 'takht-jamshid-cup', 'national-team', 'competitions', 'clubs', 'people', 'other-sports', 'women', 'world-football', 'news', 'features' );
+	$tree  = array();
+	foreach ( get_categories( array( 'parent' => 0, 'hide_empty' => false ) ) as $c ) {
+		$kids  = array();
+		$total = (int) $c->count;
+		foreach ( get_categories( array( 'parent' => $c->term_id, 'hide_empty' => true, 'orderby' => 'count', 'order' => 'DESC' ) ) as $k ) {
+			$kids[] = array( 'name' => $k->name, 'link' => get_category_link( $k ), 'count' => (int) $k->count, 'slug' => $k->slug );
+			$total += (int) $k->count;
+		}
+		if ( ! $total || 'uncategorized' === $c->slug ) {
+			continue;
+		}
+		// The six seasons read better in year order than by size.
+		if ( 'takht-jamshid-cup' === $c->slug ) {
+			usort( $kids, fn( $a, $b ) => strcmp( $a['slug'], $b['slug'] ) );
+		}
+		$pos    = array_search( $c->slug, $order, true );
+		$tree[] = array( 'name' => $c->name, 'link' => get_category_link( $c ), 'total' => $total, 'slug' => $c->slug, 'kids' => $kids, 'pos' => 'archive' === $c->slug ? 999 : ( false === $pos ? 100 : $pos ) );
+	}
+	usort( $tree, fn( $a, $b ) => ( $a['pos'] <=> $b['pos'] ) ?: ( $b['total'] <=> $a['total'] ) );
+	set_transient( 'tg_cat_tree', $tree, 10 * MINUTE_IN_SECONDS );
+	return $tree;
+}
+foreach ( array( 'save_post_post', 'created_category', 'edited_category', 'delete_category' ) as $tg_hook ) {
+	add_action( $tg_hook, function () {
+		delete_transient( 'tg_cat_tree' );
+	} );
+}
+
 /** Main categories for the archive filter chips (top level, with posts, biggest first; archive last). */
 function tg_filter_cats() {
 	// pad_counts adds sub-category posts to their parent («چهره‌ها» has no posts of its own).
