@@ -129,3 +129,14 @@ run made with the photos present.
 
 The image check must be repeated where the photos exist (the owner's computer, or the host after
 deployment) before the theme changes count as fully verified.
+
+## Run 6 (2026-11-15, 00:41–01:19) — after the premium "lux" theme layer
+
+Same cloud workspace as run 5 (no real `images/` folder; the site was served with generated
+placeholder photos, which the image check does not count). Files: `qa-runs/run6-lux-NO-IMAGES-FOLDER-*`.
+`migration/qa-results.json` still holds run 4.
+
+Every check equals run 4 and run 5: 1,075 published + 18 drafts, 1,093 of 1,093 matched, 44 categories,
+links and Persian text unchanged, redirects 0 failures (1,075 articles, 18 drafts, 17 categories, 166 K2
+URLs), 0 PHP errors on 1,075 article pages and 10 templates. The image check is again not valid here
+and still has to be repeated where the real photos exist.
