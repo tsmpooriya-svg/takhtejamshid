@@ -42,7 +42,10 @@
 .article-body blockquote{font-size:1.5rem; line-height:1.9; color:var(--parchment); margin:28px 0; padding:6px 22px 6px 0; border-inline-start:3px solid var(--gold-deep)}
 
 @media (max-width:680px){
-	.kicker:not(#seasons .kicker),.eyebrow{font-size:1.3rem}
+	.kicker:not(#seasons .kicker){font-size:1.3rem}
+	.eyebrow{font-size:1.14rem; flex-wrap:wrap; gap:0 10px; white-space:nowrap}
+	.eyebrow::before{width:20px}
+	.eyebrow-years{flex-basis:100%; white-space:normal; margin-top:-6px}
 	.hero-lead{font-size:1.3rem}
 	.section-sub{font-size:1.18rem}
 }

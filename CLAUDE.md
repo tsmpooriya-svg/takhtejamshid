@@ -66,6 +66,11 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
 - Nothing is deployed. Do not deploy, and do not touch any production server, without the
   owner's explicit go-ahead.
 
+## Identity (told by the owner, 2026-11-15)
+- The site describes itself as «نخستین رسانهٔ تخصصی تاریخ ورزش ایران — تأسیس ۱۳۹۲»: a medium for the history of all
+  Iranian sport (not only football), founded in 1392. Shown in the hero eyebrow, mobile-menu head and footer bar;
+  the nav brand line is the short form «رسانهٔ تاریخ ورزش ایران». Write new copy in that spirit.
+
 ## Owner's standing rules
 - Never delete or move articles, and never assign a category on a guess: every assignment must
   be traceable to the author's old menu, the old category, or an explicit word in the title.

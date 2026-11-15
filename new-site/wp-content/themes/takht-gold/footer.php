@@ -39,8 +39,8 @@ $tg_rows  = array(
 			</div>
 		</div>
 		<div class="footer-bar">
-			<span class="fb-copy">© <?php bloginfo( 'name' ); ?> · آرشیو تاریخی فوتبال ایران</span>
-			<span class="fb-era">۱۳۵۲ تا ۱۳۵۷ · فوتبال ایران</span>
+			<span class="fb-copy">© <?php bloginfo( 'name' ); ?> · نخستین رسانهٔ تخصصی تاریخ ورزش ایران</span>
+			<span class="fb-era">تأسیس ۱۳۹۲</span>
 		</div>
 	</div>
 	<div class="lux-wordmark" aria-hidden="true"><?php bloginfo( 'name' ); ?></div>
