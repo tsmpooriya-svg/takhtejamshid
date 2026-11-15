@@ -1,6 +1,6 @@
 /* Type layer (2026-11-15): two accent typefaces on top of Lalezar (titles) and Vazirmatn (text).
    - Nastaliq (Noto Nastaliq, OFL): the calligraphic "signature" — a few short phrases only.
-   - Katibeh (KB-Studio, OFL): the voice of the archive — photo captions, sub-headings, the hero lead.
+   - Katibeh (KB-Studio, OFL): the voice of the archive — photo captions and sub-headings.
    Both files are subsets holding only the Persian letters and are served from the site itself.
    The Nastaliq face leaves digits out on purpose (its numerals are Urdu-shaped), so numbers fall
    back to the theme's own fonts. Loaded by the `tg-type` enqueue line in functions.php. */
@@ -28,8 +28,7 @@
 .rd-done b{font-size:2rem; line-height:2.4; color:var(--gold-bright)}
 
 /* ---------- Katibeh: captions and sub-headings (set larger: the face has a small body) ---------- */
-.hero-lead,.section-sub,.lb-stage figcaption,.photo-wall figcaption,.era-cap,.rd-lost-t small,.rd-sub,.article-body blockquote,.fb-era{font-family:var(--font-caption); letter-spacing:0}
-.hero-lead{font-size:1.5rem; line-height:1.6; color:var(--parchment)}
+.section-sub,.lb-stage figcaption,.photo-wall figcaption,.era-cap,.rd-lost-t small,.rd-sub,.article-body blockquote,.fb-era{font-family:var(--font-caption); letter-spacing:0}
 .section-sub{font-size:1.3rem; line-height:1.7; color:var(--parchment-dim)}
 .lb-stage figcaption{font-size:1.3rem; line-height:1.7; color:var(--parchment)}
 .photo-wall figcaption{font-size:1rem; line-height:1.5}
@@ -44,6 +43,5 @@
 	/* the slogan (theme's own font, owner's choice) and «تأسیس ۱۳۹۲» stay on one line on phones */
 	.eyebrow{gap:8px; white-space:nowrap; font-size:clamp(.72rem,3.5vw,.84rem)}
 	.eyebrow::before{width:18px}
-	.hero-lead{font-size:1.3rem}
 	.section-sub{font-size:1.18rem}
 }

@@ -39,8 +39,8 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
 - Type layer (2026-11-15): `assets/css/type.css` (the `tg-type` enqueue line) adds two accent faces on top of
   Lalezar + Vazirmatn, both OFL, self-hosted Persian-only subsets (`assets/fonts/nastaliq.woff2`, `katibeh.woff2`,
   licences beside them): Noto Nastaliq for short signature phrases (section kickers, intro curtain,
-  «مسیر مطالعه», «سپاس از شما») and Katibeh for captions / sub-headings / hero lead / blockquotes. The Nastaliq
-  face excludes digits by `unicode-range` (its numerals are Urdu-shaped). Never letter-space either face. The hero slogan line stays in the theme's original font: the owner tried Nastaliq there and asked for it back.
+  «مسیر مطالعه», «سپاس از شما») and Katibeh for captions / sub-headings / blockquotes. The Nastaliq
+  face excludes digits by `unicode-range` (its numerals are Urdu-shaped). Never letter-space either face. The hero slogan line and the hero lead stay in the theme's original font: the owner tried the accent faces there and asked for the original back.
   Commercial Persian fonts (IRANSans, Yekan Bakh, Dana, Peyda…) are not used: they need a paid licence.
 - `DEPLOY.md` is referenced below but is not in the repository (noticed 2026-11-15); ask the owner before recreating it.
 - The older newspaper theme `themes/takht` is abandoned; keep it, don't build on it.
