@@ -129,6 +129,14 @@ foreach ( $latest as $p ) {
 		<div class="cards-grid cards-featured"><?php foreach ( $latest as $p ) { echo tg_card( $p ); } // phpcs:ignore ?></div>
 	</section>
 
+	<?php
+	// two sections from the ui21 layer; they need its CSS, so they go when the layer goes
+	if ( wp_style_is( 'tg-ui21', 'enqueued' ) ) {
+		get_template_part( 'template-parts/timeline' );
+		get_template_part( 'template-parts/orbit' );
+	}
+	?>
+
 	<?php if ( $photos ) : ?>
 	<section class="section section-alt" id="gallery-preview">
 		<div class="section-head reveal">

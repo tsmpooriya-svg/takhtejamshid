@@ -13,6 +13,13 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   The palette and lightbox logic live in `app.js`. Dropping the two `tg-ui21` enqueue lines in
   `functions.php` returns the plain static look. 21st.dev account is on the free tier (2 code
   retrievals a day; search is free); its key is a network secret on the cloud environment.
+- Two home sections in the ui21 layer (2026-11-15, the day's two 21st.dev retrievals; the owner picked them):
+  `template-parts/timeline.php` = `#years` «سال به سال» (year tabs; `tg_timeline()` gives each cup season's most-read
+  report that has a photo) and `template-parts/orbit.php` = `#orbit` «عکس‌های کمیاب» (eight photos from
+  `tg_orbit_photos()` spread from a stack into an ellipse as the tall section scrolls; each links to its article;
+  plain grid with reduced motion or no JS). CSS/JS are at the end of ui21.css / in ui21.js; `front-page.php` prints
+  both only while `tg-ui21` is enqueued. `#years` covers the same six seasons as the film strip `#seasons` — the
+  owner has not yet said whether to keep both. Screenshots `new-site/screenshots/home21-*` (placeholder photos).
 - `assets/css/lux.css` + `assets/js/lux.js` (2026-11-15): the "premium" layer the owner asked for,
   still plain CSS/JS on WordPress (no build step, no CDN): cross-page view transitions (card photo →
   article lead photo), one-time intro curtain, hero floodlights + canvas gold dust + pointer parallax,

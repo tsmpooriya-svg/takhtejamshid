@@ -438,6 +438,52 @@ add_action( 'save_post_post', function () {
 	update_option( 'tg_gallery_stamp', time(), false );
 } );
 
+/** «سال به سال»: for each cup season, its most-read published report that has a photo. */
+function tg_timeline() {
+	$key = 'tg_timeline_' . (int) wp_count_posts()->publish;
+	$ids = get_transient( $key );
+	if ( ! is_array( $ids ) ) {
+		$ids = array();
+		foreach ( tg_seasons() as $s ) {
+			$t = get_term_by( 'slug', 'season-' . $s['year'], 'category' );
+			foreach ( get_posts( array( 'category' => $t->term_id, 'numberposts' => 12, 'meta_key' => '_takht_hits', 'orderby' => 'meta_value_num', 'order' => 'DESC' ) ) as $p ) {
+				if ( tg_image( $p ) ) {
+					$ids[ $s['year'] ] = $p->ID;
+					break;
+				}
+			}
+		}
+		if ( $ids ) {
+			set_transient( $key, $ids, DAY_IN_SECONDS );
+		}
+	}
+	$out = array();
+	foreach ( tg_seasons() as $s ) {
+		$id = $ids[ $s['year'] ] ?? 0;
+		if ( $id && 'publish' === get_post_status( $id ) && ( $img = tg_image( $id ) ) ) {
+			$out[] = array( 'year' => $s['year'], 'count' => $s['count'], 'link' => $s['link'], 'id' => $id, 'img' => $img );
+		}
+	}
+	return $out;
+}
+
+/** Eight photos for the home orbit: spread evenly over the gallery index, one per article. */
+function tg_orbit_photos() {
+	$g    = tg_gallery_index();
+	$out  = array();
+	$seen = array();
+	$step = max( 1, (int) floor( count( $g ) / 8 ) );
+	for ( $i = (int) floor( $step / 2 ); $i < count( $g ) && count( $out ) < 8; $i++ ) {
+		if ( isset( $seen[ $g[ $i ][2] ] ) ) {
+			continue;
+		}
+		$seen[ $g[ $i ][2] ] = true;
+		$out[] = $g[ $i ];
+		$i    += $step - 1;
+	}
+	return $out;
+}
+
 function tg_stats() {
 	$g = tg_gallery_index();
 	return array(
