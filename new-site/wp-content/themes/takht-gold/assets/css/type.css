@@ -21,10 +21,8 @@
 }
 
 /* ---------- Nastaliq: short signature phrases (never long text, never letter-spaced) ---------- */
-.kicker:not(#seasons .kicker),.eyebrow,.lux-curtain b,.trail-kicker,.rd-done b{font-family:var(--font-script); font-weight:400; letter-spacing:0; word-spacing:.04em}
+.kicker:not(#seasons .kicker),.lux-curtain b,.trail-kicker,.rd-done b{font-family:var(--font-script); font-weight:400; letter-spacing:0; word-spacing:.04em}
 .kicker:not(#seasons .kicker){font-size:1.55rem; line-height:2.3; color:var(--gold); margin-bottom:0}
-.eyebrow{font-size:1.5rem; line-height:2.3; color:var(--gold); margin-bottom:8px}
-.eyebrow-years{font-family:var(--font-body); font-size:.84rem; color:var(--parchment-dim)}
 .lux-curtain b{font-size:2.5rem; line-height:2.3}
 .trail-kicker{font-size:1.15rem; line-height:2.2; color:var(--gold)}
 .rd-done b{font-size:2rem; line-height:2.4; color:var(--gold-bright)}
@@ -43,10 +41,9 @@
 
 @media (max-width:680px){
 	.kicker:not(#seasons .kicker){font-size:1.3rem}
-	/* slogan and «تأسیس ۱۳۹۲» stay side by side; they only wrap on very narrow phones */
-	.eyebrow{font-size:clamp(.95rem,4.4vw,1.14rem); flex-wrap:wrap; gap:0 8px; white-space:nowrap}
-	.eyebrow::before{display:none}
-	.eyebrow-years{font-size:.76rem}
+	/* the slogan (theme's own font, owner's choice) and «تأسیس ۱۳۹۲» stay on one line on phones */
+	.eyebrow{gap:8px; white-space:nowrap; font-size:clamp(.72rem,3.5vw,.84rem)}
+	.eyebrow::before{width:18px}
 	.hero-lead{font-size:1.3rem}
 	.section-sub{font-size:1.18rem}
 }
