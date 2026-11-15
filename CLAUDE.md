@@ -37,11 +37,13 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   home hero (`#topics`). It lists only real categories with their real counts; the six old nav items are unchanged.
   `migration/MENU-PROPOSAL.md` (replace the nav with 7 category items) is still only a proposal.
 - Type layer (2026-11-15): `assets/css/type.css` (the `tg-type` enqueue line) adds two accent faces on top of
-  Lalezar + Vazirmatn, both OFL, self-hosted Persian-only subsets (`assets/fonts/nastaliq.woff2`, `katibeh.woff2`,
-  licences beside them): Noto Nastaliq for short signature phrases (section kickers, intro curtain,
-  «مسیر مطالعه», «سپاس از شما») and Katibeh for captions / sub-headings / blockquotes. The Nastaliq
-  face excludes digits by `unicode-range` (its numerals are Urdu-shaped). Never letter-space either face. The hero slogan line and the hero lead stay in the theme's original font: the owner tried the accent faces there and asked for the original back.
-  Commercial Persian fonts (IRANSans, Yekan Bakh, Dana, Peyda…) are not used: they need a paid licence.
+  Lalezar + Vazirmatn, chosen by the owner from a specimen sheet: IranNastaliq for the big titles (`.section-title`,
+  `.view-title`, `.article-title`, `.related-title`, intro curtain, «سپاس از شما») and B Titr for descriptions,
+  sub-headings and captions (`.section-sub`, `.view-desc`, photo captions, blockquotes, «مسیر مطالعه»). Self-hosted
+  Persian-only subsets (`assets/fonts/irannastaliq.woff2` ~200 KB, `titr.woff2`; source and rights in `FONTS-NOTE.txt`).
+  Neither is open-licensed; the owner said the licence is not a concern. Never letter-space either face; Nastaliq needs
+  line-height ≈ 2. Card titles, the hero title, the hero slogan line and the hero lead stay in the theme's original
+  fonts (the owner asked for the original back on the slogan and lead). Kickers are back in the theme's own font.
 - `DEPLOY.md` is referenced below but is not in the repository (noticed 2026-11-15); ask the owner before recreating it.
 - The older newspaper theme `themes/takht` is abandoned; keep it, don't build on it.
 - Import file: `migration/export/takht-wordpress-v2.xml`, built by

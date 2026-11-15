@@ -1,0 +1,5 @@
+irannastaliq.woff2 — IranNastaliq (Supreme Council of ICT of Iran, scict.ir; design Hossein Zahedi,
+calligraphy Amir Falsafi). Subset: Persian letters, digits and punctuation only.
+titr.woff2 — B Titr (Borna Rayaneh, 2000). Same subset.
+Neither is an open-source licence (unlike the OFL faces used before). The site owner chose them on
+2026-11-15 and said the licence is not a concern. Both come from the npm package @raha.group/persian-fonts.

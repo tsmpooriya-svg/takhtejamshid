@@ -38,7 +38,7 @@ add_action( 'wp_enqueue_scripts', function () {
 	// lux.*: the premium layer (page transitions, hero dust, marquee, film strip, tilt, cursor). Also removable on its own.
 	wp_enqueue_style( 'tg-lux', $uri . '/assets/css/lux.css', array( 'tg-ui21' ), TG_VERSION );
 	wp_enqueue_script( 'tg-lux', $uri . '/assets/js/lux.js', array(), TG_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
-	// type.css: two accent typefaces (Nastaliq for signature phrases, Katibeh for captions). Removing this line returns to Lalezar + Vazirmatn only.
+	// type.css: two accent typefaces (IranNastaliq for titles, Titr for descriptions and captions). Removing this line returns to Lalezar + Vazirmatn only.
 	wp_enqueue_style( 'tg-type', $uri . '/assets/css/type.css', array( 'tg-lux' ), TG_VERSION );
 	wp_localize_script( 'tg-app', 'TG', array(
 		'search'   => esc_url_raw( rest_url( 'takht/v1/search' ) ),
