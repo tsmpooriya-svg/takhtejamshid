@@ -1,0 +1,48 @@
+/* Type layer (2026-11-15): two accent typefaces on top of Lalezar (titles) and Vazirmatn (text).
+   - Nastaliq (Noto Nastaliq, OFL): the calligraphic "signature" — a few short phrases only.
+   - Katibeh (KB-Studio, OFL): the voice of the archive — photo captions, sub-headings, the hero lead.
+   Both files are subsets holding only the Persian letters and are served from the site itself.
+   The Nastaliq face leaves digits out on purpose (its numerals are Urdu-shaped), so numbers fall
+   back to the theme's own fonts. Loaded by the `tg-type` enqueue line in functions.php. */
+
+@font-face{
+	font-family:'Takht Nastaliq'; font-style:normal; font-weight:400; font-display:swap;
+	src:url(../fonts/nastaliq.woff2) format('woff2');
+	unicode-range:U+0020, U+00AB, U+00BB, U+060C, U+061B, U+061F, U+0621-065F, U+0670-06EF, U+200C-200D;
+}
+@font-face{
+	font-family:'Katibeh'; font-style:normal; font-weight:400; font-display:swap;
+	src:url(../fonts/katibeh.woff2) format('woff2');
+	unicode-range:U+0020-0021, U+0028-0029, U+002C-002E, U+003A, U+00AB, U+00BB, U+00B7, U+060C, U+061B, U+061F, U+0621-06FF, U+2026; /* no U+200C: Katibeh draws the half-space too wide, the text font's is used instead */
+}
+:root{
+	--font-script:'Takht Nastaliq', 'Lalezar', 'Vazirmatn', Tahoma, serif;
+	--font-caption:'Katibeh', 'Vazirmatn', Tahoma, serif;
+}
+
+/* ---------- Nastaliq: short signature phrases (never long text, never letter-spaced) ---------- */
+.kicker:not(#seasons .kicker),.eyebrow,.lux-curtain b,.trail-kicker,.rd-done b{font-family:var(--font-script); font-weight:400; letter-spacing:0; word-spacing:.04em}
+.kicker:not(#seasons .kicker){font-size:1.55rem; line-height:2.3; color:var(--gold); margin-bottom:0}
+.eyebrow{font-size:1.5rem; line-height:2.3; color:var(--gold); margin-bottom:8px}
+.eyebrow-years{font-family:var(--font-body); font-size:.84rem; color:var(--parchment-dim)}
+.lux-curtain b{font-size:2.5rem; line-height:2.3}
+.trail-kicker{font-size:1.15rem; line-height:2.2; color:var(--gold)}
+.rd-done b{font-size:2rem; line-height:2.4; color:var(--gold-bright)}
+
+/* ---------- Katibeh: captions and sub-headings (set larger: the face has a small body) ---------- */
+.hero-lead,.section-sub,.lb-stage figcaption,.photo-wall figcaption,.era-cap,.rd-lost-t small,.rd-sub,.article-body blockquote,.fb-era{font-family:var(--font-caption); letter-spacing:0}
+.hero-lead{font-size:1.5rem; line-height:1.6; color:var(--parchment)}
+.section-sub{font-size:1.3rem; line-height:1.7; color:var(--parchment-dim)}
+.lb-stage figcaption{font-size:1.3rem; line-height:1.7; color:var(--parchment)}
+.photo-wall figcaption{font-size:1rem; line-height:1.5}
+.era-cap{font-size:1.15rem}
+.rd-lost-t small{font-size:1.1rem}
+.rd-sub{font-size:1.15rem}
+.fb-era{font-size:1.1rem}
+.article-body blockquote{font-size:1.5rem; line-height:1.9; color:var(--parchment); margin:28px 0; padding:6px 22px 6px 0; border-inline-start:3px solid var(--gold-deep)}
+
+@media (max-width:680px){
+	.kicker:not(#seasons .kicker),.eyebrow{font-size:1.3rem}
+	.hero-lead{font-size:1.3rem}
+	.section-sub{font-size:1.18rem}
+}
