@@ -38,6 +38,7 @@ $tg_cup = '<svg viewBox="0 0 32 32" width="%1$d" height="%1$d"><path d="M10 7h12
 			<?php endforeach; ?>
 		</nav>
 		<div class="nav-actions">
+			<?php if ( function_exists( 'tg_random_url' ) ) : ?><a class="icon-btn rd-random" href="<?php echo esc_url( tg_random_url() ); ?>" rel="nofollow" aria-label="یک مقالهٔ تصادفی" title="یک مقالهٔ تصادفی"><?php echo tg_reader_icon( 'shuffle', 20 ); // phpcs:ignore ?></a><?php endif; ?>
 			<a class="icon-btn" id="searchBtn" href="<?php echo esc_url( home_url( '/?s=' ) ); ?>" aria-label="جستجو در آرشیو" role="button"><?php echo tg_icon( 'search', 20 ); // phpcs:ignore ?></a>
 			<button class="icon-btn menu-toggle" id="menuToggle" aria-label="منو" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
 		</div>
@@ -60,6 +61,7 @@ $tg_cup = '<svg viewBox="0 0 32 32" width="%1$d" height="%1$d"><path d="M10 7h12
 	</nav>
 	<div class="mm-foot">
 		<button class="mm-search" id="mmSearch"><?php echo tg_icon( 'search', 19 ); // phpcs:ignore ?> جستجو در آرشیو</button>
+		<?php if ( function_exists( 'tg_random_url' ) ) : ?><a class="mm-random" href="<?php echo esc_url( tg_random_url() ); ?>" rel="nofollow"><?php echo tg_reader_icon( 'shuffle', 19 ); // phpcs:ignore ?> یک مقالهٔ تصادفی</a><?php endif; ?>
 		<div class="mm-stats"><span><b><?php echo esc_html( tg_num( $tg_stats['articles'] ) ); ?></b> مقاله</span><span><b><?php echo esc_html( tg_num( $tg_stats['photos'] ) ); ?></b> عکس</span><span><b><?php echo esc_html( tg_num( $tg_stats['seasons'] ) ); ?></b> فصل</span></div>
 	</div>
 </div>

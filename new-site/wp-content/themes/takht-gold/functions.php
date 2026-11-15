@@ -62,6 +62,9 @@ function tg_palette_nav() {
 	foreach ( array( 'home' => array( 'خانه', 'صفحهٔ اول' ), 'archive' => array( 'آرشیو کامل', 'همهٔ مقاله‌ها و گزارش‌ها' ), 'seasons' => array( 'فصل‌ها', 'شش فصل جام، ۱۳۵۲ تا ۱۳۵۷' ), 'legends' => array( 'افسانه‌ها', 'بازیکنان و مربیان' ), 'gallery' => array( 'گالری تصاویر', 'عکس‌های تاریخی' ), 'about' => array( 'درباره', 'دربارهٔ جام و این آرشیو' ) ) as $key => $l ) {
 		$nav[] = array( 't' => $l[0], 's' => $l[1], 'u' => tg_url( $key ), 'g' => 'صفحه‌ها' );
 	}
+	if ( function_exists( 'tg_random_url' ) ) {
+		$nav[] = array( 't' => 'یک مقالهٔ تصادفی', 's' => 'گشتی اتفاقی در آرشیو', 'u' => tg_random_url(), 'g' => 'صفحه‌ها' );
+	}
 	$cats = get_categories( array( 'parent' => 0, 'hide_empty' => true, 'orderby' => 'count', 'order' => 'DESC' ) );
 	foreach ( $cats as $c ) {
 		if ( 'archive' === $c->slug ) {
@@ -92,6 +95,9 @@ add_action( 'wp_head', function () {
 add_filter( 'language_attributes', function ( $out ) {
 	return $out . ' class="no-js"';
 } );
+
+// Reader layer: share card, random article, reading path, visitor reports. Removing this line unloads it.
+require get_template_directory() . '/inc/reader.php';
 
 /* ============================================================
    Persian helpers

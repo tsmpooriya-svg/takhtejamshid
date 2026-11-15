@@ -20,6 +20,18 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   card, pointer companion, footer wordmark. Markup hooks: `.lux-curtain` (header.php), `.lux-marquee`
   (front-page.php), `.lux-wordmark` (footer.php). Dropping the two `tg-lux` enqueue lines unloads it.
   Screenshots in `new-site/screenshots/lux-*` use generated placeholder photos, not real ones.
+- Reader layer (2026-11-15): `inc/reader.php` + `assets/css/reader.css` + `assets/js/reader.js`, loaded by one
+  `require` line in `functions.php` (templates guard with `function_exists`, so dropping the line unloads it).
+  (1) Share card: drawn on a canvas in the browser (square / story / wide PNG), plus `og:` meta tags that use the
+  article's own photo; the tags stay silent if an SEO plugin is active. (2) Random article: `/?random=1`
+  (`&in=<cat id>&not=<post id>`), picked in PHP because `ORDER BY RAND()` is not random on Playground's SQLite.
+  (3) Reading path: previous / next inside the article's most specific category, by site publication date; it
+  replaces the site-wide previous / next on `single.php`. (4) Visitor reports: mu-plugin `takht-reports.php`
+  (private post type `takht_report`, public `POST takht/v1/report`, honeypot + 5 per hour per visitor, no IP stored,
+  no uploads; list under «پنل تخت جمشید ← گزارش‌های بازدیدکنندگان»). Missing body photos become a
+  «این عکس را دارید؟» box, only when the site's `images/` folder exists. A report never edits an article.
+  Screenshots `new-site/screenshots/reader-*` use generated placeholder photos.
+- `DEPLOY.md` is referenced below but is not in the repository (noticed 2026-11-15); ask the owner before recreating it.
 - The older newspaper theme `themes/takht` is abandoned; keep it, don't build on it.
 - Import file: `migration/export/takht-wordpress-v2.xml`, built by
   `migration/scripts/apply_plan.py` + `make_wxr.py --v2` from `migration/CATEGORY-MAPPING.csv`.

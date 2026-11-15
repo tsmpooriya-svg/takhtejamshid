@@ -23,6 +23,7 @@ $tg_rows  = array(
 				<a href="<?php echo esc_url( tg_url( 'archive' ) ); ?>">آرشیو کامل</a>
 				<a href="<?php echo esc_url( tg_url( 'seasons' ) ); ?>">فصل‌ها</a>
 				<a href="<?php echo esc_url( tg_url( 'legends' ) ); ?>">افسانه‌ها</a>
+				<?php if ( function_exists( 'tg_random_url' ) ) : ?><a href="<?php echo esc_url( tg_random_url() ); ?>" rel="nofollow">یک مقالهٔ تصادفی</a><?php endif; ?>
 			</nav>
 			<nav class="footer-col fc-treasure" aria-label="گنجینه">
 				<span class="footer-col-title">گنجینه</span>
