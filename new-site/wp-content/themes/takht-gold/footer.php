@@ -42,6 +42,7 @@ $tg_rows  = array(
 			<span class="fb-era">۱۳۵۲ تا ۱۳۵۷ · فوتبال ایران</span>
 		</div>
 	</div>
+	<div class="lux-wordmark" aria-hidden="true"><?php bloginfo( 'name' ); ?></div>
 </footer>
 
 <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="نمایش عکس" inert>

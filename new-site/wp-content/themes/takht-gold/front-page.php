@@ -70,6 +70,16 @@ foreach ( $latest as $p ) {
 		<a class="scroll-cue" href="#seasons" aria-label="اسکرول به پایین"><span></span></a>
 	</section>
 
+	<?php $clubs = tg_clubs(); if ( count( $clubs ) > 5 ) : ?>
+	<div class="lux-marquee" aria-label="باشگاه‌های آرشیو">
+		<?php foreach ( array( false, true ) as $dup ) : ?>
+		<div class="lux-marquee-track"<?php echo $dup ? ' aria-hidden="true"' : ''; ?>>
+			<?php foreach ( $clubs as $c ) : ?><a href="<?php echo esc_url( $c[1] ); ?>"<?php echo $dup ? ' tabindex="-1"' : ''; ?>><?php echo esc_html( $c[0] ); ?></a><?php endforeach; ?>
+		</div>
+		<?php endforeach; ?>
+	</div>
+	<?php endif; ?>
+
 	<div class="divider-motif" aria-hidden="true"></div>
 
 	<?php if ( $seasons ) : ?>

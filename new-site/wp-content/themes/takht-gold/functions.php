@@ -35,6 +35,9 @@ add_action( 'wp_enqueue_scripts', function () {
 	// ui21.*: motion and interaction patterns adapted from 21st.dev components; removing these two lines restores the plain static design.
 	wp_enqueue_style( 'tg-ui21', $uri . '/assets/css/ui21.css', array( 'tg-wp' ), TG_VERSION );
 	wp_enqueue_script( 'tg-ui21', $uri . '/assets/js/ui21.js', array(), TG_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+	// lux.*: the premium layer (page transitions, hero dust, marquee, film strip, tilt, cursor). Also removable on its own.
+	wp_enqueue_style( 'tg-lux', $uri . '/assets/css/lux.css', array( 'tg-ui21' ), TG_VERSION );
+	wp_enqueue_script( 'tg-lux', $uri . '/assets/js/lux.js', array(), TG_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 	wp_localize_script( 'tg-app', 'TG', array(
 		'search'   => esc_url_raw( rest_url( 'takht/v1/search' ) ),
 		'gallery'  => esc_url_raw( rest_url( 'takht/v1/gallery' ) ),
@@ -42,6 +45,12 @@ add_action( 'wp_enqueue_scripts', function () {
 		'nav'      => tg_palette_nav(),
 	) );
 } );
+
+/** Club tags for the home-page marquee: [name, link], most written-about first. */
+function tg_clubs() {
+	$tags = get_tags( array( 'orderby' => 'count', 'order' => 'DESC', 'number' => 26, 'hide_empty' => true ) );
+	return is_wp_error( $tags ) ? array() : array_map( fn( $t ) => array( $t->name, get_tag_link( $t ) ), $tags );
+}
 
 /** Pages and main categories offered by the search palette before (and while) the visitor types. */
 function tg_palette_nav() {
@@ -69,7 +78,7 @@ function tg_palette_nav() {
 }
 
 add_action( 'wp_head', function () {
-	echo "<script>document.documentElement.classList.remove('no-js')</script>\n";
+	echo "<script>document.documentElement.classList.remove('no-js');(function(d){try{if(sessionStorage.getItem('tgIntro')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;sessionStorage.setItem('tgIntro','1');d.classList.add('lux-intro');setTimeout(function(){d.classList.add('lux-intro-out')},900);setTimeout(function(){d.classList.remove('lux-intro','lux-intro-out')},1700)}catch(e){}})(document.documentElement)</script>\n";
 	echo '<meta name="theme-color" content="#14100b">' . "\n";
 	$icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314100b'/%3E%3Cpath d='M10 7h12v3a6 6 0 0 1-12 0V7Z' fill='none' stroke='%23d8b24a' stroke-width='1.6'/%3E%3Cpath d='M10 8H7v2a3 3 0 0 0 3 3M22 8h3v2a3 3 0 0 1-3 3M16 16v4M12 24h8l-1-3h-6l-1 3Z' fill='none' stroke='%23d8b24a' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E";
 	if ( ! has_site_icon() ) {

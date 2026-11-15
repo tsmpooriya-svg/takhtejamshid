@@ -13,6 +13,13 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   The palette and lightbox logic live in `app.js`. Dropping the two `tg-ui21` enqueue lines in
   `functions.php` returns the plain static look. 21st.dev account is on the free tier (2 code
   retrievals a day; search is free); its key is a network secret on the cloud environment.
+- `assets/css/lux.css` + `assets/js/lux.js` (2026-11-15): the "premium" layer the owner asked for,
+  still plain CSS/JS on WordPress (no build step, no CDN): cross-page view transitions (card photo →
+  article lead photo), one-time intro curtain, hero floodlights + canvas gold dust + pointer parallax,
+  club-tag marquee, ghost section numerals, film-strip seasons, tilt/glare cards, editorial featured
+  card, pointer companion, footer wordmark. Markup hooks: `.lux-curtain` (header.php), `.lux-marquee`
+  (front-page.php), `.lux-wordmark` (footer.php). Dropping the two `tg-lux` enqueue lines unloads it.
+  Screenshots in `new-site/screenshots/lux-*` use generated placeholder photos, not real ones.
 - The older newspaper theme `themes/takht` is abandoned; keep it, don't build on it.
 - Import file: `migration/export/takht-wordpress-v2.xml`, built by
   `migration/scripts/apply_plan.py` + `make_wxr.py --v2` from `migration/CATEGORY-MAPPING.csv`.

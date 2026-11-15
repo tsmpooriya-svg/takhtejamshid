@@ -22,6 +22,7 @@ $tg_cup = '<svg viewBox="0 0 32 32" width="%1$d" height="%1$d"><path d="M10 7h12
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
+<div class="lux-curtain" aria-hidden="true"><span class="lux-curtain-mark"><?php printf( $tg_cup, 54 ); // phpcs:ignore ?></span><b><?php bloginfo( 'name' ); ?></b><i></i></div>
 <div class="pitch-bg" aria-hidden="true"></div>
 <a class="skip-link" href="#main">پرش به محتوا</a>
 
