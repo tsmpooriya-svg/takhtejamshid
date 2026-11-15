@@ -43,9 +43,10 @@
 
 @media (max-width:680px){
 	.kicker:not(#seasons .kicker){font-size:1.3rem}
-	.eyebrow{font-size:1.14rem; flex-wrap:wrap; gap:0 10px; white-space:nowrap}
-	.eyebrow::before{width:20px}
-	.eyebrow-years{flex-basis:100%; white-space:normal; margin-top:-6px}
+	/* slogan and «تأسیس ۱۳۹۲» stay side by side; they only wrap on very narrow phones */
+	.eyebrow{font-size:clamp(.95rem,4.4vw,1.14rem); flex-wrap:wrap; gap:0 8px; white-space:nowrap}
+	.eyebrow::before{display:none}
+	.eyebrow-years{font-size:.76rem}
 	.hero-lead{font-size:1.3rem}
 	.section-sub{font-size:1.18rem}
 }
