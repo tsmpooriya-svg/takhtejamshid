@@ -40,7 +40,7 @@ foreach ( $latest as $p ) {
 			<div class="hero-copy">
 				<div class="eyebrow reveal">نخستین رسانهٔ تخصصی تاریخ ورزش ایران <span class="eyebrow-years">تأسیس ۱۳۹۲</span></div>
 				<h1 class="hero-title"><span class="line reveal">جام</span><span class="line reveal gold">تخت جمشید</span></h1>
-				<p class="hero-lead reveal">آرشیو کامل مسابقات فوتبال جام تخت جمشید؛ گزارش بازی‌ها، جدول آقای گل‌ها، مصاحبه‌ها و عکس‌های کمیاب فوتبال ایران در دههٔ ۱۳۵۰، بدون کم‌وکاست.</p>
+				<p class="hero-lead reveal">از جام تخت جمشید و تیم ملی تا والیبال، کشتی، بسکتبال و ورزش بانوان؛ گزارش‌ها، گفت‌وگوها و عکس‌های کمیاب تاریخ ورزش ایران، یک‌جا.</p>
 				<div class="hero-cta reveal">
 					<a class="btn btn-gold" href="<?php echo esc_url( tg_url( 'archive' ) ); ?>">کاوش در آرشیو <?php echo tg_icon( 'arrow', 18 ); // phpcs:ignore ?></a>
 					<a class="btn btn-ghost" href="<?php echo esc_url( tg_url( 'gallery' ) ); ?>">گالری تصاویر</a>
