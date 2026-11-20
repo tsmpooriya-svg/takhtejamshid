@@ -1,0 +1,146 @@
+/* shop — filters, detail view and purchase request for «فروشگاه جام تخت جمشید» (see inc/shop.php).
+   A request is sent to the site's visitor-report endpoint as kind «order» and lands in «پنل ← فروشگاه ← سفارش‌ها»;
+   nothing is paid online. */
+(function () {
+	'use strict';
+	var dataEl = document.getElementById('shopData');
+	if (!dataEl) return;
+	var data = {};
+	try { data = JSON.parse(dataEl.textContent) || {}; } catch (e) { return; }
+	var cfg = window.TGShop || {}, t0 = Date.now();
+	var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+	var svg = function (d, s) { return '<svg viewBox="0 0 24 24" width="' + (s || 18) + '" height="' + (s || 18) + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+	var I = {
+		user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+		phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/>',
+		note: '<path d="M4 5h16v11H8l-4 4V5Z"/>',
+		send: '<path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7Z"/>'
+	};
+
+	/* ---------- filters ---------- */
+	var bar = document.getElementById('shopFilters'), grid = document.getElementById('shopGrid'), empty = document.getElementById('shopEmpty');
+	if (bar && grid) {
+		bar.addEventListener('click', function (e) {
+			var b = e.target.closest('[data-f]'); if (!b) return;
+			var f = b.dataset.f, shown = 0;
+			bar.querySelectorAll('[data-f]').forEach(function (x) { var on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-pressed', String(on)); });
+			grid.querySelectorAll('.shop-card').forEach(function (c) {
+				var ok = f === 'all' || (f === 'avail' && c.dataset.sold === '0') || (f === 'sold' && c.dataset.sold === '1') || c.dataset.kind === f;
+				c.classList.toggle('is-hidden', !ok);
+				c.classList.remove('is-in');
+				if (ok) { void c.offsetWidth; c.style.animationDelay = Math.min(shown, 10) * 40 + 'ms'; c.classList.add('is-in'); shown++; }
+			});
+			if (empty) empty.hidden = shown > 0;
+		});
+	}
+
+	/* ---------- dialog ---------- */
+	var dlg = document.createElement('dialog');
+	dlg.className = 'shop-dlg'; dlg.dir = 'rtl';
+	document.body.appendChild(dlg);
+	dlg.addEventListener('click', function (e) {
+		if (e.target === dlg || e.target.closest('[data-x]')) { dlg.close(); return; }
+		var o = e.target.closest('[data-go-order]'); if (o) order(o.dataset.goOrder);
+	});
+	function show(html, label) {
+		dlg.setAttribute('aria-label', label);
+		dlg.innerHTML = '<button type="button" class="shop-dlg-x" data-x aria-label="بستن">×</button>' + html;
+		if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+		dlg.scrollTop = 0;
+	}
+	function priceHtml(it) {
+		return it.price ? '<b class="shop-price">' + esc(it.price.replace(/ تومان$/, '')) + ' <small>تومان</small></b>' : '<b class="shop-price is-ask">قیمت با استعلام</b>';
+	}
+	var BAG = '<path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>';
+	function buyBtn(code, sold, attr) {
+		return '<button type="button" class="shop-buy is-lg' + (sold ? ' is-alt' : '') + '" ' + attr + '="' + esc(code) + '"><span class="shop-buy-ico">' + svg(BAG, 18) + '</span><span>' + (sold ? 'سراغ مشابهش را بگیرید' : 'درخواست خرید') + '</span></button>';
+	}
+	function contactsHtml(title) {
+		var c = cfg.contacts || [];
+		if (!c.length) return '';
+		return '<div class="shop-contacts"><span>' + esc(title) + '</span>' + c.map(function (x) {
+			var ext = x.type === 'telegram' || x.type === 'whatsapp';
+			return '<a class="shop-contact" href="' + esc(x.href) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '><small>' + esc(x.label) + '</small><bdi>' + esc(x.text) + '</bdi></a>';
+		}).join('') + '</div>';
+	}
+
+	function detail(code) {
+		var it = data[code]; if (!it) return;
+		var specs = it.specs.map(function (s) { return '<dt>' + esc(s[0]) + '</dt><dd>' + esc(s[1]) + '</dd>'; }).join('');
+		var pts = it.points.length ? '<ul class="shop-points">' + it.points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '';
+		show('<div class="shop-detail"><div class="shop-detail-art"><img src="' + esc(it.img) + '" alt="' + esc(it.title) + '"></div>' +
+			'<div class="shop-detail-copy"><span class="shop-kind">' + esc(it.kind) + ' · آیتم ' + esc(it.code) + (it.sold ? ' · <span style="color:var(--brick)">فروخته شد</span>' : '') + '</span>' +
+			'<h3>' + esc(it.title) + '</h3><dl>' + specs + '</dl>' + pts +
+			(it.note ? '<p class="shop-featured-note">' + esc(it.note) + '</p>' : '') +
+			(it.link ? '<a class="shop-src" href="' + esc(it.link) + '">متن کامل این آیتم در آرشیو ←</a>' : '') +
+			'<div class="shop-foot">' + priceHtml(it) + (cfg.report ? buyBtn(code, it.sold, 'data-go-order') : '') + '</div>' +
+			'</div></div>', it.title);
+	}
+
+	function field(name, label, icon, opts) {
+		opts = opts || {};
+		var tag = opts.area ? '<textarea name="' + name + '" rows="3" maxlength="1500" placeholder=" "></textarea>'
+			: '<input name="' + name + '" maxlength="' + (opts.max || 120) + '" placeholder=" "' + (opts.attrs || '') + '>';
+		return '<label class="shop-field">' + svg(I[icon], 18) + tag + '<span>' + label + '</span></label>';
+	}
+
+	function order(code) {
+		var it = data[code]; if (!it) return;
+		if (!cfg.report) { detail(code); return; }
+		var title = it.sold ? 'درخواست آیتم مشابه' : 'درخواست خرید';
+		show('<div class="shop-order">' +
+			'<div class="shop-order-art"><img src="' + esc(it.img) + '" alt=""><div class="shop-order-cap"><small>' + esc(it.kind) + ' · آیتم ' + esc(it.code) + '</small><b>' + esc(it.title) + '</b>' +
+				(it.price ? '<span class="shop-order-tag">' + esc(it.price) + '</span>' : '<span class="shop-order-tag is-ask">قیمت با استعلام</span>') + '</div></div>' +
+			'<form class="shop-form" novalidate><h3>' + title + '</h3>' +
+				'<ol class="shop-steps"><li class="on">ثبت درخواست</li><li>تماس و تأیید</li><li>واریز و ارسال</li></ol>' +
+				field('name', 'نام شما', 'user', { max: 80, attrs: ' autocomplete="name"' }) +
+				field('contact', 'شمارهٔ تماس یا ایمیل <em>(ضروری)</em>', 'phone', { attrs: ' autocomplete="tel" dir="auto" required' }) +
+				field('note', 'توضیح (اختیاری): شهر شما، یا شماره‌های خاصی که می‌خواهید', 'note', { area: true }) +
+				'<div class="hp" aria-hidden="true"><label>وب‌سایت<input name="website" tabindex="-1" autocomplete="off"></label></div>' +
+				'<button type="submit" class="shop-send">' + svg(I.send, 18) + '<i class="spin" aria-hidden="true"></i><span>فرستادن درخواست</span></button>' +
+				'<p class="shop-form-msg" role="status"></p>' +
+				'<p class="shop-form-fine">این درخواست، خرید قطعی نیست. پس از تماس ما و تأیید موجودی و قیمت، خرید با واریز به حساب مجموعه انجام می‌شود. راه تماس شما فقط برای همین درخواست به کار می‌رود.</p>' +
+			'</form></div>', title + ' ' + it.title);
+		var f = dlg.querySelector('form'), msg = f.querySelector('.shop-form-msg'), btn = f.querySelector('.shop-send');
+		setTimeout(function () { f.elements.name.focus(); }, 80);
+		f.elements.contact.addEventListener('input', function () { this.closest('.shop-field').classList.remove('bad'); });
+		f.addEventListener('submit', function (e) {
+			e.preventDefault();
+			var contact = f.elements.contact.value.trim();
+			if (contact.length < 5) { msg.className = 'shop-form-msg bad'; msg.textContent = 'لطفاً شمارهٔ تماس یا ایمیل خود را بنویسید تا بتوانیم با شما تماس بگیریم.'; f.elements.contact.closest('.shop-field').classList.add('bad'); f.elements.contact.focus(); return; }
+			btn.classList.add('is-busy'); btn.querySelector('span').textContent = 'در حال فرستادن…'; msg.className = 'shop-form-msg'; msg.textContent = '';
+			var text = title + ' — آیتم ' + it.code + ': ' + it.title + (it.price ? '\nقیمت درج‌شده: ' + it.price : '\nقیمت: با استعلام') +
+				(f.elements.note.value.trim() ? '\n\nتوضیح خریدار:\n' + f.elements.note.value.trim() : '');
+			fetch(cfg.report, {
+				method: 'POST', headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ kind: 'order', post: cfg.page, item: it.raw || code, message: text, name: f.elements.name.value.trim(), contact: contact, website: f.elements.website.value, elapsed: Date.now() - t0 })
+			}).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
+				if (!res.ok) throw new Error((res.j && res.j.message) || 'خطا');
+				done(it);
+			}).catch(function (err) {
+				btn.classList.remove('is-busy'); btn.querySelector('span').textContent = 'فرستادن درخواست'; msg.className = 'shop-form-msg bad';
+				msg.textContent = err && err.message && err.message !== 'Failed to fetch' ? err.message : 'فرستادن ممکن نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.';
+			});
+		});
+	}
+
+	function done(it) {
+		var bits = '';
+		if (!reduce) for (var k = 0; k < 18; k++) {
+			var a = (k / 18) * Math.PI * 2, d = 90 + (k % 3) * 40;
+			bits += '<i style="--x:' + Math.round(Math.cos(a) * d) + 'px;--y:' + Math.round(Math.sin(a) * d - 30) + 'px;--r:' + (k * 47) + 'deg;--d:' + (k % 4) * 40 + 'ms;' + (k % 2 ? 'background:#c65f3f' : '') + '"></i>';
+		}
+		show('<div class="shop-done"><div class="shop-confetti" aria-hidden="true">' + bits + '</div>' +
+			'<svg class="check" viewBox="0 0 84 84" aria-hidden="true"><circle class="ring" cx="42" cy="42" r="38"/><path class="tick" d="m27 43 10 10 20-22"/></svg>' +
+			'<h3>درخواست شما رسید</h3><p>«' + esc(it.title) + '»<br>' + esc(cfg.success || 'به‌زودی با شما تماس می‌گیریم.') + '</p>' +
+			contactsHtml('اگر عجله دارید:') +
+			'<button type="button" class="btn btn-ghost" data-x>بستن</button></div>', 'درخواست ثبت شد');
+	}
+
+	document.addEventListener('click', function (e) {
+		var host = e.target.closest('[data-code]'); if (!host || dlg.contains(host)) return;
+		if (e.target.closest('[data-shop-order]')) { order(host.dataset.code); }
+		else if (e.target.closest('[data-shop-open]')) { detail(host.dataset.code); }
+	});
+})();

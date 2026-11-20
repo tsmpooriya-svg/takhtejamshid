@@ -1,0 +1,308 @@
+<?php
+/**
+ * «پنل ← فروشگاه» (2026-11-17): server side of the shop manager in panel-shop.js.
+ *
+ * Items and settings are two options read by the theme (themes/takht-gold/inc/shop.php): `takht_shop_items`,
+ * `takht_shop_settings`. Until the owner saves here, the theme uses its built-in list (the old Joomla shop's items).
+ * Orders are the visitor reports of kind «order» (mu-plugins/takht-reports.php) with a state in `_tr_state`:
+ * new → contacted → paid → sent, or cancelled. "Delete" moves an item to the shop's own bin, or an order to
+ * WordPress's trash; both come back. Nothing is erased for good from here.
+ *
+ * Required by takht-panel.php.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+function takht_shop_states() {
+	return array( 'new' => 'تازه', 'contacted' => 'تماس گرفته شد', 'paid' => 'واریز شد', 'sent' => 'ارسال شد', 'cancelled' => 'لغو شد' );
+}
+
+function takht_shop_ready() {
+	return function_exists( 'tg_shop_all_items' ) && function_exists( 'tg_shop_settings' );
+}
+
+/** Orders waiting for a first answer (for the panel badge). */
+function takht_shop_new_orders() {
+	if ( ! post_type_exists( 'takht_report' ) ) {
+		return 0;
+	}
+	$q = new WP_Query( array( 'post_type' => 'takht_report', 'post_status' => 'pending', 'posts_per_page' => 1, 'fields' => 'ids', 'meta_key' => '_tr_kind', 'meta_value' => 'order' ) );
+	return (int) $q->found_posts;
+}
+
+add_action( 'rest_api_init', function () {
+	$can   = function () {
+		return current_user_can( TAKHT_PANEL_CAP );
+	};
+	$route = function ( $path, $methods, $cb ) use ( $can ) {
+		register_rest_route( 'takht-panel/v1', $path, array( 'methods' => $methods, 'permission_callback' => $can, 'callback' => $cb ) );
+	};
+	$route( '/shop', 'GET', 'takht_shop_get' );
+	$route( '/shop/items', 'POST', 'takht_shop_save_items' );
+	$route( '/shop/settings', 'POST', 'takht_shop_save_settings' );
+	$route( '/shop/orders', 'GET', 'takht_shop_orders' );
+	$route( '/shop/orders/(?P<id>\d+)', 'POST', 'takht_shop_order_update' );
+	$route( '/shop/page', 'POST', 'takht_shop_make_page' );
+} );
+
+function takht_shop_err( $msg, $status = 400 ) {
+	return new WP_Error( 'takht_shop', $msg, array( 'status' => $status ) );
+}
+
+function takht_shop_page_info() {
+	$p = get_page_by_path( 'shop' );
+	return $p ? array( 'id' => $p->ID, 'link' => get_permalink( $p ), 'status' => $p->post_status ) : null;
+}
+
+function takht_shop_order_counts() {
+	$out = array_fill_keys( array_keys( takht_shop_states() ), 0 );
+	$out['trash'] = 0;
+	if ( ! post_type_exists( 'takht_report' ) ) {
+		return $out;
+	}
+	global $wpdb;
+	$rows = $wpdb->get_results( // phpcs:ignore
+		"SELECT p.post_status AS st, COALESCE(s.meta_value, 'new') AS state, COUNT(*) AS n FROM {$wpdb->posts} p
+		 JOIN {$wpdb->postmeta} k ON k.post_id = p.ID AND k.meta_key = '_tr_kind' AND k.meta_value = 'order'
+		 LEFT JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = '_tr_state'
+		 WHERE p.post_type = 'takht_report' AND p.post_status IN ('pending','private','trash')
+		 GROUP BY st, state",
+		ARRAY_A
+	);
+	foreach ( $rows as $r ) {
+		if ( 'trash' === $r['st'] ) {
+			$out['trash'] += (int) $r['n'];
+		} else {
+			$k         = isset( $out[ $r['state'] ] ) && '' !== $r['state'] ? $r['state'] : 'new';
+			$out[ $k ] += (int) $r['n'];
+		}
+	}
+	return $out;
+}
+
+function takht_shop_get() {
+	if ( ! takht_shop_ready() ) {
+		return array( 'ready' => false );
+	}
+	return array(
+		'ready'    => true,
+		'items'    => tg_shop_all_items( true ),
+		'custom'   => is_array( get_option( 'takht_shop_items', null ) ),
+		'settings' => tg_shop_settings(),
+		'kinds'    => tg_shop_kinds(),
+		'states'   => takht_shop_states(),
+		'orders'   => takht_shop_order_counts(),
+		'page'     => takht_shop_page_info(),
+		'admin'    => get_option( 'admin_email' ),
+		'home'     => home_url( '/' ),
+	);
+}
+
+/** Save the whole list (the panel always sends every item, in order). */
+function takht_shop_save_items( WP_REST_Request $req ) {
+	if ( ! takht_shop_ready() ) {
+		return takht_shop_err( 'قالب سایت (takht-gold) فعال نیست.' );
+	}
+	$in = $req->get_param( 'items' );
+	if ( ! is_array( $in ) ) {
+		return takht_shop_err( 'فهرست آیتم‌ها نرسید.' );
+	}
+	$seen = array();
+	$out  = array();
+	foreach ( $in as $raw ) {
+		$it = tg_shop_normalize( is_array( $raw ) ? wp_unslash( $raw ) : array() );
+		if ( '' === $it['code'] ) {
+			return takht_shop_err( 'یک آیتم کد ندارد.' );
+		}
+		if ( isset( $seen[ $it['code'] ] ) ) {
+			return takht_shop_err( 'کد «' . $it['code'] . '» دو بار آمده است؛ کد هر آیتم باید یکتا باشد.' );
+		}
+		if ( '' === trim( $it['title'] ) ) {
+			return takht_shop_err( 'آیتم ' . $it['code'] . ' عنوان ندارد.' );
+		}
+		$seen[ $it['code'] ] = true;
+		$it['title']         = sanitize_text_field( $it['title'] );
+		$it['img']           = esc_url_raw( $it['img'] );
+		$it['per']           = sanitize_text_field( $it['per'] );
+		$it['note']          = sanitize_text_field( $it['note'] );
+		$it['link']          = esc_url_raw( $it['link'] );
+		$it['specs']         = array_map( fn( $s ) => array( sanitize_text_field( $s[0] ), sanitize_text_field( $s[1] ) ), $it['specs'] );
+		$it['points']        = array_map( 'sanitize_text_field', $it['points'] );
+		unset( $it['sold'] );
+		$out[] = $it;
+	}
+	update_option( 'takht_shop_items', $out, false );
+	if ( function_exists( 'takht_log' ) ) {
+		takht_log( 'shop', 0, 'فهرست فروشگاه ذخیره شد (' . count( $out ) . ' آیتم)' );
+	}
+	return array( 'ok' => true, 'items' => tg_shop_all_items( true ), 'custom' => true );
+}
+
+function takht_shop_save_settings( WP_REST_Request $req ) {
+	if ( ! takht_shop_ready() ) {
+		return takht_shop_err( 'قالب سایت (takht-gold) فعال نیست.' );
+	}
+	$in  = (array) $req->get_param( 'settings' );
+	$cur = tg_shop_settings();
+	$new = array();
+	foreach ( $cur as $k => $v ) {
+		if ( ! array_key_exists( $k, $in ) ) {
+			$new[ $k ] = $v;
+			continue;
+		}
+		$x = wp_unslash( $in[ $k ] );
+		if ( is_bool( $v ) ) {
+			$new[ $k ] = (bool) $x;
+		} elseif ( 'terms' === $k ) {
+			$new[ $k ] = array_values( array_filter( array_map( 'sanitize_text_field', (array) $x ), fn( $t ) => '' !== trim( $t ) ) );
+		} elseif ( 'home_count' === $k ) {
+			$new[ $k ] = min( 8, max( 2, (int) $x ) );
+		} elseif ( in_array( $k, array( 'intro', 'closed_msg', 'success', 'price_note' ), true ) ) {
+			$new[ $k ] = sanitize_textarea_field( (string) $x );
+		} elseif ( in_array( $k, array( 'email', 'notify_to' ), true ) ) {
+			$e = sanitize_email( (string) $x );
+			if ( '' !== trim( (string) $x ) && ! is_email( $e ) ) {
+				return takht_shop_err( 'نشانی ایمیل «' . sanitize_text_field( (string) $x ) . '» درست نیست.' );
+			}
+			$new[ $k ] = $e;
+		} else {
+			$new[ $k ] = sanitize_text_field( (string) $x );
+		}
+	}
+	update_option( 'takht_shop_settings', $new, false );
+	if ( function_exists( 'takht_log' ) ) {
+		takht_log( 'shop', 0, 'تنظیمات فروشگاه ذخیره شد' );
+	}
+	return array( 'ok' => true, 'settings' => tg_shop_settings() );
+}
+
+function takht_shop_orders( WP_REST_Request $req ) {
+	if ( ! post_type_exists( 'takht_report' ) ) {
+		return array( 'missing' => true );
+	}
+	$state  = sanitize_key( (string) $req['state'] );
+	$page   = max( 1, absint( $req['page'] ) );
+	$meta   = array( array( 'key' => '_tr_kind', 'value' => 'order' ) );
+	$status = array( 'pending', 'private' );
+	if ( 'trash' === $state ) {
+		$status = array( 'trash' );
+	} elseif ( isset( takht_shop_states()[ $state ] ) ) {
+		$meta[] = 'new' === $state
+			? array( 'relation' => 'OR', array( 'key' => '_tr_state', 'value' => 'new' ), array( 'key' => '_tr_state', 'compare' => 'NOT EXISTS' ), array( 'key' => '_tr_state', 'value' => '' ) )
+			: array( 'key' => '_tr_state', 'value' => $state );
+	}
+	$q     = new WP_Query( array( 'post_type' => 'takht_report', 'post_status' => $status, 'posts_per_page' => 20, 'paged' => $page, 'orderby' => 'date', 'order' => 'DESC', 'meta_query' => $meta ) );
+	$items = array();
+	if ( takht_shop_ready() ) {
+		foreach ( tg_shop_all_items( true ) as $it ) {
+			$items[ $it['code'] ] = $it;
+		}
+	}
+	$rows = array_map( function ( $r ) use ( $items ) {
+		$code = (string) get_post_meta( $r->ID, '_tr_item', true );
+		if ( '' === $code && preg_match( '/آیتم\s*([0-9۰-۹]+)/u', $r->post_content, $m ) ) {
+			$code = strtr( $m[1], array( '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9' ) );
+		}
+		$it    = $items[ $code ] ?? null;
+		$state = (string) get_post_meta( $r->ID, '_tr_state', true );
+		return array(
+			'id'      => $r->ID,
+			'date'    => get_post_time( 'c', false, $r ),
+			'status'  => $r->post_status,
+			'state'   => '' !== $state ? $state : 'new',
+			'message' => $r->post_content,
+			'name'    => (string) get_post_meta( $r->ID, '_tr_name', true ),
+			'contact' => (string) get_post_meta( $r->ID, '_tr_contact', true ),
+			'note'    => (string) get_post_meta( $r->ID, '_tr_admin_note', true ),
+			'item'    => $it ? array( 'code' => $it['code'], 'title' => $it['title'], 'img' => $it['img'], 'status' => $it['status'], 'price' => $it['price'] ) : ( '' !== $code ? array( 'code' => $code ) : null ),
+		);
+	}, $q->posts );
+	return array( 'rows' => $rows, 'pages' => (int) $q->max_num_pages, 'counts' => takht_shop_order_counts(), 'states' => takht_shop_states() );
+}
+
+/** Change an order's state / note; optionally mark its item sold. `do`: state | trash | restore. */
+function takht_shop_order_update( WP_REST_Request $req ) {
+	$id = absint( $req['id'] );
+	$r  = get_post( $id );
+	if ( ! $r || 'takht_report' !== $r->post_type || 'order' !== get_post_meta( $id, '_tr_kind', true ) ) {
+		return takht_shop_err( 'سفارش پیدا نشد.', 404 );
+	}
+	$do = sanitize_key( (string) $req['do'] );
+	if ( 'trash' === $do ) {
+		wp_trash_post( $id );
+		return array( 'ok' => true );
+	}
+	if ( 'restore' === $do ) {
+		wp_untrash_post( $id );
+		$st = (string) get_post_meta( $id, '_tr_state', true );
+		wp_update_post( array( 'ID' => $id, 'post_status' => ( '' === $st || 'new' === $st ) ? 'pending' : 'private' ) );
+		return array( 'ok' => true );
+	}
+	if ( null !== $req['note'] ) {
+		update_post_meta( $id, '_tr_admin_note', sanitize_textarea_field( (string) $req['note'] ) );
+	}
+	$state = sanitize_key( (string) $req['state'] );
+	if ( isset( takht_shop_states()[ $state ] ) ) {
+		update_post_meta( $id, '_tr_state', $state );
+		// «تازه» keeps the order in the badge count (pending); every other state means it has been answered.
+		wp_update_post( array( 'ID' => $id, 'post_status' => 'new' === $state ? 'pending' : 'private' ) );
+		if ( function_exists( 'takht_log' ) ) {
+			takht_log( 'shop', 0, 'سفارش #' . $id . ': ' . takht_shop_states()[ $state ] );
+		}
+	}
+	$sold = false;
+	if ( $req['sold'] && takht_shop_ready() ) {
+		$code = (string) get_post_meta( $id, '_tr_item', true );
+		$list = tg_shop_all_items( true );
+		foreach ( $list as &$it ) {
+			if ( $it['code'] === $code && 'sold' !== $it['status'] ) {
+				$it['status'] = 'sold';
+				$sold         = true;
+			}
+			unset( $it['sold'] );
+		}
+		unset( $it );
+		if ( $sold ) {
+			update_option( 'takht_shop_items', $list, false );
+		}
+	}
+	return array( 'ok' => true, 'sold' => $sold );
+}
+
+/** Re-create the shop page if it is missing (e.g. after moving the site). */
+function takht_shop_make_page() {
+	$p = get_page_by_path( 'shop' );
+	if ( ! $p ) {
+		$id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'shop', 'post_title' => 'فروشگاه' ), true );
+		if ( is_wp_error( $id ) ) {
+			return takht_shop_err( 'ساختن برگه ممکن نشد.' );
+		}
+		update_post_meta( $id, '_wp_page_template', 'page-templates/shop.php' );
+	} elseif ( 'publish' !== $p->post_status ) {
+		wp_update_post( array( 'ID' => $p->ID, 'post_status' => 'publish' ) );
+	}
+	return array( 'ok' => true, 'page' => takht_shop_page_info() );
+}
+
+/** E-mail the owner when a purchase request arrives (settings: notify, notify_to). */
+add_action( 'takht_order_received', function ( $id ) {
+	if ( ! takht_shop_ready() ) {
+		return;
+	}
+	$s = tg_shop_settings();
+	if ( ! $s['notify'] ) {
+		return;
+	}
+	$to = is_email( $s['notify_to'] ) ? $s['notify_to'] : get_option( 'admin_email' );
+	$r  = get_post( $id );
+	if ( ! $r || ! $to ) {
+		return;
+	}
+	$name    = (string) get_post_meta( $id, '_tr_name', true );
+	$contact = (string) get_post_meta( $id, '_tr_contact', true );
+	$body    = "درخواست خرید تازه در فروشگاه جام تخت جمشید\n\n" . $r->post_content . "\n\nنام: " . ( '' !== $name ? $name : '—' ) . "\nراه تماس: " . $contact .
+		"\n\nرسیدگی در پنل: " . admin_url( 'admin.php?page=takht-panel#orders' );
+	wp_mail( $to, 'درخواست خرید تازه — ' . wp_trim_words( $r->post_title, 12, '…' ), $body );
+} );

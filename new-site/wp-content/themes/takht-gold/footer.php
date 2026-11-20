@@ -14,7 +14,7 @@ $tg_rows  = array(
 	<div class="footer-shell">
 		<div class="footer-card">
 			<div class="footer-brand">
-				<span class="brand-mark gold" aria-hidden="true"><svg viewBox="0 0 32 32" width="32" height="32"><path d="M10 7h12v3a6 6 0 0 1-12 0V7Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 8H7v2a3 3 0 0 0 3 3M22 8h3v2a3 3 0 0 1-3 3M16 16v4M12 24h8l-1-3h-6l-1 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+				<span class="brand-mark gold has-img" aria-hidden="true"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/brand-mark.png' ); ?>" alt="" width="54" height="54" decoding="async"></span>
 				<b><?php bloginfo( 'name' ); ?></b>
 				<p>گنجینهٔ کامل فوتبال ایران؛ گزارش بازی‌ها، عکس‌های کمیاب و روایت ستارگان جام تخت جمشید.</p>
 			</div>
@@ -23,10 +23,13 @@ $tg_rows  = array(
 				<a href="<?php echo esc_url( tg_url( 'archive' ) ); ?>">آرشیو کامل</a>
 				<a href="<?php echo esc_url( tg_url( 'seasons' ) ); ?>">فصل‌ها</a>
 				<a href="<?php echo esc_url( tg_url( 'legends' ) ); ?>">افسانه‌ها</a>
+				<?php if ( function_exists( 'tg_random_url' ) ) : ?><a href="<?php echo esc_url( tg_random_url() ); ?>" rel="nofollow">یک مقالهٔ تصادفی</a><?php endif; ?>
 			</nav>
 			<nav class="footer-col fc-treasure" aria-label="گنجینه">
 				<span class="footer-col-title">گنجینه</span>
 				<a href="<?php echo esc_url( tg_url( 'gallery' ) ); ?>">گالری تصاویر</a>
+				<?php if ( function_exists( 'tg_video_in_nav' ) && tg_video_in_nav() ) : ?><a href="<?php echo esc_url( tg_video_url() ); ?>">سینمای تخت جمشید</a><a href="<?php echo esc_url( tg_video_channel_url() ); ?>" target="_blank" rel="noopener">کانال یوتیوب ↗</a><?php endif; ?>
+				<?php if ( function_exists( 'tg_shop_in_nav' ) && tg_shop_in_nav() ) : ?><a href="<?php echo esc_url( tg_shop_url() ); ?>">فروشگاه</a><?php endif; ?>
 				<a href="<?php echo esc_url( tg_url( 'about' ) ); ?>">دربارهٔ جام</a>
 				<a href="<?php echo esc_url( home_url( '/?s=' ) ); ?>" data-open-search>جستجو در آرشیو</a>
 			</nav>
@@ -38,10 +41,10 @@ $tg_rows  = array(
 			</div>
 		</div>
 		<div class="footer-bar">
-			<span class="fb-copy">© <?php bloginfo( 'name' ); ?> · آرشیو تاریخی فوتبال ایران</span>
-			<span class="fb-era">۱۳۵۲ تا ۱۳۵۷ · فوتبال ایران</span>
+			<span class="fb-copy">© <?php bloginfo( 'name' ); ?> · نخستین رسانهٔ تخصصی تاریخ ورزش ایران · تأسیس ۱۳۹۱</span>
 		</div>
 	</div>
+	<div class="lux-wordmark" aria-hidden="true"><?php bloginfo( 'name' ); ?></div>
 </footer>
 
 <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="نمایش عکس" inert>

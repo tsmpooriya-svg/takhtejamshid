@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TG_VERSION', '1.0.0' );
+define( 'TG_VERSION', '1.4.1' );
 
 /* ============================================================
    Setup and assets
@@ -32,19 +32,93 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'tg-base', $uri . '/assets/css/base.css', array( 'tg-fonts' ), TG_VERSION );
 	wp_enqueue_style( 'tg-wp', get_stylesheet_uri(), array( 'tg-base' ), TG_VERSION );
 	wp_enqueue_script( 'tg-app', $uri . '/assets/js/app.js', array(), TG_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+	// ui21.*: motion and interaction patterns adapted from 21st.dev components; removing these two lines restores the plain static design.
+	wp_enqueue_style( 'tg-ui21', $uri . '/assets/css/ui21.css', array( 'tg-wp' ), TG_VERSION );
+	wp_enqueue_script( 'tg-ui21', $uri . '/assets/js/ui21.js', array(), TG_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+	// lux.*: the premium layer (page transitions, hero dust, marquee, film strip, tilt, cursor). Also removable on its own.
+	wp_enqueue_style( 'tg-lux', $uri . '/assets/css/lux.css', array( 'tg-ui21' ), TG_VERSION );
+	wp_enqueue_script( 'tg-lux', $uri . '/assets/js/lux.js', array(), TG_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+	// type.css: two accent typefaces (IranNastaliq for titles, Titr for descriptions and captions). Removing this line returns to Lalezar + Vazirmatn only.
+	wp_enqueue_style( 'tg-type', $uri . '/assets/css/type.css', array( 'tg-lux' ), TG_VERSION );
+	// archive tree in the «دسته‌ها» panel and the mobile menu (2026-11-20, inc/archive-tree.php)
+	wp_enqueue_style( 'tg-atree', $uri . '/assets/css/tree-menu.css', array( 'tg-type' ), TG_VERSION );
+	wp_enqueue_script( 'tg-atree', $uri . '/assets/js/tree-menu.js', array(), TG_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+	wp_localize_script( 'tg-atree', 'TG_ATREE', array( 'url' => esc_url_raw( add_query_arg( 'v', function_exists( 'tg_tree_version' ) ? tg_tree_version() : TG_VERSION, rest_url( 'takht/v1/tree' ) ) ), 'search' => home_url( '/?s=' ) ) );
 	wp_localize_script( 'tg-app', 'TG', array(
 		'search'   => esc_url_raw( rest_url( 'takht/v1/search' ) ),
 		'gallery'  => esc_url_raw( rest_url( 'takht/v1/gallery' ) ),
 		'searchUrl' => esc_url_raw( home_url( '/' ) ),
+		'nav'      => tg_palette_nav(),
 	) );
 } );
 
+/**
+ * «تازه‌های آرشیو» on the home page: the showcase chosen in the panel (featured article, then the owner's picks),
+ * then pinned (sticky) articles, then the newest — no article twice. With nothing chosen it is simply the newest.
+ */
+function tg_home_latest( $n = 9 ) {
+	$s   = get_option( 'takht_showcase', array() );
+	$ids = array_merge( array( (int) ( $s['featured'] ?? 0 ) ), array_map( 'intval', (array) ( $s['picks'] ?? array() ) ), array_map( 'intval', (array) get_option( 'sticky_posts', array() ) ) );
+	$ids = array_values( array_unique( array_filter( $ids, fn( $id ) => $id && 'post' === get_post_type( $id ) && 'publish' === get_post_status( $id ) ) ) );
+	$out = array_map( 'get_post', array_slice( $ids, 0, $n ) );
+	if ( count( $out ) < $n ) {
+		$out = array_merge( $out, get_posts( array( 'numberposts' => $n - count( $out ), 'post__not_in' => $ids, 'ignore_sticky_posts' => true ) ) );
+	}
+	return $out;
+}
+
+/** Club tags for the home-page marquee: [name, link], most written-about first. */
+function tg_clubs() {
+	$tags = get_tags( array( 'orderby' => 'count', 'order' => 'DESC', 'number' => 26, 'hide_empty' => true ) );
+	return is_wp_error( $tags ) ? array() : array_map( fn( $t ) => array( $t->name, get_tag_link( $t ) ), $tags );
+}
+
+/** Pages and main categories offered by the search palette before (and while) the visitor types. */
+function tg_palette_nav() {
+	$nav = get_transient( 'tg_palette_nav' );
+	if ( is_array( $nav ) ) {
+		return $nav;
+	}
+	$nav = array();
+	foreach ( array( 'home' => array( 'خانه', 'صفحهٔ اول' ), 'archive' => array( 'آرشیو کامل', 'همهٔ مقاله‌ها و گزارش‌ها' ), 'seasons' => array( 'فصل‌ها', 'شش فصل جام، ۱۳۵۲ تا ۱۳۵۷' ), 'legends' => array( 'افسانه‌ها', 'بازیکنان و مربیان' ), 'gallery' => array( 'گالری تصاویر', 'عکس‌های تاریخی' ), 'about' => array( 'درباره', 'دربارهٔ جام و این آرشیو' ) ) as $key => $l ) {
+		$nav[] = array( 't' => $l[0], 's' => $l[1], 'u' => tg_url( $key ), 'g' => 'صفحه‌ها' );
+	}
+	if ( function_exists( 'tg_random_url' ) ) {
+		$nav[] = array( 't' => 'یک مقالهٔ تصادفی', 's' => 'گشتی اتفاقی در آرشیو', 'u' => tg_random_url(), 'g' => 'صفحه‌ها' );
+	}
+	$cats = get_categories( array( 'parent' => 0, 'hide_empty' => true, 'orderby' => 'count', 'order' => 'DESC' ) );
+	foreach ( $cats as $c ) {
+		if ( 'archive' === $c->slug ) {
+			continue;
+		}
+		$n = (int) $c->count;
+		foreach ( get_categories( array( 'parent' => $c->term_id, 'hide_empty' => true ) ) as $kid ) {
+			$n += (int) $kid->count;
+		}
+		$nav[] = array( 't' => $c->name, 's' => tg_num( $n ) . ' مقاله', 'u' => get_category_link( $c ), 'g' => 'دسته‌ها' );
+	}
+	set_transient( 'tg_palette_nav', $nav, 10 * MINUTE_IN_SECONDS );
+	return $nav;
+}
+
 add_action( 'wp_head', function () {
-	echo "<script>document.documentElement.classList.remove('no-js')</script>\n";
+	// Intro curtain: on the home page it plays on every load, refresh and Back/Forward return (the owner asked for
+	// that, 2026-11-17); on other pages only once per browser session, as before.
+	$home = is_front_page() ? '1' : '0';
+	// 2026-11-19: longer, staged intro (tile + frame draw, trophy rises, name, exit). A click or key skips it; on the
+	// home page the trophy flies into the hero trophy (.hero-cup-img) before the curtain lifts.
+	$cup = get_template_directory_uri() . '/assets/img/trophy.webp';
+	echo '<link rel="preload" as="image" href="' . esc_url( $cup ) . '" fetchpriority="high">' . "\n";
+	echo "<script>document.documentElement.classList.remove('no-js');(function(d,home){var t=[],on=0;function q(s){return document.querySelector(s)}function end(){t.forEach(clearTimeout);d.classList.remove('lux-intro','lux-intro-out','lux-fly');on=0;removeEventListener('pointerdown',out,true);removeEventListener('keydown',out,true)}function fly(){var c=q('.lc-fly'),h=q('.hero-cup-img');if(!c||!h)return;var a=c.getBoundingClientRect(),b=h.getBoundingClientRect();if(!b.width||b.bottom<0||b.top>innerHeight)return;c.style.transform='translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale('+(b.height/a.height)+')';d.classList.add('lux-fly')}function out(){if(on!==1)return;on=2;t.forEach(clearTimeout);d.classList.add('lux-intro-out');if(home)fly();t=[setTimeout(end,900)]}function play(){end();var c=q('.lc-fly');if(c)c.style.transform='';d.classList.remove('lux-fly');void d.offsetWidth;d.classList.add('lux-intro');on=1;t=[setTimeout(out,2900),setTimeout(end,4200)];addEventListener('pointerdown',out,true);addEventListener('keydown',out,true)}try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(home){play();addEventListener('pageshow',function(e){if(e.persisted)play()});return}if(sessionStorage.getItem('tgIntro'))return;sessionStorage.setItem('tgIntro','1');play()}catch(e){}})(document.documentElement,{$home})</script>\n";
 	echo '<meta name="theme-color" content="#14100b">' . "\n";
 	$icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314100b'/%3E%3Cpath d='M10 7h12v3a6 6 0 0 1-12 0V7Z' fill='none' stroke='%23d8b24a' stroke-width='1.6'/%3E%3Cpath d='M10 8H7v2a3 3 0 0 0 3 3M22 8h3v2a3 3 0 0 1-3 3M16 16v4M12 24h8l-1-3h-6l-1 3Z' fill='none' stroke='%23d8b24a' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E";
 	if ( ! has_site_icon() ) {
-		echo '<link rel="icon" href="' . esc_attr( $icon ) . '">' . "\n";
+		// 2026-11-19: the real trophy (assets/img, made from the owner's picture); the drawn SVG above is no longer used.
+		$img = get_template_directory_uri() . '/assets/img/';
+		echo '<link rel="icon" href="' . esc_url( $img . 'favicon.ico' ) . '" sizes="48x48">' . "\n";
+		echo '<link rel="icon" type="image/png" href="' . esc_url( $img . 'favicon-32.png' ) . '" sizes="32x32">' . "\n";
+		echo '<link rel="icon" type="image/png" href="' . esc_url( $img . 'icon-192.png' ) . '" sizes="192x192">' . "\n";
+		echo '<link rel="apple-touch-icon" href="' . esc_url( $img . 'apple-touch-icon.png' ) . '">' . "\n";
 	}
 	foreach ( array( 'f0', 'f4' ) as $f ) { // Lalezar + Vazirmatn (Arabic script)
 		printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( get_template_directory_uri() . "/assets/fonts/$f.woff2" ) );
@@ -54,6 +128,27 @@ add_action( 'wp_head', function () {
 add_filter( 'language_attributes', function ( $out ) {
 	return $out . ' class="no-js"';
 } );
+
+// Reader layer: share card, random article, reading path, visitor reports. Removing this line unloads it.
+require get_template_directory() . '/inc/reader.php';
+
+// Login layer: wp-login.php in the site's dark-and-gold look (adapted from 21st.dev "Sign In Card"). Removing this line unloads it.
+require get_template_directory() . '/inc/login.php';
+
+// Admin font: wp-admin and the toolbar in Vazirmatn. Removing this line returns WordPress's default admin fonts.
+require get_template_directory() . '/inc/admin.php';
+
+// Guard layer: visitors cannot select/copy text, right-click, drag or long-press photos. Removing this line unloads it.
+require get_template_directory() . '/inc/guard.php';
+
+// Shop layer: «فروشگاه جام تخت جمشید» page and home section (items from the old site's shop). Removing this line unloads it.
+require get_template_directory() . '/inc/shop.php';
+
+// Video layer: the YouTube channel as «سینمای تخت جمشید», home film strip, article cards. Removing this line unloads it.
+require get_template_directory() . '/inc/video.php';
+
+// Archive tree (the owner's «تیم ملی / مسابقات / ورزش بانوان» trees) for the «دسته‌ها» menu. Removing this line unloads it.
+require get_template_directory() . '/inc/archive-tree.php';
 
 /* ============================================================
    Persian helpers
@@ -123,8 +218,13 @@ function tg_local_exists( $src ) {
 	if ( '' === $src || '/' !== $src[0] || ( isset( $src[1] ) && '/' === $src[1] ) ) {
 		return true; // external or protocol-relative: cannot check, assume fine.
 	}
-	$path = ABSPATH . ltrim( rawurldecode( strtok( $src, '?#' ) ), '/' );
-	return false === strpos( $path, '..' ) && is_file( $path );
+	$rel = ltrim( rawurldecode( strtok( $src, '?#' ) ), '/' );
+	if ( false !== strpos( $rel, '..' ) ) {
+		return false;
+	}
+	// WordPress may live in a sub-folder of the web root (on the host: public_html/takht-new) while the old
+	// site's /images/ stays in the web root, so look in both places.
+	return is_file( ABSPATH . $rel ) || is_file( dirname( ABSPATH ) . '/' . $rel );
 }
 
 /** Best image for a post: featured image → imported lead image → first body image that exists. */
@@ -250,6 +350,8 @@ function tg_url( $key ) {
 		'legends' => 'legends',
 		'gallery' => 'gallery',
 		'about'   => 'about',
+		'shop'    => 'shop',
+		'video'   => 'video',
 	);
 	if ( 'home' === $key ) {
 		return $map['home'];
@@ -307,7 +409,7 @@ function tg_legend_names() {
 }
 
 function tg_legends() {
-	$key = 'tg_legends_' . (int) wp_count_posts()->publish;
+	$key = 'tg_legends_v2_' . (int) wp_count_posts()->publish;
 	$ids = get_transient( $key );
 	if ( false === $ids ) {
 		global $wpdb;
@@ -351,7 +453,7 @@ function tg_legend_card( $l ) {
  */
 function tg_gallery_index() {
 	$cached = get_option( 'tg_gallery_index' );
-	$stamp  = (int) wp_count_posts()->publish . '-' . (string) get_option( 'tg_gallery_stamp', 0 );
+	$stamp  = 'v2-' . (int) wp_count_posts()->publish . '-' . (string) get_option( 'tg_gallery_stamp', 0 );
 	if ( is_array( $cached ) && ( $cached['stamp'] ?? '' ) === $stamp ) {
 		return $cached['items'];
 	}
@@ -492,6 +594,65 @@ function tg_pagination( $query = null ) {
 		$html = preg_replace_callback( '/>([^<]*)</u', fn( $m ) => '>' . tg_fa( $m[1] ) . '<', implode( '', $links ) );
 		echo '<nav class="pagination" aria-label="صفحه‌ها">' . $html . '</nav>'; // phpcs:ignore
 	}
+}
+
+/**
+ * Every main category with its sub-categories, for the «دسته‌ها» menu and the home page:
+ * [ name, link, total articles (own + sub-categories), slug, kids => [ name, link, count ] ].
+ * Built from the real categories only; «آرشیو» (articles still waiting for a category) comes last.
+ */
+function tg_cat_tree() {
+	$tree = get_transient( 'tg_cat_tree' );
+	if ( is_array( $tree ) ) {
+		return $tree;
+	}
+	$order = array( 'takht-jamshid-cup', 'national-team', 'competitions', 'clubs', 'people', 'other-sports', 'women', 'world-football', 'news', 'features' );
+	$tree  = array();
+	foreach ( get_categories( array( 'parent' => 0, 'hide_empty' => false ) ) as $c ) {
+		$kids  = array();
+		$total = (int) $c->count;
+		foreach ( get_categories( array( 'parent' => $c->term_id, 'hide_empty' => true, 'orderby' => 'count', 'order' => 'DESC' ) ) as $k ) {
+			$kids[] = array( 'name' => $k->name, 'link' => get_category_link( $k ), 'count' => (int) $k->count, 'slug' => $k->slug );
+			$total += (int) $k->count;
+		}
+		if ( ! $total || 'uncategorized' === $c->slug ) {
+			continue;
+		}
+		// The six seasons read better in year order than by size.
+		if ( 'takht-jamshid-cup' === $c->slug ) {
+			usort( $kids, fn( $a, $b ) => strcmp( $a['slug'], $b['slug'] ) );
+		}
+		$pos    = array_search( $c->slug, $order, true );
+		$tree[] = array( 'name' => $c->name, 'link' => get_category_link( $c ), 'total' => $total, 'slug' => $c->slug, 'kids' => $kids, 'pos' => 'archive' === $c->slug ? 999 : ( false === $pos ? 100 : $pos ) );
+	}
+	usort( $tree, fn( $a, $b ) => ( $a['pos'] <=> $b['pos'] ) ?: ( $b['total'] <=> $a['total'] ) );
+	if ( $tree ) { // never cache "no categories" (a site that is still being imported)
+		set_transient( 'tg_cat_tree', $tree, 10 * MINUTE_IN_SECONDS );
+	}
+	return $tree;
+}
+/** A photo for a category card on the home page: the newest article in that category (or its children) with a photo. */
+function tg_topic_cover( $slug ) {
+	$all = get_transient( 'tg_topic_covers' );
+	$all = is_array( $all ) ? $all : array();
+	if ( ! array_key_exists( $slug, $all ) ) {
+		$img = '';
+		foreach ( get_posts( array( 'category_name' => $slug, 'posts_per_page' => 12, 'no_found_rows' => true, 'orderby' => 'date', 'order' => 'DESC' ) ) as $p ) {
+			$img = tg_image( $p );
+			if ( $img ) {
+				break;
+			}
+		}
+		$all[ $slug ] = $img;
+		set_transient( 'tg_topic_covers', $all, 12 * HOUR_IN_SECONDS );
+	}
+	return $all[ $slug ];
+}
+foreach ( array( 'save_post_post', 'created_category', 'edited_category', 'delete_category', 'import_end' ) as $tg_hook ) {
+	add_action( $tg_hook, function () {
+		delete_transient( 'tg_cat_tree' );
+		delete_transient( 'tg_topic_covers' );
+	} );
 }
 
 /** Main categories for the archive filter chips (top level, with posts, biggest first; archive last). */

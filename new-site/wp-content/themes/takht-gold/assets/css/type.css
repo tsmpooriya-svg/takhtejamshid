@@ -1,0 +1,60 @@
+/* Type layer (2026-11-15): two accent typefaces on top of Lalezar and Vazirmatn, chosen by the owner.
+   - IranNastaliq: the big titles (section, page and article titles) and a few signature phrases.
+   - Titr (B Titr, the old newspaper headline face): descriptions, sub-headings and captions.
+   Both files are Persian-only subsets served from the site itself (see assets/fonts/FONTS-NOTE.txt).
+   Never letter-space either face. Nastaliq needs a tall line (about 2) or its strokes get cut.
+   Loaded by the `tg-type` enqueue line in functions.php. */
+
+@font-face{
+	font-family:'Takht Nastaliq'; font-style:normal; font-weight:400; font-display:swap;
+	src:url(../fonts/irannastaliq.woff2) format('woff2');
+}
+@font-face{
+	font-family:'Takht Titr'; font-style:normal; font-weight:400 700; font-display:swap;
+	src:url(../fonts/titr.woff2) format('woff2');
+}
+:root{
+	--font-script:'Takht Nastaliq', 'Lalezar', 'Vazirmatn', Tahoma, serif;
+	--font-caption:'Takht Titr', 'Vazirmatn', Tahoma, sans-serif;
+}
+
+/* ---------- Nastaliq: titles ---------- */
+.section-title,.view-title,.article-title,.related-title,.lux-curtain b,.rd-done b{font-family:var(--font-script); font-weight:400; letter-spacing:0; word-spacing:.04em}
+.section-title{font-size:clamp(2.7rem,6.4vw,4.3rem); line-height:1.9}
+.view-title{font-size:clamp(3rem,7.4vw,5rem); line-height:1.9}
+.article-title{font-size:clamp(2.5rem,6vw,4.2rem); line-height:2; margin:6px 0}
+.related-title{font-size:2.3rem; line-height:1.9; margin-bottom:10px}
+.lux-curtain b{font-size:2.9rem; line-height:2}
+.rd-done b{font-size:2.3rem; line-height:2; color:var(--gold-bright)}
+.kicker{margin-bottom:0}
+/* Nastaliq's tall strokes (ک، گ، ط) rise above the line box: keep the kicker clear of them (owner's report, «دیوار عکس») */
+.section-head .kicker, .shop-band-flag + .section-title{position:relative; z-index:1}
+.section-head .kicker{display:block; margin-bottom:.95em}
+.section-title{padding-top:.2em}
+
+/* hero title in Nastaliq (owner's request 2026-11-18, same face as the section titles) */
+.hero-title{font-family:var(--font-script); font-weight:400; letter-spacing:0; word-spacing:.04em; font-size:clamp(4.2rem,12vw,9.4rem); line-height:1.3}
+/* the gold «تخت جمشید» is a background clipped to the letters: it only paints inside the line's box, so Nastaliq's
+   dots above (تخت) and below (جمشید) need room inside that box; the negative margins keep the layout unchanged */
+.hero-title .line{padding:.85em .2em .6em; margin:-.85em -.2em -.6em}
+.hero-title .line + .line{margin-top:-1.2em}
+@media (max-width:680px){ .hero-title{font-size:4rem; line-height:1.55} }
+/* tiered like a calligraphy panel (owner 2026-11-19: the dot under «ج» of «جام» merged with the two dots of «ت» in «تخت»):
+   «جام» steps .48em inward so its dot falls into the open space above «تخت»; measured ink gap 0 → ~60px.
+   position:relative (not transform) because the reveal animation already owns transform. */
+.hero-title .line:first-child{position:relative; inset-inline-start:.48em}
+
+/* ---------- Titr: descriptions, sub-headings, captions ---------- */
+.section-sub,.view-desc,.trail-kicker,.lb-stage figcaption,.photo-wall figcaption,.era-cap,.rd-lost-t small,.rd-sub,.article-body blockquote{font-family:var(--font-caption); font-weight:700; letter-spacing:0}
+.section-sub{font-size:1.02rem; line-height:1.9; color:var(--parchment-dim)}
+.view-desc{font-size:1.05rem; line-height:1.9; color:var(--parchment-dim)}
+.trail-kicker{font-size:.86rem; color:var(--gold)}
+.lb-stage figcaption{font-size:1.05rem; line-height:1.8; color:var(--parchment)}
+.photo-wall figcaption{font-size:.84rem; line-height:1.6}
+.article-body blockquote{font-size:1.2rem; line-height:2; color:var(--parchment); margin:28px 0; padding:6px 22px 6px 0; border-inline-start:3px solid var(--gold-deep)}
+
+@media (max-width:680px){
+	/* the slogan (theme's own font, owner's choice) and «تأسیس ۱۳۹۱» stay on one line on phones */
+	.eyebrow{gap:8px; white-space:nowrap; font-size:clamp(.72rem,3.5vw,.84rem)}
+	.eyebrow::before{width:18px}
+}

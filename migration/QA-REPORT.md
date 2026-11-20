@@ -94,3 +94,38 @@ check or pass criterion was changed.
 - Nothing was deployed. The production site and server were not touched.
 - The original backup and `migration/export/` are unchanged.
 - Users (~83,500) and newsletter subscribers (~84,000) were not migrated; that decision is still open.
+
+## Decisions recorded 2026-11-14
+
+The owner asked for everything outstanding to be carried out; the open items above were closed on the
+recommendations already given. Neither changes any content.
+
+- **The two "Hello" matches (Joomla ids 423 and 510): keep.** Both are genuine articles.
+- **Users and newsletter subscribers: not migrated.** The data stays only in the owner's backup, so this
+  can still be reversed later.
+
+Added the same day (no change to the import file or to any check): `DEPLOY.md`, the one-time setup
+tool `new-site/wp-content/mu-plugins/takht-setup.php`, the review worksheet
+`migration/REVIEW-WORKSHEET.xlsx` with `scripts/make_review_sheet.py` / `merge_review.py`, and the
+`new_url` column of `export/url_map.csv` (filled by `scripts/fill_url_map.py`).
+
+## Run 5 (2026-11-14, 18:31–19:13) — after the ui21 theme layer and the admin panel
+
+Run in the cloud workspace, which has **no `images/` folder** (the photos are not in the repository).
+Files: `qa-runs/run5-ui21-NO-IMAGES-FOLDER-*`. `migration/qa-results.json` still holds run 4, the last
+run made with the photos present.
+
+| Check | Run 5 | Same as run 4? |
+|---|---|---|
+| 1 counts | 1,075 published, 18 drafts, pages=6 (accepted exception) | yes |
+| 1b exact match with the export | 1,093 of 1,093 | yes |
+| 2 demo posts / 2b posts without Joomla origin | 0 / 0 | yes |
+| 3 "Hello" matches | the same 2 articles (kept) | yes (WordPress ids differ by one: fresh import) |
+| 4 categories | 44 terms, counts equal | yes |
+| 6 images | **not valid in this run**: all 7,681 report missing because the folder is absent | no — environment, not a regression |
+| 6b links, 7 Persian text | equal | yes |
+| 8 redirects | 1,075 articles, 18 drafts, 17 categories, 166 K2 URLs: 0 failures | yes |
+| 9 PHP errors / templates | 0 errors on 1,075 article pages and 10 templates | yes (page sizes changed, as expected) |
+
+The image check must be repeated where the photos exist (the owner's computer, or the host after
+deployment) before the theme changes count as fully verified.

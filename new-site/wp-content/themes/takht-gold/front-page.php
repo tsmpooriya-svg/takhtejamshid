@@ -1,18 +1,36 @@
 <?php
 /**
- * Home — hero, seasons, legends, latest articles, photo wall, about teaser (static site's #home).
+ * Home — hero, shop band (2026-11-17), seasons, categories (moved below seasons 2026-11-18), legends, latest articles, photo wall, about teaser (static site's #home).
  */
 get_header();
 $stats   = tg_stats();
 $seasons = tg_seasons();
 $legends = array_slice( tg_legends(), 0, 6 );
-$latest  = get_posts( array( 'numberposts' => 8 ) );
+$latest  = tg_home_latest( 9 ); // 9 = one featured card (2x2) + 8, see ui21.css; order set in «پنل ← ویترین صفحهٔ اول»
+// shop band right under the hero (inc/shop.php; on/off and count in «پنل ← فروشگاه ← تنظیمات»)
+$shop_s     = function_exists( 'tg_shop_settings' ) ? tg_shop_settings() : null;
+$shop_all   = $shop_s ? tg_shop_items() : array();
+$shop_avail = array_values( array_filter( $shop_all, fn( $i ) => ! $i['sold'] ) );
+$shop_items = $shop_s ? array_slice( array_values( array_filter( $shop_avail, fn( $i ) => $i['home'] ) ), 0, $shop_s['home_count'] ) : array();
+$shop_on    = $shop_s && $shop_s['enabled'] && $shop_s['home_show'] && $shop_items;
 $photos  = array_slice( array_values( array_filter( tg_gallery_index(), fn( $x ) => '' !== $x[1] ) ), 0, 18 );
 
-// hero plates: photos from the cup seasons first, like the static site
+// hero plates: the big one is the first cup-season team photo; the two small ones are match / stadium scenes
+// (owner, 2026-11-19: three team photos looked repetitive). Each is used only if the file exists on the host.
 $plates = array();
 foreach ( $seasons as $s ) {
-	if ( $s['thumb'] && count( $plates ) < 3 ) {
+	if ( $s['thumb'] ) {
+		$plates[] = $s['thumb'];
+		break;
+	}
+}
+foreach ( array( '/images/1000451.jpg', '/images/100008133.jpg' ) as $scene ) { // goal by Hassan Roshan v Pas, 1354 · Azadi stadium at night
+	if ( count( $plates ) < 3 && tg_local_exists( $scene ) ) {
+		$plates[] = $scene;
+	}
+}
+foreach ( $seasons as $s ) {
+	if ( $s['thumb'] && count( $plates ) < 3 && ! in_array( $s['thumb'], $plates, true ) ) {
 		$plates[] = $s['thumb'];
 	}
 }
@@ -38,12 +56,16 @@ foreach ( $latest as $p ) {
 		</div>
 		<div class="hero-inner">
 			<div class="hero-copy">
-				<div class="eyebrow reveal">آرشیو تاریخی فوتبال ایران <span class="eyebrow-years">۱۳۵۲ تا ۱۳۵۷</span></div>
+				<?php if ( $shop_s && $shop_s['enabled'] && $shop_s['hero_badge'] && $shop_avail ) : ?>
+				<a class="shop-ribbon reveal" href="<?php echo esc_url( tg_shop_url() ); ?>"><em>تازه</em><span class="sr-long">فروشگاه جام تخت جمشید: <?php echo esc_html( tg_num( count( $shop_avail ) ) ); ?> نشریه و کتاب ورزشی کمیاب</span><span class="sr-short">فروشگاه · <?php echo esc_html( tg_num( count( $shop_avail ) ) ); ?> آیتم کمیاب</span><?php echo tg_icon( 'arrow', 16 ); // phpcs:ignore ?></a>
+				<?php endif; ?>
+				<div class="eyebrow reveal">نخستین رسانهٔ تخصصی تاریخ ورزش ایران <span class="eyebrow-years">تأسیس ۱۳۹۱</span></div>
 				<h1 class="hero-title"><span class="line reveal">جام</span><span class="line reveal gold">تخت جمشید</span></h1>
-				<p class="hero-lead reveal">آرشیو کامل مسابقات فوتبال جام تخت جمشید؛ گزارش بازی‌ها، جدول آقای گل‌ها، مصاحبه‌ها و عکس‌های کمیاب فوتبال ایران در دههٔ ۱۳۵۰، بدون کم‌وکاست.</p>
+				<p class="hero-lead reveal">از جام تخت جمشید و تیم ملی تا والیبال، کشتی، بسکتبال و ورزش بانوان؛ گزارش‌ها، گفت‌وگوها و عکس‌های کمیاب تاریخ ورزش ایران</p>
 				<div class="hero-cta reveal">
-					<a class="btn btn-gold" href="<?php echo esc_url( tg_url( 'archive' ) ); ?>">کاوش در آرشیو <?php echo tg_icon( 'arrow', 18 ); // phpcs:ignore ?></a>
+					<a class="btn btn-gold" href="<?php echo esc_url( tg_url( 'archive' ) ); ?>">ورق‌زدن آرشیو <?php echo tg_icon( 'arrow', 18 ); // phpcs:ignore ?></a>
 					<a class="btn btn-ghost" href="<?php echo esc_url( tg_url( 'gallery' ) ); ?>">گالری تصاویر</a>
+					<?php if ( $shop_on ) : ?><a class="btn btn-shop" href="<?php echo esc_url( tg_shop_url() ); ?>"><?php echo tg_shop_bag( 18 ); // phpcs:ignore ?>فروشگاه</a><?php endif; ?>
 				</div>
 				<div class="hero-stats reveal">
 					<div class="stat"><b data-count="<?php echo (int) $stats['articles']; ?>"><?php echo esc_html( tg_num( $stats['articles'] ) ); ?></b><span>مقاله و گزارش</span></div>
@@ -53,14 +75,10 @@ foreach ( $latest as $p ) {
 				</div>
 			</div>
 			<div class="hero-art reveal" aria-hidden="true">
-				<div class="seal">
-					<svg viewBox="0 0 120 120" width="118" height="118">
-						<defs><path id="sealpath" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
-						<circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="60" cy="60" r="47" fill="none" stroke="currentColor" stroke-width="0.8"/>
-						<text font-size="9.5" letter-spacing="1.5"><textPath href="#sealpath" startOffset="0%">جام تخت جمشید · فوتبال ایران · ۱۳۵۲ ·</textPath></text>
-						<path d="M48 44h24v6a12 12 0 0 1-24 0v-6Z" fill="none" stroke="currentColor" stroke-width="2"/>
-						<path d="M48 46h-6v4a6 6 0 0 0 6 6M72 46h6v4a6 6 0 0 1-6 6M60 62v8M52 78h16l-2-6H54l-2 6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-					</svg>
+				<div class="hero-cup">
+					<span class="hero-cup-glow"></span>
+					<img class="hero-cup-img" src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/trophy-sm.webp' ); ?>" width="239" height="440" alt="" decoding="async">
+					<span class="hero-cup-floor"></span>
 				</div>
 				<?php foreach ( $plates as $i => $src ) : ?>
 					<figure class="plate plate-<?php echo (int) $i + 1; ?>"><img src="<?php echo esc_url( $src ); ?>" alt="" fetchpriority="<?php echo 0 === $i ? 'high' : 'auto'; ?>"></figure>
@@ -69,6 +87,42 @@ foreach ( $latest as $p ) {
 		</div>
 		<a class="scroll-cue" href="#seasons" aria-label="اسکرول به پایین"><span></span></a>
 	</section>
+
+	<?php $clubs = tg_clubs(); if ( count( $clubs ) > 5 ) : ?>
+	<div class="lux-marquee" aria-label="باشگاه‌های آرشیو">
+		<?php foreach ( array( false, true ) as $dup ) : ?>
+		<div class="lux-marquee-track"<?php echo $dup ? ' aria-hidden="true"' : ''; ?>>
+			<?php foreach ( $clubs as $c ) : ?><a href="<?php echo esc_url( $c[1] ); ?>"<?php echo $dup ? ' tabindex="-1"' : ''; ?>><?php echo esc_html( $c[0] ); ?></a><?php endforeach; ?>
+		</div>
+		<?php endforeach; ?>
+	</div>
+	<?php endif; ?>
+
+	<?php if ( $shop_on ) : $shop_f = tg_shop_featured( $shop_avail ); $shop_fan = array_slice( $shop_avail, 0, 3 ); ?>
+	<section class="section shop-home" id="shop-preview" aria-labelledby="shopHomeTitle">
+		<div class="shop-band reveal">
+			<div class="shop-band-copy">
+				<span class="shop-band-flag"><?php echo tg_shop_bag( 16 ); // phpcs:ignore ?> فروشگاه جام تخت جمشید</span>
+				<h2 class="section-title" id="shopHomeTitle">گنجینه‌ای برای کلکسیونرها</h2>
+				<p>کیهان ورزشی، دنیای ورزش، تاج و کتاب‌های کمیاب ورزشی؛ صحافی‌شده یا تک‌شماره، با ارسال پستی به سراسر ایران.</p>
+				<div class="shop-band-stats">
+					<div><b><?php echo esc_html( tg_num( count( $shop_avail ) ) ); ?></b><span>آیتم موجود</span></div>
+					<?php if ( $shop_f && null !== $shop_f['price'] ) : ?><div><b><?php echo esc_html( tg_shop_money( $shop_f['price'] ) ); ?></b><span>آیتم ویژه · تومان</span></div><?php endif; ?>
+				</div>
+				<div class="shop-band-cta">
+					<a class="btn btn-gold" href="<?php echo esc_url( tg_shop_url() ); ?>">ورود به فروشگاه <?php echo tg_icon( 'arrow', 18 ); // phpcs:ignore ?></a>
+					<?php if ( $shop_f ) : ?><button type="button" class="btn btn-ghost" data-shop-open data-code="<?php echo esc_attr( $shop_f['code'] ); ?>">دیدن آیتم ویژه</button><?php endif; ?>
+				</div>
+			</div>
+			<a class="shop-fan" href="<?php echo esc_url( tg_shop_url() ); ?>" tabindex="-1" aria-hidden="true">
+				<?php foreach ( $shop_fan as $k => $it ) : ?><img src="<?php echo esc_url( $it['img'] ); ?>" alt="" loading="lazy" decoding="async" style="--k:<?php echo (int) $k; ?>"><?php endforeach; ?>
+				<span class="shop-fan-tag">نشریه‌های ورزشی قدیمی</span>
+			</a>
+		</div>
+		<div class="shop-grid shop-grid-home"><?php foreach ( $shop_items as $it ) { echo tg_shop_card( $it ); } // phpcs:ignore ?></div>
+		<script type="application/json" id="shopData"><?php echo wp_json_encode( tg_shop_payload( array_merge( $shop_items, $shop_f ? array( $shop_f ) : array() ) ), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ); ?></script>
+	</section>
+	<?php endif; ?>
 
 	<div class="divider-motif" aria-hidden="true"></div>
 
@@ -81,6 +135,56 @@ foreach ( $latest as $p ) {
 		<div class="seasons-grid"><?php get_template_part( 'template-parts/seasons' ); ?></div>
 	</section>
 	<?php endif; ?>
+
+	<?php
+	$topics = array_values( array_filter( tg_cat_tree(), fn( $c ) => 'archive' !== $c['slug'] ) );
+	if ( $topics ) :
+		$tx_lead = array_slice( $topics, 0, 3 );
+		$tx_rest = array_slice( $topics, 3 );
+		$tx_all  = array_sum( array_column( $topics, 'total' ) );
+		?>
+	<section class="section tx" id="topics">
+		<div class="section-head reveal">
+			<div><span class="kicker">فقط فوتبال نیست</span><h2 class="section-title">همهٔ دسته‌های آرشیو</h2></div>
+			<p class="section-sub"><?php echo esc_html( tg_num( count( $topics ) ) ); ?> دسته و <?php echo esc_html( tg_num( $tx_all ) ); ?> مقاله؛ از جام تخت جمشید و تیم ملی تا والیبال، کشتی، بسکتبال و ورزش بانوان.</p>
+		</div>
+		<div class="tx-lead">
+			<?php foreach ( $tx_lead as $i => $c ) : $cover = function_exists( 'tg_topic_cover' ) ? tg_topic_cover( $c['slug'] ) : ''; ?>
+			<article class="tx-card reveal<?php echo 0 === $i ? ' is-main' : ''; ?>">
+				<?php if ( $cover ) : ?><img src="<?php echo esc_url( $cover ); ?>" alt="" loading="lazy" decoding="async"><?php endif; ?>
+				<a class="tx-cover-link" href="<?php echo esc_url( $c['link'] ); ?>" aria-label="<?php echo esc_attr( $c['name'] ); ?>"></a>
+				<div class="tx-card-body">
+					<span class="tx-index"><?php echo esc_html( tg_fa( sprintf( '%02d', $i + 1 ) ) ); ?></span>
+					<h3><a href="<?php echo esc_url( $c['link'] ); ?>"><?php echo esc_html( $c['name'] ); ?></a></h3>
+					<p class="tx-count"><b><?php echo esc_html( tg_num( $c['total'] ) ); ?></b> مقاله<?php echo $c['kids'] ? ' · ' . esc_html( tg_num( count( $c['kids'] ) ) ) . ' زیرشاخه' : ''; ?></p>
+					<?php if ( $c['kids'] ) : ?>
+						<div class="tx-kids"><?php foreach ( array_slice( $c['kids'], 0, 0 === $i ? 8 : 4 ) as $k ) : ?><a href="<?php echo esc_url( $k['link'] ); ?>"><?php echo esc_html( $k['name'] ); ?></a><?php endforeach; ?><?php if ( count( $c['kids'] ) > ( 0 === $i ? 8 : 4 ) ) : ?><a class="tx-more" href="<?php echo esc_url( $c['link'] ); ?>">+<?php echo esc_html( tg_num( count( $c['kids'] ) - ( 0 === $i ? 8 : 4 ) ) ); ?></a><?php endif; ?></div>
+					<?php endif; ?>
+				</div>
+			</article>
+			<?php endforeach; ?>
+		</div>
+		<?php if ( $tx_rest ) : ?>
+		<ol class="tx-index-list" start="4">
+			<?php foreach ( $tx_rest as $i => $c ) : $cover = function_exists( 'tg_topic_cover' ) ? tg_topic_cover( $c['slug'] ) : ''; ?>
+			<li class="tx-row reveal">
+				<a class="tx-row-main" href="<?php echo esc_url( $c['link'] ); ?>">
+					<span class="tx-n"><?php echo esc_html( tg_fa( sprintf( '%02d', $i + 4 ) ) ); ?></span>
+					<span class="tx-thumb"><?php if ( $cover ) : ?><img src="<?php echo esc_url( $cover ); ?>" alt="" loading="lazy" decoding="async"><?php else : ?><?php echo tg_icon( 'cup', 20 ); // phpcs:ignore ?><?php endif; ?></span>
+					<span class="tx-row-text"><b><?php echo esc_html( $c['name'] ); ?></b><small><?php echo esc_html( tg_num( $c['total'] ) ); ?> مقاله<?php echo $c['kids'] ? ' · ' . esc_html( tg_num( count( $c['kids'] ) ) ) . ' زیرشاخه' : ''; ?></small></span>
+					<span class="tx-share" aria-hidden="true"><i style="--w:<?php echo esc_attr( round( 100 * $c['total'] / max( 1, $tx_lead[0]['total'] ) ) ); ?>%"></i></span>
+					<span class="tx-arrow" aria-hidden="true"><?php echo tg_icon( 'arrow', 18 ); // phpcs:ignore ?></span>
+				</a>
+				<?php if ( $c['kids'] ) : ?>
+					<div class="tx-row-kids"><?php foreach ( array_slice( $c['kids'], 0, 5 ) as $k ) : ?><a href="<?php echo esc_url( $k['link'] ); ?>"><?php echo esc_html( $k['name'] ); ?></a><?php endforeach; ?></div>
+				<?php endif; ?>
+			</li>
+			<?php endforeach; ?>
+		</ol>
+		<?php endif; ?>
+	</section>
+	<?php endif; ?>
+
 
 	<?php if ( $legends ) : ?>
 	<section class="section section-alt" id="legends">
@@ -97,8 +201,33 @@ foreach ( $latest as $p ) {
 			<div><span class="kicker">مقاله‌ها و گزارش‌ها</span><h2 class="section-title">تازه‌های آرشیو</h2></div>
 			<a class="link-more" href="<?php echo esc_url( tg_url( 'archive' ) ); ?>">ورود به آرشیو کامل <?php echo tg_icon( 'arrow' ); // phpcs:ignore ?></a>
 		</div>
-		<div class="cards-grid"><?php foreach ( $latest as $p ) { echo tg_card( $p ); } // phpcs:ignore ?></div>
+		<div class="cards-grid cards-featured"><?php foreach ( $latest as $p ) { echo tg_card( $p ); } // phpcs:ignore ?></div>
 	</section>
+
+
+	<?php
+	$vid_s = function_exists( 'tg_video_settings' ) ? tg_video_settings() : null;
+	$vids  = $vid_s && $vid_s['home_show'] ? array_slice( tg_videos(), 0, $vid_s['home_count'] ) : array();
+	if ( $vids ) :
+		?>
+	<section class="section vid-home" id="video-preview">
+		<div class="section-head reveal">
+			<div><span class="kicker">کانال یوتیوب جام تخت جمشید</span><h2 class="section-title">سینمای تخت جمشید</h2></div>
+			<div class="vid-arrows"><button type="button" data-dir="prev" aria-label="ویدیوهای قبلی" style="transform:scaleX(-1)"><?php echo tg_icon( 'arrow', 18 ); // phpcs:ignore ?></button><button type="button" data-dir="next" aria-label="ویدیوهای بعدی"><?php echo tg_icon( 'arrow', 18 ); // phpcs:ignore ?></button></div>
+		</div>
+		<?php foreach ( array_filter( tg_videos(), fn( $x ) => 'none' !== $x['live'] ) as $l ) : ?>
+		<a class="vid-livebar" href="<?php echo esc_url( function_exists( 'tg_video_link' ) ? tg_video_link( $l ) : tg_video_url() ); ?>"><i></i><b><?php echo 'live' === $l['live'] ? 'هم‌اکنون پخش زنده' : 'پخش به‌زودی'; ?></b><span><?php echo esc_html( $l['title'] ); ?></span></a>
+		<?php endforeach; ?>
+		<div class="vid-strip">
+			<div class="vid-track"><?php foreach ( $vids as $v ) { echo tg_video_tile( $v ); } // phpcs:ignore ?></div>
+		</div>
+		<div class="vid-home-foot reveal">
+			<a class="btn btn-gold" href="<?php echo esc_url( tg_video_url() ); ?>">همهٔ ویدیوها <?php echo tg_icon( 'arrow', 18 ); // phpcs:ignore ?></a>
+			<a class="vid-sub" href="<?php echo esc_url( tg_video_channel_url( $vid_s ) . '?sub_confirmation=1' ); ?>" target="_blank" rel="noopener"><?php echo tg_video_play_icon( 16 ); // phpcs:ignore ?>عضویت در کانال · <?php echo esc_html( tg_video_subs_label( $vid_s ) ); ?> مشترک</a>
+		</div>
+		<script type="application/json" class="vid-data"><?php echo wp_json_encode( tg_video_payload( $vids ), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ); ?></script>
+	</section>
+	<?php endif; ?>
 
 	<?php if ( $photos ) : ?>
 	<section class="section section-alt" id="gallery-preview">

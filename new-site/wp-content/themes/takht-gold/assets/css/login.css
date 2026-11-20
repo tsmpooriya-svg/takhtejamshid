@@ -1,0 +1,209 @@
+/* Login layer (2026-11-17): wp-login.php in the site's dark-and-gold look.
+   Adapted from the 21st.dev component "Sign In Card" (jatin-yadav05/sign-in-card-2): beams of light travel
+   round the card border, glows breathe behind it, the card tilts toward the pointer, the button shows a
+   spinner while signing in. Plain CSS in the theme's tokens; loaded by inc/login.php. */
+
+:root{
+  --ink:#14100b; --ink-2:#1b150e; --surface:#221a12;
+  --line:#3b2e1f; --parchment:#f3e8d0; --parchment-dim:#d3c2a0; --muted:#9c8a67;
+  --gold:#d8b24a; --gold-bright:#f1d27a; --gold-deep:#a9822c; --brick:#c65f3f; --pitch:#7aa06f;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --font-display:'Lalezar', 'Vazirmatn', Tahoma, sans-serif;
+  --font-body:'Vazirmatn', Tahoma, system-ui, sans-serif;
+}
+
+/* ---------- page and background ---------- */
+html{background:var(--ink)}
+body.login{
+  min-height:100vh; margin:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:linear-gradient(180deg, rgba(169,130,44,.26) 0%, rgba(43,33,23,.6) 38%, var(--ink) 72%) var(--ink);
+  color:var(--parchment); font-family:var(--font-body); overflow-x:hidden; padding:32px 0;
+}
+body.login input,body.login button,body.login select,body.login label,body.login a,body.login p{font-family:var(--font-body)}
+body.login .dashicons,body.login .dashicons-before::before{font-family:dashicons !important}
+.lg-bg{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+.lg-bg i{position:absolute; display:block}
+.lg-glow-top{top:0; left:50%; transform:translateX(-50%); width:120vh; height:60vh; border-radius:0 0 50% 50%; background:rgba(216,178,74,.16); filter:blur(80px)}
+.lg-glow-pulse{top:0; left:50%; width:100vh; height:60vh; border-radius:0 0 50% 50%; background:rgba(241,210,122,.14); filter:blur(60px);
+  animation:lg-breathe 8s ease-in-out infinite alternate}
+.lg-glow-bottom{bottom:0; left:50%; width:90vh; height:90vh; border-radius:50% 50% 0 0; background:rgba(169,130,44,.16); filter:blur(60px);
+  animation:lg-breathe-b 6s 1s ease-in-out infinite alternate}
+.lg-spot{width:24rem; height:24rem; border-radius:50%; background:rgba(243,232,208,.05); filter:blur(100px); animation:lg-pulse 4s ease-in-out infinite}
+.lg-spot-a{left:25%; top:25%}
+.lg-spot-b{right:25%; bottom:25%; animation-delay:1s}
+.lg-pitch{inset:0; opacity:.07;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 139px, var(--gold) 140px 141px, transparent 142px),
+    linear-gradient(90deg, transparent calc(50% - .5px), var(--gold) calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .5px))}
+.lg-grain{inset:0; opacity:.035; mix-blend-mode:soft-light; background-size:200px 200px;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes lg-breathe{from{opacity:.15; transform:translateX(-50%) scale(.98)} to{opacity:.3; transform:translateX(-50%) scale(1.02)}}
+@keyframes lg-breathe-b{from{opacity:.3; transform:translateX(-50%) scale(1)} to{opacity:.5; transform:translateX(-50%) scale(1.1)}}
+@keyframes lg-pulse{0%,100%{opacity:.4} 50%{opacity:.15}}
+
+/* ---------- column ---------- */
+#login{position:relative; z-index:1; width:min(400px, calc(100% - 32px)); padding:0; margin:0 auto; perspective:1500px;
+  animation:lg-rise .8s var(--ease) both}
+@keyframes lg-rise{from{opacity:0; transform:translateY(20px)} to{opacity:1; transform:none}}
+
+/* logo: the site's cup in a gold ring */
+.login h1{margin:0 0 22px}
+.login h1 a{
+  width:84px; height:84px; margin:0 auto; border-radius:50%; border:1px solid var(--gold-deep);
+  background:radial-gradient(circle at 30% 25%, rgba(241,210,122,.18), transparent 60%) , rgba(20,16,11,.6);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M10 7h12v3a6 6 0 0 1-12 0V7Z' fill='none' stroke='%23d8b24a' stroke-width='1.5'/%3E%3Cpath d='M10 8H7v2a3 3 0 0 0 3 3M22 8h3v2a3 3 0 0 1-3 3M16 16v4M12 24h8l-1-3h-6l-1 3Z' fill='none' stroke='%23d8b24a' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 30% 25%, rgba(241,210,122,.2), transparent 62%);
+  background-size:46px 46px, cover; background-position:center; background-repeat:no-repeat;
+  box-shadow:0 0 0 6px rgba(216,178,74,.06), 0 18px 40px -16px rgba(0,0,0,.8);
+  animation:lg-pop .8s var(--ease) both; transition:box-shadow .3s var(--ease), transform .3s var(--ease)}
+.login h1 a:hover{transform:scale(1.04); box-shadow:0 0 0 8px rgba(216,178,74,.1), 0 0 40px rgba(216,178,74,.25)}
+.login h1 a:focus{outline:none; box-shadow:0 0 0 3px var(--gold)}
+@keyframes lg-pop{from{opacity:0; transform:scale(.5)} to{opacity:1; transform:none}}
+
+/* ---------- the card ---------- */
+.login form,
+.login form.lg-card{
+  position:relative; margin:0; padding:28px 26px 24px; border-radius:20px;
+  background:rgba(20,16,11,.55); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  border:1px solid rgba(216,178,74,.12); box-shadow:0 30px 70px -24px rgba(0,0,0,.85);
+  transform-style:preserve-3d; transition:transform .25s var(--ease), border-color .5s var(--ease); overflow:visible}
+.login form:hover{border-color:rgba(216,178,74,.22)}
+.login form::before{ /* faint diagonal lattice inside the card */
+  content:""; position:absolute; inset:0; border-radius:inherit; opacity:.035; pointer-events:none;
+  background-image:linear-gradient(135deg, var(--parchment) .5px, transparent .5px), linear-gradient(45deg, var(--parchment) .5px, transparent .5px);
+  background-size:30px 30px}
+.login form::after{ /* breathing outer glow */
+  content:""; position:absolute; inset:-1px; border-radius:inherit; pointer-events:none;
+  animation:lg-halo 4s ease-in-out infinite alternate}
+@keyframes lg-halo{from{box-shadow:0 0 10px 2px rgba(216,178,74,.04)} to{box-shadow:0 0 22px 6px rgba(216,178,74,.1)}}
+
+/* travelling light beams (top → right → bottom → left) */
+.lg-beams{position:absolute; inset:-1px; border-radius:20px; overflow:hidden; pointer-events:none; z-index:2}
+.lg-b{position:absolute; display:block; opacity:.7}
+.lg-b-t,.lg-b-b{height:2px; width:50%; background:linear-gradient(90deg, transparent, var(--gold-bright), transparent)}
+.lg-b-r,.lg-b-l{width:2px; height:50%; background:linear-gradient(180deg, transparent, var(--gold-bright), transparent)}
+.lg-b-t{top:0; animation:lg-run-t 3.5s ease-in-out infinite, lg-glint 1.2s ease-in-out infinite alternate}
+.lg-b-r{right:0; animation:lg-run-r 3.5s .6s ease-in-out infinite, lg-glint 1.2s .6s ease-in-out infinite alternate}
+.lg-b-b{bottom:0; animation:lg-run-b 3.5s 1.2s ease-in-out infinite, lg-glint 1.2s 1.2s ease-in-out infinite alternate}
+.lg-b-l{left:0; animation:lg-run-l 3.5s 1.8s ease-in-out infinite, lg-glint 1.2s 1.8s ease-in-out infinite alternate}
+@keyframes lg-run-t{0%{left:-50%} 71%,100%{left:100%}}
+@keyframes lg-run-r{0%{top:-50%} 71%,100%{top:100%}}
+@keyframes lg-run-b{0%{right:-50%} 71%,100%{right:100%}}
+@keyframes lg-run-l{0%{bottom:-50%} 71%,100%{bottom:100%}}
+@keyframes lg-glint{from{opacity:.3; filter:blur(1px)} to{opacity:.75; filter:blur(2.5px)}}
+.lg-c{position:absolute; border-radius:50%; background:rgba(241,210,122,.6); animation:lg-pulse 2.2s ease-in-out infinite}
+.lg-c-1{top:0; left:0; width:5px; height:5px; filter:blur(1px)}
+.lg-c-2{top:0; right:0; width:8px; height:8px; filter:blur(2px); animation-delay:.5s}
+.lg-c-3{bottom:0; right:0; width:8px; height:8px; filter:blur(2px); animation-delay:1s}
+.lg-c-4{bottom:0; left:0; width:5px; height:5px; filter:blur(1px); animation-delay:1.5s}
+
+/* heading inside the card */
+.lg-head{position:relative; z-index:1; text-align:center; margin:-6px 0 18px}
+.lg-head b{display:block; font-family:var(--font-script, var(--font-display)); font-weight:400; font-size:2.3rem; line-height:2; letter-spacing:0;
+  background:linear-gradient(180deg, var(--gold-bright), var(--gold) 55%, var(--gold-deep)); -webkit-background-clip:text; background-clip:text; color:transparent;
+  animation:lg-in .6s .2s var(--ease) both}
+.lg-head span{display:block; color:var(--muted); font-size:.82rem; margin-top:-4px; animation:lg-in .6s .3s var(--ease) both}
+@keyframes lg-in{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+
+/* ---------- fields ---------- */
+.login form p,.login form .user-pass-wrap{position:relative; z-index:1}
+.login label{color:var(--parchment-dim); font-size:.86rem; line-height:1.6; margin-bottom:6px; display:inline-block}
+.login form .input,
+.login input[type=text],.login input[type=password],.login input[type=email]{
+  width:100%; height:48px; margin:0 0 16px; box-sizing:border-box;
+  background-color:rgba(243,232,208,.05); color:var(--parchment); font-size:1rem; line-height:1;
+  border:1px solid rgba(216,178,74,.1); border-radius:12px; box-shadow:none;
+  padding:0 44px 0 14px; transition:border-color .3s var(--ease), background-color .3s var(--ease), box-shadow .3s var(--ease), transform .3s var(--ease);
+  background-repeat:no-repeat; background-position:right 14px center; background-size:18px 18px}
+.login form .input:hover{background-color:rgba(243,232,208,.07); transform:scale(1.01)}
+.login form .input:focus,
+.login input[type=text]:focus,.login input[type=password]:focus{
+  outline:none; border-color:var(--gold-deep); background-color:rgba(243,232,208,.09);
+  box-shadow:0 0 0 3px rgba(216,178,74,.16), 0 0 24px -6px rgba(216,178,74,.35); transform:scale(1.02)}
+.login input::placeholder{color:rgba(243,232,208,.3)}
+#user_login,#user_email{direction:ltr; text-align:right;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239c8a67' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 4-6 8-6s8 2 8 6'/%3E%3C/svg%3E")}
+#user_login:focus,#user_email:focus{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f1d27a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 4-6 8-6s8 2 8 6'/%3E%3C/svg%3E")}
+#user_pass,#pass1,#pass2{direction:ltr; text-align:right; padding-left:48px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239c8a67' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E")}
+#user_pass:focus,#pass1:focus{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f1d27a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E")}
+.login .wp-pwd{position:relative}
+.login .button.wp-hide-pw{position:absolute; top:0; left:2px; right:auto; height:48px; width:44px; min-height:0;
+  background:none; border:0; box-shadow:none; color:var(--muted); display:grid; place-items:center; transition:color .25s var(--ease)}
+.login .button.wp-hide-pw:hover,.login .button.wp-hide-pw:focus{color:var(--gold-bright); background:none; box-shadow:none; outline:none}
+.login .button.wp-hide-pw .dashicons{width:20px; height:20px; font-size:20px; top:0}
+
+/* remember me */
+.login .forgetmenot{float:none; display:flex; align-items:center; gap:8px; margin:2px 0 18px}
+.login .forgetmenot label{margin:0; font-size:.84rem; color:var(--muted); cursor:pointer; transition:color .2s}
+.login .forgetmenot label:hover{color:var(--parchment-dim)}
+.login input[type=checkbox]{-webkit-appearance:none; appearance:none; width:18px; height:18px; min-width:18px; margin:0; border-radius:5px;
+  border:1px solid rgba(216,178,74,.3); background:rgba(243,232,208,.05); box-shadow:none; cursor:pointer; position:relative; transition:all .2s var(--ease)}
+.login input[type=checkbox]:checked{background:var(--gold); border-color:var(--gold)}
+.login input[type=checkbox]:checked::before{content:""; position:absolute; inset:0; margin:0; width:auto; height:auto; float:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314100b' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/12px no-repeat;
+  animation:lg-pop .25s var(--ease) both}
+.login input[type=checkbox]:focus{outline:none; box-shadow:0 0 0 3px rgba(216,178,74,.2)}
+
+/* ---------- submit ---------- */
+.login .submit{float:none; clear:both; margin:0; position:relative}
+.login .button-primary,
+.login form .submit .button{
+  float:none; display:block; width:100%; height:48px; min-height:0; padding:0 18px; margin:0;
+  border:0; border-radius:12px; cursor:pointer; position:relative; overflow:hidden;
+  background:linear-gradient(180deg, var(--gold-bright), var(--gold) 60%, #c89d34); color:#1b150e;
+  font-family:var(--font-display); font-size:1.2rem; font-weight:400; line-height:48px; text-shadow:none;
+  box-shadow:0 10px 26px -12px rgba(216,178,74,.65), inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .2s var(--ease), box-shadow .3s var(--ease), filter .3s var(--ease)}
+.login .button-primary:hover,.login .button-primary:focus{
+  background:linear-gradient(180deg, #f6dd92, var(--gold-bright) 55%, var(--gold)); color:#1b150e;
+  transform:scale(1.02); box-shadow:0 14px 34px -10px rgba(216,178,74,.8), 0 0 0 3px rgba(216,178,74,.18), inset 0 1px 0 rgba(255,255,255,.4); outline:none}
+.login .button-primary:active{transform:scale(.98)}
+/* loading: the label fades, a dark spinner turns in the middle, a light sweep runs over the button */
+.lg-card.is-loading .button-primary{color:transparent !important; pointer-events:none;
+  background-image:linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent), linear-gradient(180deg, var(--gold-bright), var(--gold) 60%, #c89d34);
+  background-size:50% 100%, 100% 100%; background-repeat:no-repeat; animation:lg-sweep 1.5s ease-in-out infinite}
+.lg-card.is-loading .submit::after{content:""; position:absolute; top:50%; left:50%; width:18px; height:18px; margin:-9px 0 0 -9px;
+  border:2px solid rgba(20,16,11,.75); border-top-color:transparent; border-radius:50%; animation:lg-spin .7s linear infinite; z-index:3}
+@keyframes lg-sweep{from{background-position:-100% 0, 0 0} to{background-position:200% 0, 0 0}}
+@keyframes lg-spin{to{transform:rotate(360deg)}}
+
+/* ---------- links, messages, language ---------- */
+.login #nav,.login #backtoblog{position:relative; z-index:1; margin:16px 0 0; padding:0; text-align:center; font-size:.84rem}
+.login #backtoblog{margin-top:8px}
+.login #nav a,.login #backtoblog a,.login .privacy-policy-page-link a{color:var(--muted); text-decoration:none; position:relative; transition:color .25s var(--ease)}
+.login #nav a::after,.login #backtoblog a::after{content:""; position:absolute; right:0; bottom:-2px; height:1px; width:0; background:var(--gold); transition:width .3s var(--ease)}
+.login #nav a:hover,.login #backtoblog a:hover{color:var(--gold-bright)}
+.login #nav a:hover::after,.login #backtoblog a:hover::after{width:100%}
+.login #login_error,.login .message,.login .success,.login .notice{
+  position:relative; z-index:1; margin:0 0 16px; padding:12px 16px; border-radius:12px; box-shadow:none;
+  background:rgba(34,26,18,.85); color:var(--parchment); border:1px solid rgba(216,178,74,.14); border-right:4px solid var(--gold);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); font-size:.9rem; animation:lg-in .4s var(--ease) both}
+.login #login_error,.login .notice-error{border-right-color:var(--brick)}
+.login .success{border-right-color:var(--pitch)}
+.login #login_error a,.login .message a{color:var(--gold-bright)}
+.login .language-switcher{position:relative; z-index:1; margin-top:22px}
+.login .language-switcher label .dashicons{color:var(--muted)}
+.login #language-switcher select{background-color:rgba(243,232,208,.05); color:var(--parchment-dim); border:1px solid rgba(216,178,74,.14); border-radius:10px; min-height:36px}
+.login #language-switcher select option{background:var(--ink-2); color:var(--parchment)}
+.login #language-switcher .button{background:transparent; color:var(--gold); border:1px solid var(--gold-deep); border-radius:10px; min-height:36px; box-shadow:none}
+.login #language-switcher .button:hover{background:rgba(216,178,74,.1); color:var(--gold-bright)}
+.login .privacy-policy-page-link{position:relative; z-index:1}
+.login .description,.login .indicator-hint{color:var(--muted)}
+.login #pass-strength-result{border-radius:10px; background:rgba(243,232,208,.05); color:var(--parchment-dim); border-color:var(--line)}
+.login .admin-email__heading,.login .admin-email__details{color:var(--parchment-dim)}
+
+::selection{background:var(--gold); color:var(--ink)}
+
+/* ---------- small screens and reduced motion ---------- */
+@media (max-width:480px){
+  .login form{padding:24px 18px 20px}
+  .lg-head b{font-size:2rem}
+}
+@media (prefers-reduced-motion: reduce){
+  .lg-bg i,.lg-b,.lg-c,#login,.login h1 a,.lg-head b,.lg-head span,.login form::after{animation:none !important}
+  .lg-b{display:none}
+  .login form{transform:none !important}
+}
