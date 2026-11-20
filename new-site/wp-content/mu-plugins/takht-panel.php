@@ -9,13 +9,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TAKHT_PANEL_VERSION', '1.8.0' );
+define( 'TAKHT_PANEL_VERSION', '1.9.0' );
 define( 'TAKHT_PANEL_CAP', 'edit_others_posts' ); // editors and administrators.
 
 // 2026-11-17: broken links, missing photos, reports, quality, showcase, search & replace, statistics. See the file header.
 require __DIR__ . '/takht-panel/tools.php';
 require __DIR__ . '/takht-panel/shop.php'; // «پنل ← فروشگاه»: products, orders, shop settings
 require __DIR__ . '/takht-panel/video.php'; // «پنل ← محتوا ← ویدیوها»: the YouTube channel on the site
+require __DIR__ . '/takht-panel/backup.php'; // 2026-11-20: daily database / weekly files backups, «فنی ← پشتیبان‌ها»
 require __DIR__ . '/takht-panel/shell.php'; // 2026-11-19: one sidebar for all of wp-admin, editor/developer modes, Ctrl+K
 
 /* ------------------------------------------------------------
@@ -71,7 +72,8 @@ add_action(
 		wp_enqueue_script( 'takht-panel-shop', $base . 'panel-shop.js', array(), TAKHT_PANEL_VERSION, true );
 		wp_enqueue_script( 'takht-panel-video', $base . 'panel-video.js', array(), TAKHT_PANEL_VERSION, true );
 		wp_enqueue_script( 'takht-panel-tree', $base . 'panel-tree.js', array(), TAKHT_PANEL_VERSION, true ); // «فهرست تاریخی» (2026-11-20)
-		wp_enqueue_script( 'takht-panel', $base . 'panel.js', array( 'wp-api-fetch', 'takht-panel-shop', 'takht-panel-video', 'takht-panel-tree' ), TAKHT_PANEL_VERSION, true );
+		wp_enqueue_script( 'takht-panel-backup', $base . 'panel-backup.js', array(), TAKHT_PANEL_VERSION, true ); // «پشتیبان‌ها» (2026-11-20)
+		wp_enqueue_script( 'takht-panel', $base . 'panel.js', array( 'wp-api-fetch', 'takht-panel-shop', 'takht-panel-video', 'takht-panel-tree', 'takht-panel-backup' ), TAKHT_PANEL_VERSION, true );
 		wp_localize_script(
 			'takht-panel',
 			'TAKHT_PANEL',

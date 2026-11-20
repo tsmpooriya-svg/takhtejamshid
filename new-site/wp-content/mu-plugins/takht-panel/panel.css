@@ -864,3 +864,10 @@ html[dir=ltr] .tp-sheet-box{transform:translateX(100%)}
 .tp-tres-i span{flex:1}
 .tp-tmore{text-align:center}
 #takht-panel .tp-listbar select{min-height:44px; border-radius:999px; padding:0 14px; background:var(--ink); color:var(--parchment); border:1px solid var(--line)}
+
+/* backups (2026-11-20, panel-backup.js) */
+.tp-bklist{list-style:none; margin:0; padding:0; display:grid; gap:6px}
+.tp-bklist li{display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 12px; border-radius:12px; background:rgba(0,0,0,.18); border:1px solid var(--line-soft)}
+.tp-bk-i{display:grid; place-items:center; width:36px; height:36px; border-radius:10px; color:var(--gold); background:rgba(216,178,74,.1)}
+.tp-bk-n{flex:1; min-width:180px; display:flex; flex-direction:column}
+.tp-bk-n small{color:var(--muted); font-size:12px}

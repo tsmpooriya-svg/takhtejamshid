@@ -124,6 +124,18 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   live in option `takht_tree_links` (path key = labels joined by « › ») and win over the automatic rules; the menu's data
   URL carries `?v=` = json filemtime + crc32(choices) (`tg_tree_version()`), so a choice shows at once. No choices were
   made by Claude on the host; the owner reviews. Medium/weak suggestions can be wrong (e.g. «تهران ۱۹۶۸» → «جام دوستی ۱۳۴۷»).
+- Git (2026-11-20, owner's go-ahead): all work since the initial import committed on branch `site-live-2026-11`
+  (commit 1cf4b8d, then later commits). The root `.gitignore` is a whitelist (the folder is also a cPanel backup with
+  password hashes, SSL keys and the DB dump): only README/CLAUDE/.21st/.claude/launch.json/migration/new-site/design-reference.
+  Remote `origin` = github.com/tsmpooriya-svg/takhtejamshid; NOT pushed (visibility unknown, `gh` not installed; the fonts
+  IranNastaliq/Titr are not open-licensed, so the repo must stay private if pushed).
+- Backups (2026-11-20, live, TAKHT_PANEL_VERSION 1.9.0): `mu-plugins/takht-panel/backup.php` + `panel-backup.js`
+  («فنی ← پشتیبان‌ها», developers only). WP-Cron `takht_bk_daily` (~03:30 site time) dumps the `wp_` tables to
+  `db-*.sql.gz` (chunks of 300 rows; esc_sql's % placeholder removed), `takht_bk_weekly` zips wp-content (no cache) to
+  `files-*.zip`; keeps 14 / 6. Folder on the host: /home/takhteja/takht-backups (outside public_html; 404 from the web);
+  download via admin-post `takht_bk_get` (manage_options + nonce). First run 2026-11-20: db 3.5 MB (15 tables, 10,222 rows),
+  files 24 MB (757 files). GLOB_BRACE is not available everywhere: use plain globs. /images (~1 GB) is not included.
+  JetBackup 5 exists in cPanel but first asks to accept its user agreement/privacy policy — left for the owner.
   Locally: Playground auto-logs-in every request; test as a visitor with cookie `playground_auto_login_already_happened=1`
   and use 127.0.0.1:9400 (localhost redirects there).
   Video comments: each `<p>` gets dir="ltr" only for Latin-only text, else "rtl" (emoji-only comments were going left).
