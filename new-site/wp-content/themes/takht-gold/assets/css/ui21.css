@@ -146,3 +146,67 @@ body.admin-bar .read-progress{top:calc(var(--nav-h) + 32px)}
   .photo-wall figure:hover img,.card:hover .card-thumb img,.legend-card:hover img{transform:none}
   .card:hover{transform:none}
 }
+
+/* ============================================================
+   «سال به سال» (#years) — after 21st.dev "Interactive Timeline" (shadcnspace), rewritten in plain CSS.
+   Without JS every panel is shown, one under the other.
+   ============================================================ */
+.tl{display:grid; grid-template-columns:auto 1fr; gap:36px; align-items:center}
+.tl-rail{position:relative; min-width:0}
+.tl-years{display:flex; flex-direction:column; gap:12px}
+.tl-years button{min-width:92px; min-height:44px; padding:6px 20px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--parchment-dim); font-family:var(--font-display); font-size:1.25rem; line-height:1; font-variant-numeric:tabular-nums; transition:background .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease), transform .3s var(--ease)}
+.tl-years button:hover{border-color:var(--gold-deep); color:var(--gold-bright)}
+.tl-years button[aria-selected=true]{background:var(--gold); border-color:var(--gold); color:#2a1e08; transform:scale(1.08)}
+.tl-stage{display:grid; min-width:0}
+.tl-panel{grid-area:1/1; display:grid; grid-template-columns:6fr 5fr; gap:40px; align-items:center; min-width:0}
+html:not(.no-js) .tl-panel:not(.on){display:none}
+.tl-panel.on{animation:tl-in .45s var(--ease) both}
+@keyframes tl-in{from{opacity:0; transform:translateX(-22px)}}
+.tl-copy{display:flex; flex-direction:column; align-items:flex-start; gap:10px; min-width:0}
+.tl-badge{padding:3px 12px; border-radius:999px; border:1px solid var(--line); background:var(--surface-2); color:var(--parchment-dim); font-size:.78rem; font-variant-numeric:tabular-nums}
+.tl-year{font-family:var(--font-display); font-weight:400; font-size:clamp(4rem,9vw,7.4rem); line-height:1; color:var(--gold-bright); font-variant-numeric:tabular-nums}
+.tl-title{margin:0; font-family:var(--font-display); font-weight:400; font-size:1.7rem; line-height:1.45; color:var(--parchment)}
+.tl-title a:hover{color:var(--gold-bright)}
+.tl-text{margin:0 0 8px; max-width:56ch; color:var(--muted); line-height:2; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
+.tl-photo{display:block; aspect-ratio:11/9; border-radius:var(--r); overflow:hidden; border:1px solid var(--line); background:var(--ink-2); box-shadow:var(--shadow-sm)}
+.tl-photo img{width:100%; height:100%; object-fit:cover; object-position:top; filter:sepia(.25) contrast(1.03); transition:transform .7s var(--ease), filter .4s var(--ease)}
+.tl-photo:hover img{transform:scale(1.04); filter:sepia(0)}
+.no-js .tl{grid-template-columns:1fr} .no-js .tl-rail{display:none} .no-js .tl-panel{grid-area:auto; margin-bottom:40px}
+@media (max-width:900px){
+	.tl{grid-template-columns:minmax(0,1fr); gap:22px}
+	.tl-years{flex-direction:row; overflow-x:auto; scroll-snap-type:x mandatory; padding:6px 2px 10px; scrollbar-width:none}
+	.tl-years::-webkit-scrollbar{display:none}
+	.tl-years button{flex-shrink:0; scroll-snap-align:center; min-width:84px}
+	.tl-panel{grid-template-columns:1fr; gap:20px}
+	.tl-photo{aspect-ratio:16/10; order:-1}
+	.tl-title{font-size:1.4rem}
+}
+
+/* ============================================================
+   «عکس‌های کمیاب» (#orbit) — after 21st.dev "Cinematic Orbit Hero" (daiwiikharihar), rewritten in plain
+   CSS/JS. The section is tall; its stage sticks while the eight photos spread from a stack into an
+   ellipse. ui21.js writes --x/--y/--r/--s on each card. Without JS (or with reduced motion) it is a plain grid.
+   ============================================================ */
+.orbit{position:relative; height:240vh; border-block:1px solid var(--line-soft)}
+.orbit-stage{position:sticky; top:0; height:100vh; height:100svh; overflow:hidden; display:flex; align-items:center; justify-content:center}
+.orbit-glow{position:absolute; left:50%; top:50%; width:min(46vw,620px); aspect-ratio:1; border-radius:50%; translate:-50% -50%; background:rgba(216,178,74,.16); filter:blur(110px); pointer-events:none; scale:var(--ts,1)}
+.orbit-copy{position:absolute; inset-inline:0; top:calc(var(--nav-h) + 5vh); z-index:5; padding:0 24px; text-align:center; pointer-events:none; opacity:var(--to,1); scale:var(--ts,1)}
+.orbit-copy .section-sub{max-width:44ch; margin:6px auto 0}
+.orbit-copy .section-title::after{display:none}
+.admin-bar .orbit-copy{top:calc(var(--nav-h) + 5vh + 32px)}
+.orbit-cards{position:absolute; inset:0; z-index:10; pointer-events:none}
+.orbit-card{position:absolute; left:50%; top:50%; width:15vw; height:22vh; pointer-events:auto; border-radius:16px; overflow:hidden; border:1px solid rgba(243,232,208,.18); background:var(--ink-2); box-shadow:0 24px 50px -22px #000; translate:calc(-50% + var(--x,0vw)) calc(-50% + var(--y,0vh)); rotate:var(--r,0deg); scale:var(--s,.6); will-change:translate, scale, rotate}
+.orbit-card::after{content:""; position:absolute; inset:0; background:linear-gradient(0deg,rgba(12,9,6,.5),transparent 55%); pointer-events:none}
+.orbit-card img{width:100%; height:100%; object-fit:cover; filter:sepia(.3) contrast(1.04); transition:transform .7s var(--ease), filter .4s var(--ease)}
+.orbit.spread .orbit-card{transition:scale .35s var(--ease), border-color .3s var(--ease)}
+.orbit.spread .orbit-card:hover,.orbit.spread .orbit-card:focus-visible{scale:calc(var(--s) * 1.15); z-index:999 !important; border-color:var(--gold)}
+.orbit.spread .orbit-card:hover img,.orbit.spread .orbit-card:focus-visible img{transform:scale(1.1); filter:sepia(0)}
+@media (max-width:767px){ .orbit-card{width:32vw; height:24vh} .orbit-copy{top:calc(var(--nav-h) + 1vh)} .admin-bar .orbit-copy{top:calc(var(--nav-h) + 1vh + 46px)} .orbit-copy .section-title{font-size:2.5rem} }
+/* plain grid: no JS, or the visitor asked for less motion */
+.no-js .orbit,.orbit.flat{height:auto; padding:80px 24px}
+.no-js .orbit-stage,.orbit.flat .orbit-stage{position:static; height:auto; display:block; overflow:visible; max-width:var(--maxw); margin:0 auto}
+.no-js .orbit-copy,.orbit.flat .orbit-copy{position:static; margin:0 0 30px; opacity:1; scale:1}
+.no-js .orbit-cards,.orbit.flat .orbit-cards{position:static; display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
+.no-js .orbit-card,.orbit.flat .orbit-card{position:static; width:auto; height:auto; aspect-ratio:4/5; translate:none; rotate:none; scale:1}
+@media (max-width:767px){ .no-js .orbit-cards,.orbit.flat .orbit-cards{grid-template-columns:repeat(2,1fr)} }
+@media (prefers-reduced-motion:reduce){ .tl-panel.on{animation:none} }

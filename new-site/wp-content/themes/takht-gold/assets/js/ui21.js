@@ -55,6 +55,75 @@
 		links.addEventListener('focusout', function (e) { if (!links.contains(e.relatedTarget)) to(null); });
 	}
 
+	/* «سال به سال»: year tabs (21st.dev "Interactive Timeline") */
+	$$('[data-tl]').forEach(function (tl) {
+		var tabs = $$('[role=tab]', tl), panels = $$('.tl-panel', tl);
+		function pick(i, focus) {
+			i = (i + tabs.length) % tabs.length;
+			tabs.forEach(function (t, n) { t.setAttribute('aria-selected', n === i ? 'true' : 'false'); t.tabIndex = n === i ? 0 : -1; });
+			panels.forEach(function (p, n) { p.classList.toggle('on', n === i); });
+			var row = tabs[i].parentNode;
+			if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: tabs[i].offsetLeft - (row.clientWidth - tabs[i].offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+			if (focus) tabs[i].focus();
+		}
+		tabs.forEach(function (t, i) {
+			t.addEventListener('click', function () { pick(i); });
+			t.addEventListener('keydown', function (e) {
+				var k = e.key, d = (k === 'ArrowDown' || k === 'ArrowLeft') ? 1 : (k === 'ArrowUp' || k === 'ArrowRight') ? -1 : 0;
+				if (d) { e.preventDefault(); pick(i + d, true); }
+				else if (k === 'Home') { e.preventDefault(); pick(0, true); }
+				else if (k === 'End') { e.preventDefault(); pick(tabs.length - 1, true); }
+			});
+		});
+	});
+
+	/* «عکس‌های کمیاب»: photos spread from a stack into an ellipse while the section scrolls by
+	   (21st.dev "Cinematic Orbit Hero"; same geometry, springs replaced by a simple easing loop) */
+	$$('[data-orbit]').forEach(function (sec) {
+		var cards = $$('.orbit-card', sec), n = cards.length, copy = $('.orbit-copy', sec), glow = $('.orbit-glow', sec);
+		if (reduce || !n || !window.requestAnimationFrame) { sec.classList.add('flat'); return; }
+		var geo = cards.map(function (c, i) {
+			var a = i * Math.PI * 2 / n - Math.PI / 2, depth = Math.sin(a), k = i - n / 2;
+			c.style.zIndex = Math.round((depth + 1) * 100);
+			return { x: Math.cos(a) * 42, y: depth * 15 + 16, xs: Math.cos(a) * 42 * 0.7, ys: depth * 15 * 1.3 + 14, rot: Math.cos(a) * 15, sc: 0.8 + depth * 0.25, ox: k * 4, oy: k * 3, orot: k * 3, df: 0.2 + (depth + 1) / 2 };
+		});
+		var target = 0, p = -1, px = 0, py = 0, tx = 0, ty = 0, raf = 0, seen = false;
+		function measure() {
+			var r = sec.getBoundingClientRect(), span = r.height - window.innerHeight;
+			var raw = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 1;
+			target = Math.min(1, Math.max(0, (raw - 0.1) / 0.8));
+		}
+		function frame() {
+			raf = 0;
+			var np = p < 0 ? target : p + (target - p) * 0.09;
+			if (Math.abs(target - np) < 0.0006) np = target;
+			px += (tx - px) * 0.06; py += (ty - py) * 0.06;
+			var moving = np !== p || Math.abs(tx - px) > 0.002 || Math.abs(ty - py) > 0.002;
+			p = np;
+			var e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, small = window.innerWidth < 768;
+			geo.forEach(function (g, i) {
+				var gx = small ? g.xs : g.x, gy = small ? g.ys : g.y, s = cards[i].style;
+				s.setProperty('--x', (g.ox + (gx - g.ox) * e - px * 5 * g.df * p).toFixed(3) + 'vw');
+				s.setProperty('--y', (g.oy + (gy - g.oy) * e - py * 5 * g.df * p).toFixed(3) + 'vh');
+				s.setProperty('--r', (g.orot + (g.rot - g.orot) * p).toFixed(2) + 'deg');
+				s.setProperty('--s', (0.6 + (g.sc - 0.6) * p).toFixed(3));
+			});
+			var ts = (0.85 + 0.15 * p).toFixed(3);
+			copy.style.setProperty('--to', Math.min(1, Math.max(0, (p - 0.2) / 0.6)).toFixed(3)); copy.style.setProperty('--ts', ts); glow.style.setProperty('--ts', ts);
+			sec.classList.toggle('spread', p > 0.95);
+			if (moving && seen) raf = requestAnimationFrame(frame);
+		}
+		function kick() { measure(); if (!raf) raf = requestAnimationFrame(frame); }
+		window.addEventListener('scroll', kick, { passive: true }); window.addEventListener('resize', kick);
+		if (fine) window.addEventListener('pointermove', function (ev) {
+			if (!seen || p < 0.95) { tx = ty = 0; return; }
+			tx = (ev.clientX / window.innerWidth - 0.5) * 2; ty = (ev.clientY / window.innerHeight - 0.5) * 2;
+			if (!raf) raf = requestAnimationFrame(frame);
+		}, { passive: true });
+		if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { seen = en[0].isIntersecting; if (seen) kick(); }).observe(sec); else seen = true;
+		measure(); frame();
+	});
+
 	/* article: reading progress under the nav */
 	var body = $('#artBody');
 	if (body) {

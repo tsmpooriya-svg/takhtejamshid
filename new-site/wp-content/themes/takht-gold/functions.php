@@ -38,6 +38,8 @@ add_action( 'wp_enqueue_scripts', function () {
 	// lux.*: the premium layer (page transitions, hero dust, marquee, film strip, tilt, cursor). Also removable on its own.
 	wp_enqueue_style( 'tg-lux', $uri . '/assets/css/lux.css', array( 'tg-ui21' ), TG_VERSION );
 	wp_enqueue_script( 'tg-lux', $uri . '/assets/js/lux.js', array(), TG_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+	// type.css: two accent typefaces (IranNastaliq for titles, Titr for descriptions and captions). Removing this line returns to Lalezar + Vazirmatn only.
+	wp_enqueue_style( 'tg-type', $uri . '/assets/css/type.css', array( 'tg-lux' ), TG_VERSION );
 	wp_localize_script( 'tg-app', 'TG', array(
 		'search'   => esc_url_raw( rest_url( 'takht/v1/search' ) ),
 		'gallery'  => esc_url_raw( rest_url( 'takht/v1/gallery' ) ),
@@ -61,6 +63,9 @@ function tg_palette_nav() {
 	$nav = array();
 	foreach ( array( 'home' => array( 'خانه', 'صفحهٔ اول' ), 'archive' => array( 'آرشیو کامل', 'همهٔ مقاله‌ها و گزارش‌ها' ), 'seasons' => array( 'فصل‌ها', 'شش فصل جام، ۱۳۵۲ تا ۱۳۵۷' ), 'legends' => array( 'افسانه‌ها', 'بازیکنان و مربیان' ), 'gallery' => array( 'گالری تصاویر', 'عکس‌های تاریخی' ), 'about' => array( 'درباره', 'دربارهٔ جام و این آرشیو' ) ) as $key => $l ) {
 		$nav[] = array( 't' => $l[0], 's' => $l[1], 'u' => tg_url( $key ), 'g' => 'صفحه‌ها' );
+	}
+	if ( function_exists( 'tg_random_url' ) ) {
+		$nav[] = array( 't' => 'یک مقالهٔ تصادفی', 's' => 'گشتی اتفاقی در آرشیو', 'u' => tg_random_url(), 'g' => 'صفحه‌ها' );
 	}
 	$cats = get_categories( array( 'parent' => 0, 'hide_empty' => true, 'orderby' => 'count', 'order' => 'DESC' ) );
 	foreach ( $cats as $c ) {
@@ -92,6 +97,9 @@ add_action( 'wp_head', function () {
 add_filter( 'language_attributes', function ( $out ) {
 	return $out . ' class="no-js"';
 } );
+
+// Reader layer: share card, random article, reading path, visitor reports. Removing this line unloads it.
+require get_template_directory() . '/inc/reader.php';
 
 /* ============================================================
    Persian helpers
@@ -430,6 +438,52 @@ add_action( 'save_post_post', function () {
 	update_option( 'tg_gallery_stamp', time(), false );
 } );
 
+/** «سال به سال»: for each cup season, its most-read published report that has a photo. */
+function tg_timeline() {
+	$key = 'tg_timeline_' . (int) wp_count_posts()->publish;
+	$ids = get_transient( $key );
+	if ( ! is_array( $ids ) ) {
+		$ids = array();
+		foreach ( tg_seasons() as $s ) {
+			$t = get_term_by( 'slug', 'season-' . $s['year'], 'category' );
+			foreach ( get_posts( array( 'category' => $t->term_id, 'numberposts' => 12, 'meta_key' => '_takht_hits', 'orderby' => 'meta_value_num', 'order' => 'DESC' ) ) as $p ) {
+				if ( tg_image( $p ) ) {
+					$ids[ $s['year'] ] = $p->ID;
+					break;
+				}
+			}
+		}
+		if ( $ids ) {
+			set_transient( $key, $ids, DAY_IN_SECONDS );
+		}
+	}
+	$out = array();
+	foreach ( tg_seasons() as $s ) {
+		$id = $ids[ $s['year'] ] ?? 0;
+		if ( $id && 'publish' === get_post_status( $id ) && ( $img = tg_image( $id ) ) ) {
+			$out[] = array( 'year' => $s['year'], 'count' => $s['count'], 'link' => $s['link'], 'id' => $id, 'img' => $img );
+		}
+	}
+	return $out;
+}
+
+/** Eight photos for the home orbit: spread evenly over the gallery index, one per article. */
+function tg_orbit_photos() {
+	$g    = tg_gallery_index();
+	$out  = array();
+	$seen = array();
+	$step = max( 1, (int) floor( count( $g ) / 8 ) );
+	for ( $i = (int) floor( $step / 2 ); $i < count( $g ) && count( $out ) < 8; $i++ ) {
+		if ( isset( $seen[ $g[ $i ][2] ] ) ) {
+			continue;
+		}
+		$seen[ $g[ $i ][2] ] = true;
+		$out[] = $g[ $i ];
+		$i    += $step - 1;
+	}
+	return $out;
+}
+
 function tg_stats() {
 	$g = tg_gallery_index();
 	return array(
@@ -530,6 +584,47 @@ function tg_pagination( $query = null ) {
 		$html = preg_replace_callback( '/>([^<]*)</u', fn( $m ) => '>' . tg_fa( $m[1] ) . '<', implode( '', $links ) );
 		echo '<nav class="pagination" aria-label="صفحه‌ها">' . $html . '</nav>'; // phpcs:ignore
 	}
+}
+
+/**
+ * Every main category with its sub-categories, for the «دسته‌ها» menu and the home page:
+ * [ name, link, total articles (own + sub-categories), slug, kids => [ name, link, count ] ].
+ * Built from the real categories only; «آرشیو» (articles still waiting for a category) comes last.
+ */
+function tg_cat_tree() {
+	$tree = get_transient( 'tg_cat_tree' );
+	if ( is_array( $tree ) ) {
+		return $tree;
+	}
+	$order = array( 'takht-jamshid-cup', 'national-team', 'competitions', 'clubs', 'people', 'other-sports', 'women', 'world-football', 'news', 'features' );
+	$tree  = array();
+	foreach ( get_categories( array( 'parent' => 0, 'hide_empty' => false ) ) as $c ) {
+		$kids  = array();
+		$total = (int) $c->count;
+		foreach ( get_categories( array( 'parent' => $c->term_id, 'hide_empty' => true, 'orderby' => 'count', 'order' => 'DESC' ) ) as $k ) {
+			$kids[] = array( 'name' => $k->name, 'link' => get_category_link( $k ), 'count' => (int) $k->count, 'slug' => $k->slug );
+			$total += (int) $k->count;
+		}
+		if ( ! $total || 'uncategorized' === $c->slug ) {
+			continue;
+		}
+		// The six seasons read better in year order than by size.
+		if ( 'takht-jamshid-cup' === $c->slug ) {
+			usort( $kids, fn( $a, $b ) => strcmp( $a['slug'], $b['slug'] ) );
+		}
+		$pos    = array_search( $c->slug, $order, true );
+		$tree[] = array( 'name' => $c->name, 'link' => get_category_link( $c ), 'total' => $total, 'slug' => $c->slug, 'kids' => $kids, 'pos' => 'archive' === $c->slug ? 999 : ( false === $pos ? 100 : $pos ) );
+	}
+	usort( $tree, fn( $a, $b ) => ( $a['pos'] <=> $b['pos'] ) ?: ( $b['total'] <=> $a['total'] ) );
+	if ( $tree ) { // never cache "no categories" (a site that is still being imported)
+		set_transient( 'tg_cat_tree', $tree, 10 * MINUTE_IN_SECONDS );
+	}
+	return $tree;
+}
+foreach ( array( 'save_post_post', 'created_category', 'edited_category', 'delete_category', 'import_end' ) as $tg_hook ) {
+	add_action( $tg_hook, function () {
+		delete_transient( 'tg_cat_tree' );
+	} );
 }
 
 /** Main categories for the archive filter chips (top level, with posts, biggest first; archive last). */

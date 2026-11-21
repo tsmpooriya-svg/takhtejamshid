@@ -9,6 +9,8 @@
 |---|---|
 | `new-site/wp-content/themes/takht-gold/` | **قالب فعلی سایت** (طرح تیره و طلایی) |
 | `…/takht-gold/assets/css/ui21.css`, `assets/js/ui21.js` | لایه حرکت و تعامل برگرفته از کامپوننت‌های 21st.dev (پالت جست‌وجو، لایت‌باکس، کارت‌های فصل و …) |
+| `…/takht-gold/inc/reader.php`, `assets/css/reader.css`, `assets/js/reader.js` | لایهٔ خواننده: کارت اشتراک‌گذاری، مقالهٔ تصادفی (`/?random=1`)، مسیر مطالعه، دکمهٔ گزارش اشتباه و «این عکس را دارید؟» |
+| `new-site/wp-content/mu-plugins/takht-reports.php` | دریافت و نگهداری گزارش‌های بازدیدکنندگان (خصوصی؛ در «پنل تخت جمشید ← گزارش‌های بازدیدکنندگان») |
 | `new-site/wp-content/themes/takht/` | قالب قبلی (طرح روزنامه‌ای)؛ کنار گذاشته شده، فقط برای مرجع |
 | `new-site/wp-content/mu-plugins/takht-joomla-redirects.php` | ریدایرکت ۳۰۱ آدرس‌های قدیمی جوملا؛ آدرس‌های اسپم K2 کد ۴۱۰ |
 | `new-site/playground/blueprint-gold.json` | راه‌اندازی خودکار سایت محلی با WordPress Playground |

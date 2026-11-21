@@ -12,6 +12,8 @@ $tg_links = array(
 	'gallery' => array( 'گالری', '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 4.5-4.5 3 3L16 11l4 4"/>' ),
 	'about'   => array( 'درباره', '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>' ),
 );
+$tg_tree  = array_values( array_filter( tg_cat_tree(), fn( $c ) => 'archive' !== $c['slug'] ) );
+$tg_rest  = current( array_filter( tg_cat_tree(), fn( $c ) => 'archive' === $c['slug'] ) );
 $tg_cup = '<svg viewBox="0 0 32 32" width="%1$d" height="%1$d"><path d="M10 7h12v3a6 6 0 0 1-12 0V7Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 8H7v2a3 3 0 0 0 3 3M22 8h3v2a3 3 0 0 1-3 3M16 16v4M12 24h8l-1-3h-6l-1 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?>>
@@ -30,24 +32,48 @@ $tg_cup = '<svg viewBox="0 0 32 32" width="%1$d" height="%1$d"><path d="M10 7h12
 	<div class="nav-inner">
 		<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?> - خانه">
 			<span class="brand-mark" aria-hidden="true"><?php printf( $tg_cup, 30 ); // phpcs:ignore ?></span>
-			<span class="brand-text"><b><?php bloginfo( 'name' ); ?></b><small>آرشیو فوتبال ایران</small></span>
+			<span class="brand-text"><b><?php bloginfo( 'name' ); ?></b><small>رسانهٔ تاریخ ورزش ایران</small></span>
 		</a>
 		<nav class="nav-links" aria-label="ناوبری اصلی">
 			<?php foreach ( $tg_links as $k => $l ) : ?>
 				<a href="<?php echo esc_url( tg_url( $k ) ); ?>"<?php echo $tg_sec === $k ? ' class="active" aria-current="page"' : ''; ?>><?php echo esc_html( $l[0] ); ?></a>
+				<?php if ( 'home' === $k && $tg_tree ) : ?>
+					<a href="<?php echo esc_url( home_url( '/#topics' ) ); ?>" class="nav-cats" id="navCats" role="button" aria-haspopup="true" aria-expanded="false" aria-controls="navMega">دسته‌ها <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
+				<?php endif; ?>
 			<?php endforeach; ?>
 		</nav>
 		<div class="nav-actions">
+			<?php if ( function_exists( 'tg_random_url' ) ) : ?><a class="icon-btn rd-random" href="<?php echo esc_url( tg_random_url() ); ?>" rel="nofollow" aria-label="یک مقالهٔ تصادفی" title="یک مقالهٔ تصادفی"><?php echo tg_reader_icon( 'shuffle', 20 ); // phpcs:ignore ?></a><?php endif; ?>
 			<a class="icon-btn" id="searchBtn" href="<?php echo esc_url( home_url( '/?s=' ) ); ?>" aria-label="جستجو در آرشیو" role="button"><?php echo tg_icon( 'search', 20 ); // phpcs:ignore ?></a>
 			<button class="icon-btn menu-toggle" id="menuToggle" aria-label="منو" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
 		</div>
 	</div>
+	<?php if ( $tg_tree ) : ?>
+	<div class="nav-mega" id="navMega" role="region" aria-label="همهٔ دسته‌های آرشیو" inert>
+		<div class="nav-mega-inner">
+			<div class="nav-mega-cols">
+				<?php foreach ( $tg_tree as $c ) : ?>
+					<div class="nm-group">
+						<a class="nm-main" href="<?php echo esc_url( $c['link'] ); ?>"><b><?php echo esc_html( $c['name'] ); ?></b><span><?php echo esc_html( tg_num( $c['total'] ) ); ?></span></a>
+						<?php foreach ( $c['kids'] as $kid ) : ?>
+							<a class="nm-sub" href="<?php echo esc_url( $kid['link'] ); ?>"><?php echo esc_html( $kid['name'] ); ?><span><?php echo esc_html( tg_num( $kid['count'] ) ); ?></span></a>
+						<?php endforeach; ?>
+					</div>
+				<?php endforeach; ?>
+			</div>
+			<div class="nav-mega-foot">
+				<a href="<?php echo esc_url( tg_url( 'archive' ) ); ?>">همهٔ <?php echo esc_html( tg_num( $tg_stats['articles'] ) ); ?> مقاله در آرشیو کامل <?php echo tg_icon( 'arrow' ); // phpcs:ignore ?></a>
+				<?php if ( $tg_rest ) : ?><a href="<?php echo esc_url( $tg_rest['link'] ); ?>"><?php echo esc_html( tg_num( $tg_rest['total'] ) ); ?> مقالهٔ دیگر در «<?php echo esc_html( $tg_rest['name'] ); ?>»</a><?php endif; ?>
+			</div>
+		</div>
+	</div>
+	<?php endif; ?>
 </header>
 
 <div class="mobile-menu" id="mobileMenu" aria-hidden="true" inert>
 	<div class="mm-head">
 		<span class="brand-mark gold" aria-hidden="true"><?php printf( $tg_cup, 28 ); // phpcs:ignore ?></span>
-		<div class="mm-head-text"><b><?php bloginfo( 'name' ); ?></b><small>آرشیو تاریخی فوتبال ایران</small></div>
+		<div class="mm-head-text"><b><?php bloginfo( 'name' ); ?></b><small>نخستین رسانهٔ تخصصی تاریخ ورزش ایران · تأسیس ۱۳۹۲</small></div>
 	</div>
 	<nav class="mobile-links" aria-label="ناوبری موبایل">
 		<?php foreach ( $tg_links as $k => $l ) : ?>
@@ -58,8 +84,27 @@ $tg_cup = '<svg viewBox="0 0 32 32" width="%1$d" height="%1$d"><path d="M10 7h12
 			</a>
 		<?php endforeach; ?>
 	</nav>
+	<?php if ( $tg_tree ) : ?>
+	<div class="mm-cats">
+		<span class="mm-cats-title">دسته‌های آرشیو</span>
+		<?php foreach ( $tg_tree as $c ) : ?>
+			<?php if ( $c['kids'] ) : ?>
+				<details>
+					<summary><b><?php echo esc_html( $c['name'] ); ?></b><span><?php echo esc_html( tg_num( $c['total'] ) ); ?></span></summary>
+					<div class="mm-cats-list">
+						<a href="<?php echo esc_url( $c['link'] ); ?>">همهٔ «<?php echo esc_html( $c['name'] ); ?>»</a>
+						<?php foreach ( $c['kids'] as $kid ) : ?><a href="<?php echo esc_url( $kid['link'] ); ?>"><?php echo esc_html( $kid['name'] ); ?> <span><?php echo esc_html( tg_num( $kid['count'] ) ); ?></span></a><?php endforeach; ?>
+					</div>
+				</details>
+			<?php else : ?>
+				<a class="mm-cats-solo" href="<?php echo esc_url( $c['link'] ); ?>"><b><?php echo esc_html( $c['name'] ); ?></b><span><?php echo esc_html( tg_num( $c['total'] ) ); ?></span></a>
+			<?php endif; ?>
+		<?php endforeach; ?>
+	</div>
+	<?php endif; ?>
 	<div class="mm-foot">
 		<button class="mm-search" id="mmSearch"><?php echo tg_icon( 'search', 19 ); // phpcs:ignore ?> جستجو در آرشیو</button>
+		<?php if ( function_exists( 'tg_random_url' ) ) : ?><a class="mm-random" href="<?php echo esc_url( tg_random_url() ); ?>" rel="nofollow"><?php echo tg_reader_icon( 'shuffle', 19 ); // phpcs:ignore ?> یک مقالهٔ تصادفی</a><?php endif; ?>
 		<div class="mm-stats"><span><b><?php echo esc_html( tg_num( $tg_stats['articles'] ) ); ?></b> مقاله</span><span><b><?php echo esc_html( tg_num( $tg_stats['photos'] ) ); ?></b> عکس</span><span><b><?php echo esc_html( tg_num( $tg_stats['seasons'] ) ); ?></b> فصل</span></div>
 	</div>
 </div>
