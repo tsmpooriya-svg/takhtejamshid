@@ -6,7 +6,7 @@ get_header();
 $stats   = tg_stats();
 $seasons = tg_seasons();
 $legends = array_slice( tg_legends(), 0, 6 );
-$latest  = get_posts( array( 'numberposts' => 8 ) );
+$latest  = get_posts( array( 'numberposts' => 9 ) ); // 9 = one featured card (2x2) + 8, see ui21.css
 $photos  = array_slice( array_values( array_filter( tg_gallery_index(), fn( $x ) => '' !== $x[1] ) ), 0, 18 );
 
 // hero plates: photos from the cup seasons first, like the static site
@@ -38,9 +38,9 @@ foreach ( $latest as $p ) {
 		</div>
 		<div class="hero-inner">
 			<div class="hero-copy">
-				<div class="eyebrow reveal">آرشیو تاریخی فوتبال ایران <span class="eyebrow-years">۱۳۵۲ تا ۱۳۵۷</span></div>
+				<div class="eyebrow reveal">نخستین رسانهٔ تخصصی تاریخ ورزش ایران <span class="eyebrow-years">تأسیس ۱۳۹۱</span></div>
 				<h1 class="hero-title"><span class="line reveal">جام</span><span class="line reveal gold">تخت جمشید</span></h1>
-				<p class="hero-lead reveal">آرشیو کامل مسابقات فوتبال جام تخت جمشید؛ گزارش بازی‌ها، جدول آقای گل‌ها، مصاحبه‌ها و عکس‌های کمیاب فوتبال ایران در دههٔ ۱۳۵۰، بدون کم‌وکاست.</p>
+				<p class="hero-lead reveal">از جام تخت جمشید و تیم ملی تا والیبال، کشتی، بسکتبال و ورزش بانوان؛ گزارش‌ها، گفت‌وگوها و عکس‌های کمیاب تاریخ ورزش ایران</p>
 				<div class="hero-cta reveal">
 					<a class="btn btn-gold" href="<?php echo esc_url( tg_url( 'archive' ) ); ?>">کاوش در آرشیو <?php echo tg_icon( 'arrow', 18 ); // phpcs:ignore ?></a>
 					<a class="btn btn-ghost" href="<?php echo esc_url( tg_url( 'gallery' ) ); ?>">گالری تصاویر</a>
@@ -70,7 +70,36 @@ foreach ( $latest as $p ) {
 		<a class="scroll-cue" href="#seasons" aria-label="اسکرول به پایین"><span></span></a>
 	</section>
 
+	<?php $clubs = tg_clubs(); if ( count( $clubs ) > 5 ) : ?>
+	<div class="lux-marquee" aria-label="باشگاه‌های آرشیو">
+		<?php foreach ( array( false, true ) as $dup ) : ?>
+		<div class="lux-marquee-track"<?php echo $dup ? ' aria-hidden="true"' : ''; ?>>
+			<?php foreach ( $clubs as $c ) : ?><a href="<?php echo esc_url( $c[1] ); ?>"<?php echo $dup ? ' tabindex="-1"' : ''; ?>><?php echo esc_html( $c[0] ); ?></a><?php endforeach; ?>
+		</div>
+		<?php endforeach; ?>
+	</div>
+	<?php endif; ?>
+
 	<div class="divider-motif" aria-hidden="true"></div>
+
+	<?php $topics = array_values( array_filter( tg_cat_tree(), fn( $c ) => 'archive' !== $c['slug'] ) ); if ( $topics ) : ?>
+	<section class="section" id="topics">
+		<div class="section-head reveal">
+			<div><span class="kicker">فقط فوتبال نیست</span><h2 class="section-title">همهٔ دسته‌های آرشیو</h2></div>
+			<p class="section-sub">از جام تخت جمشید و تیم ملی تا والیبال، کشتی، بسکتبال و ورزش بانوان.</p>
+		</div>
+		<div class="topics-grid">
+			<?php foreach ( $topics as $c ) : ?>
+				<div class="topic reveal">
+					<a class="topic-main" href="<?php echo esc_url( $c['link'] ); ?>"><b><?php echo esc_html( $c['name'] ); ?></b><span><?php echo esc_html( tg_num( $c['total'] ) ); ?> مقاله</span></a>
+					<?php if ( $c['kids'] ) : ?>
+						<div class="topic-subs"><?php foreach ( $c['kids'] as $kid ) : ?><a href="<?php echo esc_url( $kid['link'] ); ?>"><?php echo esc_html( $kid['name'] ); ?></a><?php endforeach; ?></div>
+					<?php endif; ?>
+				</div>
+			<?php endforeach; ?>
+		</div>
+	</section>
+	<?php endif; ?>
 
 	<?php if ( $seasons ) : ?>
 	<section class="section" id="seasons">
@@ -97,8 +126,16 @@ foreach ( $latest as $p ) {
 			<div><span class="kicker">مقاله‌ها و گزارش‌ها</span><h2 class="section-title">تازه‌های آرشیو</h2></div>
 			<a class="link-more" href="<?php echo esc_url( tg_url( 'archive' ) ); ?>">ورود به آرشیو کامل <?php echo tg_icon( 'arrow' ); // phpcs:ignore ?></a>
 		</div>
-		<div class="cards-grid"><?php foreach ( $latest as $p ) { echo tg_card( $p ); } // phpcs:ignore ?></div>
+		<div class="cards-grid cards-featured"><?php foreach ( $latest as $p ) { echo tg_card( $p ); } // phpcs:ignore ?></div>
 	</section>
+
+	<?php
+	// two sections from the ui21 layer; they need its CSS, so they go when the layer goes
+	if ( wp_style_is( 'tg-ui21', 'enqueued' ) ) {
+		get_template_part( 'template-parts/timeline' );
+		get_template_part( 'template-parts/orbit' );
+	}
+	?>
 
 	<?php if ( $photos ) : ?>
 	<section class="section section-alt" id="gallery-preview">

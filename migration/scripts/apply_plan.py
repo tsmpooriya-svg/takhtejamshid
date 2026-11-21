@@ -10,7 +10,8 @@ Decisions applied (approved 2026-11-13):
   - stars and legends stay two subcategories of people;
   - clubs also become tags (one per club named in the title);
   - a subcategory with fewer than 5 articles is not created: its articles sit in the main category;
-  - rows still marked "review" (or with no proposed category) stay in «آرشیو».
+  - rows still marked "review" (or with no proposed category) stay in «آرشیو»;
+  - rows reviewed by the owner (confidence "human", written by merge_review.py) count like "definite".
 """
 import csv, json, re, collections
 
@@ -98,7 +99,7 @@ def club_tags(title):
 
 
 rows = list(csv.DictReader(open('migration/CATEGORY-MAPPING.csv', encoding='utf-8-sig')))
-valid = lambda r: r['confidence'] in ('definite', 'rule') and r['proposed_main_slug'] in MAIN
+valid = lambda r: r['confidence'] in ('definite', 'rule', 'human') and r['proposed_main_slug'] in MAIN
 sub_size = collections.Counter((r['proposed_main_slug'], r['proposed_sub_slug']) for r in rows if valid(r) and r['proposed_sub_slug'])
 unknown = sorted({(r['proposed_main_slug'], r['proposed_sub_slug']) for r in rows if valid(r) and r['proposed_sub_slug'] and (r['proposed_main_slug'], r['proposed_sub_slug']) not in SUB})
 assert not unknown, f'sub slugs without a definition: {unknown}'

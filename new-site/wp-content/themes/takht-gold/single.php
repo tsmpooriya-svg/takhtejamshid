@@ -15,6 +15,10 @@ while ( have_posts() ) :
 		$file = preg_quote( basename( strtok( $hero, '?' ) ), '/' );
 		$body = preg_replace( '/^(\s*(<p[^>]*>)?\s*)<img[^>]+src=["\'][^"\']*' . $file . '["\'][^>]*>\s*(<br\s*\/?>)?\s*(<\/p>)?/i', '', $body, 1 );
 	}
+	if ( function_exists( 'tg_lost_photos' ) ) {
+		$body = tg_lost_photos( $body );
+	}
+	$trail    = function_exists( 'tg_trail_html' ) ? tg_trail_html() : '';
 	$rel_args = array( 'numberposts' => 4, 'post__not_in' => array( get_the_ID() ), 'orderby' => 'rand' );
 	$tags     = wp_get_post_tags( get_the_ID(), array( 'fields' => 'ids' ) );
 	if ( $tags ) {
@@ -53,10 +57,20 @@ while ( have_posts() ) :
 			<?php endif; ?>
 			<div class="article-body" id="artBody"><?php echo $body ?: '<p>متنی موجود نیست.</p>'; // phpcs:ignore ?></div>
 			<div class="article-foot">
+				<?php
+				if ( function_exists( 'tg_reader_actions' ) ) {
+					echo tg_reader_actions(); // phpcs:ignore
+				}
+				// The reading path (previous / next inside the article's own category) replaces the site-wide previous / next.
+				if ( $trail ) :
+					echo $trail; // phpcs:ignore
+				else :
+					?>
 				<div class="article-nav">
 					<?php if ( $prev ) : ?><a href="<?php echo esc_url( get_permalink( $prev ) ); ?>" class="prev"><small>→ مقالهٔ پیشین</small><b><?php echo esc_html( get_the_title( $prev ) ); ?></b></a><?php else : ?><span></span><?php endif; ?>
 					<?php if ( $next ) : ?><a href="<?php echo esc_url( get_permalink( $next ) ); ?>" class="next"><small>مقالهٔ بعدی ←</small><b><?php echo esc_html( get_the_title( $next ) ); ?></b></a><?php else : ?><span></span><?php endif; ?>
 				</div>
+				<?php endif; ?>
 				<?php if ( $related ) : ?>
 					<h3 class="related-title">مرتبط</h3>
 					<div class="cards-grid"><?php foreach ( $related as $r ) { echo tg_card( $r ); } // phpcs:ignore ?></div>
