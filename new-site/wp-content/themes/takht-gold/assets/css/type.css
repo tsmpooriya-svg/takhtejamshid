@@ -38,7 +38,7 @@
 .article-body blockquote{font-size:1.2rem; line-height:2; color:var(--parchment); margin:28px 0; padding:6px 22px 6px 0; border-inline-start:3px solid var(--gold-deep)}
 
 @media (max-width:680px){
-	/* the slogan (theme's own font, owner's choice) and «تأسیس ۱۳۹۲» stay on one line on phones */
+	/* the slogan (theme's own font, owner's choice) and «تأسیس ۱۳۹۱» stay on one line on phones */
 	.eyebrow{gap:8px; white-space:nowrap; font-size:clamp(.72rem,3.5vw,.84rem)}
 	.eyebrow::before{width:18px}
 }

@@ -39,7 +39,7 @@ $tg_rows  = array(
 			</div>
 		</div>
 		<div class="footer-bar">
-			<span class="fb-copy">© <?php bloginfo( 'name' ); ?> · نخستین رسانهٔ تخصصی تاریخ ورزش ایران · تأسیس ۱۳۹۲</span>
+			<span class="fb-copy">© <?php bloginfo( 'name' ); ?> · نخستین رسانهٔ تخصصی تاریخ ورزش ایران · تأسیس ۱۳۹۱</span>
 		</div>
 	</div>
 	<div class="lux-wordmark" aria-hidden="true"><?php bloginfo( 'name' ); ?></div>

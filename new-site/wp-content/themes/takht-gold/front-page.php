@@ -38,7 +38,7 @@ foreach ( $latest as $p ) {
 		</div>
 		<div class="hero-inner">
 			<div class="hero-copy">
-				<div class="eyebrow reveal">نخستین رسانهٔ تخصصی تاریخ ورزش ایران <span class="eyebrow-years">تأسیس ۱۳۹۲</span></div>
+				<div class="eyebrow reveal">نخستین رسانهٔ تخصصی تاریخ ورزش ایران <span class="eyebrow-years">تأسیس ۱۳۹۱</span></div>
 				<h1 class="hero-title"><span class="line reveal">جام</span><span class="line reveal gold">تخت جمشید</span></h1>
 				<p class="hero-lead reveal">از جام تخت جمشید و تیم ملی تا والیبال، کشتی، بسکتبال و ورزش بانوان؛ گزارش‌ها، گفت‌وگوها و عکس‌های کمیاب تاریخ ورزش ایران</p>
 				<div class="hero-cta reveal">

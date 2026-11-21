@@ -73,7 +73,7 @@ $tg_cup = '<svg viewBox="0 0 32 32" width="%1$d" height="%1$d"><path d="M10 7h12
 <div class="mobile-menu" id="mobileMenu" aria-hidden="true" inert>
 	<div class="mm-head">
 		<span class="brand-mark gold" aria-hidden="true"><?php printf( $tg_cup, 28 ); // phpcs:ignore ?></span>
-		<div class="mm-head-text"><b><?php bloginfo( 'name' ); ?></b><small>نخستین رسانهٔ تخصصی تاریخ ورزش ایران · تأسیس ۱۳۹۲</small></div>
+		<div class="mm-head-text"><b><?php bloginfo( 'name' ); ?></b><small>نخستین رسانهٔ تخصصی تاریخ ورزش ایران · تأسیس ۱۳۹۱</small></div>
 	</div>
 	<nav class="mobile-links" aria-label="ناوبری موبایل">
 		<?php foreach ( $tg_links as $k => $l ) : ?>
