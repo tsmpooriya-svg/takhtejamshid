@@ -1,12 +1,15 @@
 <?php
 /**
- * Home — hero, shop band (2026-11-17), seasons, categories (moved below seasons 2026-11-18), legends, latest articles, photo wall, about teaser (static site's #home).
+ * Home — hero, newest-article spotlight + latest articles (moved up 2026-11-23, the employer: new articles first, the shop
+ * has few items yet), shop band, seasons, categories, legends, video strip, photo wall, about teaser (static site's #home).
  */
 get_header();
 $stats   = tg_stats();
 $seasons = tg_seasons();
 $legends = array_slice( tg_legends(), 0, 6 );
-$latest  = tg_home_latest( 9 ); // 9 = one featured card (2x2) + 8, see ui21.css; order set in «پنل ← ویترین صفحهٔ اول»
+$fresh   = tg_fresh_post(); // the newest article, shown big right under the hero
+$latest  = array_slice( array_values( array_filter( tg_home_latest( 10 ), fn( $p ) => ! $fresh || $p->ID !== $fresh->ID ) ), 0, 9 ); // 9 = one featured card (2x2) + 8, see ui21.css; order set in «پنل ← ویترین صفحهٔ اول»
+$fresh_new = $fresh && ( time() - get_post_timestamp( $fresh ) ) < 30 * DAY_IN_SECONDS; // «تازه» ribbon and badge only for a really new one
 // shop band right under the hero (inc/shop.php; on/off and count in «پنل ← فروشگاه ← تنظیمات»)
 $shop_s     = function_exists( 'tg_shop_settings' ) ? tg_shop_settings() : null;
 $shop_all   = $shop_s ? tg_shop_items() : array();
@@ -56,7 +59,9 @@ foreach ( $latest as $p ) {
 		</div>
 		<div class="hero-inner">
 			<div class="hero-copy">
-				<?php if ( $shop_s && $shop_s['enabled'] && $shop_s['hero_badge'] && $shop_avail ) : ?>
+				<?php if ( $fresh_new ) : ?>
+				<a class="shop-ribbon fresh-ribbon reveal" href="<?php echo esc_url( get_permalink( $fresh ) ); ?>"><em>تازه</em><span class="sr-long">مطلب تازه: <?php echo esc_html( get_the_title( $fresh ) ); ?></span><span class="sr-short"><?php echo esc_html( wp_trim_words( get_the_title( $fresh ), 5, '…' ) ); ?></span><?php echo tg_icon( 'arrow', 16 ); // phpcs:ignore ?></a>
+				<?php elseif ( $shop_s && $shop_s['enabled'] && $shop_s['hero_badge'] && $shop_avail ) : ?>
 				<a class="shop-ribbon reveal" href="<?php echo esc_url( tg_shop_url() ); ?>"><em>تازه</em><span class="sr-long">فروشگاه جام تخت جمشید: <?php echo esc_html( tg_num( count( $shop_avail ) ) ); ?> نشریه و کتاب ورزشی کمیاب</span><span class="sr-short">فروشگاه · <?php echo esc_html( tg_num( count( $shop_avail ) ) ); ?> آیتم کمیاب</span><?php echo tg_icon( 'arrow', 16 ); // phpcs:ignore ?></a>
 				<?php endif; ?>
 				<div class="eyebrow reveal">نخستین رسانهٔ تخصصی تاریخ ورزش ایران <span class="eyebrow-years">تأسیس ۱۳۹۱</span></div>
@@ -85,7 +90,7 @@ foreach ( $latest as $p ) {
 				<?php endforeach; ?>
 			</div>
 		</div>
-		<a class="scroll-cue" href="#seasons" aria-label="اسکرول به پایین"><span></span></a>
+		<a class="scroll-cue" href="<?php echo $fresh ? '#fresh' : '#seasons'; ?>" aria-label="اسکرول به پایین"><span></span></a>
 	</section>
 
 	<?php $clubs = tg_clubs(); if ( count( $clubs ) > 5 ) : ?>
@@ -97,6 +102,38 @@ foreach ( $latest as $p ) {
 		<?php endforeach; ?>
 	</div>
 	<?php endif; ?>
+
+	<?php if ( $fresh ) :
+		$f_img = tg_image( $fresh, 'large' );
+		list( $f_cat, , $f_cls ) = tg_main_cat( $fresh );
+		$f_ex  = tg_excerpt( $fresh, 46 );
+		$f_n   = tg_image_count( $fresh );
+		?>
+	<section class="section fresh" id="fresh" aria-labelledby="freshTitle">
+		<a class="fresh-card reveal" href="<?php echo esc_url( get_permalink( $fresh ) ); ?>">
+			<div class="fresh-photo<?php echo $f_img ? '' : ' is-empty'; ?>">
+				<?php if ( $f_img ) : ?><img src="<?php echo esc_url( $f_img ); ?>" alt="<?php echo esc_attr( get_the_title( $fresh ) ); ?>" decoding="async" fetchpriority="high"><?php else : ?><?php echo tg_icon( 'cup', 64 ); // phpcs:ignore ?><?php endif; ?>
+				<?php if ( $fresh_new ) : ?><span class="fresh-badge"><i></i>تازه</span><?php endif; ?>
+				<?php if ( $f_n > 1 ) : ?><span class="imgcount"><?php echo tg_icon( 'image' ); // phpcs:ignore ?> <?php echo esc_html( tg_num( $f_n ) ); ?></span><?php endif; ?>
+			</div>
+			<div class="fresh-copy">
+				<span class="fresh-kicker">تازه‌ترین مطلب آرشیو<span class="fresh-when"><?php echo esc_html( tg_ago( $fresh ) ); ?></span></span>
+				<span class="tag <?php echo esc_attr( $f_cls ); ?>"><?php echo esc_html( $f_cat ); ?></span>
+				<h2 class="fresh-title" id="freshTitle"><?php echo esc_html( get_the_title( $fresh ) ); ?></h2>
+				<?php if ( $f_ex ) : ?><p class="fresh-lead"><?php echo esc_html( $f_ex ); ?></p><?php endif; ?>
+				<span class="fresh-go"><span class="btn btn-gold">خواندن مطلب <?php echo tg_icon( 'arrow', 18 ); // phpcs:ignore ?></span><span class="fresh-meta"><?php echo esc_html( tg_date( $fresh ) ); ?></span></span>
+			</div>
+		</a>
+	</section>
+	<?php endif; ?>
+
+	<section class="section" id="archive-preview">
+		<div class="section-head reveal">
+			<div><span class="kicker">مقاله‌ها و گزارش‌ها</span><h2 class="section-title">تازه‌های آرشیو</h2></div>
+			<a class="link-more" href="<?php echo esc_url( tg_url( 'archive' ) ); ?>">ورود به آرشیو کامل <?php echo tg_icon( 'arrow' ); // phpcs:ignore ?></a>
+		</div>
+		<div class="cards-grid cards-featured"><?php foreach ( $latest as $p ) { echo tg_card( $p ); } // phpcs:ignore ?></div>
+	</section>
 
 	<?php if ( $shop_on ) : $shop_f = tg_shop_featured( $shop_avail ); $shop_fan = array_slice( $shop_avail, 0, 3 ); ?>
 	<section class="section shop-home" id="shop-preview" aria-labelledby="shopHomeTitle">
@@ -196,13 +233,6 @@ foreach ( $latest as $p ) {
 	</section>
 	<?php endif; ?>
 
-	<section class="section" id="archive-preview">
-		<div class="section-head reveal">
-			<div><span class="kicker">مقاله‌ها و گزارش‌ها</span><h2 class="section-title">تازه‌های آرشیو</h2></div>
-			<a class="link-more" href="<?php echo esc_url( tg_url( 'archive' ) ); ?>">ورود به آرشیو کامل <?php echo tg_icon( 'arrow' ); // phpcs:ignore ?></a>
-		</div>
-		<div class="cards-grid cards-featured"><?php foreach ( $latest as $p ) { echo tg_card( $p ); } // phpcs:ignore ?></div>
-	</section>
 
 
 	<?php

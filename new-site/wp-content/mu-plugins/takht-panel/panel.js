@@ -28,6 +28,7 @@
 		home: '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1v-8Z"/>',
 		doc: '<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
 		sort: '<path d="M4 6h16M7 12h10M10 18h4"/>',
+		table: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/>',
 		tree: '<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>',
 		page: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
 		link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
@@ -1037,7 +1038,7 @@
 		const cat = p ? p.categories[0] : 0;
 		const sched = p && p.status === 'future' ? p.date.slice(0, 16) : '';
 		main.innerHTML = `
-			<div class="tp-write">
+			<div class="tp-write" style="--tp-wz:${WSIZES[wsize()]}">
 				<header class="tp-wbar">
 					<a class="tp-btn ghost sm" href="#articles">${icon('up', 16)}<span>مقاله‌ها</span></a>
 					<span class="tp-wstate"><em class="tp-pill ${(STATUS[W.status] || ['', 'dim'])[1]}">${isNew ? 'مقالهٔ تازه' : (STATUS[W.status] || [W.status])[0]}</em><small data-saved>${isNew ? 'هنوز ذخیره نشده' : 'آخرین ذخیره: ' + jtime(new Date().toISOString())}</small></span>
@@ -1062,11 +1063,45 @@
 							<button type="button" data-cmd="insertOrderedList" title="فهرست شماره‌دار" aria-label="فهرست شماره‌دار"><b>۱.</b></button>
 							<button type="button" data-link title="پیوند (Ctrl+K)" aria-label="پیوند">${icon('link', 17)}</button>
 							<button type="button" data-img title="افزودن عکس به متن" aria-label="افزودن عکس">${icon('photo', 17)}</button>
+							<span class="tp-colwrap tp-tblwrap">
+								<button type="button" data-tbl title="جدول" aria-label="جدول" aria-haspopup="dialog" aria-expanded="false">${icon('table', 17)}</button>
+								<div class="tp-colpop tp-tblpop" role="dialog" aria-label="جدول" hidden>
+									<div data-tblnew>
+										<p class="tp-tblhint">جدول تازه: اندازه را انتخاب کنید <b data-tblsize>۳ × ۳</b></p>
+										<div class="tp-tblgrid" data-tblgrid></div>
+										<button type="button" class="tp-tblconv" data-tblconv>${icon('table', 15)}<span>تبدیل سطرهای انتخاب‌شده به جدول</span></button>
+										<p class="tp-tblhint small">چند سطر را انتخاب کنید؛ هر جا چهار فاصله یا بیشتر پشت سر هم (یا Tab) باشد، ستون جدا می‌شود.</p>
+									</div>
+									<div data-tbledit hidden>
+										<p class="tp-tblhint">این جدول</p>
+										<div class="tp-tblacts">
+											<button type="button" data-tact="rowB">+ سطر بالا</button><button type="button" data-tact="rowA">+ سطر پایین</button>
+											<button type="button" data-tact="colB">+ ستون قبل</button><button type="button" data-tact="colA">+ ستون بعد</button>
+											<button type="button" data-tact="rowX">− حذف سطر</button><button type="button" data-tact="colX">− حذف ستون</button>
+											<button type="button" data-tact="head">سطر عنوان</button><button type="button" data-tact="spec">ستون اول برچسب</button>
+											<button type="button" data-tact="cap">عنوان جدول</button><button type="button" data-tact="dir">چپ‌به‌راست</button>
+										</div>
+										<button type="button" class="tp-tbldel" data-tact="del">${icon('trash', 14)}<span>حذف کل جدول</span></button>
+									</div>
+								</div>
+							</span>
 							<button type="button" data-cmd="insertHorizontalRule" title="خط جداکننده" aria-label="خط جداکننده"><b>—</b></button>
 							<span class="tp-tsep"></span>
 							<button type="button" data-zwnj title="نیم‌فاصله (Shift+Space)" aria-label="نیم‌فاصله"><b>‌|‌</b></button>
 							<button type="button" data-fixfa title="یکسان‌سازی ی و ک عربی و اعداد فارسی" aria-label="یکسان‌سازی حروف فارسی"><b>ی‌ک</b></button>
 							<button type="button" data-cmd="removeFormat" title="پاک کردن قالب‌بندی" aria-label="پاک کردن قالب‌بندی">${icon('x', 16)}</button>
+							<span class="tp-tsep"></span>
+							<span class="tp-colwrap">
+								<button type="button" data-colors title="رنگ نوشته و رنگ زمینه" aria-label="رنگ" aria-haspopup="dialog" aria-expanded="false"><span class="tp-colbtn"><b>آ</b><i data-colnow></i></span></button>
+								<div class="tp-colpop" role="dialog" aria-label="رنگ" hidden>
+									<div class="tp-coltabs" role="tablist"><button type="button" role="tab" data-coltab="fore" aria-selected="true">رنگ نوشته</button><button type="button" role="tab" data-coltab="back" aria-selected="false">رنگ زمینه</button></div>
+									<div class="tp-colgrid" data-colgrid></div>
+									<div class="tp-colfoot"><label class="tp-colpick" title="رنگ دلخواه"><input type="color" data-colpick value="#f1d27a"><span>رنگ دلخواه</span></label><button type="button" class="tp-colnone" data-colnone>${icon('x', 13)}<span>بدون رنگ</span></button></div>
+								</div>
+							</span>
+							<span class="tp-tsep"></span>
+							<button type="button" data-tsize="-1" title="کوچک‌تر کردن نوشتهٔ این صفحه (فقط برای خودتان)" aria-label="کوچک‌تر کردن نوشته"><b class="tp-t-sz">A−</b></button>
+							<button type="button" data-tsize="1" title="بزرگ‌تر کردن نوشتهٔ این صفحه (فقط برای خودتان)" aria-label="بزرگ‌تر کردن نوشته"><b class="tp-t-sz big">A+</b></button>
 							<span class="tp-tsep"></span>
 							<button type="button" data-cmd="undo" title="برگشت (Ctrl+Z)" aria-label="برگشت">${icon('undo', 17)}</button>
 							<input type="file" accept="image/*" data-imgfile hidden>
@@ -1169,6 +1204,162 @@
 			ti.value = fix(ti.value); le.value = fix(le.value); touch();
 			toast(c ? 'ی و ک عربی و اعداد لاتین متن فارسی شد.' : 'چیزی برای یکسان‌سازی نبود.');
 		});
+		// text size of the writing page (2026-11-23, the employer's eyes): one step larger by default, A−/A+ per browser
+		const wz = $('.tp-write');
+		main.querySelectorAll('[data-tsize]').forEach((b) => b.addEventListener('mousedown', (e) => {
+			e.preventDefault();
+			const i = Math.max(0, Math.min(WSIZES.length - 1, wsize() + Number(b.dataset.tsize)));
+			try { localStorage.setItem('tpWriteSize', String(i)); } catch (er) { /* private mode */ }
+			wz.style.setProperty('--tp-wz', WSIZES[i]); grow(ti); grow(le);
+			paintSize(); toast('اندازهٔ نوشته: ' + WSIZE_NAMES[i]);
+		}));
+		function paintSize() { const i = wsize(); $('[data-tsize="-1"]').disabled = i === 0; $('[data-tsize="1"]').disabled = i === WSIZES.length - 1; }
+		paintSize();
+
+		// colours (2026-11-23, the employer): text colour and highlight, swatches that read well on the site's dark page
+		const cw = $('.tp-colwrap'), cbtn = $('[data-colors]'), cpop = $('.tp-colpop'), cgrid = $('[data-colgrid]');
+		let cmode = 'fore';
+		const COLORS = {
+			fore: [['#f1d27a', 'طلایی'], ['#d8b24a', 'طلایی تیره'], ['#f3e9d2', 'کرم'], ['#ffffff', 'سفید'], ['#e8734f', 'نارنجی آجری'], ['#e05252', 'قرمز'],
+				['#ff9bb3', 'صورتی'], ['#7fcf86', 'سبز چمن'], ['#5fc4b8', 'فیروزه‌ای'], ['#7fb2e8', 'آبی'], ['#b79bf0', 'بنفش'], ['#a8a090', 'خاکستری']],
+			back: [['#5a4614', 'طلایی'], ['#6b3a1c', 'قهوه‌ای'], ['#6a2323', 'زرشکی'], ['#5b2340', 'آلبالویی'], ['#24472c', 'سبز'], ['#1d4a47', 'فیروزه‌ای'],
+				['#1f3b5c', 'آبی'], ['#3b2c5c', 'بنفش'], ['#3a3a3a', 'خاکستری'], ['#8a6d1f', 'عسلی'], ['#2f5d34', 'سبز روشن'], ['#7a2e48', 'صورتی تیره']],
+		};
+		try { const lc = localStorage.getItem('tpLastCol'); if (lc) $('[data-colnow]').style.background = lc; } catch (e) { /* private mode */ }
+		function paintColors() {
+			cgrid.innerHTML = COLORS[cmode].map(([c, n]) => `<button type="button" class="tp-sw ${cmode}" data-col="${c}" title="${n}" aria-label="${n}" style="--c:${c}"><b>آ</b></button>`).join('');
+			cpop.querySelectorAll('[data-coltab]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.coltab === cmode)));
+			cgrid.querySelectorAll('[data-col]').forEach((b) => b.addEventListener('mousedown', (e) => { e.preventDefault(); applyColor(b.dataset.col); }));
+		}
+		function openColors(open) {
+			if (open) keep();
+			cpop.hidden = !open; cbtn.setAttribute('aria-expanded', String(open)); cbtn.classList.toggle('on', open);
+			if (open) paintColors();
+		}
+		cbtn.addEventListener('mousedown', (e) => { e.preventDefault(); openColors(cpop.hidden); });
+		cpop.querySelectorAll('[data-coltab]').forEach((t) => t.addEventListener('mousedown', (e) => { e.preventDefault(); cmode = t.dataset.coltab; paintColors(); }));
+		document.addEventListener('mousedown', function off(e) { if (!cw.isConnected) { document.removeEventListener('mousedown', off); return; } if (!cpop.hidden && !cw.contains(e.target)) openColors(false); });
+		cpop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openColors(false); restore(); } });
+		$('[data-colpick]').addEventListener('change', (e) => applyColor(e.target.value));
+		$('[data-colnone]').addEventListener('mousedown', (e) => { e.preventDefault(); clearColor(); });
+		const hasText = () => range && !range.collapsed && ed.contains(range.commonAncestorContainer);
+		function applyColor(c) {
+			if (!hasText()) { openColors(false); toast('اول بخشی از متن را انتخاب کنید، بعد رنگ را بزنید.', true); return; }
+			restore();
+			document.execCommand('styleWithCSS', false, true);
+			document.execCommand(cmode === 'fore' ? 'foreColor' : 'hiliteColor', false, c);
+			document.execCommand('styleWithCSS', false, false);
+			if (cmode === 'fore') { $('[data-colnow]').style.background = c; try { localStorage.setItem('tpLastCol', c); } catch (e) { /* private mode */ } }
+			keep(); touch(); openColors(false);
+		}
+		function clearColor() {
+			if (!hasText()) { openColors(false); toast('اول بخشی از متن را انتخاب کنید.', true); return; }
+			const prop = cmode === 'fore' ? 'color' : 'background-color';
+			ed.querySelectorAll('[style], font[color]').forEach((n) => {
+				if (!range.intersectsNode(n)) return;
+				if (n.nodeName === 'FONT') { if (cmode === 'fore') n.removeAttribute('color'); } else n.style.removeProperty(prop);
+				if (n.hasAttribute('style') && !n.getAttribute('style').trim()) n.removeAttribute('style');
+				if ((n.nodeName === 'SPAN' || n.nodeName === 'FONT') && !n.attributes.length) n.replaceWith(...n.childNodes);
+			});
+			ed.normalize(); range = null; ed.focus(); touch(); openColors(false);
+			toast(cmode === 'fore' ? 'رنگ نوشته برداشته شد.' : 'رنگ زمینه برداشته شد.');
+		}
+
+		/* tables (2026-11-23, the employer: specs, parade orders, medal counts…). Every table carries class "tg-table";
+		   the site frames and styles it (theme style.css), "tg-spec" = first column is the label. */
+		const tw = $('.tp-tblwrap'), tbtn = $('[data-tbl]'), tpop = $('.tp-tblpop'), tgrid = $('[data-tblgrid]');
+		const cellOf = () => { const n = range && range.startContainer; const el = n && (n.nodeType === 3 ? n.parentNode : n); return el && el.closest && ed.contains(el) ? el.closest('td,th') : null; };
+		tgrid.innerHTML = Array.from({ length: 48 }, (_, i) => `<button type="button" data-r="${Math.floor(i / 8) + 1}" data-c="${(i % 8) + 1}" aria-label="${fa(Math.floor(i / 8) + 1)} سطر و ${fa((i % 8) + 1)} ستون"></button>`).join('');
+		tgrid.addEventListener('mouseover', (e) => {
+			const b = e.target.closest('[data-r]'); if (!b) return;
+			tgrid.querySelectorAll('[data-r]').forEach((x) => x.classList.toggle('on', +x.dataset.r <= +b.dataset.r && +x.dataset.c <= +b.dataset.c));
+			$('[data-tblsize]').textContent = fa(b.dataset.r) + ' × ' + fa(b.dataset.c);
+		});
+		tgrid.addEventListener('mousedown', (e) => {
+			const b = e.target.closest('[data-r]'); if (!b) return; e.preventDefault();
+			const R = +b.dataset.r, Cn = +b.dataset.c, t = document.createElement('table');
+			t.className = 'tg-table';
+			t.innerHTML = `<thead><tr>${'<th>عنوان</th>'.repeat(Cn)}</tr></thead><tbody>${`<tr>${'<td><br></td>'.repeat(Cn)}</tr>`.repeat(Math.max(1, R - 1))}</tbody>`;
+			openTbl(false); placeBlock(t); focusCell(t.querySelector('th')); touch();
+		});
+		function focusCell(c, end) { if (!c) return; const r = document.createRange(); r.selectNodeContents(c); r.collapse(!end); const s = getSelection(); s.removeAllRanges(); s.addRange(r); ed.focus(); keep(); }
+		function openTbl(open) {
+			if (open) keep();
+			const inT = !!cellOf();
+			tpop.hidden = !open; tbtn.setAttribute('aria-expanded', String(open)); tbtn.classList.toggle('on', open);
+			$('[data-tblnew]').hidden = inT; $('[data-tbledit]').hidden = !inT;
+			if (open && inT) { const t = cellOf().closest('table'); tpop.querySelector('[data-tact="dir"]').classList.toggle('on', t.getAttribute('dir') === 'ltr'); tpop.querySelector('[data-tact="spec"]').classList.toggle('on', t.classList.contains('tg-spec')); tpop.querySelector('[data-tact="head"]').classList.toggle('on', !!t.tHead); tpop.querySelector('[data-tact="cap"]').classList.toggle('on', !!t.caption); }
+		}
+		tbtn.addEventListener('mousedown', (e) => { e.preventDefault(); openTbl(tpop.hidden); });
+		document.addEventListener('mousedown', function off(e) { if (!tw.isConnected) { document.removeEventListener('mousedown', off); return; } if (!tpop.hidden && !tw.contains(e.target)) openTbl(false); });
+		tpop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openTbl(false); restore(); } });
+		// selected paragraphs → table: columns split at 2+ spaces / no-break spaces, or a Tab
+		$('[data-tblconv]').addEventListener('mousedown', (e) => {
+			e.preventDefault();
+			if (!range) { toast('اول سطرهایی را که باید جدول شوند انتخاب کنید.', true); return; }
+			const blocks = [...ed.children].filter((n) => /^(P|DIV|H[2-4]|LI|UL|OL)$/.test(n.nodeName) && range.intersectsNode(n));
+			const lines = [];
+			blocks.forEach((b) => { (/^(UL|OL)$/.test(b.nodeName) ? [...b.children] : [b]).forEach((x) => { const t = x.textContent; if (t.replace(/[\s\u00a0]/g, '')) lines.push(t); }); });
+			if (lines.length < 2) { toast('دست‌کم دو سطر را انتخاب کنید.', true); return; }
+			const rows = lines.map((t) => t.replace(/^[\s\u00a0]*\*[\s\u00a0]*/, '').split(/[ \u00a0]{4,}|\t+/).map((c) => c.replace(/[\s\u00a0]+/g, ' ').trim()).filter((c, i, a) => c || (i > 0 && i < a.length - 1)));
+			const n = Math.max(...rows.map((r) => r.length));
+			if (n < 2) { toast('در این سطرها جای ستون پیدا نشد (چند فاصلهٔ پشت سر هم یا Tab). جدول خالی بسازید و متن را در خانه‌ها بچینید.', true); return; }
+			const t = document.createElement('table'), spec = n === 2;
+			t.className = spec ? 'tg-table tg-spec' : 'tg-table';
+			if (rows.every((r) => !/[\u0600-\u06ff]/.test(r.join('')))) t.setAttribute('dir', 'ltr');
+			const cell = (tag, v, extra) => `<${tag}${extra || ''}>${esc(v || '')}</${tag}>`;
+			const body = (spec ? rows : rows.slice(1)).map((r) => '<tr>' + Array.from({ length: n }, (_, i) => spec && i === 0 ? cell('th', r[i], ' scope="row"') : cell('td', r[i])).join('') + '</tr>').join('');
+			t.innerHTML = (spec ? '' : `<thead><tr>${Array.from({ length: n }, (_, i) => cell('th', rows[0][i])).join('')}</tr></thead>`) + `<tbody>${body}</tbody>`;
+			blocks[0].before(t); blocks.forEach((b) => b.remove());
+			openTbl(false); focusCell(t.querySelector('td,th')); touch();
+			toast(`${fa(lines.length)} سطر به جدول ${fa(n)} ستونی تبدیل شد. اگر جایی درست جدا نشده، با Ctrl+Z برگردید.`);
+		});
+		tpop.querySelectorAll('[data-tact]').forEach((b) => b.addEventListener('mousedown', (e) => {
+			e.preventDefault();
+			const c = cellOf(); if (!c) { openTbl(false); return; }
+			const tr = c.parentNode, t = c.closest('table'), ci = [...tr.children].indexOf(c), act = b.dataset.tact;
+			const rowsAll = [...t.rows];
+			const blank = (tag) => { const x = document.createElement(tag); x.appendChild(document.createElement('br')); return x; };
+			if (act === 'rowB' || act === 'rowA') {
+				const nr = document.createElement('tr'); [...tr.children].forEach((x) => nr.appendChild(blank(tr.parentNode.nodeName === 'THEAD' ? 'td' : x.nodeName.toLowerCase())));
+				if (tr.parentNode.nodeName === 'THEAD') { (t.tBodies[0] || t.createTBody()).prepend(nr); } else if (act === 'rowB') tr.before(nr); else tr.after(nr);
+				focusCell(nr.children[ci]);
+			} else if (act === 'colB' || act === 'colA') {
+				rowsAll.forEach((r) => { const ref = r.children[Math.min(ci, r.children.length - 1)]; const x = blank(r.parentNode.nodeName === 'THEAD' ? 'th' : 'td'); if (act === 'colB') ref.before(x); else ref.after(x); });
+				focusCell(tr.children[act === 'colB' ? ci : ci + 1]);
+			} else if (act === 'rowX') {
+				if (rowsAll.length <= 1) { t.remove(); } else { const next = tr.nextElementSibling || tr.previousElementSibling; tr.remove(); if (t.tHead && !t.tHead.rows.length) t.tHead.remove(); if (next) focusCell(next.children[Math.min(ci, next.children.length - 1)]); }
+			} else if (act === 'colX') {
+				if (tr.children.length <= 1) t.remove(); else { rowsAll.forEach((r) => { if (r.children[ci]) r.children[ci].remove(); }); focusCell(tr.children[Math.max(0, ci - 1)]); }
+			} else if (act === 'head') {
+				if (t.tHead) { const hr = t.tHead.rows[0]; const nr = document.createElement('tr'); [...hr.children].forEach((x) => { const d = document.createElement('td'); d.innerHTML = x.innerHTML; nr.appendChild(d); }); (t.tBodies[0] || t.createTBody()).prepend(nr); t.tHead.remove(); }
+				else { const first = (t.tBodies[0] || t).rows[0]; const th = t.createTHead(); const nr = th.insertRow(); [...first.children].forEach((x) => { const h = document.createElement('th'); h.innerHTML = x.innerHTML; nr.appendChild(h); }); first.remove(); }
+			} else if (act === 'spec') {
+				const on = !t.classList.contains('tg-spec'); t.classList.toggle('tg-spec', on);
+				[...(t.tBodies[0] ? t.tBodies[0].rows : [])].forEach((r) => { const f = r.children[0]; if (!f) return; const x = document.createElement(on ? 'th' : 'td'); x.innerHTML = f.innerHTML; if (on) x.setAttribute('scope', 'row'); f.replaceWith(x); });
+			} else if (act === 'cap') {
+				if (t.caption) t.caption.remove(); else { const cp = t.createCaption(); cp.textContent = 'عنوان جدول'; focusCell(cp); const r = document.createRange(); r.selectNodeContents(cp); getSelection().removeAllRanges(); getSelection().addRange(r); keep(); }
+			} else if (act === 'dir') {
+				if (t.getAttribute('dir') === 'ltr') t.removeAttribute('dir'); else t.setAttribute('dir', 'ltr');
+			} else if (act === 'del') {
+				openTbl(false);
+				ask('جدول حذف شود؟', 'همهٔ خانه‌های این جدول پاک می‌شود (با Ctrl+Z برمی‌گردد).', { danger: true, ok: 'حذف جدول' }).then((ok) => { if (ok) { t.remove(); touch(); } });
+				return;
+			}
+			touch(); openTbl(act !== 'rowX' && act !== 'colX' && act !== 'cap' ? true : false);
+		}));
+		// Tab / Shift+Tab move between cells; Tab in the last cell adds a row
+		ed.addEventListener('keydown', (e) => {
+			if (e.key !== 'Tab') return;
+			const s = getSelection(); const n = s.anchorNode && (s.anchorNode.nodeType === 3 ? s.anchorNode.parentNode : s.anchorNode); const c = n && n.closest && n.closest('td,th'); if (!c || !ed.contains(c)) return;
+			e.preventDefault();
+			const cells = [...c.closest('table').querySelectorAll('th,td')], i = cells.indexOf(c);
+			if (e.shiftKey) { focusCell(cells[Math.max(0, i - 1)]); return; }
+			if (i < cells.length - 1) { focusCell(cells[i + 1]); return; }
+			const tr = document.createElement('tr'); [...c.parentNode.children].forEach((x) => { const d = document.createElement(x.nodeName === 'TH' && x.getAttribute('scope') === 'row' ? 'th' : 'td'); if (d.nodeName === 'TH') d.setAttribute('scope', 'row'); d.appendChild(document.createElement('br')); tr.appendChild(d); });
+			(c.closest('tbody') || c.closest('table').createTBody()).appendChild(tr); focusCell(tr.children[0]); touch();
+		});
+
 		// inline link field
 		const lb = $('.tp-linkbox');
 		function openLink() { keep(); lb.hidden = false; const a = range && (range.startContainer.parentNode.closest ? range.startContainer.parentNode.closest('a') : null); lb.url.value = a ? a.getAttribute('href') : ''; lb.url.focus(); }
@@ -1282,6 +1473,16 @@
 			const box = ed.cloneNode(true);
 			box.querySelectorAll('.tp-uploading').forEach((n) => n.remove());
 			box.querySelectorAll('figcaption').forEach((c) => { if (/^توضیح عکس/.test(c.textContent.trim())) c.remove(); });
+			// a photo dragged into a heading or quote (2026-11-23: «طوفان آبی در انزلی» had <h2><img></h2>, shown twice on the
+			// site): give it its own figure before that block; then drop figures without a photo and fully empty paragraphs
+			box.querySelectorAll('h1 img,h2 img,h3 img,h4 img,blockquote img').forEach((im) => {
+				const host = im.closest('h1,h2,h3,h4,blockquote'), fig = document.createElement('figure');
+				fig.className = 'wp-caption'; im.removeAttribute('style'); fig.appendChild(im); host.before(fig);
+				if (!host.textContent.trim() && !host.querySelector('img')) host.remove();
+			});
+			box.querySelectorAll('figure').forEach((f) => { if (!f.querySelector('img,iframe,video')) f.remove(); });
+			box.querySelectorAll('table').forEach((t) => { t.classList.add('tg-table'); t.removeAttribute('style'); if (t.caption && (!t.caption.textContent.trim() || t.caption.textContent.trim() === 'عنوان جدول')) t.caption.remove(); t.querySelectorAll('td,th').forEach((c) => { if (c.innerHTML === '<br>') c.innerHTML = ''; }); });
+			box.querySelectorAll('p').forEach((p) => { if (!p.innerHTML.trim()) p.remove(); });
 			let h = box.innerHTML.replace(/(<p><br><\/p>\s*)+$/g, '').trim();
 			return h === '<p><br></p>' ? '' : h;
 		}
@@ -1354,9 +1555,14 @@
 		return { id: m.id, url: (sizes && (sizes.large || sizes.medium_large || {}).source_url) || m.source_url };
 	}
 	/** Pasted HTML (Word, other sites) reduced to plain structure: no styles, classes or scripts. */
+	// writing-page text size steps (multipliers of the CSS sizes); index 2 = the default, already one step larger than before
+	const WSIZES = [0.86, 0.93, 1, 1.1, 1.22, 1.36];
+	const WSIZE_NAMES = ['خیلی کوچک', 'کوچک', 'معمولی', 'بزرگ', 'خیلی بزرگ', 'بسیار بزرگ'];
+	const wsize = () => { try { const v = parseInt(localStorage.getItem('tpWriteSize'), 10); return v >= 0 && v < WSIZES.length ? v : 2; } catch (e) { return 2; } };
+
 	function cleanPaste(html) {
 		const doc = new DOMParser().parseFromString(html, 'text/html');
-		const OK = { P: 1, H2: 1, H3: 1, H4: 1, STRONG: 1, B: 1, EM: 1, I: 1, U: 1, A: 1, UL: 1, OL: 1, LI: 1, BLOCKQUOTE: 1, BR: 1, IMG: 1, FIGURE: 1, FIGCAPTION: 1, HR: 1 };
+		const OK = { P: 1, H2: 1, H3: 1, H4: 1, STRONG: 1, B: 1, EM: 1, I: 1, U: 1, A: 1, UL: 1, OL: 1, LI: 1, BLOCKQUOTE: 1, BR: 1, IMG: 1, FIGURE: 1, FIGCAPTION: 1, HR: 1, TABLE: 1, THEAD: 1, TBODY: 1, TR: 1, TD: 1, TH: 1, CAPTION: 1 };
 		const walk = (node) => {
 			[...node.childNodes].forEach((n) => {
 				if (n.nodeType === 8) { n.remove(); return; }
@@ -1365,7 +1571,8 @@
 				if (/^(SCRIPT|STYLE|META|LINK|TITLE|XML)$/.test(n.tagName)) { n.remove(); return; }
 				if (n.tagName === 'H1') { const h = doc.createElement('h2'); h.innerHTML = n.innerHTML; n.replaceWith(h); return; }
 				if (!OK[n.tagName]) { n.replaceWith(...n.childNodes); return; }
-				[...n.attributes].forEach((a) => { if (!((n.tagName === 'A' && a.name === 'href') || (n.tagName === 'IMG' && (a.name === 'src' || a.name === 'alt')))) n.removeAttribute(a.name); });
+				[...n.attributes].forEach((a) => { if (!((n.tagName === 'A' && a.name === 'href') || (n.tagName === 'IMG' && (a.name === 'src' || a.name === 'alt')) || (/^T[DH]$/.test(n.tagName) && /^(colspan|rowspan)$/.test(a.name)))) n.removeAttribute(a.name); });
+				if (n.tagName === 'TABLE') n.className = 'tg-table';
 			});
 		};
 		walk(doc.body);

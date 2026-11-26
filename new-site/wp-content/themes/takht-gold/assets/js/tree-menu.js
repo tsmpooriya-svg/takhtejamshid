@@ -153,7 +153,9 @@
 		var box = mega.querySelector('[data-atree]'), tabs = mega.querySelector('.nm-tabs'), cols = mega.querySelector('.nav-mega-cols'), foot = mega.querySelector('.nav-mega-foot');
 		if (box && tabs) {
 			var tree = new Tree(box), pill = tabs.querySelector('.nm-tabs-pill');
-			var place = function () { var on = tabs.querySelector('[aria-selected="true"]'); if (on && pill) { pill.style.width = on.offsetWidth + 'px'; pill.style.transform = 'translateX(' + on.offsetLeft + 'px)'; } };
+			var place = function () { var on = tabs.querySelector('[aria-selected="true"]'); if (on && pill) { pill.style.width = on.offsetWidth + 'px'; pill.style.transform = 'translateX(' + on.offsetLeft + 'px)'; }
+					tabs.classList.toggle('is-overflow', tabs.scrollWidth > tabs.clientWidth + 2); // eight topics: the row scrolls sideways
+				};
 			tabs.addEventListener('click', function (e) {
 				var b = e.target.closest('[data-nm-tab]'); if (!b) return;
 				tabs.querySelectorAll('[data-nm-tab]').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
@@ -162,6 +164,7 @@
 				mega.classList.toggle('is-tree', !isCats);
 				if (!isCats) tree.open(Number(k));
 				place();
+				b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
 			});
 			// warm the data when the panel is first approached, so a tab click shows the tree at once
 			var warm = function () { load().catch(function () {}); };

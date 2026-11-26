@@ -157,7 +157,11 @@
 			.then(function (r) { return r.json(); })
 			.then(function (d) {
 				if (mine !== req) return;
-				posts = d.items || []; postsTotal = d.total || 0; renderPalette();
+				// titles arrive with HTML entities («&#8211;»): decode once, they are escaped again when drawn (2026-11-26)
+				var dec = document.createElement('textarea');
+				var un = function (s) { dec.innerHTML = s || ''; return dec.value; };
+				posts = (d.items || []).map(function (it) { return Object.assign({}, it, { title: un(it.title), cat: un(it.cat) }); });
+				postsTotal = d.total || 0; renderPalette();
 				sMeta.textContent = rows.length ? faNum(postsTotal) + ' مقاله برای «' + q + '»' : 'نتیجه‌ای برای «' + q + '» یافت نشد';
 			})
 			.catch(function () { if (mine === req) sMeta.textContent = 'جستجو ممکن نشد؛ Enter را بزنید تا صفحهٔ نتایج باز شود'; });
@@ -359,4 +363,12 @@
 		var t = e.target;
 		if (t.tagName === 'IMG' && t.closest('.card-thumb,.search-item,.legend-card,.season-card,.plate,.photo-wall')) t.style.opacity = '0';
 	}, true);
+})();
+
+/* Phones (2026-11-26): the category chips are one sliding row; bring the active chip into view without moving the page */
+(function () {
+	var row = document.querySelector('.toolbar .filter-chips'), on = row && row.querySelector('.chip.active');
+	if (!row || !on || row.scrollWidth <= row.clientWidth) return;
+	var a = on.getBoundingClientRect(), c = row.getBoundingClientRect();
+	row.scrollLeft += (a.left + a.width / 2) - (c.left + c.width / 2);
 })();

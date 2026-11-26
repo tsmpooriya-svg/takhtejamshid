@@ -435,8 +435,8 @@ body.toplevel_page_takht-panel .update-nag{margin:12px 24px}
 .tp-wgrid{display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:20px; align-items:start}
 .tp-wmain{display:grid; gap:10px; padding:clamp(18px,3vw,40px); border-radius:22px; border:1px solid var(--line); background:linear-gradient(180deg,var(--surface),var(--ink-2)); min-width:0}
 #takht-panel .tp-wtitle,#takht-panel .tp-wlead{width:100%; resize:none; overflow:hidden; border:0; background:none; box-shadow:none; padding:0; color:var(--parchment)}
-#takht-panel .tp-wtitle{font-family:var(--display); font-size:clamp(28px,3.4vw,44px); line-height:1.45; color:var(--gold-bright)}
-#takht-panel .tp-wlead{font:400 17px/1.9 var(--body); color:var(--parchment-dim); padding-bottom:12px; border-bottom:1px dashed var(--line)}
+#takht-panel .tp-wtitle{font-family:var(--display); font-size:calc(clamp(28px,3.4vw,44px) * var(--tp-wz,1)); line-height:1.45; color:var(--gold-bright)}
+#takht-panel .tp-wlead{font:400 calc(18px * var(--tp-wz,1))/1.9 var(--body); color:var(--parchment-dim); padding-bottom:12px; border-bottom:1px dashed var(--line)}
 #takht-panel .tp-wtitle::placeholder{color:rgba(241,210,122,.3)}
 #takht-panel .tp-wlead::placeholder{color:#7c6c4e}
 #takht-panel .tp-wtitle:focus,#takht-panel .tp-wlead:focus{outline:none; box-shadow:none}
@@ -454,12 +454,12 @@ body.toplevel_page_takht-panel .update-nag{margin:12px 24px}
 #takht-panel .tp-linkbox input{flex:1}
 
 /* the text itself, set like an article on the site */
-.tp-editor{min-height:420px; padding:8px 4px 40px; outline:none; color:var(--parchment); font:400 18px/2.1 var(--body); overflow-wrap:anywhere; caret-color:var(--gold-bright)}
+.tp-editor{min-height:420px; padding:8px 4px 40px; outline:none; color:var(--parchment); font:400 calc(20px * var(--tp-wz,1))/2.15 var(--body); overflow-wrap:anywhere; caret-color:var(--gold-bright)}
 .tp-editor{position:relative}
-.tp-editor.is-empty::before{content:attr(data-ph); position:absolute; inset:8px 4px auto 4px; color:#7c6c4e; pointer-events:none; font-size:16px; line-height:2}
+.tp-editor.is-empty::before{content:attr(data-ph); position:absolute; inset:8px 4px auto 4px; color:#8a7a5a; pointer-events:none; font-size:calc(19px * var(--tp-wz,1)); line-height:2.15}
 .tp-editor p{margin:0 0 1em}
-.tp-editor h2{font-family:var(--display); font-weight:400; font-size:30px; line-height:1.5; color:var(--gold-bright); margin:1.2em 0 .5em}
-.tp-editor h3{font-family:var(--display); font-weight:400; font-size:23px; line-height:1.5; color:var(--gold); margin:1em 0 .4em}
+.tp-editor h2{font-family:var(--display); font-weight:400; font-size:calc(31px * var(--tp-wz,1)); line-height:1.5; color:var(--gold-bright); margin:1.2em 0 .5em}
+.tp-editor h3{font-family:var(--display); font-weight:400; font-size:calc(24px * var(--tp-wz,1)); line-height:1.5; color:var(--gold); margin:1em 0 .4em}
 .tp-editor blockquote{margin:1.2em 0; padding:10px 18px; border-inline-start:3px solid var(--gold); background:rgba(216,178,74,.06); border-radius:0 12px 12px 0; color:var(--parchment-dim)}
 .tp-editor a{color:var(--gold-bright); text-decoration:underline; text-underline-offset:4px}
 .tp-editor ul,.tp-editor ol{margin:0 0 1em; padding-inline-start:1.6em}
@@ -470,13 +470,13 @@ body.toplevel_page_takht-panel .update-nag{margin:12px 24px}
 .tp-editor hr{border:0; height:1px; margin:2em 15%; background:linear-gradient(90deg,transparent,var(--gold-deep),transparent)}
 .tp-editor img{max-width:100%; height:auto; border-radius:12px; display:block; margin:0 auto}
 .tp-editor figure{margin:1.4em 0; text-align:center}
-.tp-editor figcaption{margin-top:8px; font-size:14px; color:var(--muted); line-height:1.8}
+.tp-editor figcaption{margin-top:8px; font-size:calc(15px * var(--tp-wz,1)); color:var(--muted); line-height:1.8}
 .tp-editor table{max-width:100%; border-collapse:collapse}
 .tp-editor td,.tp-editor th{border:1px solid var(--line); padding:4px 8px}
 .tp-editor.drag{outline:2px dashed var(--gold); outline-offset:6px; border-radius:12px}
 .tp-uploading{display:grid; place-items:center; height:140px; border-radius:12px; border:1px dashed var(--gold-deep); color:var(--muted);
   background:linear-gradient(90deg,var(--surface) 25%,var(--surface-2) 50%,var(--surface) 75%); background-size:200% 100%; animation:tp-shimmer 1.3s linear infinite}
-.tp-wfoot{display:flex; flex-wrap:wrap; gap:16px; padding-top:10px; border-top:1px solid var(--line-soft); color:var(--muted); font-size:13px}
+.tp-wfoot{display:flex; flex-wrap:wrap; gap:16px; padding-top:10px; border-top:1px solid var(--line-soft); color:var(--muted); font-size:calc(14px * var(--tp-wz,1))}
 .tp-wfoot .tp-fine{margin:0 !important; margin-inline-start:auto !important}
 
 /* sidebar */
@@ -488,7 +488,7 @@ body.toplevel_page_takht-panel .update-nag{margin:12px 24px}
 #takht-panel .tp-radio input{margin:0}
 #takht-panel input[type=datetime-local]{width:100%; min-height:44px; padding:6px 12px; border-radius:var(--r-sm); border:1px solid var(--line); background:var(--ink); color:var(--parchment); color-scheme:dark}
 #takht-panel .tp-check-list{list-style:none; margin:4px 0 0; padding:10px 0 0; border-top:1px solid var(--line-soft); display:grid; gap:4px}
-.tp-check-list li{display:flex; align-items:center; gap:8px; margin:0; font-size:13px; color:var(--parchment-dim)}
+.tp-check-list li{display:flex; align-items:center; gap:8px; margin:0; font-size:calc(14px * var(--tp-wz,1)); color:var(--parchment-dim)}
 .tp-check-list li.ok svg{color:var(--pitch)} .tp-check-list li.warn svg{color:var(--brick)}
 .tp-chipbox{display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:6px; border-radius:var(--r-sm); border:1px solid var(--line); background:var(--ink)}
 .tp-chipbox [data-chips]{display:contents}
@@ -871,3 +871,57 @@ html[dir=ltr] .tp-sheet-box{transform:translateX(100%)}
 .tp-bk-i{display:grid; place-items:center; width:36px; height:36px; border-radius:10px; color:var(--gold); background:rgba(216,178,74,.1)}
 .tp-bk-n{flex:1; min-width:180px; display:flex; flex-direction:column}
 .tp-bk-n small{color:var(--muted); font-size:12px}
+
+/* ============================================================
+   Writing page, 2026-11-23 (employer): text size A−/A+ (--tp-wz on .tp-write, kept per browser) and a colour palette
+   ============================================================ */
+.tp-write .tp-wside .tp-fine,.tp-write .tp-wside label,.tp-write .tp-wside select,.tp-write .tp-wside input{font-size:calc(14px * var(--tp-wz,1))}
+#takht-panel .tp-toolbar button:disabled{opacity:.35; cursor:default; background:none}
+.tp-t-sz{font:700 13px/1 var(--body); letter-spacing:0} .tp-t-sz.big{font-size:17px}
+.tp-colwrap{position:relative; display:inline-flex}
+.tp-colbtn{display:inline-grid; justify-items:center; gap:2px; line-height:1}
+.tp-colbtn b{font:700 16px/1 var(--body)}
+.tp-colbtn i{display:block; width:18px; height:4px; border-radius:2px; background:linear-gradient(90deg,#e05252,#f1d27a,#7fcf86,#7fb2e8)}
+.tp-colpop{position:absolute; top:calc(100% + 8px); inset-inline-start:-6px; z-index:40; width:252px; padding:10px; border-radius:16px; border:1px solid var(--gold-deep);
+  background:rgba(23,18,12,.98); box-shadow:0 24px 50px -18px rgba(0,0,0,.9); display:grid; gap:10px; animation:tp-pop .16s var(--ease) both}
+.tp-colpop[hidden]{display:none}
+.tp-coltabs{display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:3px; border-radius:11px; background:var(--ink)}
+#takht-panel .tp-coltabs button{height:32px; min-width:0; border-radius:8px; font:600 13px/1 var(--body); color:var(--muted)}
+#takht-panel .tp-coltabs button[aria-selected=true]{background:rgba(216,178,74,.18); color:var(--gold-bright); border-color:rgba(216,178,74,.4)}
+.tp-colgrid{display:grid; grid-template-columns:repeat(6,1fr); gap:6px}
+#takht-panel .tp-colgrid .tp-sw{min-width:0; width:100%; height:34px; padding:0; border-radius:9px; border:1px solid rgba(255,255,255,.12); transition:transform .12s var(--ease)}
+#takht-panel .tp-colgrid .tp-sw.fore{background:var(--ink); color:var(--c)}
+#takht-panel .tp-colgrid .tp-sw.back{background:var(--c); color:var(--parchment)}
+#takht-panel .tp-colgrid .tp-sw b{font:700 17px/1 var(--body)}
+#takht-panel .tp-colgrid .tp-sw:hover{transform:scale(1.1); border-color:var(--gold-bright); background:var(--ink)}
+#takht-panel .tp-colgrid .tp-sw.back:hover{background:var(--c)}
+.tp-colfoot{display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid var(--line-soft)}
+#takht-panel .tp-colpick{display:inline-flex; align-items:center; gap:8px; cursor:pointer; color:var(--parchment-dim); font-size:13px}
+#takht-panel .tp-colpick input{width:30px; height:30px; padding:0; border:1px solid var(--line); border-radius:8px; background:none; cursor:pointer}
+#takht-panel .tp-toolbar .tp-colnone{min-width:0; height:30px; gap:4px; display:inline-flex; font-size:13px; color:var(--parchment-dim); border-color:var(--line)}
+@media (max-width:600px){ .tp-colpop{position:fixed; top:auto; bottom:12px; inset-inline:12px; width:auto} }
+/* WordPress's admin CSS sets every p / li to 13px: inside the editor the text must follow the editor's own size (2026-11-23) */
+#takht-panel .tp-editor p,#takht-panel .tp-editor li,#takht-panel .tp-editor blockquote,#takht-panel .tp-editor div,#takht-panel .tp-editor span,#takht-panel .tp-editor td,#takht-panel .tp-editor th{font-size:inherit; line-height:inherit}
+#takht-panel .tp-editor blockquote p{font-size:inherit}
+
+/* tables in the writing page (2026-11-23) */
+#takht-panel .tp-editor table{width:100%; margin:1.4em 0; border-collapse:separate; border-spacing:0; border:1px solid rgba(216,178,74,.4); border-radius:12px; overflow:hidden; font-size:.9em; line-height:1.8}
+#takht-panel .tp-editor caption{caption-side:top; text-align:start; padding:8px 4px; color:var(--gold-bright); font-family:var(--display); font-size:1.1em}
+#takht-panel .tp-editor th,#takht-panel .tp-editor td{border:0; border-bottom:1px solid var(--line); border-inline-start:1px solid var(--line-soft); padding:8px 12px; min-width:60px; text-align:start; vertical-align:top}
+#takht-panel .tp-editor thead th{background:rgba(216,178,74,.14); color:var(--gold-bright); font-weight:600}
+#takht-panel .tp-editor tbody th{background:rgba(216,178,74,.06); color:var(--gold); font-weight:600}
+#takht-panel .tp-editor table[dir=ltr]{direction:ltr}
+#takht-panel .tp-editor td:focus-within,#takht-panel .tp-editor th:focus-within{outline:2px solid rgba(216,178,74,.55); outline-offset:-2px}
+.tp-tblpop{width:296px}
+.tp-tblhint{margin:0; font-size:13px; color:var(--parchment-dim); display:flex; justify-content:space-between; gap:8px}
+.tp-tblhint b{color:var(--gold-bright)} .tp-tblhint.small{font-size:12px; color:var(--muted); line-height:1.7; display:block}
+.tp-tblgrid{display:grid; grid-template-columns:repeat(8,1fr); gap:3px; direction:rtl; margin:8px 0 10px}
+#takht-panel .tp-tblgrid button{min-width:0; width:100%; height:24px; padding:0; border-radius:4px; border:1px solid var(--line); background:var(--ink)}
+#takht-panel .tp-tblgrid button.on{background:rgba(216,178,74,.35); border-color:var(--gold)}
+#takht-panel .tp-toolbar .tp-tblconv,#takht-panel .tp-toolbar .tp-tbldel{display:flex; width:100%; justify-content:center; gap:6px; height:36px; border:1px solid var(--line); font-size:13px; color:var(--parchment)}
+#takht-panel .tp-toolbar .tp-tblconv:hover{border-color:var(--gold); color:var(--gold-bright)}
+#takht-panel .tp-toolbar .tp-tbldel{margin-top:8px; color:#e08a73; border-color:rgba(198,95,63,.4)}
+.tp-tblacts{display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-top:8px}
+#takht-panel .tp-tblacts button{min-width:0; height:34px; font-size:13px; font-weight:500; border:1px solid var(--line); color:var(--parchment-dim)}
+#takht-panel .tp-tblacts button.on{border-color:var(--gold); color:var(--gold-bright); background:rgba(216,178,74,.14)}
+.tp-tblpop [hidden]{display:none !important}

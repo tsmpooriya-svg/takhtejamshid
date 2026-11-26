@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TG_VERSION', '1.4.1' );
+define( 'TG_VERSION', '1.6.0' );
 
 /* ============================================================
    Setup and assets
@@ -51,6 +51,11 @@ add_action( 'wp_enqueue_scripts', function () {
 		'nav'      => tg_palette_nav(),
 	) );
 } );
+// phone.css: the phone layout (≤700px, 2026-11-26): sideways rows, 3 home articles, compact hero/shop/categories/footer.
+// Priority 99 so it prints after every other stylesheet (shop.css, video.css included). Removing this line restores the earlier phone layout.
+add_action( 'wp_enqueue_scripts', function () {
+	wp_enqueue_style( 'tg-phone', get_template_directory_uri() . '/assets/css/phone.css', array( 'tg-wp' ), TG_VERSION );
+}, 99 );
 
 /**
  * «تازه‌های آرشیو» on the home page: the showcase chosen in the panel (featured article, then the owner's picks),
@@ -65,6 +70,39 @@ function tg_home_latest( $n = 9 ) {
 		$out = array_merge( $out, get_posts( array( 'numberposts' => $n - count( $out ), 'post__not_in' => $ids, 'ignore_sticky_posts' => true ) ) );
 	}
 	return $out;
+}
+
+/**
+ * The newest published article, for the «تازه‌ترین مطلب» spotlight right under the home hero (2026-11-23, the employer:
+ * a new article should sit at the top, its lead photo is what catches the eye). Always the newest by publication date,
+ * whatever the showcase says; the showcase keeps deciding the «تازه‌های آرشیو» grid below it.
+ */
+function tg_fresh_post() {
+	$p = get_posts( array( 'numberposts' => 1, 'ignore_sticky_posts' => true, 'orderby' => 'date', 'order' => 'DESC', 'post_status' => 'publish' ) );
+	return $p ? $p[0] : null;
+}
+
+/** «امروز» / «دیروز» / «۵ روز پیش» / … for a post's publication date; older than two months → the plain date. */
+function tg_ago( $post = null ) {
+	$t = get_post_timestamp( $post );
+	if ( ! $t ) {
+		return '';
+	}
+	$days = (int) floor( ( time() - $t ) / DAY_IN_SECONDS );
+	$today_start = strtotime( wp_date( 'Y-m-d 00:00:00' ) . ' ' . wp_timezone_string() );
+	if ( $t >= $today_start ) {
+		return 'امروز';
+	}
+	if ( $t >= $today_start - DAY_IN_SECONDS ) {
+		return 'دیروز';
+	}
+	if ( $days < 7 ) {
+		return tg_num( max( 2, $days ) ) . ' روز پیش';
+	}
+	if ( $days < 60 ) {
+		return tg_num( (int) floor( $days / 7 ) ) . ' هفته پیش';
+	}
+	return tg_date( $post );
 }
 
 /** Club tags for the home-page marquee: [name, link], most written-about first. */
@@ -250,6 +288,38 @@ function tg_image( $post = null, $size = 'tg-card' ) {
 	return '';
 }
 
+/**
+ * The article page shows the lead photo as its hero; when the body starts with the same photo, drop that copy
+ * (2026-11-23: the employer saw it twice). Works whatever wraps the photo (<p>, <h2>, <a>, <figure>…) and also for a
+ * different size of the same file (photo-1024x494.jpg vs photo-600x400.jpg). Then the wrappers it leaves empty at the
+ * top are removed too. Only the page is changed; the stored article stays as written.
+ */
+function tg_drop_lead_dupe( $body, $hero ) {
+	if ( ! $hero || ! preg_match( '/<img\b[^>]*\bsrc=["\']([^"\']+)["\'][^>]*>/i', $body, $m, PREG_OFFSET_CAPTURE ) ) {
+		return $body;
+	}
+	$stem = fn( $u ) => preg_replace( '/-\d+x\d+(?=\.[a-z0-9]+$)/i', '', strtolower( rawurldecode( basename( (string) strtok( $u, '?' ) ) ) ) );
+	if ( $stem( html_entity_decode( $m[1][0] ) ) !== $stem( $hero ) ) {
+		return $body;
+	}
+	$before = html_entity_decode( wp_strip_all_tags( substr( $body, 0, $m[0][1] ) ), ENT_QUOTES, 'UTF-8' );
+	if ( '' !== trim( str_replace( "\xC2\xA0", ' ', $before ) ) ) {
+		return $body; // there is text before it: the photo is not the lead
+	}
+	$body  = substr_replace( $body, '', $m[0][1], strlen( $m[0][0] ) );
+	$empty = '/^(\s*)<(a|p|h[1-6]|figure|div|span|strong|b|em|center)\b[^>]*>(?:\s|&nbsp;|\xC2\xA0|<br\s*\/?>|<figcaption[^>]*>\s*<\/figcaption>)*<\/\2>/i';
+	for ( $i = 0; $i < 8; $i++ ) {
+		// an empty wrapper, or a stray closing tag left by wpautop around it (e.g. "</p>" after an empty <figure>)
+		$next = preg_replace( array( $empty, '/^(\s*)<\/(?:p|div|span|a)>/i' ), '$1', $body, 1 );
+		if ( $next === $body ) {
+			break;
+		}
+		$body = $next;
+	}
+	// a line break left at the start of the first paragraph
+	return preg_replace( '/^(\s*<(?:p|h[1-6]|div)\b[^>]*>)\s*(?:<br\s*\/?>\s*)+/i', '$1', $body, 1 );
+}
+
 function tg_image_count( $post = null ) {
 	return (int) preg_match_all( '/<img\b/i', get_post_field( 'post_content', $post ) );
 }
@@ -305,7 +375,7 @@ function tg_icon( $name, $size = 16 ) {
    Cards (same markup as the static site's cardHTML)
    ============================================================ */
 
-function tg_card( $post = null ) {
+function tg_card( $post = null, $badge = '' ) {
 	$post  = get_post( $post );
 	$img   = tg_image( $post );
 	$count = tg_image_count( $post );
@@ -321,6 +391,7 @@ function tg_card( $post = null ) {
 				<?php echo tg_icon( 'cup', 46 ); // phpcs:ignore ?>
 			<?php endif; ?>
 			<span class="tag <?php echo esc_attr( $cclass ); ?>"><?php echo esc_html( $cname ); ?></span>
+			<?php if ( $badge ) : ?><span class="rank-badge"><?php echo $badge; // phpcs:ignore -- built from fixed words and numbers by the caller ?></span><?php endif; ?>
 			<?php if ( $count ) : ?><span class="imgcount"><?php echo tg_icon( 'image' ); // phpcs:ignore ?> <?php echo esc_html( tg_num( $count ) ); ?></span><?php endif; ?>
 		</div>
 		<div class="card-body">
@@ -398,6 +469,65 @@ function tg_seasons() {
 		$out[] = array( 'year' => $y, 'count' => (int) $t->count, 'link' => get_category_link( $t ), 'thumb' => $thumb );
 	}
 	return $out;
+}
+
+/**
+ * A season's final standings (inc/seasons.json, sent by the owner) with each team resolved to its article in the season
+ * category: the post ID from the file when that post really is in the category, otherwise the ONE article of the category
+ * whose title starts with the team's name (so a match report «پرسپولیس و …» never counts). null when there is no table.
+ */
+function tg_season_table( $cat ) {
+	if ( ! $cat || ! preg_match( '/^season-(13\d\d)$/', $cat->slug, $m ) ) {
+		return null;
+	}
+	static $done = array();
+	if ( array_key_exists( $cat->term_id, $done ) ) {
+		return $done[ $cat->term_id ];
+	}
+	static $all = null;
+	if ( null === $all ) {
+		$all = json_decode( (string) @file_get_contents( __DIR__ . '/inc/seasons.json' ), true ); // phpcs:ignore
+		$all = is_array( $all ) ? $all : array();
+	}
+	if ( empty( $all[ $m[1] ]['rows'] ) ) {
+		return $done[ $cat->term_id ] = null;
+	}
+	$posts = get_posts( array( 'category' => $cat->term_id, 'numberposts' => -1, 'post_status' => 'publish' ) );
+	$ids   = wp_list_pluck( $posts, 'ID' );
+	$norm  = fn( $s ) => function_exists( 'tg_tree_norm' ) ? tg_tree_norm( $s ) : preg_replace( '/[\s\x{200c}]+/u', '', $s );
+	$rows  = array();
+	foreach ( $all[ $m[1] ]['rows'] as $r ) {
+		list( $rank, $name, $pid ) = $r;
+		$alias = isset( $r[12] ) ? (string) $r[12] : ''; // the club's name in that season, when it differs (owner: «نیرو اهواز» = «فولاد خوزستان»)
+		$team  = $alias ?: $name;
+		// a title "is" the team when one starts with the other (title without its "( … )" part): «تاج ( استقلال )» = «تاج»,
+		// «پاس» = «پاس تهران»; titles with « و » are match reports, never a team
+		$same = function ( $title ) use ( $norm, $team ) {
+			if ( preg_match( '/\sو\s/u', $title ) && ! preg_match( '/\sو\s/u', $team ) ) { // «آب و برق اهواز» is a team, «پرسپولیس و پاس» a match
+				return false;
+			}
+			$b = $norm( trim( preg_replace( '/\(.*$/u', '', $title ) ) );
+			$t = $norm( $team );
+			return '' !== $b && ( 0 === strpos( $b, $t ) || 0 === strpos( $t, $b ) );
+		};
+		// the ID counts only when it is in this season AND its title is the team
+		$ok = $pid && in_array( (int) $pid, $ids, true ) && $same( (string) get_post_field( 'post_title', (int) $pid ) );
+		if ( ! $ok ) {
+			$hit = array_values( array_filter( $posts, fn( $p ) => $same( $p->post_title ) ) );
+			$pid = 1 === count( $hit ) ? $hit[0]->ID : 0;
+		}
+		$rows[] = array(
+			'rank' => (int) $rank, 'team' => $name, 'alias' => $alias, 'post' => (int) $pid,
+			'p' => $r[3], 'w' => $r[4], 'd' => $r[5], 'l' => $r[6], 'gf' => $r[7], 'ga' => $r[8], 'gd' => $r[9], 'pts' => $r[10], 'zone' => $r[11] ?? '',
+		);
+	}
+	return $done[ $cat->term_id ] = array( 'year' => (int) $m[1], 'unfinished' => ! empty( $all[ $m[1] ]['unfinished'] ), 'rows' => $rows, 'scorers' => $all[ $m[1] ]['scorers'] ?? array(), 'partial' => ! empty( $all[ $m[1] ]['scorers_partial'] ), 'photo' => $all[ $m[1] ]['photo'] ?? null, 'posts' => $posts );
+}
+
+/** «قهرمان» / «نایب‌قهرمان» / «سوم» … for a rank badge. */
+function tg_rank_label( $rank ) {
+	$w = array( 1 => 'قهرمان', 2 => 'نایب‌قهرمان', 3 => 'سوم', 4 => 'چهارم', 5 => 'پنجم', 6 => 'ششم', 7 => 'هفتم', 8 => 'هشتم', 9 => 'نهم', 10 => 'دهم', 11 => 'یازدهم', 12 => 'دوازدهم', 13 => 'سیزدهم', 14 => 'چهاردهم', 15 => 'پانزدهم', 16 => 'شانزدهم' );
+	return $w[ $rank ] ?? ( tg_num( $rank ) . 'م' );
 }
 
 /**
@@ -575,6 +705,12 @@ add_action( 'pre_get_posts', function ( $q ) {
 		} elseif ( 'title' === $sort ) {
 			$q->set( 'orderby', 'title' );
 			$q->set( 'order', 'ASC' );
+		} elseif ( $q->is_category() && ! $q->is_search() ) {
+			// a season page with a standings table shows the whole season at once (teams in rank order + the rest)
+			$c = get_term_by( 'slug', (string) $q->get( 'category_name' ), 'category' );
+			if ( $c && tg_season_table( $c ) ) {
+				$q->set( 'posts_per_page', -1 );
+			}
 		}
 	}
 } );

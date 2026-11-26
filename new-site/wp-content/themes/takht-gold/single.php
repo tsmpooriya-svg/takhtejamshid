@@ -10,11 +10,20 @@ while ( have_posts() ) :
 	list( $mname, , $mclass ) = tg_main_cat();
 	$cats  = get_the_category();
 	$body  = apply_filters( 'the_content', get_the_content() );
-	// The lead photo is shown once as the hero; drop it from the top of the body if it is repeated there.
+	// The lead photo is shown once as the hero; drop it from the top of the body if it is repeated there (any wrapper).
 	if ( $hero ) {
-		$file = preg_quote( basename( strtok( $hero, '?' ) ), '/' );
-		$body = preg_replace( '/^(\s*(<p[^>]*>)?\s*)<img[^>]+src=["\'][^"\']*' . $file . '["\'][^>]*>\s*(<br\s*\/?>)?\s*(<\/p>)?/i', '', $body, 1 );
+		$body = tg_drop_lead_dupe( $body, $hero );
 	}
+	// data tables (class tg-table) get a framed box that scrolls sideways on phones (2026-11-23)
+	// a table of 3+ columns is wider than a phone: a small hint under it says it slides sideways (shown on phones only)
+	$body = preg_replace_callback(
+		'/<table\b[^>]*\btg-table\b.*?<\/table>/is',
+		function ( $m ) {
+			$wide = preg_match( '/<tr\b[^>]*>(.*?)<\/tr>/is', $m[0], $tr ) && preg_match_all( '/<t[hd]\b/i', $tr[1] ) >= 3;
+			return '<div class="tg-table-wrap">' . $m[0] . '</div>' . ( $wide ? '<p class="tbl-swipe" aria-hidden="true">جدول را به چپ بکشید تا همهٔ ستون‌ها دیده شود</p>' : '' );
+		},
+		$body
+	);
 	if ( function_exists( 'tg_lost_photos' ) ) {
 		$body = tg_lost_photos( $body );
 	}

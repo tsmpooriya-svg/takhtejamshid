@@ -43,7 +43,7 @@ function tg_tree_choices() {
  */
 function tg_archive_tree( $meta = false ) {
 	// the cache also renews itself when the data file or these rules change (stamp = file time + rules version)
-	$stamp  = filemtime( __DIR__ . '/archive-tree.json' ) . '-r3';
+	$stamp  = filemtime( __DIR__ . '/archive-tree.json' ) . '-r4';
 	$cached = $meta ? null : get_transient( 'tg_archive_tree' );
 	if ( is_array( $cached ) && ( $cached['stamp'] ?? '' ) === $stamp ) {
 		return $cached;
@@ -92,6 +92,10 @@ function tg_archive_tree( $meta = false ) {
 					$url = get_category_link( $t );
 				}
 				$src = ! empty( $ch['none'] ) ? 'none' : ( $url ? 'chosen' : 'lost' );
+			}
+			if ( ! $ch && 'none' === $pin ) { // "none" in the data file: never link (e.g. a same-named category about something else)
+				$ch  = array( 'none' => 1 );
+				$src = 'none';
 			}
 			if ( ! $ch && $pin ) { // 2. an explicit ID in the data file
 				$id = 0;

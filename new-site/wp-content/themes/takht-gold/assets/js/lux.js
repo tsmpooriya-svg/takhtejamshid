@@ -11,9 +11,9 @@
 
 	/* ---------- page transitions: the photo you click becomes the article's lead photo ---------- */
 	document.addEventListener('click', function (e) {
-		var a = e.target.closest && e.target.closest('a.card, a.legend-card, a.search-item');
+		var a = e.target.closest && e.target.closest('a.card, a.legend-card, a.search-item, a.fresh-card');
 		if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
-		var img = $('.card-thumb img, :scope > img', a), title = $('.card-title, .legend-name b', a);
+		var img = $('.card-thumb img, .fresh-photo img, :scope > img', a), title = $('.card-title, .fresh-title, .legend-name b', a);
 		$$('[data-vt]').forEach(function (el) { el.style.viewTransitionName = ''; el.removeAttribute('data-vt'); });
 		if (img) { img.style.viewTransitionName = 'tg-hero'; img.setAttribute('data-vt', ''); }
 		if (title) { title.style.viewTransitionName = 'tg-title'; title.setAttribute('data-vt', ''); }

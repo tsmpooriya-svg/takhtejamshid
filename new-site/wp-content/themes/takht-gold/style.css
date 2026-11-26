@@ -284,3 +284,270 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none; displa
 .brand:hover .brand-mark.has-img{border-color:var(--gold)}
 .brand:hover .brand-mark.has-img img{transform:scale(1.08) rotate(-3deg); filter:brightness(1.12)}
 @media (prefers-reduced-motion: reduce){ .brand-mark.has-img img{transition:none} }
+
+/* ============================================================
+   «تازه‌ترین مطلب» (2026-11-23, the employer): the newest article, big, right under the hero; «تازه‌های آرشیو» follows
+   ============================================================ */
+.section.fresh{padding-top:56px; padding-bottom:8px}
+.fresh + .section#archive-preview{padding-top:56px}
+.fresh-card{display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); border-radius:var(--r-lg); overflow:hidden; text-decoration:none; color:inherit;
+  border:1px solid rgba(216,178,74,.38); background:linear-gradient(160deg,var(--surface-2),var(--ink-2) 70%);
+  box-shadow:0 40px 80px -50px rgba(0,0,0,.95), inset 0 1px 0 rgba(241,210,122,.08); transition:border-color .3s var(--ease), transform .3s var(--ease)}
+.fresh-card:hover{border-color:var(--gold); transform:translateY(-3px)}
+.fresh-photo{position:relative; min-height:380px; background:var(--ink); overflow:hidden}
+.fresh-photo img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform 1.2s var(--ease)}
+.fresh-card:hover .fresh-photo img{transform:scale(1.045)}
+.fresh-photo::after{content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(270deg,transparent 60%,rgba(14,10,6,.55)), linear-gradient(0deg,rgba(14,10,6,.45),transparent 35%)}
+.fresh-photo.is-empty{display:grid; place-items:center; color:var(--gold-deep)}
+.fresh-badge{position:absolute; top:16px; inset-inline-start:16px; z-index:1; display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px;
+  font-weight:700; font-size:.85rem; color:#2a1e08; background:linear-gradient(135deg,#f6dd94,var(--gold)); box-shadow:0 10px 24px -10px rgba(0,0,0,.8)}
+.fresh-badge i{width:7px; height:7px; border-radius:50%; background:#7a1e12; box-shadow:0 0 0 3px rgba(122,30,18,.2)}
+.fresh-photo .imgcount{position:absolute; bottom:14px; inset-inline-end:14px; z-index:1; font-size:.72rem; color:var(--parchment-dim); background:rgba(20,16,11,.78); padding:4px 8px; border-radius:6px; display:flex; align-items:center; gap:6px}
+.fresh-copy{display:flex; flex-direction:column; align-items:flex-start; gap:14px; padding:clamp(24px,3.2vw,48px)}
+.fresh-kicker{display:flex; align-items:center; flex-wrap:wrap; gap:10px; color:var(--gold); font-weight:600; font-size:.9rem}
+.fresh-when{padding:3px 10px; border-radius:999px; border:1px solid rgba(216,178,74,.35); color:var(--gold-bright); font-size:.78rem; font-weight:500}
+.fresh-title{margin:0; font-family:var(--font-display); font-weight:400; font-size:clamp(1.7rem,2.8vw,2.55rem); line-height:1.5; color:var(--parchment); transition:color .25s}
+.fresh-card:hover .fresh-title{color:var(--gold-bright)}
+.fresh-lead{margin:0; color:var(--parchment-dim); font-size:1.02rem; line-height:2.05; display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden}
+.fresh-go{display:flex; align-items:center; flex-wrap:wrap; gap:16px; margin-top:auto; padding-top:6px}
+.fresh-go .btn svg{transition:transform .3s var(--ease)}
+.fresh-card:hover .fresh-go .btn{background:var(--gold-bright)}
+.fresh-card:hover .fresh-go .btn svg{transform:translateX(-4px)}
+.fresh-meta{color:var(--muted); font-size:.85rem}
+.fresh-ribbon em{background:linear-gradient(135deg,#fbe7a8,#e9b949)}
+@media (max-width:900px){
+  .fresh-card{grid-template-columns:1fr}
+  .fresh-photo{min-height:0; aspect-ratio:16/10}
+  .fresh-photo::after{background:linear-gradient(0deg,rgba(14,10,6,.5),transparent 40%)}
+}
+@media (max-width:600px){
+  .section.fresh{padding:36px 16px 0}
+  .fresh + .section#archive-preview{padding-top:44px}
+  .fresh-copy{gap:12px; padding:20px 18px 24px}
+  .fresh-lead{-webkit-line-clamp:4; font-size:.98rem}
+}
+
+/* ============================================================
+   Data tables in articles (2026-11-23, the employer): <table class="tg-table"> — made by the writing page's table tool
+   or converted from the old "spaces as columns" paragraphs. single.php wraps each one in .tg-table-wrap (rounded frame,
+   sideways scroll on phones). .tg-spec = two-column "label : value" card. Old layout tables (no class) are untouched.
+   ============================================================ */
+.tg-table-wrap{position:relative; margin:30px 0; overflow-x:auto; border-radius:18px; border:1px solid rgba(216,178,74,.32);
+  background:linear-gradient(180deg,var(--surface),var(--ink-2)); box-shadow:0 30px 60px -44px rgba(0,0,0,.9); scrollbar-width:thin; scrollbar-color:var(--gold-deep) transparent}
+.article-body table.tg-table{display:table; width:100%; margin:0; border-collapse:separate; border-spacing:0; font-size:.95rem; line-height:1.85; overflow:visible}
+.article-body table.tg-table:has(tr > :nth-child(3)){min-width:540px}
+.tg-table caption{caption-side:top; text-align:start; padding:16px 20px 14px; border-bottom:1px solid rgba(216,178,74,.28);
+  font-family:var(--font-display); font-size:1.15rem; line-height:1.6; color:var(--gold-bright); background:linear-gradient(90deg,rgba(216,178,74,.1),transparent 70%)}
+[dir=rtl] .tg-table caption,.tg-table[dir=rtl] caption{background:linear-gradient(270deg,rgba(216,178,74,.1),transparent 70%)}
+.article-body .tg-table th,.article-body .tg-table td{border:0; padding:11px 18px; text-align:start; vertical-align:middle}
+.article-body .tg-table thead th{background:rgba(216,178,74,.13); color:var(--gold-bright); font-weight:600; font-size:.88rem; white-space:nowrap; border-bottom:1px solid var(--gold-deep)}
+.article-body .tg-table tbody td,.article-body .tg-table tbody th{border-bottom:1px solid var(--line-soft); color:var(--parchment)}
+.article-body .tg-table tbody tr:nth-child(even) > *{background:rgba(255,255,255,.022)}
+.article-body .tg-table tbody tr:hover > *{background:rgba(216,178,74,.06)}
+.article-body .tg-table tbody tr:last-child > *{border-bottom:0}
+.article-body .tg-table .num,.article-body .tg-table td:where([data-num]){text-align:center; font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--gold-bright)}
+.article-body .tg-table[dir=ltr]{font-family:var(--font-body); direction:ltr}
+/* "label : value" card */
+.article-body .tg-spec tbody th{width:34%; color:var(--gold); font-weight:600; background:rgba(216,178,74,.055); border-inline-end:1px solid var(--line-soft); white-space:normal}
+.article-body .tg-spec tbody tr:nth-child(even) > th{background:rgba(216,178,74,.085)}
+.article-body .tg-spec td{color:var(--parchment)}
+.article-body .tg-spec td .tg-sub{display:block; color:var(--parchment-dim)}
+@media (max-width:600px){
+  .tg-table-wrap{margin:24px -4px; border-radius:14px}
+  .article-body table.tg-table{font-size:.9rem}
+  .article-body .tg-table th,.article-body .tg-table td{padding:10px 12px}
+  .article-body .tg-spec tbody th{width:38%}
+}
+.article-body .tg-table .nw{white-space:nowrap}
+.article-body .tg-table tfoot td,.article-body .tg-table tfoot th{border-top:1px solid var(--gold-deep); background:rgba(216,178,74,.1); color:var(--gold-bright); font-weight:700}
+.article-body .tg-table th,.article-body .tg-table td{overflow-wrap:normal; word-break:normal}
+.article-body table.tg-table:has(tr > :nth-child(4)){min-width:680px}
+
+/* ============================================================
+   Season pages with the owner's standings (2026-11-23): table on top, teams in rank order with a badge, then the rest
+   ============================================================ */
+.season-standings{margin:0 0 8px}
+.season-standings .tg-table-wrap{margin:0 0 12px}
+.article-body .tg-table,.season-standings .tg-table{display:table; width:100%; margin:0; border-collapse:separate; border-spacing:0; font-size:.95rem; line-height:1.8}
+.season-standings .tg-table caption{caption-side:top; text-align:start; padding:16px 20px 14px; border-bottom:1px solid rgba(216,178,74,.28); font-family:var(--font-display); font-size:1.2rem; color:var(--gold-bright); background:linear-gradient(270deg,rgba(216,178,74,.1),transparent 70%)}
+.season-standings .tg-table caption small{font-family:var(--font-body); font-size:.75rem; color:var(--muted)}
+.season-standings .tg-table th,.season-standings .tg-table td{border:0; padding:10px 14px; text-align:start; vertical-align:middle; white-space:nowrap}
+.season-standings .tg-table thead th{background:rgba(216,178,74,.13); color:var(--gold-bright); font-weight:600; font-size:.85rem; border-bottom:1px solid var(--gold-deep)}
+.season-standings .tg-table tbody td{border-bottom:1px solid var(--line-soft); color:var(--parchment)}
+.season-standings .tg-table tbody tr:last-child td{border-bottom:0}
+.season-standings .tg-table tbody tr:nth-child(even) td{background:rgba(255,255,255,.022)}
+.season-standings .tg-table tbody tr:hover td{background:rgba(216,178,74,.06)}
+.season-standings .tg-table .num{text-align:center; font-variant-numeric:tabular-nums}
+.st-table{min-width:640px}
+.st-team a{color:var(--parchment); font-weight:600; text-decoration:none; border-bottom:1px dashed rgba(216,178,74,.45)}
+.st-team a:hover{color:var(--gold-bright); border-bottom-color:var(--gold)}
+.st-rank{color:var(--muted); font-weight:700}
+.st-pts{color:var(--gold-bright) !important; font-weight:700}
+.st-flag{display:inline-block; margin-inline-start:8px; padding:1px 9px; border-radius:999px; font-size:.72rem; font-weight:700; color:#2a1e08; background:linear-gradient(135deg,#f6dd94,var(--gold)); vertical-align:middle}
+.season-standings tr.st-champion td{background:linear-gradient(270deg,rgba(216,178,74,.2),rgba(216,178,74,.05)) !important}
+.season-standings tr.st-champion .st-rank{color:var(--gold-bright)}
+.season-standings tr.st-relegated td{background:rgba(198,95,63,.1) !important}
+.season-standings tr.st-relegated .st-rank{color:#e08a73}
+.st-legend{display:flex; align-items:center; gap:8px; margin:0 4px 22px; font-size:.82rem; color:var(--muted)}
+.st-key{width:12px; height:12px; border-radius:3px; display:inline-block}
+.st-key-champion{background:rgba(216,178,74,.55)} .st-key-relegated{background:rgba(198,95,63,.5); margin-inline-start:12px}
+.st-scorers{max-width:560px}
+.season-sub{margin:34px 0 18px}
+.card-thumb .rank-badge{position:absolute; top:12px; inset-inline-end:12px; z-index:2; padding:4px 11px; border-radius:999px; font-size:.75rem; font-weight:600; color:var(--parchment); background:rgba(20,16,11,.82); border:1px solid rgba(216,178,74,.4); backdrop-filter:blur(4px)}
+.card-thumb .rank-badge b{color:var(--gold-bright); font-weight:700}
+@media (max-width:600px){ .season-standings .tg-table th,.season-standings .tg-table td{padding:9px 10px} }
+.st-alias{color:var(--muted); font-size:.8rem; font-weight:400}
+
+/* ============================================================
+   Season champion banner (2026-11-23): the owner's champion photo opens through an iris from the trophy with a gold
+   ring on its edge (21st.dev "Aperture Reveal"), a beam on the cup and a pointer light (21st.dev "Spotlight"),
+   the name rises out of a mask. Markup + script: template-parts/listing.php; data: inc/seasons.json "photo".
+   ============================================================ */
+.champ{margin:4px 0 34px}
+.champ-stage{position:relative; aspect-ratio:16/9; max-height:min(78vh,720px); width:100%; border-radius:26px; overflow:hidden; isolation:isolate;
+  background:radial-gradient(circle at var(--fx) var(--fy),#3a2c12 0,#140f08 38%,#0a0805 70%);
+  border:1px solid rgba(216,178,74,.5); box-shadow:0 60px 120px -70px rgba(0,0,0,.95), 0 0 0 6px rgba(216,178,74,.05)}
+.champ-shot{position:absolute; inset:0}
+.champ-shot img{width:100%; height:100%; object-fit:cover; display:block; transform-origin:var(--fx) var(--fy)}
+.champ.is-armed .champ-shot{clip-path:circle(0 at var(--fx) var(--fy))}
+.champ.is-done .champ-shot img{animation:champ-drift 26s ease-in-out infinite alternate}
+@keyframes champ-drift{to{transform:scale(1.07)}}
+/* the dark fade under the words (RTL: words sit bottom-right) */
+.champ-stage::after{content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:linear-gradient(0deg,rgba(8,6,3,.92) 0,rgba(8,6,3,.55) 30%,transparent 58%), linear-gradient(270deg,rgba(8,6,3,.55),transparent 55%);
+  transition:opacity 1.2s ease .2s}
+.champ.is-armed:not(.is-open) .champ-stage::after{opacity:0}
+/* gold point that marks the trophy before the iris opens */
+.champ-seed{position:absolute; z-index:3; left:var(--fx); top:var(--fy); width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%;
+  background:radial-gradient(circle,#fff6d6,#e9b949 60%,transparent 70%); box-shadow:0 0 0 0 rgba(241,210,122,.55); opacity:0; transition:opacity .4s}
+.champ.is-armed:not(.is-open) .champ-seed{opacity:1; animation:champ-seed 1.6s ease-out infinite}
+@keyframes champ-seed{0%{box-shadow:0 0 0 0 rgba(241,210,122,.55)} 100%{box-shadow:0 0 0 34px rgba(241,210,122,0)}}
+.champ-ring{position:absolute; z-index:3; left:0; top:0; border-radius:50%; border:1.5px solid #f6dd94; box-shadow:0 0 30px rgba(241,210,122,.55), inset 0 0 30px rgba(241,210,122,.25); opacity:0; pointer-events:none}
+/* a beam of light on the cup, once the photo is open */
+.champ-beam{position:absolute; z-index:1; top:-12%; left:calc(var(--fx) - 20%); width:40%; height:78%; pointer-events:none; mix-blend-mode:screen;
+  background:radial-gradient(ellipse 50% 85% at 50% 0,rgba(255,238,180,.42),rgba(255,226,150,.12) 55%,transparent 75%);
+  clip-path:polygon(42% 0,58% 0,100% 100%,0 100%); opacity:0; transition:opacity 1.6s ease}
+.champ.is-done .champ-beam{opacity:.75; animation:champ-beam 7s ease-in-out infinite alternate}
+@keyframes champ-beam{to{opacity:.45}}
+/* soft light under the pointer */
+.champ-light{position:absolute; z-index:2; inset:0; pointer-events:none; opacity:0; transition:opacity .4s; mix-blend-mode:soft-light;
+  background:radial-gradient(260px circle at var(--lx,50%) var(--ly,40%),rgba(255,240,200,.55),transparent 70%)}
+.champ.is-done .champ-stage:hover .champ-light{opacity:1}
+/* the year as a large outlined numeral */
+.champ-year{position:absolute; z-index:2; top:clamp(12px,2.5vw,26px); inset-inline-end:clamp(16px,3vw,34px); font-family:var(--font-display); font-size:clamp(46px,8vw,110px); line-height:1;
+  color:rgba(241,210,122,.16); -webkit-text-stroke:1.4px rgba(246,221,148,.9); text-shadow:0 6px 40px rgba(0,0,0,.85), 0 0 2px rgba(0,0,0,.6); transition:opacity 1s ease .5s, transform 1s ease .5s}
+.champ.is-armed .champ-year{opacity:0; transform:translateY(-12px)}
+.champ-copy{position:absolute; z-index:4; inset-inline-start:clamp(20px,4vw,52px); bottom:clamp(20px,3.6vw,44px); max-width:min(640px,80%); display:grid; justify-items:start; gap:4px}
+.champ-line{display:block; overflow:hidden; padding:.08em 0}
+.champ-line>span{display:block}
+.champ.is-armed .champ-line>span{transform:translateY(115%)}
+.champ.is-done .champ-line>span{animation:champ-rise .95s cubic-bezier(.2,.8,.2,1) both}
+.champ.is-done .champ-line:nth-child(2)>span{animation-delay:.1s} .champ.is-done .champ-line:nth-child(3)>span{animation-delay:.22s} .champ.is-done .champ-line:nth-child(4)>span{animation-delay:.34s}
+@keyframes champ-rise{from{transform:translateY(115%)} to{transform:none}}
+.champ-kicker>span{display:inline-flex !important; align-items:center; gap:10px; color:#f6dd94; font-weight:600; font-size:clamp(.82rem,1.3vw,1rem)}
+.champ-kicker i{width:28px; height:1px; background:linear-gradient(90deg,transparent,#f6dd94)}
+/* Nastaliq needs room above and below its strokes inside the mask */
+.champ-name{padding:.55em .2em .35em; margin:-.55em -.2em -.35em}
+.champ-name>span{font-family:var(--font-script); font-weight:400; letter-spacing:0; font-size:clamp(3.4rem,9vw,7.4rem); line-height:1.35;
+  background:linear-gradient(180deg,#fff3cf,#f1d27a 45%,#c99a35); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 6px 24px rgba(0,0,0,.6))}
+.champ-stats>span{display:flex !important; flex-wrap:wrap; align-items:center; gap:6px 10px; color:var(--parchment-dim); font-size:clamp(.8rem,1.2vw,.95rem)}
+.champ-stats b{color:var(--parchment); font-size:1.15em}
+.champ-stats i{width:4px; height:4px; border-radius:50%; background:rgba(216,178,74,.6)}
+.champ-go{display:inline-flex; align-items:center; gap:8px; margin-top:12px; padding:10px 18px; border-radius:999px; text-decoration:none; font-weight:600; font-size:.9rem;
+  color:#2a1e08; background:linear-gradient(135deg,#f6dd94,var(--gold)); box-shadow:0 12px 30px -14px rgba(216,178,74,.9); transition:transform .25s ease, box-shadow .25s ease}
+.champ-go:hover{transform:translateY(-2px); box-shadow:0 16px 36px -14px rgba(216,178,74,1)}
+.champ-go svg{transition:transform .25s ease} .champ-go:hover svg{transform:translateX(-4px)}
+/* phones: the photo on top, the words under it */
+@media (max-width:700px){
+  .champ-stage{aspect-ratio:auto; max-height:none; border-radius:20px}
+  .champ-shot{position:relative; aspect-ratio:16/9}
+  .champ-stage::after{display:none}
+  .champ-beam{height:45%}
+  .champ-copy{position:relative; inset:auto; max-width:none; padding:16px 18px 20px; background:linear-gradient(180deg,#120d07,#0b0805)}
+  .champ-year{font-size:44px}
+}
+@media (prefers-reduced-motion: reduce){ .champ *{animation:none !important; transition:none !important} .champ-line>span{transform:none} }
+
+/* 2026-11-23, owner: the banner is about half a screen so the start of the table shows under it; the iris and the gold
+   point follow the trophy's real place in the cropped photo (--sx/--sy, set by the script) */
+.champ{margin:0 0 22px}
+.champ-stage{aspect-ratio:auto; height:clamp(280px,46vh,470px); max-height:none}
+.champ-shot img{object-position:50% 38%}
+.champ-seed{left:var(--sx,var(--fx)); top:var(--sy,var(--fy))}
+.champ-beam{left:calc(var(--sx,var(--fx)) - 20%); height:70%}
+.champ-shot img{transform-origin:var(--sx,var(--fx)) var(--sy,var(--fy))}
+.champ-name>span{font-size:clamp(2.6rem,6vw,5rem)}
+.champ-year{font-size:clamp(40px,6vw,80px)}
+.champ-go{margin-top:8px; padding:9px 16px}
+.champ-stats>span{font-size:clamp(.78rem,1.1vw,.9rem)}
+
+/* the champion photo, blurred and darkened, behind the standings and scorers; the tables stay on a dark glass */
+.season-standings.has-photo{position:relative; isolation:isolate; overflow:hidden; padding:clamp(12px,2vw,22px); border-radius:26px; border:1px solid rgba(216,178,74,.32); margin-bottom:26px}
+.season-standings.has-photo::before{content:""; position:absolute; inset:-40px; z-index:-2; background:var(--st-bg) center 38%/cover no-repeat; filter:blur(18px) saturate(1.2); transform:scale(1.06)}
+.season-standings.has-photo::after{content:""; position:absolute; inset:0; z-index:-1;
+  background:radial-gradient(120% 70% at 50% 0,rgba(10,8,5,.45),rgba(10,8,5,.78) 60%), linear-gradient(180deg,rgba(10,8,5,.35),rgba(10,8,5,.82))}
+.season-standings.has-photo .tg-table-wrap{background:rgba(16,12,8,.62); -webkit-backdrop-filter:blur(6px) saturate(1.1); backdrop-filter:blur(6px) saturate(1.1); border-color:rgba(216,178,74,.38)}
+.season-standings.has-photo .tg-table tbody tr:nth-child(even) td{background:rgba(255,255,255,.035)}
+.season-standings.has-photo .st-legend{color:var(--parchment-dim)}
+.season-standings.has-photo .st-legend,.season-standings.has-photo .st-scorers{margin-bottom:0}
+@media (max-width:700px){ .champ-stage{height:auto} .season-standings.has-photo{border-radius:20px} }
+
+/* 2026-11-23, owner (second pass): one frame in two parts — the whole photo, uncropped, at its own 16:9, and beside it
+   the champion's panel; about 40% of a laptop screen so the table starts on the same screen */
+.champ{display:grid; grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr); border-radius:26px; overflow:hidden; isolation:isolate;
+  border:1px solid rgba(216,178,74,.45); box-shadow:0 50px 100px -70px rgba(0,0,0,.95);
+  background:radial-gradient(90% 120% at 0 100%,rgba(216,178,74,.16),transparent 60%), linear-gradient(160deg,#1b150c,#0d0a06)}
+.champ-stage{height:auto; aspect-ratio:16/9; max-height:none; border:0; border-radius:0; box-shadow:none}
+.champ-shot img{object-position:50% 50%}
+.champ-stage::after{background:linear-gradient(270deg,transparent 70%,rgba(13,10,6,.75)); opacity:1}
+.champ.is-armed:not(.is-open) .champ-stage::after{opacity:1}
+.champ-copy{position:relative; inset:auto; z-index:4; max-width:none; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:6px; padding:clamp(20px,3vw,40px)}
+.champ-name>span{font-size:clamp(2.8rem,5.2vw,4.8rem)}
+.champ-year{font-size:clamp(34px,4.6vw,64px)}
+@media (max-width:860px){
+  .champ{grid-template-columns:1fr}
+  .champ-stage::after{display:none}
+  .champ-copy{padding:16px 18px 20px}
+}
+/* the blurred photo shows clearly behind the table; the table rows sit on a lighter dark glass */
+.season-standings.has-photo::before{filter:blur(14px) saturate(1.35) brightness(.95)}
+.season-standings.has-photo::after{background:radial-gradient(110% 80% at 50% 10%,rgba(10,8,5,.18),rgba(10,8,5,.5) 70%), linear-gradient(180deg,rgba(10,8,5,.1),rgba(10,8,5,.55))}
+.season-standings.has-photo .tg-table-wrap{background:rgba(14,11,7,.5); -webkit-backdrop-filter:blur(10px) saturate(1.15); backdrop-filter:blur(10px) saturate(1.15); box-shadow:0 30px 60px -40px rgba(0,0,0,.9)}
+.season-standings.has-photo .tg-table thead th{background:rgba(20,15,8,.55)}
+.season-standings.has-photo .tg-table tbody td{border-bottom-color:rgba(255,255,255,.08); text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.season-standings.has-photo .tg-table tbody tr:nth-child(even) td{background:rgba(255,255,255,.04)}
+.season-standings.has-photo .tg-table caption{background:linear-gradient(270deg,rgba(20,15,8,.7),rgba(20,15,8,.35))}
+.season-standings.has-photo .st-legend{color:var(--parchment); text-shadow:0 1px 3px rgba(0,0,0,.8)}
+/* 2026-11-26: the photo frame takes each champion photo's own shape (wider photos = a shorter frame, nothing cropped) */
+.champ-stage{aspect-ratio:var(--ar,16/9)}
+.champ{align-items:center}
+@media (max-width:860px){ .champ-shot{aspect-ratio:var(--ar,16/9)} }
+/* 2026-11-26, owner: the dots of the first letter of the champion's name were cut («ت» of تاج, «پ» of پاس). The gold
+   gradient text (background-clip) paints only inside its own box and the rising mask hides what pokes out, and Nastaliq
+   dots reach beyond both at the start of the word: room on every side, cancelled by negative margins */
+.champ-name{padding:.9em .7em .75em; margin:-.9em -.7em -.75em}
+.champ-name>span{padding:.55em .5em .55em; margin:-.55em -.5em -.55em}
+
+/* ============================================================
+   Phone audit (2026-11-26, owner: «همهٔ بخش‌ها روی موبایل»): fixes found at 375 px
+   ============================================================ */
+.tbl-swipe{display:none}
+@media (max-width:700px){
+  /* justified paragraphs left big word gaps on a narrow column (base.css sets justify) */
+  .article-body p{text-align:start}
+  /* the category chips: one row that slides sideways instead of 6 rows of wrapped chips */
+  .toolbar .filter-chips{flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; margin-inline:-14px; padding:2px 14px 4px;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%); mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%)}
+  .toolbar .filter-chips::-webkit-scrollbar{display:none}
+  .toolbar .filter-chips .chip{flex:none; white-space:nowrap}
+  /* a wide table slides sideways: say so */
+  .tbl-swipe{display:flex; align-items:center; gap:8px; margin:-14px 6px 22px; font-size:.8rem; color:var(--muted)}
+  .tbl-swipe::before{content:"⟵"; color:var(--gold); font-size:1rem; line-height:1; animation:tbl-nudge 1.8s ease-in-out infinite}
+  .season-standings .tbl-swipe{margin:-4px 6px 10px; color:var(--parchment-dim)}
+  /* the search window's keyboard hints mean nothing on a touchscreen */
+  html body .search-foot{display:none}
+  /* hero numbers: their labels were 10.9 px */
+  .stat span{font-size:.74rem}
+}
+@keyframes tbl-nudge{0%,100%{transform:translateX(0)} 50%{transform:translateX(-5px)}}
+@media (prefers-reduced-motion: reduce){ .tbl-swipe::before{animation:none} }

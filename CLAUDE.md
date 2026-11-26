@@ -139,6 +139,89 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   Locally: Playground auto-logs-in every request; test as a visitor with cookie `playground_auto_login_already_happened=1`
   and use 127.0.0.1:9400 (localhost redirects there).
   Video comments: each `<p>` gets dir="ltr" only for Latin-only text, else "rtl" (emoji-only comments were going left).
+- Employer's four requests (2026-11-23, live; TG_VERSION 1.5.0, TAKHT_PANEL_VERSION 1.10.0):
+  (1) Home: «تازه‌ترین مطلب» spotlight `#fresh` (`tg_fresh_post()` = newest by date, ignores the showcase; `tg_ago()`;
+  CSS `.fresh-*` at the end of style.css; lux.js view transition covers `a.fresh-card`) right under the hero/marquee, then
+  «تازه‌های آرشیو» (spotlight post excluded from it), THEN the shop band. The hero «تازه» ribbon points to the newest
+  article for 30 days after it is published (`.fresh-ribbon`), otherwise back to the shop ribbon.
+  (2)+(3) Writing page: editor text 18→20 px; A−/A+ (`WSIZES`, localStorage `tpWriteSize`, CSS var `--tp-wz` on
+  `.tp-write`); colour palette `.tp-colwrap` (text colour / highlight via execCommand styleWithCSS → `<span style>`).
+  (4) Lead photo shown twice: #1161 had `<h2><img></h2><figure></figure>`. `tg_drop_lead_dupe()` (functions.php) drops
+  the first body photo when it matches the hero (any wrapper, size variants -WxH) and the empty wrappers after it;
+  the writing page's `cleanHtml()` moves photos out of headings/quotes on save. Stored articles were not edited.
+- Season standings (2026-11-23, live, TG_VERSION 1.5.3): the owner sent the final table + top scorers of all six cups
+  (1352–1357, images transcribed; every row checked: games = W+D+L, points = 2W+D, GD = GF−GA). Data: `inc/seasons.json`
+  (row = rank, team as in the table, post ID, P W D L GF GA GD Pts, zone champion|relegated, optional name of that season
+  — «فولاد خوزستان» was «نورد اهواز» (1352), «آب و برق اهواز» (1353), «نیرو اهواز» (1354–57) per the owner);
+  `"unfinished": true` for 1357 (12–13 games: no champion badges, «فصل ناتمام» in the caption). `tg_season_table()`
+  (functions.php) resolves each team to its article: the file's ID only if it is in the season category AND its title
+  (without «( … )») starts with / is the start of the team name; else the one such article by name; titles with « و »
+  are match reports unless the team name has « و » itself. Season pages (template-parts/listing.php, default sort only):
+  standings table (team names linked, champion gold, relegated red) + scorers table, then «تیم‌های فصل» cards in table
+  order with rank badges (`tg_card( $post, $badge )`), then «گزارش‌ها و مطالب فصل»; all posts on one page. Live: 88/88
+  teams linked. Source oddities kept as sent: 1355 بانک ملی and ابومسلم GD ≠ GF−GA; 1357 ماشین سازی listed 7th with
+  rank 11; 1352 scorers image cut after 4 names («در حال تکمیل»).
+- Season champion banner (2026-11-23, owner's photo for 1355, live, TG_VERSION 1.5.5): `"photo"` in a season of
+  `inc/seasons.json` (src/sm under assets/img/champions/, w/h, x/y = trophy in % of the photo, post = article linked by
+  the button). `.champ` in template-parts/listing.php: one frame in two parts — the whole photo uncropped at 16:9 and the
+  champion panel (kicker, name in Nastaliq, stats from the standings, «داستان قهرمانی …»); ~40% of a laptop screen so
+  the table starts on the same screen (owner found the first full-width version too big). Iris reveal from the trophy +
+  gold ring (21st.dev "Aperture Reveal Image Carousel", code retrieved), light beam + pointer light ("Spotlight" idea);
+  the trophy's on-screen point is computed from object-fit/object-position (`--sx/--sy`); safety nets: scroll check +
+  2.4 s finish timeout, no-JS/reduced-motion = shown at once. The standings section gets `.has-photo` (the photo blurred
+  behind the standings + scorers, tables on dark glass). On season pages with standings the toolbar (search/filters/sort)
+  is printed under the tables (output buffer `$toolbar`). Other seasons: add a photo entry the same way.
+  2026-11-26 (TG_VERSION 1.5.6, live): all five champions have photos. 1356 = owner's photo (cropped to 16:9). 1352,
+  1353, 1354 = chosen by Claude from the champions' own season articles (the owner asked for all champions without sending
+  photos): 1352 /images/1000663.jpg (lead photo of post 5), 1353 /images/1000623.jpg (post 18), 1354 /images/100008347.jpg
+  (post 29, caption «سرخپوشان پرسپولیس بهمراه جام تخت جمشید»; grey frame trimmed; carries the site's own watermark).
+  The photo frame now takes each photo's own shape (`--ar` = w/h on `.champ-stage`), so wide photos are not cropped.
+  Note: the Playground on :9400 since 2026-11-24 was started elsewhere (workers 1, debug) and does not see new files.
+- Phone audit (2026-11-26, owner: «کل بخش‌های سایت روی موبایل», live, TG_VERSION 1.5.9): every page type checked at
+  375 px on the live site (pages loaded in a 375×812 same-origin iframe from /robots.txt, with html font-size forced to
+  16px because this Chrome's default is 13px; never use ?m= as a cache-buster: `m` is a WordPress date query var).
+  No horizontal overflow anywhere. Fixed: article paragraphs justified (base.css) → start-aligned on ≤700px; category
+  chips in the archive toolbar = one sliding row (app.js centres the active chip); «جدول را به چپ بکشید…» hint under
+  tables of 3+ columns (single.php callback + season standings); search palette titles showed «&#8211;» (double
+  encoded; app.js decodes item titles/categories); keyboard hints in the search window hidden on phones (needs
+  `html body .search-foot`: ui21.css loads after style.css); hero stat labels 10.9→11.8px. CSS block "Phone audit" at
+  the end of style.css. Footer blurb still says «گنجینهٔ کامل فوتبال ایران» (identity is all sport) — not changed.
+- Phone layout (2026-11-26, owner: «سایت روی موبایل خیلی عمودیه … باید افقی باشه», live, TG_VERSION 1.6.0):
+  `assets/css/phone.css`, enqueued in functions.php at wp_enqueue_scripts priority 99 (prints after shop.css/video.css;
+  dropping that block restores the old phone layout). Everything inside `@media (max-width:700px)`. Home 14,225 → 6,513 px
+  at 375 px. Hero: `.hero-copy{display:contents}` + grid areas, title beside the trophy/plates, three buttons in one row.
+  «تازه‌ترین مطلب» card: title on the photo. «تازه‌های آرشیو»: only 3 cards (1 cover across + 2 side by side, the rest
+  hidden by CSS). All `.cards-grid` are 2 columns with no excerpt (was 1 column under 400 px); a rank badge hides the
+  category tag. Sideways snap rows: shop items, seasons (film strip, sprockets as background), legends, the 3 topic
+  cards; other topics = 2-column tiles without sub-links. Section heads: Nastaliq title 2.3rem with the «more» link
+  beside it. Footer: link chips, numbers in one row of 4. Ideas from 21st.dev searches (Bento Grid, Snap Carousel,
+  Carousel Cards, Footer Section); no code retrieved.
+- Archive tree, second batch (2026-11-23, live, TG_VERSION 1.5.2): five more topics from the owner's next three images
+  appended to `inc/archive-tree.json` (now 8 topics, 538 nodes): دو و میدانی، کشتی، والیبال مردان، بازیهای آسیایی
+  (all sports — the owner said the site's «بازی‌های آسیایی» category is the football one, so this topic carries pin
+  "none" = never link; new rule in archive-tree.php, cache stamp -r4), بزرگان رسانه. Items marked «مقاله موجوده/دارد»
+  are pinned to their articles by ID even when titles differ (e.g. «بازیهای آسیایی ۱۹۷۰» → 364 «1970 Asian Games»;
+  volleyball «تاج ۱۳۵۴» → 212, since football has a same-titled twin); «بزودی» items stay unlinked; «بیژن رفیعی» (two
+  articles) has two sub-items (471, 709); «علی کاوه» → 343 (biography; the others are birthday notes). Image errors
+  fixed: ستارکان→ستارگان, پاسارکارد→پاسارگارد, under 1966 «دو و میدانی … ۱۹۷۴» read as ۱۹۶۶ (→ 489); duplicates dropped
+  (محمد خرمی, باقر زرافشان). Live: 98 of the 161 new items linked. Tab bar: one row that scrolls sideways (gold pill
+  moves with it, edge fade when it overflows); phones: two columns of chips. Still awaited from the owner: the
+  «آقای گل‌ها» tree and the season standings (season pages list teams by article date, not by rank).
+- Tables (2026-11-23, live; TG_VERSION 1.5.1, TAKHT_PANEL_VERSION 1.11.0): old articles faked tables with runs of
+  `&nbsp;` between label and value (never real tables, not even in Joomla). Data tables carry class `tg-table`
+  (`tg-spec` = 2-column label/value card, `dir="ltr"` for English); single.php wraps each in `.tg-table-wrap` (sideways
+  scroll on phones); CSS "Data tables" at the end of style.css; old class-less layout tables untouched. Writing page:
+  table button (grid insert, «تبدیل سطرهای انتخاب‌شده به جدول» = split at 4+ spaces or Tab, row/col/header/label/
+  caption/ltr actions, Tab moves between cells); pasted tables are kept. Conversion: the 4 articles the employer named
+  were built by hand (`migration/scripts/tables/tables.py`), then the whole archive automatically
+  (`fetch_all.py` → `detect.py` → `convert.py` → `apply-tables.js` run in wp-admin; applied list
+  `applied-2026-11-23.json`): 261 articles, ~470 tables, word-for-word check of every article before/after (only
+  differences: numbers that inline tags had split now read whole; 22 junk Wikipedia links on single digits dropped).
+  Bug found and repaired the same day: sections split into a Persian + an English table had lost the second table in 9
+  articles (404, 418, 450, 451, 488, 489, 505, 507, 521) — re-inserted; the applier now inserts all tables. Closing
+  lines («ادامه دارد», «در حال تکمیل») that ended up in a last cell were moved under the table (14 articles). Not
+  converted (irregular, or stored text differs from the rendered one): `migration/TABLES-REVIEW.md` (126 articles) — for
+  the owner/editor to do with the writing page's table tool. Revisions keep every previous version.
 - 2026-11-17 (owner's request): the intro curtain now plays on EVERY home-page load, refresh and Back/Forward
   return (inline script in functions.php `wp_head`; other pages still once per session). Login layer:
   `inc/login.php` + `assets/css/login.css` + `assets/js/login.js` (one `require` in functions.php) restyles
