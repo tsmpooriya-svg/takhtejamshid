@@ -6,7 +6,7 @@
 	let H; // helpers from panel.js
 	const $ = (s, r) => (r || H.main).querySelector(s), $$ = (s, r) => [...(r || H.main).querySelectorAll(s)];
 	const STATUS = { avail: ['موجود', 'ok'], sold: ['فروخته شد', 'warn'], hidden: ['پنهان', 'dim'], trash: ['در سطل', 'arch'] };
-	const STATE_PILL = { new: 'gold', contacted: 'dim', paid: 'ok', sent: 'ok', cancelled: 'warn' };
+	const STATE_PILL = { new: 'gold', await: 'dim', reported: 'gold', contacted: 'dim', paid: 'ok', sent: 'ok', cancelled: 'warn' };
 	const faDigits = (v) => String(v).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 	const money = (n) => (n == null || n === '' ? 'با استعلام' : H.num(n) + ' تومان');
 	const img = (src) => (src ? `<img src="${H.esc(src)}" alt="" loading="lazy">` : `<span class="tp-noimg">${H.icon('photo', 22)}</span>`);
@@ -21,9 +21,9 @@
 		H.main.innerHTML = H.loading(5);
 		const d = await H.api({ path: '/takht-panel/v1/shop/orders?' + H.qs({ state: O.state, page: O.page }) });
 		if (d.missing) { H.main.innerHTML = H.empty('بخش گزارش‌ها نصب نیست', 'فایل takht-reports.php باید در mu-plugins باشد.'); return; }
-		H.setCount('orders', d.counts.new);
+		H.setCount('orders', (d.counts.new || 0) + (d.counts.reported || 0));
 		const total = Object.keys(d.states).reduce((a, k) => a + d.counts[k], 0);
-		const SEG = [['new', 'تازه'], ['contacted', 'تماس گرفته شد'], ['paid', 'واریز شد'], ['sent', 'ارسال شد'], ['cancelled', 'لغو شد'], ['all', 'همه'], ['trash', 'زباله‌دان']];
+		const SEG = [['new', 'تازه'], ['reported', 'واریز اعلام شد'], ['await', 'در انتظار واریز'], ['contacted', 'تماس گرفته شد'], ['paid', 'واریز شد'], ['sent', 'ارسال شد'], ['cancelled', 'لغو شد'], ['all', 'همه'], ['trash', 'زباله‌دان']];
 		const cnt = (k) => (k === 'all' ? total : d.counts[k] || 0);
 		H.main.innerHTML = `
 			<section class="tp-card"><h2>${H.icon('bag', 22)} سفارش‌های فروشگاه</h2>
@@ -50,19 +50,33 @@
 				<div class="tp-buyer"><b>${H.esc(r.name || 'بی‌نام')}</b><bdi dir="ltr">${H.esc(r.contact)}</bdi>
 					<span class="tp-quick-contact">${ph ? `<a class="tp-btn ghost sm" href="tel:${H.esc(ph)}">${H.icon('phone', 15)}<span>تماس</span></a><a class="tp-btn ghost sm" href="https://wa.me/${H.esc(wa)}" target="_blank" rel="noopener">واتس‌اپ</a>` : ''}${mail ? `<a class="tp-btn ghost sm" href="mailto:${H.esc(mail)}">${H.icon('mail', 15)}<span>ایمیل</span></a>` : ''}<button type="button" class="tp-btn ghost sm" data-copy="${H.esc(r.contact)}">کپی</button></span></div>
 				${(() => { const m = r.message.split('توضیح خریدار:'); return m[1] ? `<p class="tp-order-msg">${H.esc(m[1].trim()).replace(/\n/g, '<br>')}</p>` : ''; })()}
+				${payBox(r)}
 				<label class="tp-order-note"><span>یادداشت شما (فقط در پنل دیده می‌شود)</span><textarea rows="2" data-note placeholder="مثلاً: قیمت امروز ۲ میلیون، پنجشنبه تماس دوباره">${H.esc(r.note)}</textarea></label>
 				<footer>${trash ? `<button type="button" class="tp-btn ghost sm" data-restore>${H.icon('undo', 15)}<span>بازگردانی</span></button>`
 					: `<div class="tp-states" role="group" aria-label="وضعیت سفارش">${Object.entries(states).map(([k, l]) => `<button type="button" class="${k === r.state ? 'on' : ''}" data-state="${k}">${l}</button>`).join('')}</div>
 					<button type="button" class="tp-icon" data-trash title="انتقال به زباله‌دان" aria-label="انتقال به زباله‌دان">${H.icon('trash')}</button>`}</footer>
 			</div></article>`;
 	}
+	// card-to-card (theme inc/shop-pay.php): amount, the buyer's tracking number and last 4 digits, the hold deadline
+	function payBox(r) {
+		const p = r.pay; if (!p) return '';
+		const got = !!p.ref;
+		return `<div class="tp-paybox ${got ? 'is-got' : ''}">
+			<div><small>مبلغ کارت‌به‌کارت</small><b>${H.num(p.amount)} <small>تومان</small></b></div>
+			${got ? `<div><small>شمارهٔ پیگیری</small><b dir="ltr">${H.esc(p.ref)}</b><button type="button" class="tp-btn ghost sm" data-copy="${H.esc(p.ref)}">کپی</button></div>
+				<div><small>۴ رقم آخر کارت خریدار</small><b dir="ltr">${H.esc(p.last4)}</b></div>
+				<div><small>زمان واریز (به گفتهٔ خریدار)</small><b>${H.esc(p.when || '—')}</b></div>
+				<p class="tp-fine">در حساب بانکی نگاه کنید؛ اگر مبلغ رسیده، «واریز شد» را بزنید تا آیتم فروخته‌شده علامت بخورد. اگر نرسیده، با خریدار تماس بگیرید.</p>`
+			: `<div><small>مهلت واریز و رزرو آیتم</small><b>${p.until ? H.jtime(p.until) : '—'}</b>${p.expired ? '<em class="tp-pill warn">مهلت گذشته؛ آیتم دوباره آزاد است</em>' : '<em class="tp-pill dim">آیتم رزرو است</em>'}</div>
+				<p class="tp-fine">خریدار شمارهٔ کارت را دیده و هنوز واریز را اعلام نکرده است.</p>`}
+		</div>`;
+	}
 	function wireOrder(card) {
 		const id = card.dataset.id;
 		const send = (data) => H.apiAny({ path: '/takht-panel/v1/shop/orders/' + id, method: 'POST', data });
 		const note = $('[data-note]', card);
 		if (note) { let last = note.value; note.addEventListener('blur', () => { if (note.value === last) return; last = note.value; send({ note: note.value }).then(() => H.toast('یادداشت ذخیره شد.')).catch(H.fail); }); }
-		const cp = $('[data-copy]', card);
-		if (cp) cp.addEventListener('click', () => { (navigator.clipboard ? navigator.clipboard.writeText(cp.dataset.copy) : Promise.reject()).then(() => H.toast('راه تماس کپی شد.'), () => H.toast(cp.dataset.copy)); });
+		$$('[data-copy]', card).forEach((cp) => cp.addEventListener('click', () => { (navigator.clipboard ? navigator.clipboard.writeText(cp.dataset.copy) : Promise.reject()).then(() => H.toast('کپی شد.'), () => H.toast(cp.dataset.copy)); }));
 		$$('[data-state]', card).forEach((b) => b.tagName === 'BUTTON' && b.addEventListener('click', () => H.busy(b, async () => {
 			const st = b.dataset.state;
 			let sold = false;
@@ -264,6 +278,13 @@
 					${chk('hero_badge', 'نوار «تازه · فروشگاه» بالای عنوان صفحهٔ اول')}
 					${chk('nav_item', '«فروشگاه» در منوی بالا و منوی موبایل')}</section>
 			</div>
+				<section class="tp-card tp-paycard"><h2>${H.icon('bag', 20)} پرداخت کارت‌به‌کارت</h2>
+					<p>وقتی شمارهٔ کارت درست وارد شود، خریدار پس از ثبت سفارشِ آیتمی که قیمت دارد، مبلغ و همین کارت را می‌بیند، واریز می‌کند و شمارهٔ پیگیری را می‌فرستد؛ آیتم تا پایان مهلت برای او رزرو می‌ماند. شما در «سفارش‌ها ← واریز اعلام شد» حساب را بررسی و تأیید می‌کنید. اگر کارت خالی بماند، فروشگاه مثل قبل فقط درخواست خرید می‌گیرد. آیتم‌های «قیمت با استعلام» یا با پیشوند (مثل «هر شماره») همیشه درخواستی می‌مانند.</p>
+					<div class="tp-switch-row ${s.pay_card ? '' : 'off'}"><span>${s.pay_card ? 'کارت‌به‌کارت روشن است.' : 'کارت‌به‌کارت خاموش است (شمارهٔ کارت وارد نشده).'}</span></div>
+					<div class="tp-form-grid">${txt('pay_card', 'شمارهٔ کارت (۱۶ رقم)', '۶۰۳۷ ۹۹۰۰ ۰۰۰۰ ۰۰۰۰', 'dir="ltr" inputmode="numeric" autocomplete="off"')}${txt('pay_holder', 'نام صاحب کارت', 'همان نامی که بانک هنگام واریز نشان می‌دهد')}${txt('pay_bank', 'بانک', 'مثلاً: ملی')}${txt('pay_sheba', 'شمارهٔ شبا (اختیاری)', 'IR…', 'dir="ltr" autocomplete="off"')}
+						<label><span>مهلت واریز و رزرو آیتم (ساعت)</span><input name="pay_hold" inputmode="numeric" dir="ltr" value="${H.esc(s.pay_hold)}"></label>
+						<label><span>هزینهٔ ارسال (تومان؛ ۰ = جداگانه یا پس‌کرایه)</span><input name="pay_ship" inputmode="numeric" dir="ltr" value="${H.esc(s.pay_ship)}"></label>
+						${area('pay_note', 'راهنمای خریدار زیر شمارهٔ کارت', 2)}</div></section>
 			<section class="tp-card"><h2>${H.icon('doc', 20)} متن‌ها</h2><div class="tp-form-grid">
 				${area('intro', 'معرفی زیر عنوان فروشگاه', 3)}
 				${area('price_note', 'یادداشت قیمت‌ها', 2)}

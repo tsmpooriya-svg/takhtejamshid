@@ -1,0 +1,215 @@
+/* ==========================================================================
+   plus.css (2026-11-27): club pages, player pages, «امروز در تاریخ», the weekly photo quiz and the timeline.
+   PHP: inc/clubs.php, inc/players.php, inc/today.php, inc/quiz.php, inc/timeline.php. Loaded after the theme's other
+   stylesheets and before phone.css.
+   ========================================================================== */
+
+/* ---------- clubs: index ---------- */
+.clubs-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:14px}
+.club-tile{position:relative; display:grid; grid-template-columns:86px minmax(0,1fr); gap:14px; align-items:center; padding:12px; border-radius:18px; border:1px solid var(--line); background:linear-gradient(180deg, var(--surface), var(--ink-2)); color:inherit; text-decoration:none; transition:border-color .2s var(--ease), transform .2s var(--ease)}
+.club-tile:hover{border-color:var(--gold-deep); transform:translateY(-3px)}
+.club-tile-img{display:block; width:86px; height:86px; border-radius:14px; overflow:hidden; background:var(--ink); border:1px solid var(--line-soft)}
+.club-tile-img img{width:100%; height:100%; object-fit:cover; filter:sepia(.35) brightness(.85)}
+.club-tile:hover .club-tile-img img{filter:none}
+.club-tile-body{display:grid; gap:6px; min-width:0}
+.club-tile-body > b{font:400 1.45rem/1.3 var(--font-display); color:var(--parchment)}
+.club-tile:hover .club-tile-body > b{color:var(--gold-bright)}
+.club-tile-stats{display:flex; flex-wrap:wrap; gap:4px 10px; font-size:.76rem; color:var(--muted)}
+.club-tile-stats .is-gold{color:var(--gold-bright); font-weight:700}
+.club-tile-strip{display:grid; grid-template-columns:repeat(6,1fr); gap:3px; direction:rtl}
+.club-tile-strip i{display:grid; place-items:center; height:20px; border-radius:5px; font:600 .68rem/1 var(--font-body); font-style:normal; color:var(--muted-2); background:rgba(243,232,208,.04); border:1px dashed rgba(243,232,208,.1)}
+.club-tile-strip i.is-in{color:var(--parchment-dim); background:rgba(216,178,74,.1); border:1px solid rgba(216,178,74,.25)}
+.club-tile-strip i.is-champ{color:#2a1e08; background:linear-gradient(135deg,#f6dd94,var(--gold)); border:0}
+
+/* ---------- one club / one player ---------- */
+.club-head{position:relative; isolation:isolate; overflow:hidden; border-radius:24px; padding:28px 24px 24px; border:1px solid var(--line); background:var(--ink-2)}
+.club-hero{position:absolute; inset:0; z-index:-1; background:var(--bg) center 30%/cover no-repeat; filter:sepia(.5) brightness(.32) blur(1px); transform:scale(1.04)}
+.club-hero::after{content:""; position:absolute; inset:0; background:linear-gradient(0deg, rgba(14,10,6,.96) 12%, rgba(14,10,6,.55) 60%, rgba(14,10,6,.3))}
+.club-head .kicker{display:block; margin-bottom:.4em}
+.club-head .view-title{margin:0}
+.club-facts{display:grid; grid-template-columns:repeat(auto-fit, minmax(120px,1fr)); gap:10px; margin-top:20px}
+.club-facts > div{display:grid; gap:4px; padding:12px 14px; border-radius:14px; background:rgba(14,10,6,.55); border:1px solid rgba(243,232,208,.12); backdrop-filter:blur(4px)}
+.club-facts b{font:400 1.6rem/1.1 var(--font-display); color:var(--parchment); font-variant-numeric:tabular-nums}
+.club-facts span{font-size:.76rem; color:var(--muted)}
+.club-facts .is-gold b{color:var(--gold-bright)}
+.club-sec{margin-top:34px}
+.club-chart-wrap{padding:12px; border-radius:18px; border:1px solid var(--line); background:var(--surface)}
+.club-chart{display:block; width:100%; height:auto}
+.club-chart .g{stroke:rgba(243,232,208,.07); stroke-width:1}
+.club-chart .gl{fill:var(--muted-2); font:11px var(--font-body); text-anchor:end}
+.club-chart .yl{fill:var(--parchment-dim); font:600 13px var(--font-body); text-anchor:middle}
+.club-chart .ln{fill:none; stroke:var(--gold); stroke-width:2.5; stroke-linejoin:round; stroke-linecap:round}
+.club-chart .pt circle{fill:var(--ink); stroke:var(--gold); stroke-width:2.5}
+.club-chart .pt text{fill:var(--parchment); font:700 12px var(--font-body); text-anchor:middle}
+.club-chart .pt.is-champ circle{fill:var(--gold); stroke:#fbe7a8}
+.club-chart .pt.is-champ text{fill:var(--gold-bright)}
+.club-chart .pt.is-down circle{stroke:#c65f3f}
+.club-table tr.is-champ th, .club-table tr.is-champ td{background:rgba(216,178,74,.1)}
+.club-table tr.is-down td:nth-child(2){color:#e8734f}
+.club-table th small, .club-table td small{color:var(--muted); font-weight:400}
+.club-go{font-size:.8rem; white-space:nowrap}
+.club-scorers{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:10px}
+.club-scorers li{display:grid; grid-template-columns:auto 1fr; grid-template-areas:"g n" "g s"; gap:2px 12px; align-items:center; padding:10px 14px; border-radius:14px; border:1px solid var(--line-soft); background:var(--surface)}
+.club-scorers .club-goals{grid-area:g; display:grid; justify-items:center; min-width:52px; font-size:.72rem; color:var(--muted)}
+.club-scorers .club-goals b{font:400 1.5rem/1 var(--font-display); color:var(--gold-bright)}
+.club-scorers li > a, .club-scorers li > b{grid-area:n; font-weight:700; color:var(--parchment)}
+.club-scorers small{grid-area:s; color:var(--muted); font-size:.76rem}
+.club-others{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:36px; padding-top:20px; border-top:1px solid var(--line-soft)}
+.club-others > span{color:var(--muted); font-size:.84rem; margin-inline-end:4px}
+.club-others a{padding:5px 12px; border-radius:999px; font-size:.82rem; color:var(--parchment-dim); border:1px solid var(--line-soft); text-decoration:none}
+.club-others a:hover{color:#2a1e08; background:var(--gold); border-color:transparent}
+.view-note{color:var(--muted); font-size:.84rem; margin-top:12px}
+.player-clubs{display:flex; flex-wrap:wrap; gap:6px}
+.player-clubs a, .player-clubs span{padding:3px 12px; border-radius:999px; font-size:.84rem; border:1px solid rgba(216,178,74,.4); color:var(--gold-bright); text-decoration:none}
+.player-seasons{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+.player-seasons li{display:grid; grid-template-columns:64px minmax(0,1fr); grid-template-areas:"y b" "y c"; gap:4px 12px; align-items:center; padding:10px 14px; border-radius:14px; border:1px solid var(--line-soft); background:var(--surface)}
+.player-seasons li.is-crown{border-color:rgba(216,178,74,.55)}
+.ps-year{grid-area:y; font:400 1.5rem/1 var(--font-display); color:var(--gold); text-decoration:none}
+.ps-bar{grid-area:b; position:relative; display:flex; align-items:center; height:26px; border-radius:8px; background:rgba(243,232,208,.05); overflow:hidden}
+.ps-bar i{position:absolute; inset-block:0; inset-inline-start:0; width:var(--w); background:linear-gradient(90deg, rgba(216,178,74,.25), rgba(216,178,74,.7)); border-radius:8px}
+.player-seasons li.is-crown .ps-bar i{background:linear-gradient(90deg, #c99a35, #fbe7a8)}
+.ps-bar b{position:relative; padding-inline:10px; font-size:.82rem; color:var(--parchment)}
+.player-seasons li.is-crown .ps-bar b{color:#2a1e08}
+.ps-club{grid-area:c; font-size:.8rem; color:var(--muted)}
+.players-board{list-style:none; margin:0; padding:0; display:grid; gap:8px; counter-reset:pb}
+.players-board li{display:grid; grid-template-columns:34px minmax(0,1.2fr) minmax(0,1fr) auto; grid-template-areas:"r n c g" "r bar bar g"; gap:4px 12px; align-items:center; padding:10px 14px; border-radius:14px; border:1px solid var(--line-soft); background:var(--surface)}
+.players-board li.has-crown{border-color:rgba(216,178,74,.45)}
+.pb-rank{grid-area:r; font:400 1.3rem var(--font-display); color:var(--gold); text-align:center}
+.pb-name{grid-area:n; font-weight:700; color:var(--parchment); text-decoration:none}
+.pb-name:hover{color:var(--gold-bright)}
+.pb-clubs{grid-area:c; font-size:.78rem; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.pb-bar{grid-area:bar; position:relative; height:5px; border-radius:3px; background:rgba(243,232,208,.06)}
+.pb-bar i{position:absolute; inset-block:0; inset-inline-start:0; width:var(--w); border-radius:3px; background:linear-gradient(90deg, var(--gold-deep), var(--gold-bright))}
+.pb-goals{grid-area:g; display:grid; justify-items:end; font-size:.74rem; color:var(--muted)}
+.pb-goals b{font:400 1.45rem/1 var(--font-display); color:var(--gold-bright)}
+.pb-goals em{font-style:normal; color:var(--gold); font-size:.7rem}
+.st-club{display:inline-grid; place-items:center; width:20px; height:20px; margin-inline-start:4px; border-radius:50%; vertical-align:middle; color:var(--gold); border:1px solid rgba(216,178,74,.4); text-decoration:none; font-size:.7rem}
+.st-club:hover{color:#2a1e08; background:var(--gold)}
+
+@media (max-width:700px){
+  .clubs-grid{grid-template-columns:1fr 1fr; gap:10px}
+  .club-tile{grid-template-columns:1fr; padding:10px; gap:8px}
+  .club-tile-img{width:100%; height:auto; aspect-ratio:16/10}
+  .club-tile-body > b{font-size:1.2rem}
+  .club-head{padding:20px 16px 16px; border-radius:18px}
+  .club-facts{grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px}
+  .club-facts > div{padding:8px 8px}
+  .club-facts b{font-size:1.2rem}
+  .club-facts span{font-size:.66rem}
+  .club-sec{margin-top:24px}
+  .club-chart-wrap{padding:6px}
+  .players-board li{grid-template-columns:28px minmax(0,1fr) auto; grid-template-areas:"r n g" "r c g" "r bar bar"}
+}
+
+/* ---------- «امروز در تاریخ ورزش ایران» (inc/today.php) ---------- */
+.section.today{padding-top:40px; padding-bottom:0}
+.today-box{display:grid; grid-template-columns:minmax(220px,.8fr) minmax(0,2.2fr); gap:22px; align-items:center; padding:20px 22px; border-radius:24px; border:1px solid var(--line);
+  background:radial-gradient(90% 140% at 100% 0%, rgba(216,178,74,.12), transparent 60%), linear-gradient(180deg, var(--surface), var(--ink-2))}
+.today-head{display:flex; align-items:center; gap:16px}
+.today-cal{display:grid; place-items:center; flex:none; width:78px; height:84px; border-radius:16px; overflow:hidden; background:var(--parchment); color:#2a1e08; box-shadow:0 14px 30px -16px #000; position:relative}
+.today-cal::before{content:""; position:absolute; inset:0 0 auto; height:20px; background:linear-gradient(180deg, #c65f3f, #9c4329)}
+.today-cal b{font:400 2.2rem/1 var(--font-display); margin-top:16px}
+.today-cal small{font-weight:700; font-size:.8rem; margin-bottom:6px}
+.today-head .kicker{display:block; margin-bottom:.3em; font-size:.86rem}
+.today-title{margin:0; font:400 1.9rem/1.6 var(--font-script, var(--font-display)); color:var(--parchment)}
+.today-list{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(230px,1fr)); gap:10px}
+.today-list a{display:grid; grid-template-columns:58px minmax(0,1fr); gap:12px; align-items:center; padding:8px; border-radius:16px; border:1px solid var(--line-soft); background:rgba(14,10,6,.35); color:inherit; text-decoration:none; transition:border-color .2s var(--ease), transform .2s var(--ease)}
+.today-list a:hover{border-color:var(--gold-deep); transform:translateY(-2px)}
+.today-img{display:grid; place-items:center; width:58px; height:58px; border-radius:12px; overflow:hidden; background:var(--ink); color:var(--gold)}
+.today-img img{width:100%; height:100%; object-fit:cover; filter:sepia(.35)}
+.today-txt{display:grid; gap:2px; min-width:0}
+.today-txt small{font-size:.72rem; color:var(--gold); font-weight:700}
+.today-txt small.is-birth{color:#7fcf86}
+.today-txt small.is-death{color:#a8a090}
+.today-txt b{font-size:.92rem; line-height:1.6; color:var(--parchment); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.today-txt em{font-style:normal; font-size:.74rem; color:var(--muted)}
+@media (max-width:900px){ .today-box{grid-template-columns:1fr} }
+@media (max-width:700px){
+  .section.today{padding:24px 16px 0}
+  .today-box{padding:14px; gap:12px; border-radius:18px}
+  .today-cal{width:58px; height:64px; border-radius:12px}
+  .today-cal::before{height:15px}
+  .today-cal b{font-size:1.6rem; margin-top:12px}
+  .today-title{font-size:1.5rem}
+  .today-list{display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; margin-inline:-14px; padding-inline:14px; gap:8px}
+  .today-list li{flex:0 0 78%; scroll-snap-align:start}
+}
+
+/* home seasons head: two «more» links side by side */
+.link-pair{display:inline-flex; flex-wrap:wrap; gap:8px}
+
+/* ---------- «این کیست؟» weekly photo quiz (inc/quiz.php, plus.js) ---------- */
+.section.quiz{padding-top:48px}
+.quiz-box{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); border-radius:26px; overflow:hidden; border:1px solid var(--line); background:linear-gradient(160deg, var(--surface), var(--ink-2))}
+.quiz-photo{position:relative; margin:0; min-height:320px; background:#0c0906; overflow:hidden}
+.quiz-photo img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 25%; filter:sepia(.6) contrast(1.05) brightness(.7) blur(6px); transform:scale(1.08); transition:filter .9s var(--ease), transform 1.2s var(--ease)}
+.quiz-q{position:absolute; inset:0; display:grid; place-items:center; font:400 8rem/1 var(--font-display); color:rgba(246,221,148,.85); text-shadow:0 10px 40px #000; transition:opacity .5s var(--ease), transform .6s var(--ease)}
+.quiz-box.is-done .quiz-photo img{filter:sepia(.2) contrast(1.05) brightness(.95) blur(0); transform:scale(1)}
+.quiz-box.is-done .quiz-q{opacity:0; transform:scale(1.6)}
+.quiz-box.no-anim .quiz-photo img, .quiz-box.no-anim .quiz-q{transition:none}
+.quiz-body{display:grid; gap:12px; align-content:center; padding:28px 26px}
+.quiz-body .kicker{display:block; margin:0}
+.quiz-title{margin:0; font:400 2.6rem/1.7 var(--font-script, var(--font-display)); color:var(--parchment)}
+.quiz-sub{margin:0; color:var(--parchment-dim); font-size:.92rem; line-height:1.9}
+.quiz-opts{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.quiz-opt{padding:12px 10px; border-radius:14px; border:1px solid var(--line); background:rgba(14,10,6,.45); color:var(--parchment); font:600 .95rem var(--font-body); cursor:pointer; transition:border-color .2s var(--ease), background .2s var(--ease), transform .15s var(--ease)}
+.quiz-opt:hover:not(:disabled){border-color:var(--gold); transform:translateY(-2px)}
+.quiz-opt:disabled{cursor:default}
+.quiz-opt.is-right{color:#2a1e08; background:linear-gradient(135deg,#f6dd94,var(--gold)); border-color:transparent; animation:quiz-pop .45s var(--ease)}
+.quiz-opt.is-wrong{color:#f3c9bc; background:rgba(198,95,63,.22); border-color:rgba(198,95,63,.6)}
+.quiz-box.is-done .quiz-opt:not(.is-right):not(.is-wrong){opacity:.45}
+@keyframes quiz-pop{40%{transform:scale(1.06)}}
+.quiz-result{margin:0; font-weight:700; color:var(--gold-bright)}
+.quiz-box.is-no .quiz-result{color:#e8a58f}
+.quiz-more{justify-self:start}
+.quiz-score{margin:0; font-size:.8rem; color:var(--muted)}
+@media (max-width:700px){
+  .section.quiz{padding:30px 16px}
+  .quiz-box{grid-template-columns:1fr; border-radius:20px}
+  .quiz-photo{min-height:0; aspect-ratio:16/11}
+  .quiz-q{font-size:5.5rem}
+  .quiz-body{padding:16px 14px 18px; gap:10px}
+  .quiz-title{font-size:2rem}
+  .quiz-opt{padding:10px 8px; font-size:.86rem}
+}
+@media (prefers-reduced-motion:reduce){ .quiz-photo img, .quiz-q, .quiz-opt{transition:none; animation:none} }
+
+/* ---------- timeline /timeline/ (inc/timeline.php, plus.js) ---------- */
+.tl-years{position:sticky; top:calc(var(--nav-h) + 8px); z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:16px; padding:8px; border-radius:16px; border:1px solid var(--line); background:rgba(20,16,11,.88); backdrop-filter:blur(8px)}
+.tl-years > button{padding:6px 14px; border-radius:999px; border:1px solid var(--line-soft); background:none; color:var(--parchment-dim); font:400 1.1rem var(--font-display); cursor:pointer}
+.tl-years > button.on, .tl-years > button:hover{color:#2a1e08; background:var(--gold); border-color:transparent}
+.tl-arrows{display:inline-flex; gap:6px; margin-inline-start:auto}
+.tl-arrows button{width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:none; color:var(--gold); cursor:pointer}
+.tl-track{position:relative; display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x proximity; padding:30px 4px 20px; scrollbar-width:thin; cursor:grab}
+.tl-track.is-drag{cursor:grabbing; scroll-snap-type:none; user-select:none}
+.tl-rail{position:absolute; inset-inline:0; top:44px; height:2px; min-width:calc(6 * 336px); background:linear-gradient(90deg, transparent, var(--gold-deep) 4%, var(--gold-deep) 96%, transparent)}
+.tl-col{position:relative; flex:0 0 320px; scroll-snap-align:start; display:grid; gap:12px; align-content:start}
+.tl-year{display:grid; gap:4px; padding-top:6px}
+.tl-dot{position:absolute; top:6px; inset-inline-start:0; width:18px; height:18px; border-radius:50%; background:var(--gold); box-shadow:0 0 0 6px rgba(216,178,74,.18)}
+.tl-year h2{margin:16px 0 0; font:400 2.8rem/1 var(--font-display); color:var(--gold-bright)}
+.tl-year a{font-size:.82rem; color:var(--muted); text-decoration:none}
+.tl-year a:hover{color:var(--gold-bright)}
+.tl-champ{position:relative; display:block; border-radius:18px; overflow:hidden; aspect-ratio:16/10; border:1px solid rgba(216,178,74,.45); color:var(--parchment); text-decoration:none; background:#0c0906}
+.tl-champ img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:sepia(.25) brightness(.75); transition:transform .8s var(--ease)}
+.tl-champ:hover img{transform:scale(1.05)}
+.tl-champ > span{position:absolute; inset:auto 0 0; display:grid; gap:2px; padding:40px 14px 12px; background:linear-gradient(0deg, rgba(12,9,6,.95), transparent)}
+.tl-champ small{color:var(--gold); font-weight:700; font-size:.76rem}
+.tl-champ b{font:400 1.7rem/1.4 var(--font-script, var(--font-display))}
+.tl-champ em{font-style:normal; font-size:.78rem; color:var(--parchment-dim)}
+.tl-champ.is-unfinished{border-color:var(--line)}
+.tl-facts{display:grid; gap:6px; margin:0}
+.tl-facts > div{display:flex; justify-content:space-between; gap:10px; padding:8px 12px; border-radius:12px; background:var(--surface); border:1px solid var(--line-soft); font-size:.86rem}
+.tl-facts dt{color:var(--muted)}
+.tl-facts dd{margin:0; font-weight:700; color:var(--parchment)}
+.tl-facts small{font-weight:400; color:var(--muted)}
+.tl-events{list-style:none; margin:0; padding:0; display:grid; gap:4px; border-inline-start:2px dashed rgba(216,178,74,.25); padding-inline-start:12px}
+.tl-events li{display:grid; gap:1px; padding:6px 0}
+.tl-events time{font-size:.74rem; color:var(--gold)}
+.tl-events a{font-size:.88rem; color:var(--parchment-dim); text-decoration:none; line-height:1.7}
+.tl-events a:hover{color:var(--gold-bright)}
+@media (max-width:700px){
+  .tl-col{flex-basis:84%}
+  .tl-year h2{font-size:2.2rem}
+  .tl-years > button{padding:5px 10px; font-size:1rem}
+  .tl-arrows{display:none}
+}

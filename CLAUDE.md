@@ -198,6 +198,41 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   Carousel Cards, Footer Section); no code retrieved. 1.6.1: card category tag uses inset-inline-start only (setting
   both sides stretched it across the photo); `.era-text{text-align:center}` in style.css (label under each year was
   start-aligned).
+- 1.6.2 / panel 1.11.3 (2026-11-26, live): era card «۱۳۵۲ … ۱۳۵۷» balanced (same space above/below the years) with the
+  real trophy (`.era-cup.has-img`, trophy-sm.webp). Writing page: the colour box had the table box's classes
+  (`tp-colwrap/tp-colpop`, first in the toolbar) so it never opened → own classes `tp-clrwrap/tp-clrpop`. List buttons:
+  Chrome nested `<ul>` in `<p>` and, turning a list off, left `<span style="font-family…;background-color…">` + `<br>`
+  → `liftLists()` / `tidyList(before)` in panel.js (only nodes the command created; `cleanHtml` lifts lists on save).
+  Every toolbar button was tested live with server writes blocked. Tools: `scratchpad/phplint.mjs` = PHP syntax check
+  with the Playground's php-wasm (no PHP on this PC): `token_get_all(…, TOKEN_PARSE)`; needs `processId: 1`.
+- 2026-11-27 (owner: «همشون عالیه انجامشون بده», + «درگاه پرداخت … کارت به کارت»), TG_VERSION 1.7.0, panel 1.12.0.
+  Built and tested on a second local Playground (`wordpress-gold-test`, port 9410, no /images); NOT YET UPLOADED when
+  written (cPanel session expired). Styles for all of it: `assets/css/plus.css` (enqueued `tg-plus`), script `plus.js`.
+  (1) Card-to-card: `inc/shop-pay.php`. Settings pay_card (Luhn-checked; typed by the OWNER in «فروشگاه ← تنظیمات»,
+  never by Claude), pay_holder, pay_bank, pay_sheba, pay_hold (h), pay_ship, pay_note. An order for an available item
+  with one price (no `per`) → state `await`, token (hash in `_tr_pay_key`), `_tr_amount`, hold in option
+  `takht_shop_holds` (item shows «رزرو شده»); buyer sees card + deadline, reports ref + last 4 digits (POST
+  takht/v1/pay) → `reported` (pending = red badge) + e-mail; link `/shop/?tg_pay=ID.TOKEN` reopens it. Panel states
+  await/reported, pay box per order; cancelled/paid/sent/contacted/new release the hold. Empty card = old behaviour.
+  (2) Clubs `/clubs/`, `/club/<slug>/` (inc/clubs.php + club.php): 21 clubs from seasons.json; merges only spelling
+  variants + the Ahvaz club the owner named (+ «نیرو» in the 1355 scorers). Rank chart SVG, season table, scorers,
+  articles (title names the club, whole word). Standings rows get a ↗ link; scorer names/clubs linked.
+  (3) Players `/players/`, `/player/<name-with-dashes>/` (inc/players.php + player.php): the 19 scorers + legends.
+  (4) Fast photos: `inc/img.php` `tg_img($src,$w)` (240/480/800/1200) → `uploads/tg-img/<w>/<path>.webp`, made on first
+  request by `/?tg_img=<path>&w=` (WP image editor, never upscales, falls back to the original). Used in cards
+  (srcset), legends, wall, seasons, hero plates, fresh, topics, shop, clubs. Article bodies/lightbox keep originals.
+  (5) «امروز در تاریخ» (inc/today.php, home under #fresh): `inc/today.json` from `migration/scripts/today_dates.py`
+  (articles.json): one full Jalali date per article; birth/death only right after «تولد»/«وفات»; an event only when
+  the title has the same year (Jalali or +621/622). 146 articles, 119 days; else the next 10 days.
+  (6) «این کیست؟» weekly quiz (inc/quiz.php, home after legends): pool = biography articles (birth items) + legends,
+  lead photo; ISO-week seeded; answers in localStorage `tgQuiz`; filter `tg_quiz_skip` (post IDs) to leave one out.
+  (7) Timeline `/timeline/` (inc/timeline.php + timeline.php): one column per year 1352–1357 (champion photo, runner-up,
+  top scorer, dated events of that year from today.json); drag/year chips in plus.js.
+  (8) Visitor photos: «این عکس را دارید؟» takes an optional file (JPG/PNG/WebP ≤ 8 MB) → re-encoded JPEG ≤ 2400 px,
+  random name, `uploads/takht-visitor/` (.htaccess deny; owner preview via admin-post `takht_report_photo` + nonce)
+  → panel report card shows it; «جای عکس گم‌شده بگذار» = `takht_tools_report_place()`: media_handle_sideload +
+  replaces the report's missing src in the text (revision kept), else only to the media library.
+  New addresses need rewrite flushes: options tg_club_rewrite / tg_player_rewrite / tg_timeline_rewrite.
 - Archive tree, second batch (2026-11-23, live, TG_VERSION 1.5.2): five more topics from the owner's next three images
   appended to `inc/archive-tree.json` (now 8 topics, 538 nodes): دو و میدانی، کشتی، والیبال مردان، بازیهای آسیایی
   (all sports — the owner said the site's «بازی‌های آسیایی» category is the football one, so this topic carries pin

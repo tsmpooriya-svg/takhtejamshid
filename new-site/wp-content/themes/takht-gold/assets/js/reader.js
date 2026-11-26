@@ -216,7 +216,7 @@
 	   ============================================================ */
 	var KIND = {
 		error: { h: 'گزارش اشتباه', label: 'چه چیزی نادرست است و درستِ آن چیست؟', ph: 'مثلاً: نام بازیکن در عکس دوم، سال بازی، نتیجه…', contact: 'راه تماس <em>(اختیاری)</em>', done: 'گزارش شما به دست مدیر آرشیو می‌رسد.' },
-		photo: { h: 'این عکس را دارید؟', label: 'دربارهٔ نسخه‌ای که دارید بنویسید', ph: 'مثلاً: اسکن از مجله، عکس چاپی خانوادگی، فایل قدیمی سایت…', contact: 'راه تماس با شما', done: 'برای گرفتن عکس با شما تماس می‌گیریم.' }
+		photo: { h: 'این عکس را دارید؟', label: 'دربارهٔ نسخه‌ای که دارید بنویسید', ph: 'مثلاً: اسکن از مجله، عکس چاپی خانوادگی، فایل قدیمی سایت…', contact: 'راه تماس با شما <em>(اگر عکس را نمی‌فرستید)</em>', done: 'سپاس! مدیر آرشیو عکس یا پیام شما را می‌بیند و پس از تأیید، عکس در جای خودش در مقاله می‌نشیند.' }
 	};
 	var OK = '<svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.8"/></svg>';
 	var reportDlg = null, opened = 0, current = null;
@@ -228,6 +228,7 @@
 				'<h2 class="rd-h"></h2><p class="rd-sub"></p>' +
 				'<form class="rd-form" novalidate>' +
 				'<label><span data-l="message"></span><textarea name="message" rows="5" maxlength="2000" required></textarea></label>' +
+				'<label class="rd-file" hidden><span>خود عکس را بفرستید <em>(اختیاری؛ JPG، PNG یا WebP تا ۸ مگابایت)</em></span><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"><small class="rd-file-name"></small></label>' +
 				'<div class="rd-row"><label><span>نام <em>(اختیاری)</em></span><input name="name" maxlength="80" autocomplete="name"></label>' +
 				'<label><span data-l="contact"></span><input name="contact" maxlength="120" dir="auto" autocomplete="off" placeholder="ایمیل، تلگرام یا تلفن"></label></div>' +
 				'<input class="rd-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
@@ -237,6 +238,7 @@
 			$('[data-close]', reportDlg).addEventListener('click', function () { reportDlg.close(); });
 			$('form', reportDlg).addEventListener('submit', sendReport);
 			$('form', reportDlg).addEventListener('input', function () { if ($('.rd-note', reportDlg).classList.contains('bad')) note(reportDlg, ''); });
+			$('form', reportDlg).photo.addEventListener('change', function () { var f = this.files && this.files[0]; $('.rd-file-name', reportDlg).textContent = f ? f.name + ' · ' + Math.max(1, Math.round(f.size / 1024)) + ' کیلوبایت' : ''; });
 		}
 		current = { kind: kind, image: image || '' };
 		var form = $('form', reportDlg);
@@ -245,10 +247,12 @@
 		$('[data-l=message]', form).textContent = k.label;
 		$('[data-l=contact]', form).innerHTML = k.contact;
 		$('[data-l=fine]', form).textContent = kind === 'photo'
-			? 'فایل عکس را از اینجا نمی‌توان فرستاد؛ با راه تماسی که می‌نویسید برای دریافت آن هماهنگ می‌کنیم. این پیام فقط به دست مدیر آرشیو می‌رسد و روی سایت نمایش داده نمی‌شود.'
+			? 'عکسی که می‌فرستید تا مدیر آرشیو آن را نبیند و تأیید نکند، جایی روی سایت نمی‌رود. اگر عکس را نمی‌فرستید، راه تماسی بنویسید تا برای گرفتنش هماهنگ کنیم. نام شما در صورت تمایل کنار عکس می‌آید.'
 			: 'این گزارش فقط به دست مدیر آرشیو می‌رسد و روی سایت نمایش داده نمی‌شود. نوشتن نام و راه تماس اختیاری است.';
 		form.message.placeholder = k.ph;
-		form.contact.required = kind === 'photo';
+		form.contact.required = false;
+		$('.rd-file', form).hidden = kind !== 'photo';
+		form.photo.value = ''; $('.rd-file-name', form).textContent = '';
 		form.hidden = false; $('.rd-done', reportDlg).hidden = true;
 		note(reportDlg, '');
 		opened = Date.now();
@@ -259,12 +263,17 @@
 		e.preventDefault();
 		var form = e.target, btn = $('button[type=submit]', form), msg = form.message.value.trim();
 		if (msg.length < 10) { note(reportDlg, 'لطفاً کمی بیشتر توضیح دهید (دست‌کم ۱۰ حرف).', true); form.message.focus(); return; }
-		if (current.kind === 'photo' && !form.contact.value.trim()) { note(reportDlg, 'برای دریافت عکس باید راهی برای تماس با شما داشته باشیم.', true); form.contact.focus(); return; }
-		btn.disabled = true; note(reportDlg, 'در حال فرستادن…');
-		fetch(R.report, {
-			method: 'POST', headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ post: art.id, kind: current.kind, message: msg, name: form.name.value, contact: form.contact.value, image: current.image, website: form.website.value, elapsed: Date.now() - opened })
-		}).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+		var file = current.kind === 'photo' && form.photo.files && form.photo.files[0];
+		if (current.kind === 'photo' && !file && !form.contact.value.trim()) { note(reportDlg, 'یا خود عکس را بفرستید، یا راهی برای تماس با شما بنویسید تا عکس را بگیریم.', true); form.contact.focus(); return; }
+		if (file && file.size > 8 * 1024 * 1024) { note(reportDlg, 'عکس بزرگ‌تر از ۸ مگابایت است. نسخهٔ کوچک‌تری انتخاب کنید.', true); return; }
+		if (file && !/^image\/(jpeg|png|webp)$/.test(file.type)) { note(reportDlg, 'فقط عکس JPG، PNG یا WebP پذیرفته می‌شود.', true); return; }
+		btn.disabled = true; note(reportDlg, file ? 'در حال فرستادن عکس…' : 'در حال فرستادن…');
+		var fields = { post: art.id, kind: current.kind, message: msg, name: form.name.value, contact: form.contact.value, image: current.image, website: form.website.value, elapsed: Date.now() - opened };
+		var body, headers = {};
+		if (file) { body = new FormData(); Object.keys(fields).forEach(function (k) { body.append(k, fields[k]); }); body.append('photo', file); }
+		else { body = JSON.stringify(fields); headers['Content-Type'] = 'application/json'; }
+		fetch(R.report, { method: 'POST', headers: headers, body: body })
+		.then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
 			.then(function (res) {
 				btn.disabled = false;
 				if (!res.ok || !res.d || !res.d.ok) { note(reportDlg, (res.d && res.d.message) || 'فرستادن گزارش ممکن نشد. کمی بعد دوباره تلاش کنید.', true); return; }

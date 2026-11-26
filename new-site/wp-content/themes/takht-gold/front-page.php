@@ -86,7 +86,7 @@ foreach ( $latest as $p ) {
 					<span class="hero-cup-floor"></span>
 				</div>
 				<?php foreach ( $plates as $i => $src ) : ?>
-					<figure class="plate plate-<?php echo (int) $i + 1; ?>"><img src="<?php echo esc_url( $src ); ?>" alt="" fetchpriority="<?php echo 0 === $i ? 'high' : 'auto'; ?>"></figure>
+					<figure class="plate plate-<?php echo (int) $i + 1; ?>"><img src="<?php echo esc_url( function_exists( 'tg_img' ) ? tg_img( $src, 800 ) : $src ); ?>" alt="" fetchpriority="<?php echo 0 === $i ? 'high' : 'auto'; ?>"></figure>
 				<?php endforeach; ?>
 			</div>
 		</div>
@@ -112,7 +112,7 @@ foreach ( $latest as $p ) {
 	<section class="section fresh" id="fresh" aria-labelledby="freshTitle">
 		<a class="fresh-card reveal" href="<?php echo esc_url( get_permalink( $fresh ) ); ?>">
 			<div class="fresh-photo<?php echo $f_img ? '' : ' is-empty'; ?>">
-				<?php if ( $f_img ) : ?><img src="<?php echo esc_url( $f_img ); ?>" alt="<?php echo esc_attr( get_the_title( $fresh ) ); ?>" decoding="async" fetchpriority="high"><?php else : ?><?php echo tg_icon( 'cup', 64 ); // phpcs:ignore ?><?php endif; ?>
+				<?php if ( $f_img ) : ?><img <?php echo function_exists( 'tg_img_attrs' ) ? tg_img_attrs( $f_img, '(max-width:900px) 100vw, 640px', array( 480, 800, 1200 ) ) : 'src="' . esc_url( $f_img ) . '"'; // phpcs:ignore ?> alt="<?php echo esc_attr( get_the_title( $fresh ) ); ?>" decoding="async" fetchpriority="high"><?php else : ?><?php echo tg_icon( 'cup', 64 ); // phpcs:ignore ?><?php endif; ?>
 				<?php if ( $fresh_new ) : ?><span class="fresh-badge"><i></i>تازه</span><?php endif; ?>
 				<?php if ( $f_n > 1 ) : ?><span class="imgcount"><?php echo tg_icon( 'image' ); // phpcs:ignore ?> <?php echo esc_html( tg_num( $f_n ) ); ?></span><?php endif; ?>
 			</div>
@@ -126,6 +126,8 @@ foreach ( $latest as $p ) {
 		</a>
 	</section>
 	<?php endif; ?>
+
+	<?php echo function_exists( 'tg_today_section' ) ? tg_today_section() : ''; // phpcs:ignore -- «امروز در تاریخ ورزش ایران», inc/today.php ?>
 
 	<section class="section" id="archive-preview">
 		<div class="section-head reveal">
@@ -152,7 +154,7 @@ foreach ( $latest as $p ) {
 				</div>
 			</div>
 			<a class="shop-fan" href="<?php echo esc_url( tg_shop_url() ); ?>" tabindex="-1" aria-hidden="true">
-				<?php foreach ( $shop_fan as $k => $it ) : ?><img src="<?php echo esc_url( $it['img'] ); ?>" alt="" loading="lazy" decoding="async" style="--k:<?php echo (int) $k; ?>"><?php endforeach; ?>
+				<?php foreach ( $shop_fan as $k => $it ) : ?><img src="<?php echo esc_url( function_exists( 'tg_img' ) ? tg_img( $it['img'], 480 ) : $it['img'] ); ?>" alt="" loading="lazy" decoding="async" style="--k:<?php echo (int) $k; ?>"><?php endforeach; ?>
 				<span class="shop-fan-tag">نشریه‌های ورزشی قدیمی</span>
 			</a>
 		</div>
@@ -167,6 +169,7 @@ foreach ( $latest as $p ) {
 	<section class="section" id="seasons">
 		<div class="section-head reveal">
 			<div><span class="kicker">۱۳۵۲ تا ۱۳۵۷</span><h2 class="section-title">فصل‌های مسابقات</h2></div>
+			<?php if ( function_exists( 'tg_club_url' ) ) : ?><span class="link-pair"><a class="link-more" href="<?php echo esc_url( tg_club_url() ); ?>">باشگاه‌ها <?php echo tg_icon( 'arrow' ); // phpcs:ignore ?></a><?php if ( function_exists( 'tg_timeline_url' ) ) : ?><a class="link-more" href="<?php echo esc_url( tg_timeline_url() ); ?>">خط زمانی <?php echo tg_icon( 'arrow' ); // phpcs:ignore ?></a><?php endif; ?></span><?php endif; ?>
 			<p class="section-sub">شش فصل از لیگ سراسری فوتبال ایران؛ از امجدیه تا آزادی.</p>
 		</div>
 		<div class="seasons-grid"><?php get_template_part( 'template-parts/seasons' ); ?></div>
@@ -188,7 +191,7 @@ foreach ( $latest as $p ) {
 		<div class="tx-lead">
 			<?php foreach ( $tx_lead as $i => $c ) : $cover = function_exists( 'tg_topic_cover' ) ? tg_topic_cover( $c['slug'] ) : ''; ?>
 			<article class="tx-card reveal<?php echo 0 === $i ? ' is-main' : ''; ?>">
-				<?php if ( $cover ) : ?><img src="<?php echo esc_url( $cover ); ?>" alt="" loading="lazy" decoding="async"><?php endif; ?>
+				<?php if ( $cover ) : ?><img src="<?php echo esc_url( function_exists( 'tg_img' ) ? tg_img( $cover, 800 ) : $cover ); ?>" alt="" loading="lazy" decoding="async"><?php endif; ?>
 				<a class="tx-cover-link" href="<?php echo esc_url( $c['link'] ); ?>" aria-label="<?php echo esc_attr( $c['name'] ); ?>"></a>
 				<div class="tx-card-body">
 					<span class="tx-index"><?php echo esc_html( tg_fa( sprintf( '%02d', $i + 1 ) ) ); ?></span>
@@ -207,7 +210,7 @@ foreach ( $latest as $p ) {
 			<li class="tx-row reveal">
 				<a class="tx-row-main" href="<?php echo esc_url( $c['link'] ); ?>">
 					<span class="tx-n"><?php echo esc_html( tg_fa( sprintf( '%02d', $i + 4 ) ) ); ?></span>
-					<span class="tx-thumb"><?php if ( $cover ) : ?><img src="<?php echo esc_url( $cover ); ?>" alt="" loading="lazy" decoding="async"><?php else : ?><?php echo tg_icon( 'cup', 20 ); // phpcs:ignore ?><?php endif; ?></span>
+					<span class="tx-thumb"><?php if ( $cover ) : ?><img src="<?php echo esc_url( function_exists( 'tg_img' ) ? tg_img( $cover, 240 ) : $cover ); ?>" alt="" loading="lazy" decoding="async"><?php else : ?><?php echo tg_icon( 'cup', 20 ); // phpcs:ignore ?><?php endif; ?></span>
 					<span class="tx-row-text"><b><?php echo esc_html( $c['name'] ); ?></b><small><?php echo esc_html( tg_num( $c['total'] ) ); ?> مقاله<?php echo $c['kids'] ? ' · ' . esc_html( tg_num( count( $c['kids'] ) ) ) . ' زیرشاخه' : ''; ?></small></span>
 					<span class="tx-share" aria-hidden="true"><i style="--w:<?php echo esc_attr( round( 100 * $c['total'] / max( 1, $tx_lead[0]['total'] ) ) ); ?>%"></i></span>
 					<span class="tx-arrow" aria-hidden="true"><?php echo tg_icon( 'arrow', 18 ); // phpcs:ignore ?></span>
@@ -232,6 +235,8 @@ foreach ( $latest as $p ) {
 		<div class="legends-row"><?php foreach ( $legends as $l ) { echo tg_legend_card( $l ); } // phpcs:ignore ?></div>
 	</section>
 	<?php endif; ?>
+
+	<?php echo function_exists( 'tg_quiz_section' ) ? tg_quiz_section() : ''; // phpcs:ignore -- «این کیست؟», inc/quiz.php ?>
 
 
 

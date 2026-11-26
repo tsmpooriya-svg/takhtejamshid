@@ -98,8 +98,11 @@ function takht_reports_receive( WP_REST_Request $req ) {
 	if ( 'order' === $kind && '' === $contact ) {
 		return takht_reports_error( 'takht_contact', 'برای پاسخ به درخواست خرید، شمارهٔ تماس یا ایمیل لازم است.', 400 );
 	}
-	if ( 'photo' === $kind && '' === $contact ) {
-		return takht_reports_error( 'takht_contact', 'برای دریافت عکس باید راهی برای تماس با شما داشته باشیم.', 400 );
+	// a photo report may carry the photo itself (2026-11-27); it waits, closed to the public, for the owner's approval
+	$files = 'photo' === $kind ? $req->get_file_params() : array();
+	$file  = ( isset( $files['photo'] ) && UPLOAD_ERR_NO_FILE !== (int) $files['photo']['error'] ) ? $files['photo'] : null;
+	if ( 'photo' === $kind && '' === $contact && ! $file ) {
+		return takht_reports_error( 'takht_contact', 'یا خود عکس را بفرستید، یا راهی برای تماس با شما بنویسید تا عکس را بگیریم.', 400 );
 	}
 	// A photo report may only name an image that really is in that article.
 	if ( '' !== $image && false === strpos( $post->post_content, $image ) ) {
@@ -116,6 +119,14 @@ function takht_reports_receive( WP_REST_Request $req ) {
 		return takht_reports_error( 'takht_full', 'در حال حاضر گزارش تازه نمی‌پذیریم. بعداً دوباره تلاش کنید.', 429 );
 	}
 
+	$stored = '';
+	if ( $file ) {
+		$stored = takht_reports_store_photo( $file );
+		if ( is_wp_error( $stored ) ) {
+			return $stored;
+		}
+	}
+
 	$id = wp_insert_post(
 		array(
 			'post_type'    => 'takht_report',
@@ -130,6 +141,7 @@ function takht_reports_receive( WP_REST_Request $req ) {
 				'_tr_image'   => $image,
 				'_tr_item'    => $item,
 				'_tr_state'   => 'order' === $kind ? 'new' : '',
+				'_tr_file'    => $stored,
 			),
 		),
 		true
@@ -140,9 +152,83 @@ function takht_reports_receive( WP_REST_Request $req ) {
 	set_transient( $key, $sent + 1, HOUR_IN_SECONDS );
 	if ( 'order' === $kind ) {
 		do_action( 'takht_order_received', $id ); // e-mail to the owner: mu-plugins/takht-panel/shop.php
+		// card-to-card (theme inc/shop-pay.php): an available item with one price gets the payment step at once
+		$pay = function_exists( 'tg_shop_pay_start' ) ? tg_shop_pay_start( $id, $item ) : null;
+		if ( $pay ) {
+			return array( 'ok' => true, 'pay' => $pay );
+		}
 	}
 	return array( 'ok' => true );
 }
+
+/* ------------------------------------------------------------
+   A visitor's photo (2026-11-27)
+   Kept in uploads/takht-visitor/ (closed to the web by .htaccess), rebuilt from its pixels (no hidden payload or
+   metadata survives), at most 2400 px, as JPEG, under a random name. It reaches the site only when the owner presses
+   «جای عکس گم‌شده بگذار» in «پنل ← گزارش‌های خوانندگان» (takht-panel/tools.php: takht_tools_report_place()).
+   ------------------------------------------------------------ */
+
+function takht_reports_photo_dir() {
+	$up  = wp_upload_dir( null, false );
+	$dir = $up['basedir'] . '/takht-visitor';
+	if ( ! is_dir( $dir ) ) {
+		wp_mkdir_p( $dir );
+	}
+	if ( ! is_file( $dir . '/.htaccess' ) ) {
+		file_put_contents( $dir . '/.htaccess', "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n" ); // phpcs:ignore
+		file_put_contents( $dir . '/index.php', "<?php\n// Silence is golden.\n" ); // phpcs:ignore
+	}
+	return $dir;
+}
+
+/** Check and store an uploaded photo. Returns the stored file name or a WP_Error for the visitor. */
+function takht_reports_store_photo( $f ) {
+	$fail = fn( $m ) => takht_reports_error( 'takht_photo', $m, 400 );
+	if ( UPLOAD_ERR_OK !== (int) $f['error'] || empty( $f['tmp_name'] ) || ! is_uploaded_file( $f['tmp_name'] ) ) {
+		return $fail( 'فایل عکس کامل نرسید. دوباره انتخاب کنید و بفرستید.' );
+	}
+	if ( (int) $f['size'] > 8 * MB_IN_BYTES ) {
+		return $fail( 'عکس بزرگ‌تر از ۸ مگابایت است. نسخهٔ کوچک‌تری بفرستید.' );
+	}
+	$ok = wp_check_filetype_and_ext( $f['tmp_name'], $f['name'], array( 'jpg|jpeg|jpe' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp' ) );
+	$sz = @getimagesize( $f['tmp_name'] ); // phpcs:ignore
+	if ( empty( $ok['type'] ) || ! $sz || ! in_array( $sz['mime'] ?? '', array( 'image/jpeg', 'image/png', 'image/webp' ), true ) ) {
+		return $fail( 'فقط عکس JPG، PNG یا WebP پذیرفته می‌شود.' );
+	}
+	if ( $sz[0] < 150 || $sz[1] < 150 ) {
+		return $fail( 'این عکس خیلی کوچک است (کمتر از ۱۵۰ پیکسل).' );
+	}
+	$ed = wp_get_image_editor( $f['tmp_name'] );
+	if ( is_wp_error( $ed ) ) {
+		return $fail( 'این عکس خوانده نشد. با فرمت دیگری (JPG) بفرستید.' );
+	}
+	$ed->resize( 2400, 2400, false ); // only shrinks
+	$ed->set_quality( 90 );
+	$name  = wp_generate_password( 24, false, false ) . '.jpg';
+	$saved = $ed->save( takht_reports_photo_dir() . '/' . $name, 'image/jpeg' );
+	if ( is_wp_error( $saved ) ) {
+		return takht_reports_error( 'takht_photo_save', 'نگه‌داشتن عکس ممکن نشد. کمی بعد دوباره تلاش کنید.', 500 );
+	}
+	return basename( $saved['path'] );
+}
+
+/** The stored photo for the panel (owner only): admin-post.php?action=takht_report_photo&id=N&_wpnonce=… */
+add_action( 'admin_post_takht_report_photo', function () {
+	$id = absint( $_GET['id'] ?? 0 ); // phpcs:ignore
+	if ( ! current_user_can( TAKHT_REPORTS_CAP ) || ! wp_verify_nonce( sanitize_key( $_GET['_wpnonce'] ?? '' ), 'takht_report_photo_' . $id ) ) { // phpcs:ignore
+		wp_die( 'اجازه ندارید.', '', array( 'response' => 403 ) );
+	}
+	$name = basename( (string) get_post_meta( $id, '_tr_file', true ) );
+	$path = takht_reports_photo_dir() . '/' . $name;
+	if ( '' === $name || ! is_file( $path ) ) {
+		wp_die( 'عکس پیدا نشد.', '', array( 'response' => 404 ) );
+	}
+	header( 'Content-Type: image/jpeg' );
+	header( 'Content-Length: ' . filesize( $path ) );
+	header( 'Cache-Control: private, max-age=86400' );
+	readfile( $path ); // phpcs:ignore
+	exit;
+} );
 
 /* ------------------------------------------------------------
    Reading the reports (wp-admin)

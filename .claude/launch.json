@@ -78,6 +78,32 @@
         "--login"
       ],
       "port": 9400
+    },
+    {
+      "name": "wordpress-gold-test",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "-y",
+        "@wp-playground/cli@3.1.22",
+        "server",
+        "--port",
+        "9410",
+        "--php",
+        "8.3",
+        "--mount-dir-before-install",
+        "./new-site/wp-content/themes/takht-gold",
+        "/wordpress/wp-content/themes/takht-gold",
+        "--mount-dir-before-install",
+        "./new-site/wp-content/mu-plugins",
+        "/wordpress/wp-content/mu-plugins",
+        "--mount-dir-before-install",
+        "./migration/export",
+        "/import",
+        "--blueprint",
+        "./new-site/playground/blueprint-gold.json",
+        "--login"
+      ],
+      "port": 9410
     }
   ]
 }

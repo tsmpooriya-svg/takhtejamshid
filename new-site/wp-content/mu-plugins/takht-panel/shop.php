@@ -16,7 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 function takht_shop_states() {
-	return array( 'new' => 'تازه', 'contacted' => 'تماس گرفته شد', 'paid' => 'واریز شد', 'sent' => 'ارسال شد', 'cancelled' => 'لغو شد' );
+	// await / reported: card-to-card (theme inc/shop-pay.php) — waiting for the buyer's transfer / the buyer says they paid
+	return array( 'new' => 'تازه', 'await' => 'در انتظار واریز', 'reported' => 'واریز اعلام شد', 'contacted' => 'تماس گرفته شد', 'paid' => 'واریز شد', 'sent' => 'ارسال شد', 'cancelled' => 'لغو شد' );
 }
 
 function takht_shop_ready() {
@@ -159,6 +160,25 @@ function takht_shop_save_settings( WP_REST_Request $req ) {
 			$new[ $k ] = array_values( array_filter( array_map( 'sanitize_text_field', (array) $x ), fn( $t ) => '' !== trim( $t ) ) );
 		} elseif ( 'home_count' === $k ) {
 			$new[ $k ] = min( 8, max( 2, (int) $x ) );
+		} elseif ( 'pay_card' === $k ) {
+			$n = preg_replace( '/\D/', '', tg_pay_digits( (string) $x ) );
+			if ( '' !== $n && ! tg_pay_card_ok( $n ) ) {
+				return takht_shop_err( 'شمارهٔ کارت درست نیست: باید ۱۶ رقم باشد و رقم‌ها با هم بخوانند. دوباره از روی کارت بنویسید.' );
+			}
+			$new[ $k ] = $n;
+		} elseif ( 'pay_sheba' === $k ) {
+			$n = strtoupper( preg_replace( '/[^0-9A-Za-z]/', '', tg_pay_digits( (string) $x ) ) );
+			$n = '' !== $n && 0 !== strpos( $n, 'IR' ) ? 'IR' . $n : $n;
+			if ( '' !== $n && ! preg_match( '/^IR\d{24}$/', $n ) ) {
+				return takht_shop_err( 'شمارهٔ شبا درست نیست: IR و ۲۴ رقم.' );
+			}
+			$new[ $k ] = $n;
+		} elseif ( 'pay_hold' === $k ) {
+			$new[ $k ] = min( 72, max( 1, (int) tg_pay_digits( (string) $x ) ) );
+		} elseif ( 'pay_ship' === $k ) {
+			$new[ $k ] = max( 0, (int) preg_replace( '/\D/', '', tg_pay_digits( (string) $x ) ) );
+		} elseif ( 'pay_note' === $k ) {
+			$new[ $k ] = sanitize_textarea_field( (string) $x );
 		} elseif ( in_array( $k, array( 'intro', 'closed_msg', 'success', 'price_note' ), true ) ) {
 			$new[ $k ] = sanitize_textarea_field( (string) $x );
 		} elseif ( in_array( $k, array( 'email', 'notify_to' ), true ) ) {
@@ -216,10 +236,30 @@ function takht_shop_orders( WP_REST_Request $req ) {
 			'name'    => (string) get_post_meta( $r->ID, '_tr_name', true ),
 			'contact' => (string) get_post_meta( $r->ID, '_tr_contact', true ),
 			'note'    => (string) get_post_meta( $r->ID, '_tr_admin_note', true ),
+			'pay'     => takht_shop_order_pay( $r->ID ),
 			'item'    => $it ? array( 'code' => $it['code'], 'title' => $it['title'], 'img' => $it['img'], 'status' => $it['status'], 'price' => $it['price'] ) : ( '' !== $code ? array( 'code' => $code ) : null ),
 		);
 	}, $q->posts );
 	return array( 'rows' => $rows, 'pages' => (int) $q->max_num_pages, 'counts' => takht_shop_order_counts(), 'states' => takht_shop_states() );
+}
+
+/** Card-to-card facts of an order for the panel (null for a plain request). */
+function takht_shop_order_pay( $id ) {
+	$amount = get_post_meta( $id, '_tr_amount', true );
+	if ( '' === $amount ) {
+		return null;
+	}
+	$p     = get_post_meta( $id, '_tr_pay', true );
+	$until = (int) get_post_meta( $id, '_tr_hold_until', true );
+	return array(
+		'amount'  => (int) $amount,
+		'until'   => $until ? gmdate( 'c', $until ) : '',
+		'expired' => $until && $until < time(),
+		'ref'     => is_array( $p ) ? $p['ref'] : '',
+		'last4'   => is_array( $p ) ? $p['last4'] : '',
+		'when'    => is_array( $p ) ? $p['when'] : '',
+		'at'      => is_array( $p ) && ! empty( $p['at'] ) ? gmdate( 'c', (int) $p['at'] ) : '',
+	);
 }
 
 /** Change an order's state / note; optionally mark its item sold. `do`: state | trash | restore. */
@@ -246,8 +286,12 @@ function takht_shop_order_update( WP_REST_Request $req ) {
 	$state = sanitize_key( (string) $req['state'] );
 	if ( isset( takht_shop_states()[ $state ] ) ) {
 		update_post_meta( $id, '_tr_state', $state );
-		// «تازه» keeps the order in the badge count (pending); every other state means it has been answered.
-		wp_update_post( array( 'ID' => $id, 'post_status' => 'new' === $state ? 'pending' : 'private' ) );
+		// «تازه» and «واریز اعلام شد» need the owner (pending = in the badge count); every other state is answered.
+		wp_update_post( array( 'ID' => $id, 'post_status' => in_array( $state, array( 'new', 'reported' ), true ) ? 'pending' : 'private' ) );
+		// a cancelled order, or one settled by the owner, no longer keeps its item reserved
+		if ( in_array( $state, array( 'cancelled', 'paid', 'sent', 'contacted', 'new' ), true ) && function_exists( 'tg_shop_hold_drop' ) ) {
+			tg_shop_hold_drop( (string) get_post_meta( $id, '_tr_item', true ), $id );
+		}
 		if ( function_exists( 'takht_log' ) ) {
 			takht_log( 'shop', 0, 'سفارش #' . $id . ': ' . takht_shop_states()[ $state ] );
 		}

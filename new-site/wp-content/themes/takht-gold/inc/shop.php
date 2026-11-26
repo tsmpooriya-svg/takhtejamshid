@@ -202,11 +202,21 @@ function tg_shop_settings() {
 		'nav_item'     => true,
 		'notify'       => true,
 		'notify_to'    => '',
+		// card-to-card (inc/shop-pay.php); the owner types the card in the panel. Empty card = plain requests as before.
+		'pay_card'     => '',
+		'pay_holder'   => '',
+		'pay_bank'     => '',
+		'pay_sheba'    => '',
+		'pay_hold'     => 24,
+		'pay_ship'     => 0,
+		'pay_note'     => 'پس از واریز، شمارهٔ پیگیری رسید را همین‌جا بفرستید. پس از بررسی حساب، سفارش تأیید و با پست سفارشی فرستاده می‌شود.',
 	);
 	$s = get_option( 'takht_shop_settings', array() );
 	$s = is_array( $s ) ? array_merge( $d, array_intersect_key( $s, $d ) ) : $d;
 	$s['terms']      = array_values( array_filter( array_map( 'strval', (array) $s['terms'] ), fn( $t ) => '' !== trim( $t ) ) );
 	$s['home_count'] = min( 8, max( 2, (int) $s['home_count'] ) );
+	$s['pay_hold']   = min( 72, max( 1, (int) $s['pay_hold'] ) );
+	$s['pay_ship']   = max( 0, (int) $s['pay_ship'] );
 	foreach ( array( 'enabled', 'home_show', 'hero_badge', 'nav_item', 'notify' ) as $b ) {
 		$s[ $b ] = (bool) $s[ $b ];
 	}
@@ -281,6 +291,9 @@ function tg_shop_payload( $items ) {
 			'points' => $it['points'],
 			'note'   => $it['note'],
 			'link'   => '' !== $it['link'] ? $it['link'] : tg_shop_article_url( $it['jid'] ),
+			// card-to-card: «held» = another buyer's transfer is awaited; «pay» = ordering opens the payment step
+			'held'   => ! $it['sold'] && function_exists( 'tg_shop_hold_of' ) && tg_shop_hold_of( $it['code'] ),
+			'pay'    => ! $it['sold'] && null !== $it['price'] && '' === $it['per'] && function_exists( 'tg_shop_pay_on' ) && tg_shop_pay_on(),
 		);
 	}
 	return $out;
@@ -296,13 +309,14 @@ function tg_shop_card( $it, $eager = false ) {
 	$kinds = tg_shop_kinds();
 	$sold  = $it['sold'];
 	$open  = tg_shop_settings()['enabled'];
+	$held  = ! $sold && function_exists( 'tg_shop_hold_of' ) && tg_shop_hold_of( $it['code'] );
 	$specs = array_slice( $it['specs'], 0, 2 );
 	ob_start();
 	?>
-	<article class="shop-card<?php echo $sold ? ' is-sold' : ''; ?>" data-code="<?php echo esc_attr( $it['code'] ); ?>" data-kind="<?php echo esc_attr( $it['kind'] ); ?>" data-sold="<?php echo $sold ? '1' : '0'; ?>">
+	<article class="shop-card<?php echo $sold ? ' is-sold' : ''; ?><?php echo $held ? ' is-held' : ''; ?>" data-code="<?php echo esc_attr( $it['code'] ); ?>" data-kind="<?php echo esc_attr( $it['kind'] ); ?>" data-sold="<?php echo $sold ? '1' : '0'; ?>">
 		<button type="button" class="shop-thumb" data-shop-open aria-label="<?php echo esc_attr( 'جزئیات ' . $it['title'] ); ?>">
-			<img src="<?php echo esc_url( $it['img'] ); ?>" alt="<?php echo esc_attr( $it['title'] ); ?>" <?php echo $eager ? '' : 'loading="lazy" '; ?>decoding="async">
-			<span class="shop-badge"><?php echo $sold ? 'فروخته شد' : 'موجود'; ?></span>
+			<img src="<?php echo esc_url( function_exists( 'tg_img' ) ? tg_img( $it['img'], 480 ) : $it['img'] ); ?>" alt="<?php echo esc_attr( $it['title'] ); ?>" <?php echo $eager ? '' : 'loading="lazy" '; ?>decoding="async">
+			<span class="shop-badge"><?php echo $sold ? 'فروخته شد' : ( $held ? 'رزرو شده' : 'موجود' ); ?></span>
 			<span class="shop-code">آیتم <?php echo esc_html( tg_fa( $it['code'] ) ); ?></span>
 			<span class="shop-peek" aria-hidden="true">مشاهدهٔ جزئیات</span>
 		</button>
@@ -319,7 +333,7 @@ function tg_shop_card( $it, $eager = false ) {
 					<b class="shop-price"><?php echo '' !== $it['per'] ? '<small>' . esc_html( $it['per'] ) . '</small> ' : ''; ?><?php echo esc_html( tg_shop_money( $it['price'] ) ); ?> <small>تومان</small></b>
 				<?php endif; ?>
 				<?php if ( $open ) : ?>
-					<button type="button" class="shop-buy<?php echo $sold ? ' is-alt' : ''; ?>" data-shop-order><span class="shop-buy-ico"><?php echo tg_shop_bag( 16 ); // phpcs:ignore ?></span><span><?php echo $sold ? 'سراغ مشابهش' : 'درخواست خرید'; ?></span></button>
+					<button type="button" class="shop-buy<?php echo $sold || $held ? ' is-alt' : ''; ?>" data-shop-order><span class="shop-buy-ico"><?php echo tg_shop_bag( 16 ); // phpcs:ignore ?></span><span><?php echo $sold ? 'سراغ مشابهش' : ( $held ? 'رزرو شده؛ خبرم کنید' : ( function_exists( 'tg_shop_pay_on' ) && tg_shop_pay_on() && null !== $it['price'] && '' === $it['per'] ? 'خرید' : 'درخواست خرید' ) ); ?></span></button>
 				<?php endif; ?>
 			</div>
 		</div>
@@ -344,6 +358,8 @@ add_action( 'wp_enqueue_scripts', function () {
 		'page'     => $page ? (int) $page->ID : 0,
 		'url'      => tg_shop_url(),
 		'success'  => $s['success'],
+		'pay'      => function_exists( 'tg_shop_pay_on' ) && tg_shop_pay_on( $s ) ? esc_url_raw( rest_url( 'takht/v1/pay' ) ) : '',
+		'payHours' => tg_fa( (string) $s['pay_hold'] ),
 		'contacts' => array_map( fn( $c ) => array( 'type' => $c[0], 'label' => $c[1], 'text' => $c[2], 'href' => $c[3] ), tg_shop_contacts( $s ) ),
 	) );
 }, 20 );
@@ -356,3 +372,6 @@ function tg_shop_in_nav() {
 	$s = tg_shop_settings();
 	return $s['enabled'] && $s['nav_item'] && get_page_by_path( 'shop' );
 }
+
+// card-to-card payment for orders (2026-11-27)
+require __DIR__ . '/shop-pay.php';

@@ -112,3 +112,8 @@
 	.rd-dialog[open]{animation:none}
 	.trail-next,.trail-thumb img,.trail-go,.rd-random svg{transition:none}
 }
+
+/* photo field in «این عکس را دارید؟» (2026-11-27) */
+.rd-form .rd-file input[type=file]{padding:10px; border-radius:12px; border:1px dashed rgba(216,178,74,.45); background:rgba(216,178,74,.05); color:var(--parchment-dim); font:inherit; font-weight:400; cursor:pointer}
+.rd-form .rd-file input[type=file]::file-selector-button{margin-inline-end:10px; padding:6px 14px; border-radius:999px; border:0; background:var(--gold); color:#2a1e08; font:700 .82rem var(--font-body); cursor:pointer}
+.rd-file-name{font-weight:400; color:var(--gold-bright)}

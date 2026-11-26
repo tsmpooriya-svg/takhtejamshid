@@ -925,3 +925,21 @@ html[dir=ltr] .tp-sheet-box{transform:translateX(100%)}
 #takht-panel .tp-tblacts button{min-width:0; height:34px; font-size:13px; font-weight:500; border:1px solid var(--line); color:var(--parchment-dim)}
 #takht-panel .tp-tblacts button.on{border-color:var(--gold); color:var(--gold-bright); background:rgba(216,178,74,.14)}
 .tp-tblpop [hidden]{display:none !important}
+
+/* card-to-card payment box on an order (2026-11-27, panel-shop.js payBox) */
+.tp-paybox{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px 16px; margin:10px 0; padding:12px 14px; border-radius:14px; border:1px dashed rgba(216,178,74,.35); background:rgba(216,178,74,.05)}
+.tp-paybox.is-got{border-style:solid; border-color:rgba(216,178,74,.6); background:rgba(216,178,74,.1)}
+.tp-paybox > div{display:grid; gap:3px; align-content:start}
+.tp-paybox small{color:var(--muted); font-size:12px}
+.tp-paybox b{color:var(--gold-bright); font-size:16px; font-variant-numeric:tabular-nums}
+.tp-paybox .tp-btn{justify-self:start}
+.tp-paybox .tp-pill{justify-self:start}
+.tp-paybox .tp-fine{grid-column:1/-1; margin:0}
+
+/* a visitor's photo waiting for approval (2026-11-27, takht-reports.php + tools.php takht_tools_report_place) */
+.tp-visitor-photo{display:grid; grid-template-columns:140px minmax(0,1fr); grid-template-areas:"img cap" "img btn"; gap:6px 14px; align-items:start; margin:10px 0; padding:10px; border-radius:14px; border:1px dashed rgba(216,178,74,.45); background:rgba(216,178,74,.05)}
+.tp-visitor-photo a{grid-area:img; display:block; border-radius:10px; overflow:hidden}
+.tp-visitor-photo img{display:block; width:140px; height:110px; object-fit:cover}
+.tp-visitor-photo figcaption{grid-area:cap; font-size:13px; color:var(--parchment-dim); line-height:1.8}
+.tp-visitor-photo .tp-btn{grid-area:btn; justify-self:start}
+@media (max-width:600px){ .tp-visitor-photo{grid-template-columns:1fr; grid-template-areas:"img" "cap" "btn"} .tp-visitor-photo img{width:100%; height:auto; max-height:220px} }

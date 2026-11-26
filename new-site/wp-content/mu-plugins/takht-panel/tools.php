@@ -619,11 +619,62 @@ function takht_tools_reports( WP_REST_Request $req ) {
 				'name'    => (string) get_post_meta( $r->ID, '_tr_name', true ),
 				'contact' => (string) get_post_meta( $r->ID, '_tr_contact', true ),
 				'article' => $a ? array( 'id' => $a->ID, 'title' => $a->post_title, 'link' => get_permalink( $a ) ) : null,
+				// the visitor's own photo, waiting for approval (takht-reports.php)
+				'file'    => '' !== (string) get_post_meta( $r->ID, '_tr_file', true ) ? add_query_arg( array( 'action' => 'takht_report_photo', 'id' => $r->ID, '_wpnonce' => wp_create_nonce( 'takht_report_photo_' . $r->ID ) ), admin_url( 'admin-post.php' ) ) : '',
+				'placed'  => (int) get_post_meta( $r->ID, '_tr_placed', true ),
+				'inText'  => $a && '' !== (string) get_post_meta( $r->ID, '_tr_image', true ) && false !== strpos( $a->post_content, (string) get_post_meta( $r->ID, '_tr_image', true ) ),
 			);
 		}, $q->posts ),
 		'pages'  => (int) $q->max_num_pages,
 		'counts' => array( 'pending' => (int) $counts->pending, 'private' => (int) $counts->private, 'trash' => (int) $counts->trash ),
 	);
+}
+
+/**
+ * The owner approves a visitor's photo (2026-11-27): it goes into the media library (attached to the article) and, when
+ * the report named a missing photo that is still in the text, takes its place there — the same change «عکس‌های گم‌شده»
+ * makes by hand (WordPress keeps the previous text as a revision). Otherwise it only joins the library, for the owner to
+ * place. The report is marked handled.
+ */
+function takht_tools_report_place( $r ) {
+	$name = basename( (string) get_post_meta( $r->ID, '_tr_file', true ) );
+	$path = function_exists( 'takht_reports_photo_dir' ) ? takht_reports_photo_dir() . '/' . $name : '';
+	$post = get_post( $r->post_parent );
+	if ( '' === $name || ! is_file( $path ) ) {
+		return new WP_Error( 'takht_file', 'عکس این گزارش پیدا نشد.', array( 'status' => 404 ) );
+	}
+	if ( ! $post || ! current_user_can( 'edit_post', $post->ID ) ) {
+		return new WP_Error( 'takht_post', 'مقالهٔ این گزارش پیدا نشد.', array( 'status' => 404 ) );
+	}
+	if ( (int) get_post_meta( $r->ID, '_tr_placed', true ) ) {
+		return new WP_Error( 'takht_done', 'این عکس پیش‌تر گذاشته شده است.', array( 'status' => 409 ) );
+	}
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	require_once ABSPATH . 'wp-admin/includes/media.php';
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+	$tmp = wp_tempnam( $name );
+	copy( $path, $tmp );
+	$who = (string) get_post_meta( $r->ID, '_tr_name', true );
+	$att = media_handle_sideload( array( 'name' => 'visitor-' . $post->ID . '-' . $r->ID . '.jpg', 'tmp_name' => $tmp ), $post->ID, $post->post_title . ( '' !== $who ? ' — عکس از ' . $who : '' ) );
+	if ( is_wp_error( $att ) ) {
+		@unlink( $tmp ); // phpcs:ignore
+		return $att;
+	}
+	$raw    = (string) get_post_meta( $r->ID, '_tr_image', true );
+	$placed = false;
+	if ( '' !== $raw && false !== strpos( $post->post_content, $raw ) ) {
+		$url = (string) wp_parse_url( wp_get_attachment_url( $att ), PHP_URL_PATH );
+		$res = wp_update_post( array( 'ID' => $post->ID, 'post_content' => str_replace( $raw, esc_attr( $url ), $post->post_content ) ), true );
+		if ( is_wp_error( $res ) ) {
+			return $res;
+		}
+		$placed = true;
+		delete_transient( 'takht_photo_scan' );
+	}
+	update_post_meta( $r->ID, '_tr_placed', (int) $att );
+	wp_update_post( array( 'ID' => $r->ID, 'post_status' => 'private' ) );
+	takht_log( 'photo', $post->ID, $post->post_title . ': عکس بازدیدکننده ' . ( $placed ? '(' . $raw . ' → جای عکس گم‌شده)' : '(به کتابخانهٔ رسانه)' ) );
+	return array( 'ok' => true, 'placed' => $placed, 'media' => (int) $att, 'edit' => get_edit_post_link( $att, 'raw' ) );
 }
 
 /** Reader reports only (purchase requests are listed in the shop section). */
@@ -651,6 +702,8 @@ function takht_tools_report_do( WP_REST_Request $req ) {
 	} elseif ( 'restore' === $do ) {
 		wp_untrash_post( $id );
 		wp_update_post( array( 'ID' => $id, 'post_status' => 'pending' ) );
+	} elseif ( 'place' === $do ) {
+		return takht_tools_report_place( $r );
 	} else {
 		return new WP_Error( 'takht_do', 'کار نامعتبر است.', array( 'status' => 400 ) );
 	}

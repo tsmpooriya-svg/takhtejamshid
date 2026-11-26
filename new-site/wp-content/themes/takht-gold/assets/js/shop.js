@@ -88,19 +88,23 @@
 	function order(code) {
 		var it = data[code]; if (!it) return;
 		if (!cfg.report) { detail(code); return; }
-		var title = it.sold ? 'درخواست آیتم مشابه' : 'درخواست خرید';
+		var pays = !!(cfg.pay && it.pay && !it.held && !it.sold);
+		var title = it.sold ? 'درخواست آیتم مشابه' : it.held ? 'خبرم کنید اگر آزاد شد' : pays ? 'خرید' : 'درخواست خرید';
 		show('<div class="shop-order">' +
 			'<div class="shop-order-art"><img src="' + esc(it.img) + '" alt=""><div class="shop-order-cap"><small>' + esc(it.kind) + ' · آیتم ' + esc(it.code) + '</small><b>' + esc(it.title) + '</b>' +
 				(it.price ? '<span class="shop-order-tag">' + esc(it.price) + '</span>' : '<span class="shop-order-tag is-ask">قیمت با استعلام</span>') + '</div></div>' +
 			'<form class="shop-form" novalidate><h3>' + title + '</h3>' +
-				'<ol class="shop-steps"><li class="on">ثبت درخواست</li><li>تماس و تأیید</li><li>واریز و ارسال</li></ol>' +
+				(pays ? '<ol class="shop-steps"><li class="on">ثبت سفارش</li><li>کارت‌به‌کارت</li><li>تأیید و ارسال</li></ol>'
+					: '<ol class="shop-steps"><li class="on">ثبت درخواست</li><li>تماس و تأیید</li><li>واریز و ارسال</li></ol>') +
+				(it.held ? '<p class="shop-held-note">این آیتم برای خریدار دیگری رزرو شده و منتظر واریز اوست. اگر مهلتش بگذرد یا لغو شود، با شما تماس می‌گیریم.</p>' : '') +
 				field('name', 'نام شما', 'user', { max: 80, attrs: ' autocomplete="name"' }) +
 				field('contact', 'شمارهٔ تماس یا ایمیل <em>(ضروری)</em>', 'phone', { attrs: ' autocomplete="tel" dir="auto" required' }) +
 				field('note', 'توضیح (اختیاری): شهر شما، یا شماره‌های خاصی که می‌خواهید', 'note', { area: true }) +
 				'<div class="hp" aria-hidden="true"><label>وب‌سایت<input name="website" tabindex="-1" autocomplete="off"></label></div>' +
-				'<button type="submit" class="shop-send">' + svg(I.send, 18) + '<i class="spin" aria-hidden="true"></i><span>فرستادن درخواست</span></button>' +
+				'<button type="submit" class="shop-send">' + svg(I.send, 18) + '<i class="spin" aria-hidden="true"></i><span>' + (pays ? 'ثبت سفارش و دیدن شمارهٔ کارت' : 'فرستادن درخواست') + '</span></button>' +
 				'<p class="shop-form-msg" role="status"></p>' +
-				'<p class="shop-form-fine">این درخواست، خرید قطعی نیست. پس از تماس ما و تأیید موجودی و قیمت، خرید با واریز به حساب مجموعه انجام می‌شود. راه تماس شما فقط برای همین درخواست به کار می‌رود.</p>' +
+				(pays ? '<p class="shop-form-fine">پس از ثبت، مبلغ و شمارهٔ کارت فروشگاه نشان داده می‌شود و آیتم ' + esc(cfg.payHours || '۲۴') + ' ساعت برای شما رزرو می‌ماند. راه تماس شما فقط برای همین سفارش به کار می‌رود.</p>'
+					: '<p class="shop-form-fine">این درخواست، خرید قطعی نیست. پس از تماس ما و تأیید موجودی و قیمت، خرید با واریز به حساب مجموعه انجام می‌شود. راه تماس شما فقط برای همین درخواست به کار می‌رود.</p>') +
 			'</form></div>', title + ' ' + it.title);
 		var f = dlg.querySelector('form'), msg = f.querySelector('.shop-form-msg'), btn = f.querySelector('.shop-send');
 		setTimeout(function () { f.elements.name.focus(); }, 80);
@@ -117,7 +121,7 @@
 				body: JSON.stringify({ kind: 'order', post: cfg.page, item: it.raw || code, message: text, name: f.elements.name.value.trim(), contact: contact, website: f.elements.website.value, elapsed: Date.now() - t0 })
 			}).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
 				if (!res.ok) throw new Error((res.j && res.j.message) || 'خطا');
-				done(it);
+				if (res.j && res.j.pay) payStep(res.j.pay, res.j.pay.token); else done(it);
 			}).catch(function (err) {
 				btn.classList.remove('is-busy'); btn.querySelector('span').textContent = 'فرستادن درخواست'; msg.className = 'shop-form-msg bad';
 				msg.textContent = err && err.message && err.message !== 'Failed to fetch' ? err.message : 'فرستادن ممکن نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.';
@@ -137,6 +141,76 @@
 			contactsHtml('اگر عجله دارید:') +
 			'<button type="button" class="btn btn-ghost" data-x>بستن</button></div>', 'درخواست ثبت شد');
 	}
+
+	/* ---------- card-to-card (2026-11-27; server: inc/shop-pay.php) ----------
+	   After the order: amount + the shop's card + deadline, then the buyer reports the transfer (tracking number, last 4
+	   digits of their own card, time). A link with the order's secret brings the buyer back to this step later. */
+	function backLink(p, token) { var u = cfg.url || (location.origin + location.pathname); return u + (u.indexOf('?') < 0 ? '?' : '&') + 'tg_pay=' + p.order + '.' + encodeURIComponent(token); }
+	function copyBtn(v, label) { return '<button type="button" class="shop-copy" data-copy="' + esc(v) + '">' + esc(label || 'کپی') + '</button>'; }
+	dlg.addEventListener('click', function (e) {
+		var c = e.target.closest('[data-copy]'); if (!c) return;
+		var v = /^https?:/.test(c.dataset.copy) ? c.dataset.copy : c.dataset.copy.replace(/\s/g, '');
+		(navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { c.textContent = 'کپی شد ✓'; setTimeout(function () { c.textContent = 'کپی'; }, 1600); }, function () { window.prompt('کپی کنید:', v); });
+	});
+	function payStep(p, token) {
+		if (p.state === 'reported') { payDone(p, token); return; }
+		if (p.state === 'paid' || p.state === 'sent' || p.state === 'cancelled') {
+			show('<div class="shop-done"><h3>' + (p.state === 'cancelled' ? 'این سفارش لغو شده است' : p.state === 'sent' ? 'سفارش شما فرستاده شد' : 'واریز شما تأیید شد') + '</h3><p>سفارش ' + esc(p.number) + (p.item ? ' · «' + esc(p.item.title) + '»' : '') + '</p>' + contactsHtml('پرسشی دارید؟') + '<button type="button" class="btn btn-ghost" data-x>بستن</button></div>', 'سفارش ' + p.number);
+			return;
+		}
+		var it = p.item || {};
+		show('<div class="shop-pay">' +
+			'<ol class="shop-steps"><li class="done">ثبت سفارش</li><li class="on">کارت‌به‌کارت</li><li>تأیید و ارسال</li></ol>' +
+			'<header class="shop-pay-head"><small>سفارش ' + esc(p.number) + (it.title ? ' · ' + esc(it.title) : '') + '</small>' +
+				'<div class="shop-pay-amount"><span>مبلغ قابل پرداخت</span><b>' + esc(p.amount_fa) + ' <small>تومان</small></b>' + copyBtn(String(p.amount)) + '</div>' +
+				(p.ship ? '<p class="shop-pay-ship">شامل ' + esc(p.ship) + ' تومان هزینهٔ ارسال</p>' : '<p class="shop-pay-ship">هزینهٔ ارسال جداگانه حساب می‌شود.</p>') + '</header>' +
+			(p.card ? '<div class="shop-paycard"><div class="shop-paycard-chip" aria-hidden="true"></div><span class="shop-paycard-bank">' + esc(p.bank || 'کارت فروشگاه') + '</span>' +
+				'<b class="shop-paycard-num" dir="ltr">' + esc(p.card) + '</b>' +
+				'<span class="shop-paycard-name">' + esc(p.holder || '') + '</span>' + copyBtn(p.card, 'کپی شمارهٔ کارت') + '</div>' : '') +
+			(p.sheba ? '<p class="shop-pay-sheba">شبا: <bdi dir="ltr">' + esc(p.sheba) + '</bdi> ' + copyBtn(p.sheba) + '</p>' : '') +
+			'<p class="shop-pay-until' + (p.expired ? ' bad' : '') + '">' + (p.expired ? 'مهلت رزرو این سفارش گذشته است؛ اگر هنوز واریز نکرده‌اید، پیش از واریز با فروشگاه تماس بگیرید.' : 'این آیتم تا ' + esc(p.until) + ' برای شما رزرو است.') + '</p>' +
+			(p.note ? '<p class="shop-pay-note">' + esc(p.note) + '</p>' : '') +
+			'<form class="shop-form shop-payform" novalidate><h3>واریز کردید؟ اعلام کنید</h3>' +
+				field('ref', 'شمارهٔ پیگیری یا مرجع رسید', 'note', { max: 30, attrs: ' inputmode="numeric" dir="ltr" autocomplete="off" required' }) +
+				field('last4', '۴ رقم آخر کارتی که با آن واریز کردید', 'user', { max: 4, attrs: ' inputmode="numeric" dir="ltr" autocomplete="off" required' }) +
+				field('when', 'زمان واریز (مثلاً امروز ساعت ۱۴:۳۰)', 'phone', { max: 40 }) +
+				'<button type="submit" class="shop-send">' + svg(I.send, 18) + '<i class="spin" aria-hidden="true"></i><span>اعلام واریز</span></button>' +
+				'<p class="shop-form-msg" role="status"></p>' +
+				'<p class="shop-form-fine">شمارهٔ کامل کارتتان را هرگز نمی‌خواهیم. اگر الان واریز نمی‌کنید، این نشانی را نگه دارید تا بعداً برگردید: ' +
+					'<a href="' + esc(backLink(p, token)) + '">پیوند همین سفارش</a> ' + copyBtn(backLink(p, token), 'کپی پیوند') + '</p>' +
+			'</form></div>', 'پرداخت سفارش ' + p.number);
+		var f = dlg.querySelector('.shop-payform'), msg = f.querySelector('.shop-form-msg'), btn = f.querySelector('.shop-send');
+		f.addEventListener('submit', function (e) {
+			e.preventDefault();
+			var fa = function (v) { return v.replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }); };
+			var ref = fa(f.elements.ref.value).replace(/\D/g, ''), last4 = fa(f.elements.last4.value).replace(/\D/g, '');
+			if (ref.length < 4) { msg.className = 'shop-form-msg bad'; msg.textContent = 'شمارهٔ پیگیری یا مرجع رسید را بنویسید (فقط عدد).'; f.elements.ref.focus(); return; }
+			if (last4.length !== 4) { msg.className = 'shop-form-msg bad'; msg.textContent = 'چهار رقم آخر کارتی را که با آن واریز کردید بنویسید.'; f.elements.last4.focus(); return; }
+			btn.classList.add('is-busy'); msg.className = 'shop-form-msg'; msg.textContent = '';
+			fetch(cfg.pay, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: p.order, t: token, ref: ref, last4: last4, when: f.elements.when.value.trim() }) })
+				.then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+				.then(function (res) { if (!res.ok) throw new Error((res.j && res.j.message) || 'خطا'); payDone(res.j, token); })
+				.catch(function (err) { btn.classList.remove('is-busy'); msg.className = 'shop-form-msg bad'; msg.textContent = err && err.message && err.message !== 'Failed to fetch' ? err.message : 'فرستادن ممکن نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.'; });
+		});
+	}
+	function payDone(p, token) {
+		show('<div class="shop-done"><svg class="check" viewBox="0 0 84 84" aria-hidden="true"><circle class="ring" cx="42" cy="42" r="38"/><path class="tick" d="m27 43 10 10 20-22"/></svg>' +
+			'<ol class="shop-steps"><li class="done">ثبت سفارش</li><li class="done">کارت‌به‌کارت</li><li class="on">تأیید و ارسال</li></ol>' +
+			'<h3>واریز شما ثبت شد</h3><p>سفارش ' + esc(p.number) + (p.item ? ' · «' + esc(p.item.title) + '»' : '') + '<br>' +
+			(p.reported && p.reported.ref ? 'شمارهٔ پیگیری: <bdi dir="ltr">' + esc(p.reported.ref) + '</bdi><br>' : '') +
+			'پس از بررسی حساب، سفارش تأیید و با پست سفارشی فرستاده می‌شود. آیتم تا آن موقع برای شما رزرو است.</p>' +
+			contactsHtml('پرسشی دارید؟') +
+			'<button type="button" class="btn btn-ghost" data-x>بستن</button></div>', 'واریز ثبت شد');
+	}
+	// back from the order's link (?tg_pay=ID.TOKEN): open its payment step
+	(function () {
+		var m = /[?&]tg_pay=(\d+)\.([^&#]+)/.exec(location.search); if (!m || !cfg.pay) return;
+		var id = m[1], token = decodeURIComponent(m[2]);
+		fetch(cfg.pay + (cfg.pay.indexOf('?') < 0 ? '?' : '&') + 'order=' + id + '&t=' + encodeURIComponent(token))
+			.then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+			.then(function (res) { if (!res.ok) throw new Error((res.j && res.j.message) || ''); payStep(res.j, token); })
+			.catch(function (err) { show('<div class="shop-done"><h3>سفارش پیدا نشد</h3><p>' + esc(err.message || 'این پیوند کامل نیست.') + '</p>' + contactsHtml('برای پیگیری:') + '<button type="button" class="btn btn-ghost" data-x>بستن</button></div>', 'سفارش'); });
+	})();
 
 	document.addEventListener('click', function (e) {
 		var host = e.target.closest('[data-code]'); if (!host || dlg.contains(host)) return;

@@ -664,10 +664,22 @@
 					<header><em class="tp-pill ${r.kind === 'photo' ? 'gold' : 'warn'}">${esc(r.kindL)}</em><time>${jtime(r.date)}</time>${r.article ? `<a href="${esc(r.article.link)}" target="_blank" rel="noopener">${esc(r.article.title)}</a>` : ''}</header>
 					<p>${esc(r.message).replace(/\n/g, '<br>')}</p>
 					${r.image ? `<p class="tp-fine">عکس: <code dir="ltr">${esc(r.image)}</code></p>` : ''}
+					${r.file ? `<figure class="tp-visitor-photo"><a href="${esc(r.file)}" target="_blank" rel="noopener"><img src="${esc(r.file)}" alt="عکسی که بازدیدکننده فرستاده" loading="lazy"></a>
+						<figcaption>${r.placed ? `${icon('ok', 15)} این عکس در کتابخانهٔ رسانه است.` : `عکسی که بازدیدکننده فرستاده؛ تا شما تأیید نکنید، جایی روی سایت نیست.${r.inText ? '' : ' (عکس گم‌شده‌ای در متن مقاله برای جایگزینی پیدا نشد؛ با تأیید، فقط به کتابخانهٔ رسانه می‌رود.)'}`}</figcaption>
+						${r.placed ? '' : `<button class="tp-btn gold" type="button" data-place>${icon('photo')}<span>${r.inText ? 'جای عکس گم‌شده بگذار' : 'به کتابخانهٔ رسانه بیفزا'}</span></button>`}</figure>` : ''}
 					<footer><span>${esc(r.name || 'بی‌نام')}${r.contact ? ` · <bdi>${esc(r.contact)}</bdi>` : ''}</span>
 						<div class="tp-row-actions">${r.article ? `<a class="tp-btn ghost" href="${editUrl(r.article.id)}">${icon('edit')}<span>ویرایش مقاله</span></a>` : ''}${acts.map(([k, l, c]) => `<button class="tp-btn ${c}" type="button" data-do="${k}">${l}</button>`).join('')}</div></footer>
 				</article>`).join('')}</div>${pager(RP.page, d.pages)}` : empty(RP.status === 'pending' ? 'گزارش تازه‌ای نیست' : 'این بخش خالی است')}</div>`;
 		main.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { RP.page = Number(b.dataset.go); reports({}).catch(fail); }));
+		main.querySelectorAll('[data-place]').forEach((b) => b.addEventListener('click', async () => {
+			const card = b.closest('.tp-report');
+			if (!(await ask('عکس بازدیدکننده روی سایت برود؟', 'عکس به کتابخانهٔ رسانه می‌رود و اگر عکس گم‌شدهٔ همین گزارش هنوز در متن مقاله باشد، جای آن را می‌گیرد. نسخهٔ قبلی متن در بازبینی‌های وردپرس می‌ماند.', { icon: 'photo', ok: 'بله، بگذار' }))) return;
+			busy(b, async () => {
+				const r = await apiAny({ path: '/takht-panel/v1/reports/' + card.dataset.id, method: 'POST', data: { do: 'place' } });
+				toast(r.placed ? 'عکس جای عکس گم‌شده نشست و گزارش رسیدگی شد.' : 'عکس به کتابخانهٔ رسانه رفت؛ آن را از ویرایش مقاله در جایش بگذارید.');
+				loadCounts(); reports({}).catch(fail);
+			});
+		}));
 		main.querySelectorAll('[data-do]').forEach((b) => b.addEventListener('click', () => busy(b, async () => {
 			const card = b.closest('.tp-report');
 			await apiAny({ path: '/takht-panel/v1/reports/' + card.dataset.id, method: 'POST', data: { do: b.dataset.do } });

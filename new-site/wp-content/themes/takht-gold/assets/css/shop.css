@@ -281,3 +281,40 @@
   .shop-card.is-in, .shop-dlg[open], .shop-buy, .shop-ribbon, .shop-ribbon::before, .shop-send::before, .shop-band::before, .shop-confetti i{animation:none}
   .shop-fan img, .shop-buy, .shop-buy::before{transition:none}
 }
+
+/* ---------- card-to-card payment (2026-11-27, inc/shop-pay.php + shop.js payStep) ---------- */
+.shop-card.is-held .shop-badge{color:#2a1e08; background:linear-gradient(135deg,#f6dd94,var(--gold))}
+.shop-card.is-held .shop-thumb img{filter:sepia(.4) brightness(.75)}
+.shop-held-note{margin:0; padding:10px 14px; border-radius:12px; font-size:.86rem; line-height:1.9; color:var(--gold-bright); background:rgba(216,178,74,.08); border:1px solid rgba(216,178,74,.3)}
+.shop-steps li.done{color:var(--parchment-dim)}
+.shop-steps li.done::before{content:"✓"; color:var(--gold-bright); border-color:var(--gold-deep)}
+.shop-pay{display:grid; gap:14px; padding:26px 24px 22px; max-width:560px; margin:0 auto}
+.shop-pay-head{display:grid; gap:6px; text-align:center}
+.shop-pay-head > small{color:var(--muted); font-size:.82rem}
+.shop-pay-amount{display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px}
+.shop-pay-amount span{color:var(--parchment-dim); font-size:.9rem}
+.shop-pay-amount b{font:400 2rem/1.2 var(--font-display); color:var(--gold-bright)}
+.shop-pay-amount b small{font:600 .85rem var(--font-body); color:var(--parchment-dim)}
+.shop-pay-ship{margin:0; font-size:.8rem; color:var(--muted)}
+.shop-paycard{position:relative; display:grid; gap:10px; padding:20px 22px 18px; border-radius:18px; overflow:hidden; color:#2a1e08;
+  background:radial-gradient(120% 90% at 85% 0%, #fbe7a8, transparent 60%), linear-gradient(135deg, #f3d98a, #c99a35 55%, #8a6420);
+  box-shadow:0 22px 44px -22px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.5)}
+.shop-paycard::after{content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(115deg, rgba(255,255,255,.07) 0 2px, transparent 2px 9px)}
+.shop-paycard-chip{width:38px; height:28px; border-radius:6px; background:linear-gradient(135deg,#fff3c9,#b98b2e); box-shadow:inset 0 0 0 1px rgba(42,30,8,.35)}
+.shop-paycard-bank{position:absolute; top:18px; inset-inline-start:22px; font-weight:700; font-size:.9rem}
+.shop-paycard-num{font:700 clamp(1.15rem,4.6vw,1.55rem)/1.3 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace; letter-spacing:.08em; text-align:center; direction:ltr; unicode-bidi:isolate}
+.shop-paycard-name{font-weight:700; font-size:.92rem}
+.shop-paycard .shop-copy{position:relative; z-index:1; justify-self:start; color:#2a1e08; border-color:rgba(42,30,8,.45); background:rgba(255,255,255,.35)}
+.shop-copy{display:inline-flex; align-items:center; padding:4px 12px; border-radius:999px; font:600 .78rem var(--font-body); color:var(--gold-bright); background:rgba(216,178,74,.08); border:1px solid rgba(216,178,74,.4); cursor:pointer}
+.shop-copy:hover{background:var(--gold); color:#2a1e08}
+.shop-pay-sheba{margin:0; text-align:center; font-size:.86rem; color:var(--parchment-dim)}
+.shop-pay-until{margin:0; text-align:center; font-size:.86rem; color:var(--gold-bright)}
+.shop-pay-until.bad{color:#e8734f}
+.shop-pay-note{margin:0; font-size:.84rem; line-height:1.9; color:var(--parchment-dim); text-align:center}
+.shop-payform{padding:16px 0 0; border-top:1px solid var(--line-soft)}
+.shop-payform h3{margin:0; font-size:1.05rem}
+.shop-payform .shop-form-fine a{color:var(--gold-bright)}
+.shop-done .shop-steps{width:100%; max-width:360px}
+@media (max-width:560px){ .shop-pay{padding:22px 16px 18px} .shop-paycard{padding:18px 16px 16px} }
+.shop-paycard-chip{justify-self:end}
+.shop-pay{padding-top:52px}

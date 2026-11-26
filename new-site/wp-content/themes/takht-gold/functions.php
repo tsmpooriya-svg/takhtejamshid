@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TG_VERSION', '1.6.2' );
+define( 'TG_VERSION', '1.7.0' );
 
 /* ============================================================
    Setup and assets
@@ -43,6 +43,11 @@ add_action( 'wp_enqueue_scripts', function () {
 	// archive tree in the «دسته‌ها» panel and the mobile menu (2026-11-20, inc/archive-tree.php)
 	wp_enqueue_style( 'tg-atree', $uri . '/assets/css/tree-menu.css', array( 'tg-type' ), TG_VERSION );
 	wp_enqueue_script( 'tg-atree', $uri . '/assets/js/tree-menu.js', array(), TG_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+	// clubs, players, «امروز در تاریخ», quiz, timeline (2026-11-27)
+	wp_enqueue_style( 'tg-plus', $uri . '/assets/css/plus.css', array( 'tg-atree' ), TG_VERSION );
+	if ( is_front_page() || ( function_exists( 'tg_is_timeline' ) && tg_is_timeline() ) ) {
+		wp_enqueue_script( 'tg-plus', $uri . '/assets/js/plus.js', array(), TG_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+	}
 	wp_localize_script( 'tg-atree', 'TG_ATREE', array( 'url' => esc_url_raw( add_query_arg( 'v', function_exists( 'tg_tree_version' ) ? tg_tree_version() : TG_VERSION, rest_url( 'takht/v1/tree' ) ) ), 'search' => home_url( '/?s=' ) ) );
 	wp_localize_script( 'tg-app', 'TG', array(
 		'search'   => esc_url_raw( rest_url( 'takht/v1/search' ) ),
@@ -187,6 +192,15 @@ require get_template_directory() . '/inc/video.php';
 
 // Archive tree (the owner's «تیم ملی / مسابقات / ورزش بانوان» trees) for the «دسته‌ها» menu. Removing this line unloads it.
 require get_template_directory() . '/inc/archive-tree.php';
+
+// 2026-11-27 (owner: «همشون عالیه انجامشون بده»): club pages /clubs/ /club/<slug>/ and player pages /players/ /player/<name>/,
+// built from inc/seasons.json. Styles in assets/css/plus.css. Removing a line unloads that feature.
+require get_template_directory() . '/inc/img.php'; // fast photos: WebP copies in the sizes each place needs
+require get_template_directory() . '/inc/clubs.php';
+require get_template_directory() . '/inc/players.php';
+require get_template_directory() . '/inc/today.php'; // «امروز در تاریخ ورزش ایران» on the home page
+require get_template_directory() . '/inc/quiz.php'; // «این کیست؟» weekly photo quiz on the home page
+require get_template_directory() . '/inc/timeline.php'; // /timeline/
 
 /* ============================================================
    Persian helpers
@@ -386,7 +400,7 @@ function tg_card( $post = null, $badge = '' ) {
 	<a class="card reveal" href="<?php echo esc_url( get_permalink( $post ) ); ?>">
 		<div class="card-thumb<?php echo $img ? '' : ' card-noimg'; ?>">
 			<?php if ( $img ) : ?>
-				<img src="<?php echo esc_url( $img ); ?>" alt="<?php echo esc_attr( get_the_title( $post ) ); ?>" loading="lazy" decoding="async">
+				<img <?php echo function_exists( 'tg_img_attrs' ) ? tg_img_attrs( $img ) : 'src="' . esc_url( $img ) . '"'; // phpcs:ignore ?> alt="<?php echo esc_attr( get_the_title( $post ) ); ?>" loading="lazy" decoding="async">
 			<?php else : ?>
 				<?php echo tg_icon( 'cup', 46 ); // phpcs:ignore ?>
 			<?php endif; ?>
@@ -569,7 +583,7 @@ function tg_legend_card( $l ) {
 	return sprintf(
 		'<a class="legend-card reveal" href="%s"><img src="%s" alt="%s" loading="lazy" decoding="async"><span class="legend-name"><b>%s</b><span>%s</span></span></a>',
 		esc_url( get_permalink( $l['id'] ) ),
-		esc_url( tg_image( $l['id'] ) ),
+		esc_url( function_exists( 'tg_img' ) ? tg_img( tg_image( $l['id'] ), 480 ) : tg_image( $l['id'] ) ),
 		esc_attr( $l['name'] ),
 		esc_html( $l['name'] ),
 		esc_html( tg_cat_name( $l['id'] ) )
@@ -638,7 +652,7 @@ function tg_photo_figure( $item, $i ) {
 	list( $src, $cap, $pid ) = $item;
 	return sprintf(
 		'<figure data-i="%d" data-src="%s" data-cap="%s" data-link="%s"><img src="%s" alt="%s" loading="lazy" decoding="async"><span class="zoom">%s</span>%s</figure>',
-		$i, esc_attr( $src ), esc_attr( $cap ), esc_url( get_permalink( $pid ) ), esc_url( $src ), esc_attr( $cap ), tg_icon( 'maximize' ),
+		$i, esc_attr( $src ), esc_attr( $cap ), esc_url( get_permalink( $pid ) ), esc_url( function_exists( 'tg_img' ) ? tg_img( $src, 480 ) : $src ), esc_attr( $cap ), tg_icon( 'maximize' ),
 		$cap ? '<figcaption>' . esc_html( $cap ) . '</figcaption>' : ''
 	);
 }
@@ -681,7 +695,7 @@ add_action( 'rest_api_init', function () {
 			return array(
 				'total' => count( $all ),
 				'more'  => count( $all ) > $page * $per,
-				'items' => array_map( fn( $x ) => array( 'src' => $x[0], 'cap' => $x[1], 'link' => get_permalink( $x[2] ) ), $slice ),
+				'items' => array_map( fn( $x ) => array( 'src' => $x[0], 'thumb' => function_exists( 'tg_img' ) ? tg_img( $x[0], 480 ) : $x[0], 'cap' => $x[1], 'link' => get_permalink( $x[2] ) ), $slice ),
 			);
 		},
 	) );

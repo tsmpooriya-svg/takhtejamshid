@@ -23,6 +23,9 @@ $tg_rows  = array(
 				<a href="<?php echo esc_url( tg_url( 'archive' ) ); ?>">آرشیو کامل</a>
 				<a href="<?php echo esc_url( tg_url( 'seasons' ) ); ?>">فصل‌ها</a>
 				<a href="<?php echo esc_url( tg_url( 'legends' ) ); ?>">افسانه‌ها</a>
+				<?php if ( function_exists( 'tg_club_url' ) ) : ?><a href="<?php echo esc_url( tg_club_url() ); ?>">باشگاه‌ها</a><?php endif; ?>
+				<?php if ( function_exists( 'tg_player_url' ) ) : ?><a href="<?php echo esc_url( tg_player_url() ); ?>">گلزنان جام</a><?php endif; ?>
+				<?php if ( function_exists( 'tg_timeline_url' ) ) : ?><a href="<?php echo esc_url( tg_timeline_url() ); ?>">خط زمانی ۱۳۵۲–۱۳۵۷</a><?php endif; ?>
 				<?php if ( function_exists( 'tg_random_url' ) ) : ?><a href="<?php echo esc_url( tg_random_url() ); ?>" rel="nofollow">یک مقالهٔ تصادفی</a><?php endif; ?>
 			</nav>
 			<nav class="footer-col fc-treasure" aria-label="گنجینه">

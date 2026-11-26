@@ -283,7 +283,7 @@
 		var makeFig = function (g, i) {
 			var f = document.createElement('figure');
 			f.dataset.i = i; f.dataset.src = g.src; f.dataset.cap = g.cap; f.dataset.link = g.link;
-			f.innerHTML = '<img src="' + esc(g.src) + '" alt="' + esc(g.cap) + '" loading="lazy" decoding="async"><span class="zoom">' + maximize + '</span>' + (g.cap ? '<figcaption>' + esc(g.cap) + '</figcaption>' : '');
+			f.innerHTML = '<img src="' + esc(g.thumb || g.src) + '" alt="' + esc(g.cap) + '" loading="lazy" decoding="async"><span class="zoom">' + maximize + '</span>' + (g.cap ? '<figcaption>' + esc(g.cap) + '</figcaption>' : '');
 			return f;
 		};
 		// placeholder until the picture arrives, then a soft fade-in

@@ -173,7 +173,7 @@ while ( $top && $top->parent ) {
 						<?php foreach ( $season['rows'] as $r ) : ?>
 						<tr class="<?php echo esc_attr( $r['zone'] ? 'st-' . $r['zone'] : '' ); ?>">
 							<td class="num st-rank"><?php echo esc_html( tg_num( $r['rank'] ) ); ?></td>
-							<td class="st-team"><?php echo $r['post'] ? '<a href="' . esc_url( get_permalink( $r['post'] ) ) . '">' . esc_html( $r['team'] ) . '</a>' : esc_html( $r['team'] ); // phpcs:ignore ?><?php if ( $r['alias'] ) : ?> <small class="st-alias">(<?php echo esc_html( $r['alias'] ); ?>)</small><?php endif; ?><?php if ( 'champion' === $r['zone'] ) : ?> <span class="st-flag">قهرمان</span><?php endif; ?></td>
+							<td class="st-team"><?php echo $r['post'] ? '<a href="' . esc_url( get_permalink( $r['post'] ) ) . '">' . esc_html( $r['team'] ) . '</a>' : esc_html( $r['team'] ); // phpcs:ignore ?><?php if ( $r['alias'] ) : ?> <small class="st-alias">(<?php echo esc_html( $r['alias'] ); ?>)</small><?php endif; ?><?php if ( 'champion' === $r['zone'] ) : ?> <span class="st-flag">قهرمان</span><?php endif; ?><?php $cs = function_exists( 'tg_club_of' ) ? tg_club_of( $r['team'] ) : ''; if ( $cs ) : ?><a class="st-club" href="<?php echo esc_url( tg_club_url( $cs ) ); ?>" title="<?php echo esc_attr( 'پروندهٔ باشگاه ' . $r['team'] ); ?>" aria-label="<?php echo esc_attr( 'پروندهٔ باشگاه ' . $r['team'] ); ?>">↗</a><?php endif; ?></td>
 							<td class="num"><?php echo esc_html( tg_num( $r['p'] ) ); ?></td>
 							<td class="num"><?php echo esc_html( tg_num( $r['w'] ) ); ?></td>
 							<td class="num"><?php echo esc_html( tg_num( $r['d'] ) ); ?></td>
@@ -194,7 +194,7 @@ while ( $top && $top->parent ) {
 				<table class="tg-table">
 					<caption>گلزنان برتر<?php echo $season['partial'] ? ' <small>(در حال تکمیل)</small>' : ''; // phpcs:ignore ?></caption>
 					<thead><tr><th class="num">رتبه</th><th>نام</th><th class="num">گل</th><th>باشگاه</th></tr></thead>
-					<tbody><?php foreach ( $season['scorers'] as $g ) : ?><tr><td class="num"><?php echo esc_html( tg_num( $g[0] ) ); ?></td><td><?php echo esc_html( $g[1] ); ?></td><td class="num"><?php echo esc_html( tg_num( $g[2] ) ); ?></td><td><?php echo esc_html( $g[3] ); ?></td></tr><?php endforeach; ?></tbody>
+					<tbody><?php foreach ( $season['scorers'] as $g ) : ?><?php $pu = function_exists( 'tg_player_url' ) ? tg_player_url( $g[1] ) : ''; $cu = function_exists( 'tg_club_of' ) && tg_club_of( $g[3] ) ? tg_club_url( tg_club_of( $g[3] ) ) : ''; ?><tr><td class="num"><?php echo esc_html( tg_num( $g[0] ) ); ?></td><td><?php echo $pu ? '<a href="' . esc_url( $pu ) . '">' . esc_html( $g[1] ) . '</a>' : esc_html( $g[1] ); // phpcs:ignore ?></td><td class="num"><?php echo esc_html( tg_num( $g[2] ) ); ?></td><td><?php echo $cu ? '<a href="' . esc_url( $cu ) . '">' . esc_html( $g[3] ) . '</a>' : esc_html( $g[3] ); // phpcs:ignore ?></td></tr><?php endforeach; ?></tbody>
 				</table>
 			</div>
 			<?php endif; ?>
