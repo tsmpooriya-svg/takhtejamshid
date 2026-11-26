@@ -195,7 +195,9 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   category tag. Sideways snap rows: shop items, seasons (film strip, sprockets as background), legends, the 3 topic
   cards; other topics = 2-column tiles without sub-links. Section heads: Nastaliq title 2.3rem with the «more» link
   beside it. Footer: link chips, numbers in one row of 4. Ideas from 21st.dev searches (Bento Grid, Snap Carousel,
-  Carousel Cards, Footer Section); no code retrieved.
+  Carousel Cards, Footer Section); no code retrieved. 1.6.1: card category tag uses inset-inline-start only (setting
+  both sides stretched it across the photo); `.era-text{text-align:center}` in style.css (label under each year was
+  start-aligned).
 - Archive tree, second batch (2026-11-23, live, TG_VERSION 1.5.2): five more topics from the owner's next three images
   appended to `inc/archive-tree.json` (now 8 topics, 538 nodes): دو و میدانی، کشتی، والیبال مردان، بازیهای آسیایی
   (all sports — the owner said the site's «بازی‌های آسیایی» category is the football one, so this topic carries pin

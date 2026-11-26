@@ -1091,9 +1091,9 @@
 							<button type="button" data-fixfa title="یکسان‌سازی ی و ک عربی و اعداد فارسی" aria-label="یکسان‌سازی حروف فارسی"><b>ی‌ک</b></button>
 							<button type="button" data-cmd="removeFormat" title="پاک کردن قالب‌بندی" aria-label="پاک کردن قالب‌بندی">${icon('x', 16)}</button>
 							<span class="tp-tsep"></span>
-							<span class="tp-colwrap">
+							<span class="tp-colwrap tp-clrwrap">
 								<button type="button" data-colors title="رنگ نوشته و رنگ زمینه" aria-label="رنگ" aria-haspopup="dialog" aria-expanded="false"><span class="tp-colbtn"><b>آ</b><i data-colnow></i></span></button>
-								<div class="tp-colpop" role="dialog" aria-label="رنگ" hidden>
+								<div class="tp-colpop tp-clrpop" role="dialog" aria-label="رنگ" hidden>
 									<div class="tp-coltabs" role="tablist"><button type="button" role="tab" data-coltab="fore" aria-selected="true">رنگ نوشته</button><button type="button" role="tab" data-coltab="back" aria-selected="false">رنگ زمینه</button></div>
 									<div class="tp-colgrid" data-colgrid></div>
 									<div class="tp-colfoot"><label class="tp-colpick" title="رنگ دلخواه"><input type="color" data-colpick value="#f1d27a"><span>رنگ دلخواه</span></label><button type="button" class="tp-colnone" data-colnone>${icon('x', 13)}<span>بدون رنگ</span></button></div>
@@ -1187,6 +1187,59 @@
 				return;
 			}
 		}
+		/* Chrome's list buttons put the new list inside the paragraph (<p><ul>…</ul></p>), which is invalid HTML and shows
+		   with broken spacing on the site (found 2026-11-26). Lift every such list out of its paragraph; text before it stays
+		   in the paragraph, text after it goes into a new one. With keepSel the caret/selection is put back where it was. */
+		function liftLists(root) {
+			let moved = false;
+			root.querySelectorAll('p > ul, p > ol, div > ul, div > ol').forEach((L) => {
+				const p = L.parentNode; if (p === root || !root.contains(p)) return;
+				const after = document.createElement(p.nodeName);
+				while (L.nextSibling) after.appendChild(L.nextSibling);
+				p.after(L);
+				if (after.textContent.trim() || after.querySelector('img')) L.after(after);
+				if (!p.textContent.trim() && !p.querySelector('img')) p.remove();
+				moved = true;
+			});
+			return moved;
+		}
+		/* After a list button. Turning a list OFF, Chrome leaves the lines loose in the editor as
+		   <span style="font-family:…; background-color:…">text</span><br> — the editor's own font and dark background would be
+		   saved into the article. Only the nodes the command itself created (not in `before`) are tidied: the copied style is
+		   dropped and each line becomes a paragraph. The selection is put back where it was. */
+		function tidyList(before) {
+			const s = getSelection(), r0 = s.rangeCount ? s.getRangeAt(0) : null;
+			const mark = r0 && [r0.startContainer, r0.startOffset, r0.endContainer, r0.endOffset];
+			let moved = liftLists(ed);
+			const fresh = new Set([...ed.childNodes].filter((n) => !before.has(n)));
+			fresh.forEach((n) => {
+				if (n.nodeType !== 1) return;
+				[n, ...n.querySelectorAll('span')].forEach((sp) => {
+					if (sp.nodeName !== 'SPAN' || !/font-family/i.test(sp.getAttribute('style') || '')) return;
+					sp.removeAttribute('style'); moved = true;
+					if (!sp.attributes.length) { if (fresh.has(sp)) { sp.childNodes.forEach((c) => fresh.add(c)); fresh.delete(sp); } sp.replaceWith(...sp.childNodes); }
+				});
+			});
+			let run = [];
+			const flush = () => {
+				if (run.some((n) => fresh.has(n)) && run.some((n) => (n.nodeType === 3 ? n.nodeValue.trim() : true))) {
+					const p = document.createElement('p'); run[0].before(p); run.forEach((n) => p.appendChild(n)); moved = true;
+				}
+				run = [];
+			};
+			[...ed.childNodes].forEach((n) => {
+				if (n.nodeType === 1 && /^(P|DIV|H[1-6]|UL|OL|TABLE|FIGURE|BLOCKQUOTE|HR|PRE)$/.test(n.nodeName)) flush();
+				else if (n.nodeName === 'BR') { const ours = run.some((x) => fresh.has(x)); flush(); if (ours && fresh.has(n)) { n.remove(); moved = true; } }
+				else if (n.nodeType === 3 || n.nodeType === 1) run.push(n);
+			});
+			flush();
+			if (moved && mark && ed.contains(mark[0]) && ed.contains(mark[2])) {
+				const len = (n) => (n.nodeType === 3 ? n.length : n.childNodes.length);
+				const r = document.createRange();
+				r.setStart(mark[0], Math.min(mark[1], len(mark[0]))); r.setEnd(mark[2], Math.min(mark[3], len(mark[2])));
+				s.removeAllRanges(); s.addRange(r);
+			}
+		}
 		function syncToolbar() {
 			if (!ed.isConnected) { document.removeEventListener('selectionchange', syncToolbar); return; }
 			const s = getSelection(); if (!s.rangeCount || !ed.contains(s.anchorNode)) return;
@@ -1194,7 +1247,13 @@
 			const v = (document.queryCommandValue('formatBlock') || 'p').toLowerCase().replace(/[<>]/g, '');
 			$('[data-block]').value = ['h2', 'h3', 'blockquote'].includes(v) ? v : 'p';
 		}
-		main.querySelectorAll('[data-cmd]').forEach((b) => b.addEventListener('mousedown', (e) => { e.preventDefault(); restore(); document.execCommand(b.dataset.cmd, false, null); keep(); touch(); syncToolbar(); }));
+		main.querySelectorAll('[data-cmd]').forEach((b) => b.addEventListener('mousedown', (e) => {
+			e.preventDefault(); restore();
+			const list = /List$/.test(b.dataset.cmd), before = list ? new Set(ed.childNodes) : null;
+			document.execCommand(b.dataset.cmd, false, null);
+			if (list) tidyList(before);
+			keep(); touch(); syncToolbar();
+		}));
 		$('[data-block]').addEventListener('change', (e) => { restore(); document.execCommand('formatBlock', false, e.target.value); touch(); });
 		$('[data-zwnj]').addEventListener('mousedown', (e) => { e.preventDefault(); restore(); document.execCommand('insertText', false, ZWNJ); });
 		$('[data-fixfa]').addEventListener('click', () => {
@@ -1217,7 +1276,9 @@
 		paintSize();
 
 		// colours (2026-11-23, the employer): text colour and highlight, swatches that read well on the site's dark page
-		const cw = $('.tp-colwrap'), cbtn = $('[data-colors]'), cpop = $('.tp-colpop'), cgrid = $('[data-colgrid]');
+		// own classes: the table box (added later) also carries tp-colwrap/tp-colpop for its look and comes first in the toolbar,
+		// so '.tp-colwrap' picked the table box and the colour button did nothing (fixed 2026-11-26)
+		const cw = $('.tp-clrwrap'), cbtn = $('[data-colors]'), cpop = $('.tp-clrpop'), cgrid = $('[data-colgrid]');
 		let cmode = 'fore';
 		const COLORS = {
 			fore: [['#f1d27a', 'طلایی'], ['#d8b24a', 'طلایی تیره'], ['#f3e9d2', 'کرم'], ['#ffffff', 'سفید'], ['#e8734f', 'نارنجی آجری'], ['#e05252', 'قرمز'],
@@ -1480,6 +1541,7 @@
 				fig.className = 'wp-caption'; im.removeAttribute('style'); fig.appendChild(im); host.before(fig);
 				if (!host.textContent.trim() && !host.querySelector('img')) host.remove();
 			});
+			liftLists(box); // a list left inside a paragraph (older drafts) gets its own place
 			box.querySelectorAll('figure').forEach((f) => { if (!f.querySelector('img,iframe,video')) f.remove(); });
 			box.querySelectorAll('table').forEach((t) => { t.classList.add('tg-table'); t.removeAttribute('style'); if (t.caption && (!t.caption.textContent.trim() || t.caption.textContent.trim() === 'عنوان جدول')) t.caption.remove(); t.querySelectorAll('td,th').forEach((c) => { if (c.innerHTML === '<br>') c.innerHTML = ''; }); });
 			box.querySelectorAll('p').forEach((p) => { if (!p.innerHTML.trim()) p.remove(); });

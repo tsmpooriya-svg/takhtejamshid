@@ -280,7 +280,7 @@ foreach ( $latest as $p ) {
 			<div class="about-badge reveal">
 				<div class="era-card">
 					<div class="era-node"><div class="era-text"><b>۱۳۵۲</b><small>آغاز جام</small></div></div>
-					<div class="era-line" aria-hidden="true"><span class="era-cup"><?php echo tg_icon( 'cup', 22 ); // phpcs:ignore ?></span></div>
+					<div class="era-line" aria-hidden="true"><span class="era-cup has-img"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/trophy-sm.webp' ); ?>" alt="" width="239" height="440" loading="lazy" decoding="async"></span></div>
 					<div class="era-node"><div class="era-text"><b>۱۳۵۷</b><small>پایان جام</small></div></div>
 					<div class="era-cap">شش فصل · لیگ سراسری ایران</div>
 				</div>

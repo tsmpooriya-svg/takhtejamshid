@@ -89,7 +89,7 @@ body.home .fresh + .section#archive-preview{padding-top:34px}
 .cards-grid .card-meta{font-size:.68rem; padding-top:8px; gap:4px}
 .cards-grid .card-meta svg{width:12px; height:12px}
 .cards-grid .card-thumb{aspect-ratio:4/3}
-.cards-grid .card-thumb .tag{font-size:.62rem; padding:2px 7px; top:8px; inset-inline-end:8px}
+.cards-grid .card-thumb .tag{font-size:.62rem; padding:2px 7px; top:8px; inset-inline-start:8px}
 .cards-grid .card-thumb .imgcount{font-size:.62rem}
 .cards-grid .card-thumb:has(.rank-badge) .tag{display:none}
 
@@ -172,7 +172,7 @@ body.home .fresh + .section#archive-preview{padding-top:34px}
 /* ---------- about: shorter, the era card as a slim strip ---------- */
 #about-teaser .about-grid{gap:18px}
 #about-teaser .about-copy p{font-size:.92rem; line-height:1.95; margin-block:10px 16px}
-#about-teaser .era-card{max-width:none; padding:16px 16px 12px}
+#about-teaser .era-card{max-width:none; padding-inline:16px}
 .footer-bar{justify-content:center; text-align:center; padding:10px 12px; font-size:.7rem; line-height:1.8}
 .lux-wordmark{font-size:3.4rem; margin-top:4px}
 }
