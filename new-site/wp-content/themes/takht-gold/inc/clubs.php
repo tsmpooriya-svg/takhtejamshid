@@ -152,54 +152,125 @@ function tg_club_posts( $c, $n = 12 ) {
 	return array_slice( $ids, 0, $n );
 }
 
-/** Rank across the seasons as a small SVG (1352 on the right, like the page reads). */
-function tg_club_chart( $c ) {
+/**
+ * «رتبه در فصل‌ها» (2026-11-27, owner: «خیلی خلاقانه‌تر … مخصوصاً رتبه در فصل‌ها», ideas from 21st.dev «Bump Chart»
+ * (curved paths between periods, rank dots with a readout) and «Peak Chart» (the line draws in on view, a bright head
+ * rides the tip, a pulse lands on the best point, numbers count up, a grid that fades out). Plain SVG + plus.js.
+ * Years run right to left (1352 on the right). Ranks 1–3 sit on a gold «podium» band.
+ */
+function tg_club_rank_stage( $c ) {
 	$years = range( 1352, 1357 );
-	$w     = 560;
-	$h     = 200;
-	$px    = 40;
-	$top   = 26;
-	$bot   = 34;
-	$maxr  = 16;
+	$w     = 720;
+	$h     = 300;
+	$px    = 56;
+	$top   = 40;
+	$bot   = 48;
+	// the scale follows the club's own range (a top club no longer leaves an empty chart), at least ranks 1–6
+	$worst = $c['seasons'] ? max( array_map( fn( $s ) => (int) $s['rank'], $c['seasons'] ) ) : 6;
+	$maxr  = min( 16, max( 6, $worst + 2 ) );
+	$ticks = array_values( array_unique( array( 1, 3, (int) round( ( $maxr + 3 ) / 2 ), $maxr ) ) );
 	$x     = fn( $i ) => $w - $px - $i * ( ( $w - 2 * $px ) / ( count( $years ) - 1 ) );
 	$y     = fn( $r ) => $top + ( $r - 1 ) * ( ( $h - $top - $bot ) / ( $maxr - 1 ) );
 	$pts   = array();
-	$out   = '<svg class="club-chart" viewBox="0 0 ' . $w . ' ' . $h . '" role="img" aria-label="' . esc_attr( 'رتبهٔ ' . $c['name'] . ' در فصل‌های جام تخت جمشید' ) . '">';
-	foreach ( array( 1, 4, 8, 12, 16 ) as $r ) {
-		$out .= '<line class="g" x1="' . $px . '" x2="' . ( $w - $px ) . '" y1="' . $y( $r ) . '" y2="' . $y( $r ) . '"/><text class="gl" x="' . ( $px - 10 ) . '" y="' . ( $y( $r ) + 4 ) . '">' . esc_html( tg_fa( (string) $r ) ) . '</text>';
-	}
 	foreach ( $years as $i => $yr ) {
-		$out .= '<text class="yl" x="' . $x( $i ) . '" y="' . ( $h - 8 ) . '">' . esc_html( tg_fa( (string) $yr ) ) . '</text>';
-		if ( isset( $c['seasons'][ $yr ] ) ) {
-			$pts[] = array( $x( $i ), $y( $c['seasons'][ $yr ]['rank'] ), $c['seasons'][ $yr ] );
-		} else {
-			$pts[] = null;
-		}
+		$s     = $c['seasons'][ $yr ] ?? null;
+		$pts[] = $s ? array( round( $x( $i ), 1 ), round( $y( (int) $s['rank'] ), 1 ), $s ) : null;
 	}
-	// the line breaks where the club did not play that season
-	$seg = array();
-	foreach ( $pts as $p ) {
-		if ( $p ) {
-			$seg[] = round( $p[0], 1 ) . ',' . round( $p[1], 1 );
-		} else {
-			if ( count( $seg ) > 1 ) {
-				$out .= '<polyline class="ln" points="' . implode( ' ', $seg ) . '"/>';
+	$best = $c['best'];
+	$uid  = 'rk' . substr( md5( $c['slug'] ), 0, 6 );
+	ob_start();
+	?>
+	<svg class="rk-svg" viewBox="0 0 <?php echo (int) $w; ?> <?php echo (int) $h; ?>" role="img" aria-label="<?php echo esc_attr( 'رتبهٔ ' . $c['name'] . ' در شش فصل جام تخت جمشید' ); ?>">
+		<defs>
+			<linearGradient id="<?php echo esc_attr( $uid ); ?>-ln" x1="1" x2="0" y1="0" y2="0"><stop offset="0" stop-color="#fbe7a8"/><stop offset=".55" stop-color="#d8b24a"/><stop offset="1" stop-color="#a8822c"/></linearGradient>
+			<linearGradient id="<?php echo esc_attr( $uid ); ?>-ar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d8b24a" stop-opacity=".28"/><stop offset="1" stop-color="#d8b24a" stop-opacity="0"/></linearGradient>
+			<radialGradient id="<?php echo esc_attr( $uid ); ?>-g1" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6d0"/><stop offset=".5" stop-color="#e9c35a"/><stop offset="1" stop-color="#9c7424"/></radialGradient>
+			<radialGradient id="<?php echo esc_attr( $uid ); ?>-g2" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c9ccd3"/><stop offset="1" stop-color="#7d828c"/></radialGradient>
+			<radialGradient id="<?php echo esc_attr( $uid ); ?>-g3" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe0c2"/><stop offset=".5" stop-color="#c98a52"/><stop offset="1" stop-color="#7a4b25"/></radialGradient>
+		</defs>
+		<rect class="rk-podium" x="<?php echo (int) ( $px - 26 ); ?>" y="<?php echo esc_attr( $y( 1 ) - 14 ); ?>" width="<?php echo (int) ( $w - 2 * $px + 52 ); ?>" height="<?php echo esc_attr( $y( 3 ) - $y( 1 ) + 28 ); ?>" rx="14"/>
+		<text class="rk-podium-l" x="<?php echo (int) ( $w - $px + 22 ); ?>" y="<?php echo esc_attr( $y( 1 ) - 20 ); ?>">سکوی قهرمانی</text>
+		<?php foreach ( $ticks as $r ) : ?>
+			<line class="rk-grid" x1="<?php echo (int) ( $px - 18 ); ?>" x2="<?php echo (int) ( $w - $px + 18 ); ?>" y1="<?php echo esc_attr( $y( $r ) ); ?>" y2="<?php echo esc_attr( $y( $r ) ); ?>"/>
+			<text class="rk-gl" x="<?php echo (int) ( $px - 30 ); ?>" y="<?php echo esc_attr( $y( $r ) + 5 ); ?>"><?php echo esc_html( tg_fa( (string) $r ) ); ?></text>
+		<?php endforeach; ?>
+		<?php foreach ( $years as $i => $yr ) : ?>
+			<line class="rk-col" x1="<?php echo esc_attr( $x( $i ) ); ?>" x2="<?php echo esc_attr( $x( $i ) ); ?>" y1="<?php echo (int) ( $top - 18 ); ?>" y2="<?php echo (int) ( $h - $bot + 8 ); ?>"/>
+			<text class="rk-yl<?php echo isset( $c['seasons'][ $yr ] ) ? '' : ' is-out'; ?>" x="<?php echo esc_attr( $x( $i ) ); ?>" y="<?php echo (int) ( $h - 16 ); ?>"><?php echo esc_html( tg_fa( (string) $yr ) ); ?></text>
+		<?php endforeach; ?>
+		<?php
+		// curved segments (a missing season breaks the line); each segment's area + line draw in on view
+		$segs = array();
+		$cur  = array();
+		foreach ( $pts as $p ) {
+			if ( $p ) {
+				$cur[] = $p;
+			} else {
+				if ( count( $cur ) > 1 ) {
+					$segs[] = $cur;
+				}
+				$cur = array();
 			}
-			$seg = array();
+		}
+		if ( count( $cur ) > 1 ) {
+			$segs[] = $cur;
+		}
+		foreach ( $segs as $k => $seg ) {
+			$d = 'M' . $seg[0][0] . ' ' . $seg[0][1];
+			for ( $i = 1, $n = count( $seg ); $i < $n; $i++ ) {
+				$mx = ( $seg[ $i - 1 ][0] + $seg[ $i ][0] ) / 2;
+				$d .= ' C' . $mx . ' ' . $seg[ $i - 1 ][1] . ' ' . $mx . ' ' . $seg[ $i ][1] . ' ' . $seg[ $i ][0] . ' ' . $seg[ $i ][1];
+			}
+			$area = $d . ' L' . end( $seg )[0] . ' ' . ( $h - $bot ) . ' L' . $seg[0][0] . ' ' . ( $h - $bot ) . ' Z';
+			printf( '<path class="rk-area" d="%s" fill="url(#%s-ar)"/>', esc_attr( $area ), esc_attr( $uid ) );
+			printf( '<path class="rk-glow" d="%s" pathLength="1"/><path class="rk-line" d="%s" pathLength="1" stroke="url(#%s-ln)" style="--seg:%d"/>', esc_attr( $d ), esc_attr( $d ), esc_attr( $uid ), (int) $k );
+		}
+		$order = 0;
+		foreach ( $pts as $p ) {
+			if ( ! $p ) {
+				continue;
+			}
+			$s     = $p[2];
+			$r     = (int) $s['rank'];
+			$champ = 1 === $r && ! $s['unfinished'];
+			$medal = $r <= 3 && ! $s['unfinished'] ? $r : 0;
+			$fill  = $medal ? 'url(#' . $uid . '-g' . $medal . ')' : '';
+			$tip   = 'فصل ' . tg_fa( (string) $s['year'] ) . ( $s['alias'] ? ' (' . $s['alias'] . ')' : '' ) . ' — ' . ( $champ ? 'قهرمان' : 'رتبهٔ ' . tg_fa( (string) $r ) . ' از ' . tg_fa( (string) $s['of'] ) ) . ( $s['unfinished'] ? '، فصل ناتمام' : '' ) .
+				'؛ ' . tg_num( $s['pts'] ) . ' امتیاز؛ ' . tg_num( $s['w'] ) . ' برد، ' . tg_num( $s['d'] ) . ' مساوی، ' . tg_num( $s['l'] ) . ' باخت';
+			$cls   = 'rk-pt' . ( $champ ? ' is-champ' : '' ) . ( $r === $best ? ' is-best' : '' ) . ( 'relegated' === $s['zone'] ? ' is-down' : '' ) . ( $medal ? ' is-medal' : '' );
+			?>
+			<g class="<?php echo esc_attr( $cls ); ?>" style="--o:<?php echo (int) $order++; ?>;--x:<?php echo esc_attr( round( 1 - ( $p[0] - $px ) / ( $w - 2 * $px ), 3 ) ); ?>" tabindex="0" role="button" data-tip="<?php echo esc_attr( $tip ); ?>" data-year="<?php echo (int) $s['year']; ?>">
+				<?php if ( $r === $best ) : ?><circle class="rk-pulse" cx="<?php echo esc_attr( $p[0] ); ?>" cy="<?php echo esc_attr( $p[1] ); ?>" r="17"/><?php endif; ?>
+				<circle class="rk-halo" cx="<?php echo esc_attr( $p[0] ); ?>" cy="<?php echo esc_attr( $p[1] ); ?>" r="26"/>
+				<circle class="rk-dot" cx="<?php echo esc_attr( $p[0] ); ?>" cy="<?php echo esc_attr( $p[1] ); ?>" r="17"<?php echo $fill ? ' style="fill:' . esc_attr( $fill ) . '"' : ''; // inline: the stylesheet's .rk-dot fill would beat an attribute ?>/>
+				<text class="rk-n" x="<?php echo esc_attr( $p[0] ); ?>" y="<?php echo esc_attr( $p[1] + 6 ); ?>"><?php echo esc_html( tg_fa( (string) $r ) ); ?></text>
+				<?php if ( $champ ) : ?><path class="rk-crown" d="M<?php echo esc_attr( $p[0] - 11 ); ?> <?php echo esc_attr( $p[1] - 22 ); ?> l4 -9 l7 6 l7 -6 l4 9 z"/><?php endif; ?>
+			</g>
+			<?php
+		}
+		?>
+	</svg>
+	<?php
+	return ob_get_clean();
+}
+
+/** Summary beside the chart: best rank, average rank, titles, podiums, best points season. */
+function tg_club_rank_facts( $c ) {
+	$ranks = array_map( fn( $s ) => (int) $s['rank'], $c['seasons'] );
+	$pod   = count( array_filter( $c['seasons'], fn( $s ) => (int) $s['rank'] <= 3 && ! $s['unfinished'] ) );
+	$avg   = $ranks ? array_sum( $ranks ) / count( $ranks ) : 0;
+	$top   = null;
+	foreach ( $c['seasons'] as $s ) {
+		if ( ! $top || $s['pts'] > $top['pts'] ) {
+			$top = $s;
 		}
 	}
-	if ( count( $seg ) > 1 ) {
-		$out .= '<polyline class="ln" points="' . implode( ' ', $seg ) . '"/>';
-	}
-	foreach ( $pts as $p ) {
-		if ( ! $p ) {
-			continue;
-		}
-		$r    = (int) $p[2]['rank'];
-		$cls  = 1 === $r && ! $p[2]['unfinished'] ? 'pt is-champ' : ( 'relegated' === $p[2]['zone'] ? 'pt is-down' : 'pt' );
-		$out .= '<g class="' . $cls . '"><circle cx="' . round( $p[0], 1 ) . '" cy="' . round( $p[1], 1 ) . '" r="' . ( 1 === $r ? 9 : 6 ) . '"/><text x="' . round( $p[0], 1 ) . '" y="' . round( $p[1] - 14, 1 ) . '">' . esc_html( tg_fa( (string) $r ) ) . '</text></g>';
-	}
-	return $out . '</svg>';
+	return array(
+		array( 'v' => $c['best'], 'l' => 'بهترین رتبه', 'gold' => 1 === $c['best'] ),
+		array( 'v' => round( $avg, 1 ), 'l' => 'میانگین رتبه', 'dec' => 1 ),
+		array( 'v' => $pod, 'l' => 'بار روی سکو' ),
+		array( 'v' => $top ? (int) $top['pts'] : 0, 'l' => 'بیشترین امتیاز' . ( $top ? ' (' . tg_fa( (string) $top['year'] ) . ')' : '' ) ),
+	);
 }
 
 /* ------------------------------------------------------------

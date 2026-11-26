@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TG_VERSION', '1.7.1' );
+define( 'TG_VERSION', '1.7.3' );
 
 /* ============================================================
    Setup and assets
@@ -45,7 +45,7 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_script( 'tg-atree', $uri . '/assets/js/tree-menu.js', array(), TG_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 	// clubs, players, «امروز در تاریخ», quiz, timeline (2026-11-27)
 	wp_enqueue_style( 'tg-plus', $uri . '/assets/css/plus.css', array( 'tg-atree' ), TG_VERSION );
-	if ( is_front_page() || ( function_exists( 'tg_is_timeline' ) && tg_is_timeline() ) ) {
+	if ( is_front_page() || ( function_exists( 'tg_is_timeline' ) && tg_is_timeline() ) || ( function_exists( 'tg_club_request' ) && '' !== tg_club_request() ) ) {
 		wp_enqueue_script( 'tg-plus', $uri . '/assets/js/plus.js', array(), TG_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 	}
 	wp_localize_script( 'tg-atree', 'TG_ATREE', array( 'url' => esc_url_raw( add_query_arg( 'v', function_exists( 'tg_tree_version' ) ? tg_tree_version() : TG_VERSION, rest_url( 'takht/v1/tree' ) ) ), 'search' => home_url( '/?s=' ) ) );

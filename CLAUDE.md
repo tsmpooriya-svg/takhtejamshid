@@ -235,6 +235,15 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   → panel report card shows it; «جای عکس گم‌شده بگذار» = `takht_tools_report_place()`: media_handle_sideload +
   replaces the report's missing src in the text (revision kept), else only to the media library.
   New addresses need rewrite flushes: options tg_club_rewrite / tg_player_rewrite / tg_timeline_rewrite.
+  Club page round 2 (2026-11-27, owner: «فصل به فصل … خلاقانه‌تر، مخصوصاً رتبه در فصل‌ها», live TG 1.7.3): code retrieved
+  from 21st.dev «Bump Chart» (starc007, id 29017) and «Peak Chart» (louisstudios, id 44670), rewritten as plain SVG/CSS/JS.
+  `tg_club_rank_stage()` (inc/clubs.php): bump curves between seasons, medal dots (gold/silver/bronze radial gradients set
+  INLINE — the stylesheet's .rk-dot fill beats a fill attribute), crown on titles, podium band (ranks 1–3), scale follows
+  the club's own worst rank (min 6), drawn on view (`.rk-stage.is-in/.is-drawn` from plus.js), pulse on the best season,
+  readout on hover/focus/tap that also lights and scrolls to that season's card. `tg_club_rank_facts()` = best / average /
+  podiums / best points, counted up. «فصل به فصل» = `.ss-card` per season (medal, pill, points, W/D/L bar, goals for/against,
+  links); champion card has a running conic border. Phone: chart slides sideways (min-width 560), cards slide.
+  Never use «·» between Persian numbers: it reads as the digit ۰ (use «؛» / «،» or separate boxes).
 - Archive tree, second batch (2026-11-23, live, TG_VERSION 1.5.2): five more topics from the owner's next three images
   appended to `inc/archive-tree.json` (now 8 topics, 538 nodes): دو و میدانی، کشتی، والیبال مردان، بازیهای آسیایی
   (all sports — the owner said the site's «بازی‌های آسیایی» category is the football one, so this topic carries pin

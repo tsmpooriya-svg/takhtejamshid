@@ -56,27 +56,58 @@ else :
 			</div>
 		</div>
 
-		<section class="club-sec reveal">
+		<section class="club-sec">
 			<h2 class="related-title">رتبه در فصل‌ها</h2>
-			<div class="club-chart-wrap"><?php echo tg_club_chart( $c ); // phpcs:ignore -- built from numbers and fixed words ?></div>
+			<div class="rk-stage" data-rk>
+				<div class="rk-plot">
+					<div class="rk-scroll"><?php echo tg_club_rank_stage( $c ); // phpcs:ignore -- built from numbers and fixed words ?></div>
+					<div class="rk-tip" role="status" aria-live="polite" hidden></div>
+					<p class="rk-hint">روی هر فصل بزنید یا نشانگر را ببرید تا جزئیاتش را ببینید.</p>
+				</div>
+				<dl class="rk-facts">
+					<?php foreach ( tg_club_rank_facts( $c ) as $f ) : ?>
+						<div class="<?php echo ! empty( $f['gold'] ) ? 'is-gold' : ''; ?>"><dt><?php echo esc_html( $f['l'] ); ?></dt><dd data-count="<?php echo esc_attr( $f['v'] ); ?>"<?php echo ! empty( $f['dec'] ) ? ' data-dec="1"' : ''; ?>><?php echo esc_html( ! empty( $f['dec'] ) ? tg_fa( number_format( $f['v'], 1, '٫', '' ) ) : tg_num( $f['v'] ) ); ?></dd></div>
+					<?php endforeach; ?>
+				</dl>
+			</div>
 		</section>
 
-		<section class="club-sec reveal">
+		<section class="club-sec">
 			<h2 class="related-title">فصل به فصل</h2>
-			<div class="tg-table-wrap"><table class="tg-table club-table">
-				<thead><tr><th>فصل</th><th>رتبه</th><th>بازی</th><th>برد</th><th>مساوی</th><th>باخت</th><th>زده</th><th>خورده</th><th>امتیاز</th><th></th></tr></thead>
-				<tbody>
-				<?php foreach ( $c['seasons'] as $y => $s ) : ?>
-					<tr class="<?php echo 1 === (int) $s['rank'] && ! $s['unfinished'] ? 'is-champ' : ( 'relegated' === $s['zone'] ? 'is-down' : '' ); ?>">
-						<th scope="row"><a href="<?php echo esc_url( $s['link'] ); ?>"><?php echo esc_html( tg_fa( (string) $y ) ); ?></a><?php if ( $s['alias'] ) : ?> <small>(<?php echo esc_html( $s['alias'] ); ?>)</small><?php endif; ?></th>
-						<td><b><?php echo esc_html( tg_fa( (string) $s['rank'] ) ); ?></b><small> از <?php echo esc_html( tg_fa( (string) $s['of'] ) ); ?></small><?php if ( 1 === (int) $s['rank'] && ! $s['unfinished'] ) : ?> <span class="st-flag">قهرمان</span><?php endif; ?><?php if ( $s['unfinished'] ) : ?> <small>(ناتمام)</small><?php endif; ?></td>
-						<?php foreach ( array( 'p', 'w', 'd', 'l', 'gf', 'ga', 'pts' ) as $k ) : ?><td><?php echo esc_html( tg_fa( (string) $s[ $k ] ) ); ?></td><?php endforeach; ?>
-						<td><?php if ( $s['post'] ) : ?><a class="club-go" href="<?php echo esc_url( get_permalink( $s['post'] ) ); ?>">گزارش فصل</a><?php endif; ?></td>
-					</tr>
+			<div class="ss-row">
+				<?php
+				$ord = array( 'اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم' );
+				foreach ( $c['seasons'] as $y => $s ) :
+					$r     = (int) $s['rank'];
+					$champ = 1 === $r && ! $s['unfinished'];
+					$medal = $r <= 3 && ! $s['unfinished'] ? $r : 0;
+					$p     = max( 1, (int) $s['p'] );
+					$gmax  = max( 1, (int) $s['gf'], (int) $s['ga'] );
+					$gd    = (int) $s['gf'] - (int) $s['ga'];
+					?>
+					<article class="ss-card reveal<?php echo $champ ? ' is-champ' : ''; ?><?php echo 'relegated' === $s['zone'] ? ' is-down' : ''; ?><?php echo $medal ? ' m' . $medal : ''; ?>" id="ss-<?php echo (int) $y; ?>" data-year="<?php echo (int) $y; ?>">
+						<header class="ss-head">
+							<div><span class="ss-ord">فصل <?php echo esc_html( $ord[ $y - 1352 ] ); ?><?php echo $s['unfinished'] ? ' · ناتمام' : ''; ?></span><b class="ss-year"><?php echo esc_html( tg_fa( (string) $y ) ); ?></b><?php if ( $s['alias'] ) : ?><span class="ss-alias">با نام <?php echo esc_html( $s['alias'] ); ?></span><?php endif; ?></div>
+							<span class="ss-medal" aria-label="<?php echo esc_attr( 'رتبهٔ ' . tg_fa( (string) $r ) . ' از ' . tg_fa( (string) $s['of'] ) ); ?>"><b><?php echo esc_html( tg_fa( (string) $r ) ); ?></b><small>از <?php echo esc_html( tg_fa( (string) $s['of'] ) ); ?></small></span>
+						</header>
+						<?php if ( $champ ) : ?><span class="ss-ribbon">قهرمان جام</span><?php elseif ( 'relegated' === $s['zone'] ) : ?><span class="ss-ribbon is-down">سقوط</span><?php endif; ?>
+						<div class="ss-pts"><b data-count="<?php echo (int) $s['pts']; ?>"><?php echo esc_html( tg_num( $s['pts'] ) ); ?></b><span>امتیاز از <?php echo esc_html( tg_num( $s['p'] ) ); ?> بازی</span></div>
+						<div class="ss-wdl" role="img" aria-label="<?php echo esc_attr( tg_num( $s['w'] ) . ' برد، ' . tg_num( $s['d'] ) . ' مساوی، ' . tg_num( $s['l'] ) . ' باخت' ); ?>">
+							<i class="w" style="--f:<?php echo esc_attr( round( $s['w'] / $p, 3 ) ); ?>"></i><i class="d" style="--f:<?php echo esc_attr( round( $s['d'] / $p, 3 ) ); ?>"></i><i class="l" style="--f:<?php echo esc_attr( round( $s['l'] / $p, 3 ) ); ?>"></i>
+						</div>
+						<ul class="ss-wdl-k"><li class="w"><b><?php echo esc_html( tg_num( $s['w'] ) ); ?></b> برد</li><li class="d"><b><?php echo esc_html( tg_num( $s['d'] ) ); ?></b> مساوی</li><li class="l"><b><?php echo esc_html( tg_num( $s['l'] ) ); ?></b> باخت</li></ul>
+						<div class="ss-goals">
+							<span class="gf"><i style="--f:<?php echo esc_attr( round( $s['gf'] / $gmax, 3 ) ); ?>"></i><b><?php echo esc_html( tg_num( $s['gf'] ) ); ?></b> زده</span>
+							<span class="gd<?php echo $gd < 0 ? ' neg' : ''; ?>" dir="ltr"><?php echo esc_html( ( $gd > 0 ? '+' : '' ) . tg_num( $gd ) ); ?></span>
+							<span class="ga"><i style="--f:<?php echo esc_attr( round( $s['ga'] / $gmax, 3 ) ); ?>"></i><b><?php echo esc_html( tg_num( $s['ga'] ) ); ?></b> خورده</span>
+						</div>
+						<footer class="ss-foot">
+							<a href="<?php echo esc_url( $s['link'] ); ?>">جدول فصل</a>
+							<?php if ( $s['post'] ) : ?><a class="is-gold" href="<?php echo esc_url( get_permalink( $s['post'] ) ); ?>">گزارش فصل ←</a><?php endif; ?>
+						</footer>
+					</article>
 				<?php endforeach; ?>
-				</tbody>
-			</table></div>
-			<p class="tbl-swipe" aria-hidden="true">جدول را به چپ بکشید تا همهٔ ستون‌ها دیده شود</p>
+			</div>
 		</section>
 
 		<?php if ( $c['scorers'] ) : ?>

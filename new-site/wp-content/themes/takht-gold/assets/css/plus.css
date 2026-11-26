@@ -216,3 +216,130 @@
 /* «برد / مساوی / باخت»: separate boxes in reading order (a «·» between Persian digits looked like the digit ۰) */
 .club-facts b.club-trio{display:inline-flex; direction:rtl; align-items:baseline; gap:5px}
 .club-trio i{font:400 .9rem var(--font-body); font-style:normal; color:var(--muted-2)}
+
+/* ==========================================================================
+   Club page, round 2 (2026-11-27, owner: «فصل به فصل … خلاقانه‌تر، مخصوصاً رتبه در فصل‌ها»).
+   «رتبه در فصل‌ها»: bump-style curves + medal dots + podium band (21st.dev «Bump Chart»), drawn on view with a bright
+   head and a pulse on the best season (21st.dev «Peak Chart»). «فصل به فصل»: one card per season (champion card with
+   a light running round its edge, 21st.dev «Shine Border» idea).
+   ========================================================================== */
+.rk-stage{position:relative; display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:14px; padding:18px; border-radius:24px; overflow:hidden; border:1px solid var(--line);
+  background:radial-gradient(70% 90% at 80% 0%, rgba(216,178,74,.14), transparent 60%), radial-gradient(60% 80% at 10% 100%, rgba(122,30,18,.16), transparent 60%), linear-gradient(180deg, #1c150e, #120d09)}
+.rk-plot{position:relative; min-width:0}
+.rk-scroll{overflow-x:auto; scrollbar-width:none}
+.rk-scroll::-webkit-scrollbar{display:none}
+.rk-svg{display:block; width:100%; height:auto; min-width:520px; overflow:visible}
+.rk-podium{fill:rgba(216,178,74,.07); stroke:rgba(216,178,74,.22); stroke-dasharray:4 6}
+.rk-podium-l{fill:var(--gold); font:700 12px var(--font-body); text-anchor:start; opacity:.8}
+.rk-grid{stroke:rgba(243,232,208,.06)}
+.rk-col{stroke:rgba(243,232,208,.05); stroke-dasharray:2 6}
+.rk-gl{fill:var(--muted-2); font:600 12px var(--font-body); text-anchor:middle}
+.rk-yl{fill:var(--parchment); font:400 19px var(--font-display); text-anchor:middle}
+.rk-yl.is-out{fill:var(--muted-2); opacity:.45}
+.rk-area{opacity:0; transition:opacity 1.2s .9s var(--ease)}
+.rk-line{fill:none; stroke-width:4; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset 1.9s cubic-bezier(.65,0,.35,1)}
+.rk-glow{fill:none; stroke:#fbe7a8; stroke-width:12; stroke-linecap:round; opacity:0; filter:blur(6px); stroke-dasharray:.08 1; stroke-dashoffset:.08; transition:stroke-dashoffset 1.9s cubic-bezier(.65,0,.35,1), opacity .5s}
+.rk-pt{cursor:pointer; opacity:0; transform-box:fill-box; transform-origin:center; transform:scale(.3); transition:opacity .35s calc(var(--x) * 1.7s + .15s) var(--ease), transform .55s calc(var(--x) * 1.7s + .15s) cubic-bezier(.3,1.6,.5,1)}
+.rk-dot{fill:#1b140d; stroke:var(--gold); stroke-width:3; transition:stroke-width .2s}
+.rk-n{fill:var(--parchment); font:700 16px var(--font-body); text-anchor:middle; pointer-events:none}
+.rk-pt.is-medal .rk-dot{stroke:rgba(255,255,255,.55); stroke-width:1.5}
+.rk-pt.is-medal .rk-n{fill:#2a1e08}
+.rk-pt.is-down .rk-dot{stroke:#c65f3f}
+.rk-halo{fill:rgba(216,178,74,0); transition:fill .25s}
+.rk-pt:hover .rk-halo, .rk-pt:focus .rk-halo, .rk-pt.on .rk-halo{fill:rgba(216,178,74,.18)}
+.rk-pt:focus{outline:none}
+.rk-pt:focus-visible .rk-dot{stroke-width:5}
+.rk-crown{fill:#fbe7a8; stroke:#8a6420; stroke-width:1; filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.rk-pulse{fill:none; stroke:#fbe7a8; stroke-width:2; opacity:0; transform-box:fill-box; transform-origin:center}
+.rk-stage.is-in .rk-line, .rk-stage.is-in .rk-glow{stroke-dashoffset:0}
+.rk-stage.is-in .rk-glow{opacity:.55}
+.rk-stage.is-in.is-drawn .rk-glow{opacity:0}
+.rk-stage.is-in .rk-area{opacity:1}
+.rk-stage.is-in .rk-pt{opacity:1; transform:none}
+.rk-stage.is-drawn .rk-pulse{animation:rk-pulse 2.6s ease-out infinite}
+@keyframes rk-pulse{0%{opacity:.75; transform:scale(1)} 70%,100%{opacity:0; transform:scale(2.4)}}
+.rk-tip{position:absolute; z-index:3; max-width:min(280px, 90%); padding:8px 12px; border-radius:12px; font-size:.82rem; line-height:1.8; color:var(--parchment); pointer-events:none;
+  background:rgba(20,15,10,.94); border:1px solid rgba(216,178,74,.45); box-shadow:0 14px 30px -14px #000; transform:translate(50%, calc(-100% - 14px))}
+.rk-hint{margin:6px 0 0; font-size:.74rem; color:var(--muted)}
+.rk-facts{display:grid; gap:8px; margin:0; align-content:center}
+.rk-facts > div{padding:12px 14px; border-radius:16px; background:rgba(14,10,6,.5); border:1px solid rgba(243,232,208,.08)}
+.rk-facts dt{font-size:.76rem; color:var(--muted)}
+.rk-facts dd{margin:2px 0 0; font:400 2rem/1.1 var(--font-display); color:var(--parchment)}
+.rk-facts .is-gold{border-color:rgba(216,178,74,.45); background:linear-gradient(135deg, rgba(216,178,74,.16), rgba(14,10,6,.5))}
+.rk-facts .is-gold dd{color:var(--gold-bright)}
+
+/* «فصل به فصل»: season cards */
+.ss-row{display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:14px}
+.ss-card{position:relative; isolation:isolate; display:grid; gap:12px; align-content:start; padding:16px; border-radius:22px; overflow:hidden; border:1px solid var(--line); background:linear-gradient(180deg, var(--surface), var(--ink-2)); transition:transform .25s var(--ease), border-color .25s var(--ease), box-shadow .3s var(--ease)}
+.ss-card:hover{transform:translateY(-3px); border-color:var(--gold-deep); box-shadow:0 22px 40px -26px #000}
+.ss-card.on{border-color:var(--gold); box-shadow:0 0 0 2px rgba(216,178,74,.45), 0 22px 40px -26px #000}
+@property --ss-a{syntax:'<angle>'; inherits:false; initial-value:0deg}
+.ss-card.is-champ{border:1.5px solid transparent; background:linear-gradient(180deg, #2a2013, #15100a) padding-box, conic-gradient(from var(--ss-a), rgba(216,178,74,.25), #fbe7a8, rgba(216,178,74,.25) 30%, rgba(216,178,74,.25)) border-box; animation:ss-run 6s linear infinite}
+@keyframes ss-run{to{--ss-a:360deg}}
+.ss-card.is-down{border-color:rgba(198,95,63,.45)}
+.ss-head{display:flex; justify-content:space-between; align-items:flex-start; gap:10px}
+.ss-ord{display:block; font-size:.74rem; color:var(--muted)}
+.ss-year{display:block; font:400 2.3rem/1.1 var(--font-display); color:var(--gold-bright)}
+.ss-alias{display:block; margin-top:2px; font-size:.76rem; color:var(--parchment-dim)}
+.ss-medal{display:grid; place-items:center; align-content:center; width:62px; height:62px; flex:none; border-radius:50%; color:var(--parchment); background:radial-gradient(circle at 35% 30%, #3a2d1d, #16100a); border:2px solid rgba(216,178,74,.45); box-shadow:inset 0 0 0 4px rgba(14,10,6,.35)}
+.ss-medal b{font:400 1.7rem/1 var(--font-display)}
+.ss-medal small{font-size:.62rem; color:var(--muted)}
+.ss-card.m1 .ss-medal{color:#2a1e08; background:radial-gradient(circle at 35% 30%, #fff6d0, #e9c35a 50%, #9c7424); border-color:#fbe7a8}
+.ss-card.m2 .ss-medal{color:#1d1f24; background:radial-gradient(circle at 35% 30%, #fff, #c9ccd3 50%, #7d828c); border-color:#e6e8ec}
+.ss-card.m3 .ss-medal{color:#2a1608; background:radial-gradient(circle at 35% 30%, #ffe0c2, #c98a52 50%, #7a4b25); border-color:#f0c49c}
+.ss-card.m1 .ss-medal small, .ss-card.m2 .ss-medal small, .ss-card.m3 .ss-medal small{color:inherit; opacity:.75}
+.ss-ribbon{justify-self:start; margin-top:-4px; padding:3px 12px; border-radius:999px; font-size:.72rem; font-weight:700; color:#2a1e08; background:linear-gradient(90deg,#f6dd94,var(--gold)); box-shadow:0 6px 14px -8px #000}
+.ss-ribbon.is-down{color:#fff; background:linear-gradient(90deg,#c65f3f,#8e3a22)}
+.ss-pts{display:flex; align-items:baseline; gap:8px}
+.ss-pts b{font:400 2.6rem/1 var(--font-display); color:var(--parchment)}
+.ss-pts span{font-size:.78rem; color:var(--muted)}
+.ss-wdl{display:flex; height:12px; border-radius:999px; overflow:hidden; background:rgba(243,232,208,.05); gap:2px}
+.ss-wdl i{flex:0 0 calc(var(--f) * 100% - 2px); transform-origin:right; transform:scaleX(0); transition:transform .9s var(--ease)}
+.ss-wdl .w{background:linear-gradient(90deg, #c99a35, #fbe7a8)}
+.ss-wdl .d{background:#8b8170; transition-delay:.15s}
+.ss-wdl .l{background:#b0503a; transition-delay:.3s}
+.ss-card.is-in .ss-wdl i{transform:none}
+.ss-wdl-k{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:4px 12px; font-size:.78rem; color:var(--muted)}
+.ss-wdl-k b{font-size:.95rem; color:var(--parchment)}
+.ss-wdl-k li::before{content:""; display:inline-block; width:8px; height:8px; margin-inline-end:5px; border-radius:2px; vertical-align:middle}
+.ss-wdl-k .w::before{background:#e5c46a}
+.ss-wdl-k .d::before{background:#8b8170}
+.ss-wdl-k .l::before{background:#b0503a}
+.ss-goals{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; font-size:.76rem; color:var(--muted)}
+.ss-goals .gf, .ss-goals .ga{position:relative; isolation:isolate; display:flex; align-items:baseline; gap:4px; padding:6px 8px; border-radius:10px; overflow:hidden; background:rgba(243,232,208,.04)}
+.ss-goals .ga{justify-content:flex-end}
+.ss-goals i{position:absolute; inset-block:0; width:calc(var(--f) * 100%); z-index:-1; opacity:.4}
+.ss-goals .gf i{inset-inline-start:0; background:linear-gradient(270deg, rgba(122,160,111,.8), transparent)}
+.ss-goals .ga i{inset-inline-end:0; background:linear-gradient(90deg, rgba(198,95,63,.8), transparent)}
+.ss-goals b{font-size:1.05rem; color:var(--parchment)}
+.ss-goals .gd{font:400 1.2rem var(--font-display); color:#9fd38f}
+.ss-goals .gd.neg{color:#e8734f}
+.ss-foot{display:flex; justify-content:space-between; gap:10px; padding-top:10px; border-top:1px solid var(--line-soft); font-size:.8rem}
+.ss-foot a{color:var(--parchment-dim); text-decoration:none}
+.ss-foot a.is-gold{color:var(--gold-bright); font-weight:700}
+.ss-foot a:hover{color:var(--gold-bright)}
+
+@media (max-width:900px){
+  .rk-stage{grid-template-columns:1fr}
+  .rk-facts{grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px}
+  .rk-facts > div{padding:8px 10px}
+  .rk-facts dd{font-size:1.4rem}
+}
+@media (max-width:700px){
+  .rk-stage{padding:12px; border-radius:18px}
+  .rk-svg{min-width:560px}
+  .rk-facts{grid-template-columns:repeat(2, minmax(0,1fr))}
+  .rk-facts dt{font-size:.7rem}
+  .ss-row{display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; gap:10px; margin-inline:-16px; padding:4px 16px 10px; scroll-padding-inline:16px}
+  .ss-row::-webkit-scrollbar{display:none}
+  .ss-card{flex:0 0 82%; scroll-snap-align:start; padding:14px; gap:10px}
+  .ss-year{font-size:2rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .rk-line, .rk-glow, .rk-area, .rk-pt, .ss-wdl i{transition:none !important}
+  .rk-line{stroke-dashoffset:0}
+  .rk-area{opacity:1}
+  .rk-pt{opacity:1; transform:none}
+  .ss-wdl i{transform:none}
+  .rk-pulse, .ss-card.is-champ{animation:none}
+}
