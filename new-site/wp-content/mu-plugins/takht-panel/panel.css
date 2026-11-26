@@ -943,3 +943,27 @@ html[dir=ltr] .tp-sheet-box{transform:translateX(100%)}
 .tp-visitor-photo figcaption{grid-area:cap; font-size:13px; color:var(--parchment-dim); line-height:1.8}
 .tp-visitor-photo .tp-btn{grid-area:btn; justify-self:start}
 @media (max-width:600px){ .tp-visitor-photo{grid-template-columns:1fr; grid-template-areas:"img" "cap" "btn"} .tp-visitor-photo img{width:100%; height:auto; max-height:220px} }
+
+/* Second row of sub-categories (2026-11-27, employer): main › sub › sub-sub. A sub with children is its own foldable
+   group (.tp-cgroup.is-nested); its children (.tp-crow.sub2) sit one step deeper on a guide line (21st.dev «Tree View»
+   and «Multi-level Collapsible Menu» ideas: guide lines, folders that ease open, turning chevrons). */
+.tp-cgroup:not(.is-open):not(.is-search) > .tp-csubs{max-height:0; padding-bottom:0}
+.tp-cgroup.is-nested{position:relative; margin:2px 0 2px 0; margin-inline-start:22px; border-radius:12px}
+.tp-cgroup.is-nested.is-open{background:rgba(216,178,74,.04); box-shadow:inset 0 0 0 1px rgba(216,178,74,.14)}
+.tp-cgroup.is-nested > .tp-crow.sub{padding-inline-start:8px}
+.tp-cgroup.is-nested > .tp-crow.sub::before{inset-inline-start:-14px}
+.tp-cgroup.is-nested > .tp-csubs{position:relative}
+.tp-cgroup.is-nested > .tp-csubs::before{content:""; position:absolute; inset-inline-start:28px; top:0; bottom:16px; border-inline-start:1px dashed rgba(216,178,74,.3)}
+.tp-crow.sub2{padding-inline-start:46px}
+.tp-crow.sub2::before{inset-inline-start:28px !important; border-color:rgba(216,178,74,.35) !important}
+.tp-crow.sub2 .tp-cn b{font-size:14px; color:var(--parchment-dim)}
+.tp-crow.sub2 .tp-cn b::before{content:"↳ "; color:var(--gold); opacity:.7}
+.tp-cfold svg{transition:transform .25s var(--ease)}
+.tp-kindhint{display:block; margin-top:6px; color:var(--muted); font-size:12px; line-height:1.8}
+.tp-kindhint:empty{display:none}
+@media (max-width:782px){
+  .tp-cgroup.is-nested{margin-inline-start:12px}
+  .tp-crow.sub2{padding-inline-start:30px}
+  .tp-crow.sub2::before{inset-inline-start:14px !important}
+  .tp-cgroup.is-nested > .tp-csubs::before{inset-inline-start:14px}
+}

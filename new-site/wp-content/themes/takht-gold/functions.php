@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TG_VERSION', '1.7.3' );
+define( 'TG_VERSION', '1.7.4' );
 
 /* ============================================================
    Setup and assets
@@ -752,7 +752,8 @@ function tg_pagination( $query = null ) {
  * Built from the real categories only; «آرشیو» (articles still waiting for a category) comes last.
  */
 function tg_cat_tree() {
-	$tree = get_transient( 'tg_cat_tree' );
+	// v2 (2026-11-27, employer): a second row of sub-categories — each kid carries its own kids; counts add up every level
+	$tree = get_transient( 'tg_cat_tree2' );
 	if ( is_array( $tree ) ) {
 		return $tree;
 	}
@@ -761,10 +762,20 @@ function tg_cat_tree() {
 	foreach ( get_categories( array( 'parent' => 0, 'hide_empty' => false ) ) as $c ) {
 		$kids  = array();
 		$total = (int) $c->count;
-		foreach ( get_categories( array( 'parent' => $c->term_id, 'hide_empty' => true, 'orderby' => 'count', 'order' => 'DESC' ) ) as $k ) {
-			$kids[] = array( 'name' => $k->name, 'link' => get_category_link( $k ), 'count' => (int) $k->count, 'slug' => $k->slug );
-			$total += (int) $k->count;
+		foreach ( get_categories( array( 'parent' => $c->term_id, 'hide_empty' => false, 'orderby' => 'count', 'order' => 'DESC' ) ) as $k ) {
+			$grand = array();
+			$sum   = (int) $k->count;
+			foreach ( get_categories( array( 'parent' => $k->term_id, 'hide_empty' => true, 'orderby' => 'name', 'order' => 'ASC' ) ) as $g ) {
+				$grand[] = array( 'name' => $g->name, 'link' => get_category_link( $g ), 'count' => (int) $g->count, 'slug' => $g->slug );
+				$sum    += (int) $g->count;
+			}
+			if ( ! $sum ) {
+				continue; // empty sub-category (and no filled sub-sub-category under it)
+			}
+			$kids[] = array( 'name' => $k->name, 'link' => get_category_link( $k ), 'count' => $sum, 'slug' => $k->slug, 'kids' => $grand );
+			$total += $sum;
 		}
+		usort( $kids, fn( $a, $b ) => $b['count'] <=> $a['count'] );
 		if ( ! $total || 'uncategorized' === $c->slug ) {
 			continue;
 		}
@@ -777,7 +788,7 @@ function tg_cat_tree() {
 	}
 	usort( $tree, fn( $a, $b ) => ( $a['pos'] <=> $b['pos'] ) ?: ( $b['total'] <=> $a['total'] ) );
 	if ( $tree ) { // never cache "no categories" (a site that is still being imported)
-		set_transient( 'tg_cat_tree', $tree, 10 * MINUTE_IN_SECONDS );
+		set_transient( 'tg_cat_tree2', $tree, 10 * MINUTE_IN_SECONDS );
 	}
 	return $tree;
 }
@@ -800,7 +811,7 @@ function tg_topic_cover( $slug ) {
 }
 foreach ( array( 'save_post_post', 'created_category', 'edited_category', 'delete_category', 'import_end' ) as $tg_hook ) {
 	add_action( $tg_hook, function () {
-		delete_transient( 'tg_cat_tree' );
+		delete_transient( 'tg_cat_tree2' );
 		delete_transient( 'tg_topic_covers' );
 	} );
 }

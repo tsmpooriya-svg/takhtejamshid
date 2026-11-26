@@ -134,12 +134,22 @@ while ( $top && $top->parent ) {
 
 	<?php
 	if ( $cat ) {
-		$kids = get_categories( array( 'parent' => $cat->term_id, 'hide_empty' => true ) );
+		// children of this category; a child's number includes its own sub-categories (second row, 2026-11-27)
+		$kids = array();
+		foreach ( get_categories( array( 'parent' => $cat->term_id, 'hide_empty' => false ) ) as $k ) {
+			$n = (int) $k->count;
+			foreach ( get_categories( array( 'parent' => $k->term_id, 'hide_empty' => false, 'fields' => 'all' ) ) as $g ) {
+				$n += (int) $g->count;
+			}
+			if ( $n ) {
+				$kids[] = array( $k, $n, (bool) get_term_children( $k->term_id, 'category' ) );
+			}
+		}
 		if ( $kids ) :
 			?>
 			<div class="filter-chips" style="margin:-8px 0 20px">
-				<?php foreach ( $kids as $k ) : ?>
-					<a class="chip" href="<?php echo esc_url( get_category_link( $k ) ); ?>"><?php echo esc_html( $k->name ); ?> · <?php echo esc_html( tg_num( $k->count ) ); ?></a>
+				<?php foreach ( $kids as list( $k, $n, $deep ) ) : ?>
+					<a class="chip<?php echo $deep ? ' has-kids' : ''; ?>" href="<?php echo esc_url( get_category_link( $k ) ); ?>"><?php echo esc_html( $k->name ); ?> · <?php echo esc_html( tg_num( $n ) ); ?></a>
 				<?php endforeach; ?>
 			</div>
 			<?php

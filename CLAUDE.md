@@ -244,6 +244,18 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   podiums / best points, counted up. «فصل به فصل» = `.ss-card` per season (medal, pill, points, W/D/L bar, goals for/against,
   links); champion card has a running conic border. Phone: chart slides sideways (min-width 560), cards slide.
   Never use «·» between Persian numbers: it reads as the digit ۰ (use «؛» / «،» or separate boxes).
+- Second row of sub-categories (2026-11-27, employer: main › sub › sub-sub, live; TG 1.7.4, panel 1.12.1). WordPress
+  always allowed any depth; the limits were ours. Panel (panel.js): `CAT_MAX_DEPTH = 2`, `catDepth()`, `catPath()` = full
+  path, `catOptions()` walks every level (writing page / filters), the tree renders a sub with children as its own
+  foldable `.tp-cgroup.is-nested` with `.tp-crow.sub2` rows on a dashed guide line, «+» on mains and subs, search matches
+  any level, the sheet has a third kind «زیردستهٔ دوم» (parent list = «اصلی › زیردسته») with an address preview of the whole
+  path. Site: `tg_cat_tree()` cache key `tg_cat_tree2`, each kid has `kids` and counts add up both levels; «دسته‌ها» mega
+  menu `.nm-sub2` under its sub, mobile menu nested `details.mm-sub2`; category-page chips count the deeper level and
+  mark `.has-kids`. Breadcrumbs already showed every ancestor. Moving an EXISTING category under another was not added
+  (its address would change) — ask the owner first. Ideas from 21st.dev searches «Tree View» (uibrik) and
+  «Multi-level Collapsible Menu» (guide lines, folders easing open); the day's 2 code retrievals were already used.
+- Quiz fix (1.7.4): `.btn` display beat the `hidden` attribute, so «زندگی‌نامه را بخوانید» (which names the answer) showed
+  before any answer; now `.quiz-box [hidden]{display:none !important}` — it appears after a right or a wrong answer.
 - Archive tree, second batch (2026-11-23, live, TG_VERSION 1.5.2): five more topics from the owner's next three images
   appended to `inc/archive-tree.json` (now 8 topics, 538 nodes): دو و میدانی، کشتی، والیبال مردان، بازیهای آسیایی
   (all sports — the owner said the site's «بازی‌های آسیایی» category is the football one, so this topic carries pin

@@ -83,7 +83,10 @@ $tg_cup = '<svg viewBox="0 0 32 32" width="%1$d" height="%1$d"><path d="M10 7h12
 					<div class="nm-group">
 						<a class="nm-main" href="<?php echo esc_url( $c['link'] ); ?>"><b><?php echo esc_html( $c['name'] ); ?></b><span><?php echo esc_html( tg_num( $c['total'] ) ); ?></span></a>
 						<?php foreach ( $c['kids'] as $kid ) : ?>
-							<a class="nm-sub" href="<?php echo esc_url( $kid['link'] ); ?>"><?php echo esc_html( $kid['name'] ); ?><span><?php echo esc_html( tg_num( $kid['count'] ) ); ?></span></a>
+							<a class="nm-sub<?php echo empty( $kid['kids'] ) ? '' : ' has-kids'; ?>" href="<?php echo esc_url( $kid['link'] ); ?>"><?php echo esc_html( $kid['name'] ); ?><span><?php echo esc_html( tg_num( $kid['count'] ) ); ?></span></a>
+							<?php if ( ! empty( $kid['kids'] ) ) : // second row of sub-categories (2026-11-27) ?>
+								<div class="nm-sub2"><?php foreach ( $kid['kids'] as $g ) : ?><a href="<?php echo esc_url( $g['link'] ); ?>"><?php echo esc_html( $g['name'] ); ?><span><?php echo esc_html( tg_num( $g['count'] ) ); ?></span></a><?php endforeach; ?></div>
+							<?php endif; ?>
 						<?php endforeach; ?>
 					</div>
 				<?php endforeach; ?>
@@ -141,7 +144,14 @@ $tg_cup = '<svg viewBox="0 0 32 32" width="%1$d" height="%1$d"><path d="M10 7h12
 					<summary><b><?php echo esc_html( $c['name'] ); ?></b><span><?php echo esc_html( tg_num( $c['total'] ) ); ?></span></summary>
 					<div class="mm-cats-list">
 						<a href="<?php echo esc_url( $c['link'] ); ?>">همهٔ «<?php echo esc_html( $c['name'] ); ?>»</a>
-						<?php foreach ( $c['kids'] as $kid ) : ?><a href="<?php echo esc_url( $kid['link'] ); ?>"><?php echo esc_html( $kid['name'] ); ?> <span><?php echo esc_html( tg_num( $kid['count'] ) ); ?></span></a><?php endforeach; ?>
+						<?php foreach ( $c['kids'] as $kid ) : ?>
+							<?php if ( empty( $kid['kids'] ) ) : ?><a href="<?php echo esc_url( $kid['link'] ); ?>"><?php echo esc_html( $kid['name'] ); ?> <span><?php echo esc_html( tg_num( $kid['count'] ) ); ?></span></a>
+							<?php else : // second row of sub-categories (2026-11-27) ?>
+								<details class="mm-sub2"><summary><?php echo esc_html( $kid['name'] ); ?> <span><?php echo esc_html( tg_num( $kid['count'] ) ); ?></span></summary>
+									<div class="mm-sub2-list"><a href="<?php echo esc_url( $kid['link'] ); ?>">همهٔ «<?php echo esc_html( $kid['name'] ); ?>»</a><?php foreach ( $kid['kids'] as $g ) : ?><a href="<?php echo esc_url( $g['link'] ); ?>"><?php echo esc_html( $g['name'] ); ?> <span><?php echo esc_html( tg_num( $g['count'] ) ); ?></span></a><?php endforeach; ?></div>
+								</details>
+							<?php endif; ?>
+						<?php endforeach; ?>
 					</div>
 				</details>
 			<?php else : ?>

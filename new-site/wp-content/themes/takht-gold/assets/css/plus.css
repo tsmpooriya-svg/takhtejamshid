@@ -343,3 +343,9 @@
   .ss-wdl i{transform:none}
   .rk-pulse, .ss-card.is-champ{animation:none}
 }
+
+/* «این کیست؟»: the biography button (a .btn, whose display beat the hidden attribute) appears only after an answer,
+   right or wrong — before, it showed at once and its link gave the answer away (2026-11-27) */
+.quiz-box [hidden]{display:none !important}
+.quiz-box.is-done .quiz-more{animation:quiz-in .5s .25s var(--ease) both}
+@keyframes quiz-in{from{opacity:0; transform:translateY(8px)}}
