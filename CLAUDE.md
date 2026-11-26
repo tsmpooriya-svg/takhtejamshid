@@ -206,8 +206,10 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   Every toolbar button was tested live with server writes blocked. Tools: `scratchpad/phplint.mjs` = PHP syntax check
   with the Playground's php-wasm (no PHP on this PC): `token_get_all(…, TOKEN_PARSE)`; needs `processId: 1`.
 - 2026-11-27 (owner: «همشون عالیه انجامشون بده», + «درگاه پرداخت … کارت به کارت»), TG_VERSION 1.7.0, panel 1.12.0.
-  Built and tested on a second local Playground (`wordpress-gold-test`, port 9410, no /images); NOT YET UPLOADED when
-  written (cPanel session expired). Styles for all of it: `assets/css/plus.css` (enqueued `tg-plus`), script `plus.js`.
+  Built and tested on a second local Playground (`wordpress-gold-test`, port 9410, no /images); LIVE since 2026-11-27
+  (TG 1.7.1: W/D/L as separate boxes, «·» between Persian digits read as ۰). Live checks: all new pages 200 without errors,
+  photo copies made and cached (card 108 KB JPG → 40 KB WebP), uploads/takht-visitor/ answers 403. One test photo report
+  («آزمایش فنی ارسال عکس») was left pending on the host because WordPress was logged out in Chrome: trash it. Styles for all of it: `assets/css/plus.css` (enqueued `tg-plus`), script `plus.js`.
   (1) Card-to-card: `inc/shop-pay.php`. Settings pay_card (Luhn-checked; typed by the OWNER in «فروشگاه ← تنظیمات»,
   never by Claude), pay_holder, pay_bank, pay_sheba, pay_hold (h), pay_ship, pay_note. An order for an available item
   with one price (no `per`) → state `await`, token (hash in `_tr_pay_key`), `_tr_amount`, hold in option

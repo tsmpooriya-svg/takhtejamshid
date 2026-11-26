@@ -213,3 +213,6 @@
   .tl-years > button{padding:5px 10px; font-size:1rem}
   .tl-arrows{display:none}
 }
+/* «برد / مساوی / باخت»: separate boxes in reading order (a «·» between Persian digits looked like the digit ۰) */
+.club-facts b.club-trio{display:inline-flex; direction:rtl; align-items:baseline; gap:5px}
+.club-trio i{font:400 .9rem var(--font-body); font-style:normal; color:var(--muted-2)}

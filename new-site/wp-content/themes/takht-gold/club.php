@@ -50,8 +50,8 @@ else :
 				<div><b><?php echo esc_html( tg_num( count( $c['seasons'] ) ) ); ?></b><span>فصل از شش فصل</span></div>
 				<div class="<?php echo $c['titles'] ? 'is-gold' : ''; ?>"><b><?php echo esc_html( tg_num( $c['titles'] ) ); ?></b><span>قهرمانی</span></div>
 				<div><b><?php echo esc_html( tg_num( $c['best'] ) ); ?></b><span>بهترین رتبه</span></div>
-				<div><b><?php echo esc_html( tg_num( $tot['w'] ) ); ?> · <?php echo esc_html( tg_num( $tot['d'] ) ); ?> · <?php echo esc_html( tg_num( $tot['l'] ) ); ?></b><span>برد / مساوی / باخت</span></div>
-				<div><b><?php echo esc_html( tg_num( $tot['gf'] ) ); ?> · <?php echo esc_html( tg_num( $tot['ga'] ) ); ?></b><span>گل زده و خورده</span></div>
+				<div><b class="club-trio"><span><?php echo esc_html( tg_num( $tot['w'] ) ); ?></span><i>/</i><span><?php echo esc_html( tg_num( $tot['d'] ) ); ?></span><i>/</i><span><?php echo esc_html( tg_num( $tot['l'] ) ); ?></span></b><span>برد / مساوی / باخت</span></div>
+				<div><b class="club-trio"><span><?php echo esc_html( tg_num( $tot['gf'] ) ); ?></span><i>/</i><span><?php echo esc_html( tg_num( $tot['ga'] ) ); ?></span></b><span>گل زده و خورده</span></div>
 				<div><b><?php echo esc_html( tg_num( $tot['pts'] ) ); ?></b><span>امتیاز در همهٔ فصل‌ها</span></div>
 			</div>
 		</div>
