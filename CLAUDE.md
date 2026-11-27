@@ -285,7 +285,8 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   (unchanged default) | «خاکستری». Round 2 (panel 1.13.2, shell 1.0.6; employer: darker, «آبی‌ها قشنگ نشد», colours must
   match): neutral greys only (page #2b2b2b, cards #383838, fields #232323, bars #262626), gold muted to brass #c9a95c /
   #e3c987 / #8c7440 in this theme. The «فنی» blueprint tone is no longer blue in either theme: `--tk-dev*` variables, pewter
-  #bdb5a3 in gold, silver #b2b8c0 in grey (also the «بایگانی» pill). Class `html.tk-th-ps`, localStorage `tkTheme`='ps' (per browser, not per
+  #bdb5a3 in gold, silver #b2b8c0 in grey (also the «بایگانی» pill). WordPress's top bar follows the grey theme in wp-admin (shell 1.0.7: the theme's
+  admin.css `--tg-*` variables swapped on `html.tk-th-ps #wpadminbar`); on the public site it stays dark-and-gold. Class `html.tk-th-ps`, localStorage `tkTheme`='ps' (per browser, not per
   user); set before paint by shell.php's inline head script and again by panel.js (for ?tk_classic=1). CSS at the end of
   panel.css and shell.css. Other wp-admin screens keep the theme's admin skin; only the sidebar follows the switch.
 - Archive tree, second batch (2026-11-23, live, TG_VERSION 1.5.2): five more topics from the owner's next three images

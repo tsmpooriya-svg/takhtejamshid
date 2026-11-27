@@ -205,3 +205,13 @@ html.tk-th-ps .tk-rb[data-tip]::before, html.tk-th-ps .tk-ava[data-tip]::before{
 html.tk-th-ps .tk-k-box{background:linear-gradient(180deg,#363636,#2c2c2c)}
 html.tk-th-ps .tk-scrim, html.tk-th-ps .tk-k-scrim{background:rgba(12,12,12,.62)}
 html.tk-th-ps .tk-side.is-dev .tk-panel-in{background:linear-gradient(rgba(var(--tk-devrgb),.05) 1px, transparent 1px) 0 0/18px 18px, linear-gradient(90deg, rgba(var(--tk-devrgb),.05) 1px, transparent 1px) 0 0/18px 18px, linear-gradient(180deg,#303030,#282828)}
+/* WordPress's top bar in the grey theme (2026-11-27, employer). The bar takes its colours from the theme's admin skin
+   variables (themes/takht-gold/assets/css/admin.css), so only those are swapped here. wp-admin only: on the public site
+   the bar keeps the site's own dark-and-gold look. */
+html.tk-th-ps #wpadminbar{
+  --tg-sidebar:#1f1f1f; --tg-card:#2e2e2e; --tg-card-2:#393939; --tg-input:#252525;
+  --tg-border:#474747; --tg-border-soft:#3a3a3a;
+  --tg-fg:#ececec; --tg-fg-dim:#cdcdcd; --tg-muted:#9a9a9a;
+  --tg-gold:#c9a95c; --tg-gold-bright:#e3c987; --tg-gold-deep:#8c7440; --tg-on-gold:#1f1f1f;
+  box-shadow:0 1px 0 rgba(255,255,255,.07), 0 8px 24px -16px rgba(0,0,0,.9)}
+html.tk-th-ps #wpadminbar::after{background:linear-gradient(90deg, transparent, rgba(227,201,135,.35), transparent)}
