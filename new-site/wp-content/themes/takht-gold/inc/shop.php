@@ -209,7 +209,7 @@ function tg_shop_settings() {
 		'pay_sheba'    => '',
 		'pay_hold'     => 24,
 		'pay_ship'     => 0,
-		'pay_note'     => 'پس از واریز، شمارهٔ پیگیری رسید را همین‌جا بفرستید. پس از بررسی حساب، سفارش تأیید و با پست سفارشی فرستاده می‌شود.',
+		'pay_note'     => 'پس از واریز، عکس رسید را همین‌جا بفرستید. پس از بررسی حساب، سفارش تأیید و با پست سفارشی فرستاده می‌شود.',
 	);
 	$s = get_option( 'takht_shop_settings', array() );
 	$s = is_array( $s ) ? array_merge( $d, array_intersect_key( $s, $d ) ) : $d;

@@ -967,3 +967,80 @@ html[dir=ltr] .tp-sheet-box{transform:translateX(100%)}
   .tp-crow.sub2::before{inset-inline-start:14px !important}
   .tp-cgroup.is-nested > .tp-csubs::before{inset-inline-start:14px}
 }
+
+/* ============================================================
+   Easy on the eyes (2026-11-27, employer: long writing sessions tire the eyes; «کمی روشن‌تر»)
+   1) the whole panel is one step lighter and a little less contrasty (warm brown, not near-black);
+   2) the writing page has a paper sheet (cream page, dark-brown ink), on by default, switch in the bar (localStorage tpPaper);
+   3) list search box: `#takht-panel label{display:grid}` beat `.tp-tb-find{display:flex}` → icon above, text below;
+   4) every save button stays in reach: settings save rows stick to the bottom of the screen.
+   ============================================================ */
+body.toplevel_page_takht-panel,
+body.toplevel_page_takht-panel #wpcontent,
+body.toplevel_page_takht-panel #wpbody-content{background:#1d1813}
+#takht-panel{
+  --ink:#211b15; --ink-2:#271f18; --surface:#2e261d; --surface-2:#382e24;
+  --line:#4b3d2d; --line-soft:#3d3226;
+  --parchment:#efe5cf; --parchment-dim:#ddd0b3; --muted:#bba989;
+  font-size:15.5px;
+}
+#takht-panel input::placeholder{color:#9a8a6a}
+.tp-nav{background:rgba(39,32,24,.95)}
+.tp-listbar{background:rgba(42,34,26,.92)}
+.tp-wbar{background:rgba(39,32,24,.96)}
+.tp-toolbar{background:rgba(44,36,27,.97)}
+.tp-savebar{background:rgba(42,34,26,.96)}
+.tp-brand p,.tp-tb-t small,.tp-wstate small{font-size:13px}
+
+/* 3) search box in list toolbars */
+#takht-panel label.tp-tb-find{display:flex; flex-direction:row; align-items:center; gap:8px; font-size:14px}
+#takht-panel .tp-tb-find svg{color:var(--gold-deep)}
+#takht-panel .tp-tb-find input{height:40px; line-height:40px}
+#takht-panel .tp-tb-find input::-webkit-search-cancel-button{cursor:pointer}
+
+/* 4) save rows that are always in reach */
+.tp-savebar.is-static,
+.tp-savebar.is-stick{position:sticky; bottom:12px; z-index:20; border-color:rgba(216,178,74,.45); background:rgba(42,34,26,.96); backdrop-filter:blur(10px); box-shadow:0 18px 40px -20px #000; animation:none}
+.tp-savebar.is-stick{margin-top:18px}
+
+/* 2) paper sheet for writing */
+.tp-paperbtn[aria-pressed="true"]{color:var(--gold-bright) !important; border-color:rgba(216,178,74,.45) !important; background:rgba(216,178,74,.12) !important}
+.tp-write.is-paper .tp-wmain{
+  --pp-bg:#f6f0e3; --pp-ink:#2f261c; --pp-dim:#5b4c3a; --pp-mute:#857257; --pp-line:#e0d3b8; --pp-head:#6e4f12; --pp-head2:#87631d;
+  background:var(--pp-bg); border-color:#d9c9a6; color:var(--pp-ink);
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset, 0 24px 60px -36px rgba(0,0,0,.8)}
+.tp-write.is-paper .tp-wmain > *{max-width:760px; width:100%; margin-inline:auto}
+#takht-panel .tp-write.is-paper .tp-wtitle{color:var(--pp-head)}
+#takht-panel .tp-write.is-paper .tp-wtitle::placeholder{color:rgba(110,79,18,.38)}
+#takht-panel .tp-write.is-paper .tp-wlead{color:var(--pp-dim); border-bottom-color:var(--pp-line)}
+#takht-panel .tp-write.is-paper .tp-wlead::placeholder{color:#a8987a}
+.tp-write.is-paper .tp-editor{color:var(--pp-ink); caret-color:#8a6420; line-height:2.2}
+.tp-write.is-paper .tp-editor.is-empty::before{color:#a8987a}
+.tp-write.is-paper .tp-editor h2{color:var(--pp-head)}
+.tp-write.is-paper .tp-editor h3{color:var(--pp-head2)}
+.tp-write.is-paper .tp-editor blockquote{background:rgba(169,130,44,.08); border-inline-start-color:#b48a2c; color:var(--pp-dim)}
+.tp-write.is-paper .tp-editor a{color:#8a5a00}
+#takht-panel .tp-write.is-paper .tp-editor ul li::marker{color:#a9822c}
+.tp-write.is-paper .tp-editor figcaption{color:var(--pp-mute)}
+.tp-write.is-paper .tp-editor td,.tp-write.is-paper .tp-editor th{border-color:#d8c9a8}
+.tp-write.is-paper .tp-editor hr{background:linear-gradient(90deg,transparent,#b48a2c,transparent)}
+.tp-write.is-paper .tp-editor ::selection{background:rgba(216,178,74,.35)}
+.tp-write.is-paper .tp-editor.drag{outline-color:#a9822c}
+.tp-write.is-paper .tp-uploading{border-color:#c9b48a; color:var(--pp-mute); background:linear-gradient(90deg,#efe6d3 25%,#e7dcc4 50%,#efe6d3 75%); background-size:200% 100%}
+.tp-write.is-paper .tp-wfoot{color:var(--pp-mute); border-top-color:var(--pp-line)}
+.tp-write.is-paper .tp-toolbar{background:rgba(238,228,207,.97); border-color:#dccdaa; box-shadow:0 10px 24px -20px rgba(60,40,10,.6)}
+#takht-panel .tp-write.is-paper .tp-toolbar > button,
+#takht-panel .tp-write.is-paper .tp-toolbar > span > button{color:#5b4c3a}
+#takht-panel .tp-write.is-paper .tp-toolbar > button:hover,
+#takht-panel .tp-write.is-paper .tp-toolbar > span > button:hover{background:#e3d6b9; color:#6e4f12}
+#takht-panel .tp-write.is-paper .tp-toolbar > button.on,
+#takht-panel .tp-write.is-paper .tp-toolbar > span > button.on{background:rgba(169,130,44,.16); border-color:rgba(169,130,44,.5); color:#6e4f12}
+#takht-panel .tp-write.is-paper .tp-toolbar > button:disabled{opacity:.4}
+#takht-panel .tp-write.is-paper .tp-toolbar select{background:#fbf7ee; color:#2f261c; border-color:#d3c29d; color-scheme:light}
+.tp-write.is-paper .tp-tsep{background:#d3c29d}
+.tp-write.is-paper .tp-linkbox{background:#efe6d3; border-color:#c9b48a}
+#takht-panel .tp-write.is-paper .tp-linkbox input{background:#fbf7ee; color:#2f261c; border-color:#d3c29d}
+/* receipt photo sent by the buyer (2026-11-27) */
+#takht-panel .tp-receipt{grid-column:1/-1; display:grid; grid-template-columns:120px minmax(0,1fr); gap:12px; align-items:center; padding:8px; border-radius:12px; border:1px solid rgba(216,178,74,.45); background:var(--ink); color:var(--parchment)}
+#takht-panel .tp-receipt img{width:120px; height:120px; object-fit:cover; border-radius:8px; background:#000}
+#takht-panel .tp-receipt span{display:flex; align-items:center; gap:6px; color:var(--gold-bright); font-weight:600}

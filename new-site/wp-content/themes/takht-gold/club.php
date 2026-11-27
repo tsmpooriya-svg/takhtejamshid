@@ -43,7 +43,7 @@ else :
 		<div class="view-head club-head">
 			<div class="breadcrumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">خانه</a><span class="sep">/</span><a href="<?php echo esc_url( tg_club_url() ); ?>">باشگاه‌ها</a><span class="sep">/</span><span><?php echo esc_html( $c['name'] ); ?></span></div>
 			<?php if ( $c['photo'] ) : ?><div class="club-hero" style="--bg:url(<?php echo esc_url( tg_img( $c['photo'], 1200 ) ); ?>)" aria-hidden="true"></div><?php endif; ?>
-			<span class="kicker">پروندهٔ باشگاه · جام تخت جمشید</span>
+			<span class="kicker">تاریخچهٔ باشگاه در جام تخت جمشید</span>
 			<h1 class="view-title"><?php echo esc_html( $c['name'] ); ?></h1>
 			<?php if ( $c['note'] ) : ?><p class="view-desc"><?php echo esc_html( $c['note'] ); ?></p><?php endif; ?>
 			<div class="club-facts">
@@ -60,7 +60,7 @@ else :
 			<h2 class="related-title">رتبه در فصل‌ها</h2>
 			<div class="rk-stage" data-rk>
 				<div class="rk-plot">
-					<div class="rk-scroll"><?php echo tg_club_rank_stage( $c ); // phpcs:ignore -- built from numbers and fixed words ?></div>
+					<div class="rk-scroll"><?php echo tg_club_rank_stage( $c ) . tg_club_rank_stage( $c, 'phone' ); // phpcs:ignore -- built from numbers and fixed words ?></div>
 					<div class="rk-tip" role="status" aria-live="polite" hidden></div>
 					<p class="rk-hint">روی هر فصل بزنید یا نشانگر را ببرید تا جزئیاتش را ببینید.</p>
 				</div>

@@ -94,10 +94,10 @@ $contacts = tg_shop_contacts( $s );
 			<?php if ( '' !== trim( $s['price_note'] ) ) : ?><p class="shop-fine"><?php echo esc_html( $s['price_note'] ); ?></p><?php endif; ?>
 		</div>
 		<?php if ( $s['terms'] ) : ?>
-		<details class="shop-terms">
-			<summary>شرایط فروشگاه</summary>
+		<div class="shop-terms">
+			<span class="kicker">شرایط فروشگاه</span>
 			<ul><?php foreach ( $s['terms'] as $t ) : ?><li><?php echo esc_html( $t ); ?></li><?php endforeach; ?></ul>
-		</details>
+		</div>
 		<?php endif; ?>
 	</section>
 

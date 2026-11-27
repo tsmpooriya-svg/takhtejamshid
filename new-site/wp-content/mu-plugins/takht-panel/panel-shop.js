@@ -60,10 +60,12 @@
 	// card-to-card (theme inc/shop-pay.php): amount, the buyer's tracking number and last 4 digits, the hold deadline
 	function payBox(r) {
 		const p = r.pay; if (!p) return '';
-		const got = !!p.ref;
+		const got = !!(p.ref || p.receipt);
 		return `<div class="tp-paybox ${got ? 'is-got' : ''}">
 			<div><small>مبلغ کارت‌به‌کارت</small><b>${H.num(p.amount)} <small>تومان</small></b></div>
-			${got ? `<div><small>شمارهٔ پیگیری</small><b dir="ltr">${H.esc(p.ref)}</b><button type="button" class="tp-btn ghost sm" data-copy="${H.esc(p.ref)}">کپی</button></div>
+			${p.receipt ? `<a class="tp-receipt" href="${H.esc(p.receipt)}" target="_blank" rel="noopener"><img src="${H.esc(p.receipt)}" alt="عکس رسید واریز"><span>${H.icon('photo', 15)} عکس رسید؛ برای بزرگ‌دیدن بزنید${p.at ? ' (' + H.jtime(p.at) + ')' : ''}</span></a>
+				<p class="tp-fine">در حساب بانکی نگاه کنید؛ اگر مبلغ رسیده، «واریز شد» را بزنید تا آیتم فروخته‌شده علامت بخورد. اگر نرسیده، با خریدار تماس بگیرید.</p>`
+			: got ? `<div><small>شمارهٔ پیگیری</small><b dir="ltr">${H.esc(p.ref)}</b><button type="button" class="tp-btn ghost sm" data-copy="${H.esc(p.ref)}">کپی</button></div>
 				<div><small>۴ رقم آخر کارت خریدار</small><b dir="ltr">${H.esc(p.last4)}</b></div>
 				<div><small>زمان واریز (به گفتهٔ خریدار)</small><b>${H.esc(p.when || '—')}</b></div>
 				<p class="tp-fine">در حساب بانکی نگاه کنید؛ اگر مبلغ رسیده، «واریز شد» را بزنید تا آیتم فروخته‌شده علامت بخورد. اگر نرسیده، با خریدار تماس بگیرید.</p>`

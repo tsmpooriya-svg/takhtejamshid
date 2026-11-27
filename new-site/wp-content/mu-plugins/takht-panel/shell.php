@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TAKHT_SHELL_VERSION', '1.0.3' );
+define( 'TAKHT_SHELL_VERSION', '1.0.4' );
 
 function takht_mode( $user_id = 0 ) {
 	$id = $user_id ? $user_id : get_current_user_id();

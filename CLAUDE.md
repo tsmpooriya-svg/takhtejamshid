@@ -261,6 +261,26 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   found ي 189, ى 43, ك 47 and 0 Arabic-Indic digits; ى was missing from the old rule.
 - Quiz fix (1.7.4): `.btn` display beat the `hidden` attribute, so «زندگی‌نامه را بخوانید» (which names the answer) showed
   before any answer; now `.quiz-box [hidden]{display:none !important}` — it appears after a right or a wrong answer.
+- 2026-11-27, owner's batch (live; TG_VERSION 1.8.0, TAKHT_PANEL_VERSION 1.13.0, TAKHT_SHELL_VERSION 1.0.4):
+  (1) Panel easier on the eyes: whole panel one step lighter (tokens + sticky bars at the end of panel.css, sidebar tones in
+  shell.css); writing page has a cream «کاغذی» sheet (`.tp-write.is-paper`, default on, button in the bar, localStorage
+  `tpPaper`='0' turns it off). Text colours picked in the editor are meant for the site's dark page, so a light-gold colour
+  may read faintly on paper. (2) List search box: `#takht-panel label{display:grid}` beat `.tp-tb-find{display:flex}`
+  (icon above, text below) → `#takht-panel label.tp-tb-find`. (3) Save rows stay in reach: `.tp-savebar.is-static` /
+  `.is-stick` stick to the bottom (shop settings, video settings, site settings, showcase). (4) Shop terms box is always
+  open (`div.shop-terms`, no details). (5) «در تاریخ ورزش ایران»: one event at a time with «رویداد بعدی»/قبلی and «N از M»
+  (plus.js `[data-today]`); a day that has events shows ALL of that day's events and nothing else; otherwise the next
+  10 days (up to 6). Without JS the list shows. (6) Card-to-card: card drawn as brushed slate-blue metal with a gold chip,
+  like the owner's own card (no bank logo copied; bank name = the owner's text); bigger type in the whole pay box; the
+  buyer sends a PHOTO OF THE RECEIPT instead of tracking number / last 4 / time (field `receipt`, stored by the
+  mu-plugin's `takht_reports_store_photo()` in uploads/takht-visitor/, `_tr_pay['receipt']`); the panel order card shows
+  it via admin-post `takht_shop_receipt` (nonce). The old three-field report is still accepted by the endpoint. A saved
+  pay_note with the old default sentence is shown with «عکس رسید» instead. Never put «·» after an order number (it read
+  «۱۱۰۴ ۰ ۴۲۰»). Tested end to end on the local test site only (dummy Luhn-valid card 6037990000000006 there), not live.
+  (7) Club page: kicker «تاریخچهٔ باشگاه در جام تخت جمشید»; larger labels/numbers (`.club-facts`, `.rk-facts`, season
+  cards, scorers; block at the end of plus.css); «رتبه در فصل‌ها» has a second, narrower drawing for phones
+  (`tg_club_rank_stage( $c, 'phone' )`, 380 wide, same type sizes) so all six seasons fit without sliding; on phones the
+  «سکوی قهرمانی» label sits under the band. `tg_today_map_v2_` cache key (local rebuild).
 - Archive tree, second batch (2026-11-23, live, TG_VERSION 1.5.2): five more topics from the owner's next three images
   appended to `inc/archive-tree.json` (now 8 topics, 538 nodes): دو و میدانی، کشتی، والیبال مردان، بازیهای آسیایی
   (all sports — the owner said the site's «بازی‌های آسیایی» category is the football one, so this topic carries pin

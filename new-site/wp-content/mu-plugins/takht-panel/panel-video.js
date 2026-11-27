@@ -116,7 +116,7 @@
 				<label class="wide"><span>یادداشت فیلتر (زیر پخش‌کننده)</span><textarea name="note" rows="2">${H.esc(s.note)}</textarea></label>
 			</div>
 			${chk('home_show', 'نوار فیلم ویدیوها در صفحهٔ اول')}${chk('article_cards', 'کارت «این داستان را ببینید» زیر مقاله‌های پیوندشده')}${chk('nav_item', 'دکمهٔ سینما در منوی بالا، منوی موبایل و پاورقی')}${chk('comments', 'نظرهای برتر بینندگان یوتیوب در صفحهٔ هر ویدیو')}${chk('show_likes', 'نشان دادن تعداد پسندها')}
-			<div class="tp-row-actions"><button type="submit" class="tp-btn gold">${H.icon('ok')}<span>ذخیرهٔ تنظیمات</span></button></div></form>`;
+			<div class="tp-savebar is-stick"><button type="submit" class="tp-btn gold">${H.icon('ok')}<span>ذخیرهٔ تنظیمات</span></button></div></form>`;
 	}
 	function wireSettings() {
 		const f = $('.tp-vset'); if (!f) return;

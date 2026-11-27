@@ -259,8 +259,28 @@ function takht_shop_order_pay( $id ) {
 		'last4'   => is_array( $p ) ? $p['last4'] : '',
 		'when'    => is_array( $p ) ? $p['when'] : '',
 		'at'      => is_array( $p ) && ! empty( $p['at'] ) ? gmdate( 'c', (int) $p['at'] ) : '',
+		'receipt' => is_array( $p ) && ! empty( $p['receipt'] ) ? admin_url( 'admin-post.php?action=takht_shop_receipt&id=' . (int) $id . '&_wpnonce=' . wp_create_nonce( 'takht_shop_receipt_' . (int) $id ) ) : '',
 	);
 }
+
+/** The buyer's receipt photo, for the owner only (stored by the theme's inc/shop-pay.php in uploads/takht-visitor/). */
+add_action( 'admin_post_takht_shop_receipt', function () {
+	$id = absint( $_GET['id'] ?? 0 ); // phpcs:ignore
+	if ( ! current_user_can( TAKHT_PANEL_CAP ) || ! wp_verify_nonce( sanitize_key( $_GET['_wpnonce'] ?? '' ), 'takht_shop_receipt_' . $id ) || ! function_exists( 'takht_reports_photo_dir' ) ) { // phpcs:ignore
+		wp_die( 'اجازه ندارید.', '', array( 'response' => 403 ) );
+	}
+	$p    = get_post_meta( $id, '_tr_pay', true );
+	$name = is_array( $p ) && ! empty( $p['receipt'] ) ? basename( (string) $p['receipt'] ) : '';
+	$path = takht_reports_photo_dir() . '/' . $name;
+	if ( '' === $name || ! is_file( $path ) ) {
+		wp_die( 'عکس رسید پیدا نشد.', '', array( 'response' => 404 ) );
+	}
+	header( 'Content-Type: image/jpeg' );
+	header( 'Content-Length: ' . filesize( $path ) );
+	header( 'Cache-Control: private, max-age=86400' );
+	readfile( $path ); // phpcs:ignore
+	exit;
+} );
 
 /** Change an order's state / note; optionally mark its item sold. `do`: state | trash | restore. */
 function takht_shop_order_update( WP_REST_Request $req ) {

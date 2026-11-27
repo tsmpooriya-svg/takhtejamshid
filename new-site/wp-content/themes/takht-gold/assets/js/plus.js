@@ -136,4 +136,28 @@
 			track.querySelectorAll('.tl-col').forEach(function (c) { io.observe(c); });
 		}
 	}
+
+	/* «در تاریخ ورزش ایران»: one event at a time, «رویداد بعدی» / قبلی, the calendar leaf follows the shown event */
+	document.querySelectorAll('[data-today]').forEach(function (box) {
+		var list = box.querySelector('.today-list'), items = list ? list.children : [], nav = box.querySelector('.today-nav');
+		if (!list || !items.length) return;
+		list.classList.add('is-one');
+		var at = 0, fa = function (n) { return String(n).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }); };
+		function show(i) {
+			at = (i + items.length) % items.length;
+			for (var k = 0; k < items.length; k++) {
+				items[k].classList.toggle('is-on', k === at);
+				items[k].setAttribute('aria-hidden', k === at ? 'false' : 'true');
+				var a = items[k].querySelector('a'); if (a) a.tabIndex = k === at ? 0 : -1;
+			}
+			var d = box.querySelector('[data-today-d]'), m = box.querySelector('[data-today-m]'), c = box.querySelector('[data-today-i]');
+			if (d) d.textContent = items[at].dataset.d; if (m) m.textContent = items[at].dataset.m; if (c) c.textContent = fa(at + 1);
+		}
+		show(0);
+		if (!nav) return;
+		nav.hidden = false;
+		nav.querySelectorAll('[data-today-step]').forEach(function (b) {
+			b.addEventListener('click', function () { show(at + Number(b.dataset.todayStep)); });
+		});
+	});
 })();

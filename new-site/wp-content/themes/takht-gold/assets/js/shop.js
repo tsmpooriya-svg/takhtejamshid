@@ -15,7 +15,8 @@
 		user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
 		phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/>',
 		note: '<path d="M4 5h16v11H8l-4 4V5Z"/>',
-		send: '<path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7Z"/>'
+		send: '<path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7Z"/>',
+		photo: '<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-9 8"/>'
 	};
 
 	/* ---------- filters ---------- */
@@ -150,54 +151,67 @@
 	dlg.addEventListener('click', function (e) {
 		var c = e.target.closest('[data-copy]'); if (!c) return;
 		var v = /^https?:/.test(c.dataset.copy) ? c.dataset.copy : c.dataset.copy.replace(/\s/g, '');
-		(navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { c.textContent = 'کپی شد ✓'; setTimeout(function () { c.textContent = 'کپی'; }, 1600); }, function () { window.prompt('کپی کنید:', v); });
+		(navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { var was = c.dataset.label || (c.dataset.label = c.textContent); c.textContent = 'کپی شد ✓'; setTimeout(function () { c.textContent = was; }, 1600); }, function () { window.prompt('کپی کنید:', v); });
 	});
 	function payStep(p, token) {
 		if (p.state === 'reported') { payDone(p, token); return; }
 		if (p.state === 'paid' || p.state === 'sent' || p.state === 'cancelled') {
-			show('<div class="shop-done"><h3>' + (p.state === 'cancelled' ? 'این سفارش لغو شده است' : p.state === 'sent' ? 'سفارش شما فرستاده شد' : 'واریز شما تأیید شد') + '</h3><p>سفارش ' + esc(p.number) + (p.item ? ' · «' + esc(p.item.title) + '»' : '') + '</p>' + contactsHtml('پرسشی دارید؟') + '<button type="button" class="btn btn-ghost" data-x>بستن</button></div>', 'سفارش ' + p.number);
+			show('<div class="shop-done"><h3>' + (p.state === 'cancelled' ? 'این سفارش لغو شده است' : p.state === 'sent' ? 'سفارش شما فرستاده شد' : 'واریز شما تأیید شد') + '</h3><p>سفارش ' + esc(p.number) + (p.item ? '، «' + esc(p.item.title) + '»' : '') + '</p>' + contactsHtml('پرسشی دارید؟') + '<button type="button" class="btn btn-ghost" data-x>بستن</button></div>', 'سفارش ' + p.number);
 			return;
 		}
 		var it = p.item || {};
 		show('<div class="shop-pay">' +
 			'<ol class="shop-steps"><li class="done">ثبت سفارش</li><li class="on">کارت‌به‌کارت</li><li>تأیید و ارسال</li></ol>' +
-			'<header class="shop-pay-head"><small>سفارش ' + esc(p.number) + (it.title ? ' · ' + esc(it.title) : '') + '</small>' +
+			'<header class="shop-pay-head"><small>سفارش شمارهٔ ' + esc(p.number) + (it.title ? '<br><b>' + esc(it.title) + '</b>' : '') + '</small>' +
 				'<div class="shop-pay-amount"><span>مبلغ قابل پرداخت</span><b>' + esc(p.amount_fa) + ' <small>تومان</small></b>' + copyBtn(String(p.amount)) + '</div>' +
 				(p.ship ? '<p class="shop-pay-ship">شامل ' + esc(p.ship) + ' تومان هزینهٔ ارسال</p>' : '<p class="shop-pay-ship">هزینهٔ ارسال جداگانه حساب می‌شود.</p>') + '</header>' +
-			(p.card ? '<div class="shop-paycard"><div class="shop-paycard-chip" aria-hidden="true"></div><span class="shop-paycard-bank">' + esc(p.bank || 'کارت فروشگاه') + '</span>' +
-				'<b class="shop-paycard-num" dir="ltr">' + esc(p.card) + '</b>' +
-				'<span class="shop-paycard-name">' + esc(p.holder || '') + '</span>' + copyBtn(p.card, 'کپی شمارهٔ کارت') + '</div>' : '') +
+			(p.card ? '<div class="shop-paycard"><span class="shop-paycard-bank">' + esc(p.bank || 'کارت فروشگاه') + '</span><div class="shop-paycard-chip" aria-hidden="true"><i></i></div>' +
+				'<b class="shop-paycard-num" dir="ltr">' + esc(p.card).split(' ').map(function (g) { return '<span>' + g + '</span>'; }).join('') + '</b>' +
+				'<div class="shop-paycard-foot"><span class="shop-paycard-name">' + esc(p.holder || '') + '</span>' + copyBtn(p.card, 'کپی شمارهٔ کارت') + '</div></div>' : '') +
 			(p.sheba ? '<p class="shop-pay-sheba">شبا: <bdi dir="ltr">' + esc(p.sheba) + '</bdi> ' + copyBtn(p.sheba) + '</p>' : '') +
 			'<p class="shop-pay-until' + (p.expired ? ' bad' : '') + '">' + (p.expired ? 'مهلت رزرو این سفارش گذشته است؛ اگر هنوز واریز نکرده‌اید، پیش از واریز با فروشگاه تماس بگیرید.' : 'این آیتم تا ' + esc(p.until) + ' برای شما رزرو است.') + '</p>' +
 			(p.note ? '<p class="shop-pay-note">' + esc(p.note) + '</p>' : '') +
-			'<form class="shop-form shop-payform" novalidate><h3>واریز کردید؟ اعلام کنید</h3>' +
-				field('ref', 'شمارهٔ پیگیری یا مرجع رسید', 'note', { max: 30, attrs: ' inputmode="numeric" dir="ltr" autocomplete="off" required' }) +
-				field('last4', '۴ رقم آخر کارتی که با آن واریز کردید', 'user', { max: 4, attrs: ' inputmode="numeric" dir="ltr" autocomplete="off" required' }) +
-				field('when', 'زمان واریز (مثلاً امروز ساعت ۱۴:۳۰)', 'phone', { max: 40 }) +
-				'<button type="submit" class="shop-send">' + svg(I.send, 18) + '<i class="spin" aria-hidden="true"></i><span>اعلام واریز</span></button>' +
+			'<form class="shop-form shop-payform" novalidate><h3>واریز کردید؟ عکس رسید را بفرستید</h3>' +
+				'<label class="shop-rdrop"><input type="file" name="receipt" accept="image/jpeg,image/png,image/webp">' +
+					'<span class="shop-rdrop-in">' + svg(I.photo, 30) + '<b>عکس یا اسکرین‌شات رسید را انتخاب کنید</b><small>JPG، PNG یا WebP؛ تا ۸ مگابایت</small></span>' +
+					'<img class="shop-rdrop-img" alt="پیش‌نمایش رسید" hidden><span class="shop-rdrop-change" hidden>عوض کردن عکس</span></label>' +
+				'<button type="submit" class="shop-send" disabled>' + svg(I.send, 18) + '<i class="spin" aria-hidden="true"></i><span>فرستادن رسید</span></button>' +
 				'<p class="shop-form-msg" role="status"></p>' +
-				'<p class="shop-form-fine">شمارهٔ کامل کارتتان را هرگز نمی‌خواهیم. اگر الان واریز نمی‌کنید، این نشانی را نگه دارید تا بعداً برگردید: ' +
+				'<p class="shop-form-fine">اگر الان واریز نمی‌کنید، این نشانی را نگه دارید تا بعداً برگردید: ' +
 					'<a href="' + esc(backLink(p, token)) + '">پیوند همین سفارش</a> ' + copyBtn(backLink(p, token), 'کپی پیوند') + '</p>' +
 			'</form></div>', 'پرداخت سفارش ' + p.number);
 		var f = dlg.querySelector('.shop-payform'), msg = f.querySelector('.shop-form-msg'), btn = f.querySelector('.shop-send');
+		var inp = f.elements.receipt, drop = f.querySelector('.shop-rdrop'), prev = f.querySelector('.shop-rdrop-img'), url = '';
+		function pick(file) {
+			msg.className = 'shop-form-msg'; msg.textContent = '';
+			if (!file) return;
+			if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { msg.className = 'shop-form-msg bad'; msg.textContent = 'فقط عکس JPG، PNG یا WebP.'; btn.disabled = true; return; }
+			if (file.size > 8 * 1024 * 1024) { msg.className = 'shop-form-msg bad'; msg.textContent = 'عکس بزرگ‌تر از ۸ مگابایت است.'; btn.disabled = true; return; }
+			if (url) URL.revokeObjectURL(url);
+			url = URL.createObjectURL(file); prev.src = url; prev.hidden = false; drop.classList.add('has');
+			f.querySelector('.shop-rdrop-change').hidden = false; btn.disabled = false;
+		}
+		inp.addEventListener('change', function () { pick(inp.files[0]); });
+		['dragenter', 'dragover'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+		['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function () { drop.classList.remove('over'); }); });
+		drop.addEventListener('drop', function (e) { e.preventDefault(); var fl = e.dataTransfer && e.dataTransfer.files; if (fl && fl[0]) { try { inp.files = fl; } catch (er) { /* old browsers */ } pick(fl[0]); } });
 		f.addEventListener('submit', function (e) {
 			e.preventDefault();
-			var fa = function (v) { return v.replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }); };
-			var ref = fa(f.elements.ref.value).replace(/\D/g, ''), last4 = fa(f.elements.last4.value).replace(/\D/g, '');
-			if (ref.length < 4) { msg.className = 'shop-form-msg bad'; msg.textContent = 'شمارهٔ پیگیری یا مرجع رسید را بنویسید (فقط عدد).'; f.elements.ref.focus(); return; }
-			if (last4.length !== 4) { msg.className = 'shop-form-msg bad'; msg.textContent = 'چهار رقم آخر کارتی را که با آن واریز کردید بنویسید.'; f.elements.last4.focus(); return; }
-			btn.classList.add('is-busy'); msg.className = 'shop-form-msg'; msg.textContent = '';
-			fetch(cfg.pay, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: p.order, t: token, ref: ref, last4: last4, when: f.elements.when.value.trim() }) })
+			var file = inp.files && inp.files[0];
+			if (!file) { msg.className = 'shop-form-msg bad'; msg.textContent = 'اول عکس رسید را انتخاب کنید.'; return; }
+			var fd = new FormData(); fd.append('order', p.order); fd.append('t', token); fd.append('receipt', file);
+			btn.classList.add('is-busy'); btn.disabled = true; msg.className = 'shop-form-msg'; msg.textContent = 'در حال فرستادن…';
+			fetch(cfg.pay, { method: 'POST', body: fd })
 				.then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
 				.then(function (res) { if (!res.ok) throw new Error((res.j && res.j.message) || 'خطا'); payDone(res.j, token); })
-				.catch(function (err) { btn.classList.remove('is-busy'); msg.className = 'shop-form-msg bad'; msg.textContent = err && err.message && err.message !== 'Failed to fetch' ? err.message : 'فرستادن ممکن نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.'; });
+				.catch(function (err) { btn.classList.remove('is-busy'); btn.disabled = false; msg.className = 'shop-form-msg bad'; msg.textContent = err && err.message && err.message !== 'Failed to fetch' ? err.message : 'فرستادن ممکن نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.'; });
 		});
 	}
 	function payDone(p, token) {
 		show('<div class="shop-done"><svg class="check" viewBox="0 0 84 84" aria-hidden="true"><circle class="ring" cx="42" cy="42" r="38"/><path class="tick" d="m27 43 10 10 20-22"/></svg>' +
 			'<ol class="shop-steps"><li class="done">ثبت سفارش</li><li class="done">کارت‌به‌کارت</li><li class="on">تأیید و ارسال</li></ol>' +
-			'<h3>واریز شما ثبت شد</h3><p>سفارش ' + esc(p.number) + (p.item ? ' · «' + esc(p.item.title) + '»' : '') + '<br>' +
-			(p.reported && p.reported.ref ? 'شمارهٔ پیگیری: <bdi dir="ltr">' + esc(p.reported.ref) + '</bdi><br>' : '') +
+			'<h3>رسید شما ثبت شد</h3><p>سفارش ' + esc(p.number) + (p.item ? '، «' + esc(p.item.title) + '»' : '') + '<br>' +
+			(p.reported && p.reported.receipt ? 'عکس رسید شما به دست ما رسید.<br>' : p.reported && p.reported.ref ? 'شمارهٔ پیگیری: <bdi dir="ltr">' + esc(p.reported.ref) + '</bdi><br>' : '') +
 			'پس از بررسی حساب، سفارش تأیید و با پست سفارشی فرستاده می‌شود. آیتم تا آن موقع برای شما رزرو است.</p>' +
 			contactsHtml('پرسشی دارید؟') +
 			'<button type="button" class="btn btn-ghost" data-x>بستن</button></div>', 'واریز ثبت شد');

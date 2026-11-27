@@ -101,11 +101,8 @@
   font-family:var(--font-display); color:#2a1e08; background:linear-gradient(135deg, #f6dd94, var(--gold))}
 .shop-how li b{color:var(--parchment)}
 .shop-fine{margin:16px 0 0; font-size:.84rem; color:var(--muted)}
-.shop-terms summary{cursor:pointer; font-weight:700; color:var(--gold-bright); list-style:none; display:flex; align-items:center; justify-content:space-between}
-.shop-terms summary::-webkit-details-marker{display:none}
-.shop-terms summary::after{content:"+"; font-size:1.4rem; line-height:1; transition:rotate .3s var(--ease)}
-.shop-terms[open] summary::after{rotate:45deg}
-.shop-terms ul{margin:14px 0 0; padding-inline-start:20px; display:grid; gap:8px; color:var(--parchment-dim); line-height:1.9; font-size:.92rem}
+/* always open (2026-11-27, owner): the terms are read beside «خرید چطور انجام می‌شود؟», never hidden behind a click */
+.shop-terms ul{margin:12px 0 0; padding-inline-start:20px; display:grid; gap:8px; color:var(--parchment-dim); line-height:1.9; font-size:.92rem}
 .shop-terms li::marker{color:var(--gold)}
 
 /* ---------- dialog: detail view + purchase request ---------- */
@@ -318,3 +315,55 @@
 @media (max-width:560px){ .shop-pay{padding:22px 16px 18px} .shop-paycard{padding:18px 16px 16px} }
 .shop-paycard-chip{justify-self:end}
 .shop-pay{padding-top:52px}
+
+/* Card-to-card, round 2 (2026-11-27, owner): the card looks like the shop's real card (brushed slate-blue metal, gold
+   chip, white type; no bank logo is copied, the bank name is the owner's own text), larger type everywhere in the box,
+   and the transfer is reported with a photo of the receipt instead of three fields. */
+.shop-pay{gap:16px}
+.shop-pay-head > small{font-size:.98rem; color:var(--parchment-dim); line-height:1.8}
+.shop-pay-amount span{font-size:1.02rem}
+.shop-pay-amount b{font-size:2.3rem}
+.shop-pay-amount b small{font-size:1rem}
+.shop-pay-ship{font-size:.95rem; color:var(--parchment-dim)}
+.shop-pay-sheba{font-size:1rem}
+.shop-pay-until{font-size:1.02rem; font-weight:600}
+.shop-pay-note{font-size:1rem; line-height:2}
+.shop-payform h3{font-size:1.2rem}
+.shop-pay .shop-form-fine,.shop-payform .shop-form-fine{font-size:.95rem; line-height:2}
+.shop-pay .shop-form-msg{font-size:.98rem}
+.shop-copy{min-height:38px; padding:6px 16px; font-size:.95rem; font-weight:700}
+
+.shop-paycard{gap:14px; aspect-ratio:1.586; max-width:440px; width:100%; margin-inline:auto; padding:22px 24px 20px; border-radius:20px; color:#fff;
+  grid-template-columns:1fr auto; grid-template-rows:auto 1fr auto; align-content:space-between; align-items:center;
+  background:
+    radial-gradient(130% 80% at 10% 0%, rgba(255,255,255,.22), transparent 55%),
+    radial-gradient(90% 70% at 100% 100%, rgba(14,30,60,.35), transparent 60%),
+    linear-gradient(145deg, #6a8cbd 0%, #5577a8 45%, #4a6a9a 100%);
+  box-shadow:0 26px 50px -24px rgba(10,22,45,.95), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.2)}
+.shop-paycard::after{background:repeating-linear-gradient(100deg, rgba(255,255,255,.045) 0 1px, transparent 1px 3px), linear-gradient(115deg, transparent 30%, rgba(255,255,255,.12) 48%, transparent 62%)}
+.shop-paycard-bank{position:static; font-size:1.05rem; font-weight:700; color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.2)}
+.shop-paycard-chip{position:relative; justify-self:end; width:50px; height:40px; border-radius:9px; background:linear-gradient(135deg,#f7e7a9,#d8b24a 50%,#b08a2e); box-shadow:inset 0 0 0 1px rgba(80,55,10,.35), 0 2px 4px rgba(0,0,0,.2)}
+.shop-paycard-chip i{position:absolute; inset:9px 12px; border-radius:4px; background:repeating-linear-gradient(90deg, rgba(80,55,10,.55) 0 1.5px, transparent 1.5px 4px); opacity:.8}
+.shop-paycard-num{display:flex; justify-content:space-between; gap:8px; font:600 clamp(1.25rem,5.4vw,1.75rem)/1.2 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace; letter-spacing:.06em; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.shop-paycard-foot{position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:10px}
+.shop-paycard-name{font-size:1.08rem; color:#fff}
+.shop-paycard .shop-copy{justify-self:auto; color:#fff; border-color:rgba(255,255,255,.55); background:rgba(255,255,255,.16); backdrop-filter:blur(4px)}
+.shop-paycard .shop-copy:hover{background:#fff; color:#3e5f8e}
+@media (max-width:560px){ .shop-paycard{padding:18px 18px 16px; border-radius:16px} .shop-paycard-chip{width:42px; height:34px} }
+
+.shop-rdrop{position:relative; display:grid; place-items:center; min-height:170px; margin:4px 0 2px; border-radius:16px; border:1.5px dashed var(--gold-deep); background:rgba(14,10,6,.35);
+  cursor:pointer; overflow:hidden; text-align:center; transition:border-color .2s, background .2s}
+.shop-rdrop:hover,.shop-rdrop.over,.shop-rdrop:focus-within{border-color:var(--gold-bright); background:rgba(216,178,74,.07)}
+.shop-rdrop input{position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%}
+.shop-rdrop-in{display:grid; justify-items:center; gap:6px; padding:18px; color:var(--parchment); pointer-events:none}
+.shop-rdrop-in svg{color:var(--gold)}
+.shop-rdrop-in b{font-size:1.05rem}
+.shop-rdrop-in small{font-size:.92rem; color:var(--parchment-dim)}
+.shop-rdrop.has{min-height:0; padding:8px; place-items:stretch}
+.shop-rdrop.has .shop-rdrop-in{display:none}
+.shop-rdrop-img{width:100%; max-height:300px; object-fit:contain; border-radius:10px; background:#0d0a07}
+.shop-rdrop-change{justify-self:center; margin-top:8px; font-size:.95rem; font-weight:700; color:var(--gold-bright); pointer-events:none}
+.shop-payform .shop-send:disabled{opacity:.55; cursor:not-allowed}
+.shop-paycard-num,.shop-paycard-foot{grid-column:1/-1}
+.shop-paycard-num{align-self:center}
+.shop-pay-head > small b{display:block; margin-top:2px; font-size:1.05rem; color:var(--parchment)}

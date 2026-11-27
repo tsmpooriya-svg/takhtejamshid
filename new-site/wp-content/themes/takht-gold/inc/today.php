@@ -18,7 +18,7 @@ function tg_today_jalali( $plus = 0 ) {
 
 /** Old Joomla id → published WordPress post id, for every id the file names (one query, cached a day). */
 function tg_today_posts_map( $jids ) {
-	$key = 'tg_today_map_v1_' . md5( implode( ',', $jids ) );
+	$key = 'tg_today_map_v2_' . md5( implode( ',', $jids ) );
 	$map = get_transient( $key );
 	if ( false === $map ) {
 		global $wpdb;
@@ -71,13 +71,13 @@ function tg_today() {
 			$out = array(
 				'today' => 0 === $plus,
 				'label' => 0 === $plus ? 'امروز، ' . tg_fa( $td ) . ' ' . tg_month( $tm ) : 'در روزهای پیش رو',
-				'items' => array_slice( $items, 0, 6 ),
+				'items' => 0 === $plus ? $items : array_slice( $items, 0, 6 ), // today: every event of the day, shown one at a time
 			);
 			if ( ! $out['today'] ) { // gather a few more of the coming days
-				for ( $more = $plus + 1; $more <= 10 && count( $out['items'] ) < 4; $more++ ) {
+				for ( $more = $plus + 1; $more <= 10 && count( $out['items'] ) < 6; $more++ ) {
 					list( , $m2, $d2 ) = tg_today_jalali( $more );
 					foreach ( $data[ sprintf( '%02d-%02d', $m2, $d2 ) ] ?? array() as $x ) {
-						if ( isset( $map[ (int) $x['jid'] ] ) && count( $out['items'] ) < 4 ) {
+						if ( isset( $map[ (int) $x['jid'] ] ) && count( $out['items'] ) < 6 ) {
 							$out['items'][] = array( 'post' => $map[ (int) $x['jid'] ], 'y' => (int) $x['y'], 'kind' => $x['kind'] ?? 'event', 'd' => $d2, 'm' => $m2 );
 						}
 					}
@@ -105,20 +105,33 @@ function tg_today_section() {
 	}
 	ob_start();
 	?>
+	<?php $n = count( $t['items'] ); ?>
 	<section class="section today" id="today" aria-labelledby="todayTitle">
-		<div class="today-box reveal">
+		<div class="today-box reveal" data-today>
 			<header class="today-head">
-				<span class="today-cal" aria-hidden="true"><b><?php echo esc_html( tg_fa( $t['items'][0]['d'] ) ); ?></b><small><?php echo esc_html( tg_month( $t['items'][0]['m'] ) ); ?></small></span>
-				<div><span class="kicker"><?php echo esc_html( $t['label'] ); ?></span><h2 class="today-title" id="todayTitle">در تاریخ ورزش ایران</h2></div>
+				<span class="today-cal" aria-hidden="true"><b data-today-d><?php echo esc_html( tg_fa( $t['items'][0]['d'] ) ); ?></b><small data-today-m><?php echo esc_html( tg_month( $t['items'][0]['m'] ) ); ?></small></span>
+				<div><span class="kicker"><?php echo esc_html( $t['label'] ); ?></span><h2 class="today-title" id="todayTitle">در تاریخ ورزش ایران</h2>
+					<?php if ( $t['today'] ) : ?><p class="today-sub"><?php echo esc_html( 1 === $n ? 'رویداد همین روز در آرشیو' : tg_num( $n ) . ' رویداد در همین روز' ); ?></p>
+					<?php else : ?><p class="today-sub">امروز رویدادی در آرشیو ثبت نشده؛ نزدیک‌ترین‌ها:</p><?php endif; ?>
+				</div>
 			</header>
-			<ol class="today-list">
-				<?php foreach ( $t['items'] as $x ) : list( $word, $date, $ago ) = tg_today_line( $x ); $img = tg_image( $x['post'] ); ?>
-					<li><a href="<?php echo esc_url( get_permalink( $x['post'] ) ); ?>">
-						<span class="today-img"><?php if ( $img ) : ?><img src="<?php echo esc_url( function_exists( 'tg_img' ) ? tg_img( $img, 240 ) : $img ); ?>" alt="" loading="lazy" decoding="async"><?php else : ?><?php echo tg_icon( 'cup', 22 ); // phpcs:ignore ?><?php endif; ?></span>
-						<span class="today-txt"><small class="is-<?php echo esc_attr( $x['kind'] ); ?>"><?php echo esc_html( $word ); ?> · <?php echo esc_html( $ago ); ?></small><b><?php echo esc_html( get_the_title( $x['post'] ) ); ?></b><em><?php echo esc_html( $date ); ?></em></span>
-					</a></li>
-				<?php endforeach; ?>
-			</ol>
+			<div class="today-stage">
+				<ol class="today-list">
+					<?php foreach ( $t['items'] as $i => $x ) : list( $word, $date, $ago ) = tg_today_line( $x ); $img = tg_image( $x['post'] ); ?>
+						<li class="<?php echo 0 === $i ? 'is-on' : ''; ?>" data-d="<?php echo esc_attr( tg_fa( $x['d'] ) ); ?>" data-m="<?php echo esc_attr( tg_month( $x['m'] ) ); ?>"><a href="<?php echo esc_url( get_permalink( $x['post'] ) ); ?>">
+							<span class="today-img"><?php if ( $img ) : ?><img src="<?php echo esc_url( function_exists( 'tg_img' ) ? tg_img( $img, 480 ) : $img ); ?>" alt="" loading="lazy" decoding="async"><?php else : ?><?php echo tg_icon( 'cup', 30 ); // phpcs:ignore ?><?php endif; ?></span>
+							<span class="today-txt"><small class="is-<?php echo esc_attr( $x['kind'] ); ?>"><?php echo esc_html( $word ); ?>؛ <?php echo esc_html( $ago ); ?></small><b><?php echo esc_html( get_the_title( $x['post'] ) ); ?></b><em><?php echo esc_html( $date ); ?></em><span class="today-go">خواندن مطلب ←</span></span>
+						</a></li>
+					<?php endforeach; ?>
+				</ol>
+				<?php if ( $n > 1 ) : ?>
+					<div class="today-nav" hidden>
+						<button type="button" class="today-btn" data-today-step="-1" aria-label="رویداد قبلی">→</button>
+						<span class="today-count" aria-live="polite"><b data-today-i>۱</b> از <?php echo esc_html( tg_fa( $n ) ); ?></span>
+						<button type="button" class="today-btn is-next" data-today-step="1"><span>رویداد بعدی</span> ←</button>
+					</div>
+				<?php endif; ?>
+			</div>
 		</div>
 	</section>
 	<?php

@@ -3,8 +3,8 @@
    screens are never mistaken for content. */
 :root{
 	--tk-rail:68px; --tk-pw:256px; --tk-off:var(--tk-rail);
-	--tk-ink:#100c08; --tk-ink2:#17120c; --tk-ink3:#1f1810; --tk-line:rgba(216,178,74,.14); --tk-line2:rgba(216,178,74,.26);
-	--tk-gold:#d8b24a; --tk-gold2:#f6dd94; --tk-deep:#8a6420; --tk-text:#f3e8d0; --tk-dim:#b9a98a; --tk-mute:#8a7b62;
+	--tk-ink:#1a1510; --tk-ink2:#221b14; --tk-ink3:#2b231a; --tk-line:rgba(216,178,74,.14); --tk-line2:rgba(216,178,74,.26);
+	--tk-gold:#d8b24a; --tk-gold2:#f6dd94; --tk-deep:#8a6420; --tk-text:#f3e8d0; --tk-dim:#c8b998; --tk-mute:#9f8f72;
 	--tk-dev:#8fb6dc; --tk-dev2:#c9def2; --tk-red:#e0734f;
 	--tk-top:var(--wp-admin--admin-bar--height, 32px);
 	--tk-ease:cubic-bezier(.22,1,.36,1); --tk-ease2:cubic-bezier(.45,0,.2,1);

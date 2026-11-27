@@ -349,3 +349,76 @@
 .quiz-box [hidden]{display:none !important}
 .quiz-box.is-done .quiz-more{animation:quiz-in .5s .25s var(--ease) both}
 @keyframes quiz-in{from{opacity:0; transform:translateY(8px)}}
+
+/* «در تاریخ ورزش ایران», one event at a time (2026-11-27, owner): today's events only when the day has any, one card,
+   «رویداد بعدی» when there are more. Without JS the list shows every item (the .is-one class comes from plus.js). */
+.today-sub{margin:.2em 0 0; color:var(--parchment-dim); font-size:.95rem}
+.today-stage{display:grid; gap:12px; min-width:0}
+.today-list.is-one{display:grid; grid-template-columns:1fr; overflow:visible; margin:0; padding:0}
+.today-list.is-one li{grid-area:1/1; flex:none}
+.today-list.is-one li:not(.is-on){visibility:hidden; opacity:0; pointer-events:none}
+.today-list.is-one li.is-on{animation:today-in .45s var(--ease) both}
+@keyframes today-in{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+.today-list.is-one a{grid-template-columns:132px minmax(0,1fr); gap:18px; padding:12px; min-height:132px}
+.today-list.is-one .today-img{width:132px; height:108px; border-radius:14px}
+.today-list.is-one .today-txt{gap:4px}
+.today-list.is-one .today-txt small{font-size:.86rem}
+.today-list.is-one .today-txt b{font-size:1.12rem; line-height:1.7; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical}
+.today-list.is-one .today-txt em{font-size:.88rem; color:var(--parchment-dim)}
+.today-go{font-size:.86rem; color:var(--gold-bright); font-weight:700}
+.today-nav{display:flex; align-items:center; gap:10px}
+.today-nav[hidden]{display:none}
+.today-count{color:var(--parchment-dim); font-size:.95rem; margin-inline-end:auto; order:-1}
+.today-count b{color:var(--gold-bright); font-size:1.1rem}
+.today-btn{display:inline-flex; align-items:center; gap:8px; min-height:44px; min-width:44px; justify-content:center; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:rgba(14,10,6,.35);
+  color:var(--parchment); font:700 .95rem/1 var(--font-body, inherit); cursor:pointer; transition:border-color .2s, background .2s, transform .2s var(--ease)}
+.today-btn:hover{border-color:var(--gold-deep); color:var(--gold-bright)}
+.today-btn.is-next{background:linear-gradient(180deg,var(--gold-bright),var(--gold)); border-color:var(--gold); color:#1b1206}
+.today-btn.is-next:hover{color:#1b1206; transform:translateX(-2px)}
+@media (max-width:700px){
+  .today-list.is-one{margin:0; padding:0}
+  .today-list.is-one a{grid-template-columns:96px minmax(0,1fr); gap:12px; padding:10px; min-height:0}
+  .today-list.is-one .today-img{width:96px; height:96px}
+  .today-list.is-one .today-txt b{font-size:1rem}
+  .today-sub{font-size:.88rem}
+}
+@media (prefers-reduced-motion:reduce){ .today-list.is-one li.is-on{animation:none} }
+
+/* Club page readability (2026-11-27, owner: «حروف و اعدادش خیلی خواناتر»): larger labels and numbers in the head,
+   the facts, the season cards and the scorers; labels in the brighter text tone instead of the muted one.
+   «رتبه در فصل‌ها» on phones: a narrower drawing (tg_club_rank_stage( $c, 'phone' )) shows all six seasons at once. */
+.rk-svg.is-phone{display:none}
+.club-facts{grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:12px}
+.club-facts > div{gap:6px; padding:14px 16px}
+.club-facts b{font-size:2rem}
+.club-facts span{font-size:.95rem; color:var(--parchment-dim); font-weight:600}
+.club-trio i{font-size:1.1rem}
+.club-head .kicker{font-size:1rem}
+.rk-facts dt{font-size:.92rem; color:var(--parchment-dim)}
+.rk-facts dd{font-size:2.2rem}
+.rk-tip{font-size:.95rem}
+.rk-gl{font-size:14px}
+.ss-alias{font-size:.9rem}
+.ss-medal small{font-size:.74rem}
+.ss-pts span{font-size:.92rem; color:var(--parchment-dim)}
+.ss-wdl-k{font-size:.92rem; color:var(--parchment-dim)}
+.ss-wdl-k b{font-size:1.1rem}
+.ss-goals{font-size:.9rem; color:var(--parchment-dim)}
+.ss-goals b{font-size:1.25rem}
+.ss-foot{font-size:.92rem}
+.club-scorers .club-goals{font-size:.85rem}
+.club-scorers .club-goals b{font-size:1.8rem}
+.club-scorers small{font-size:.9rem; color:var(--parchment-dim)}
+@media (max-width:900px){ .rk-facts dd{font-size:1.7rem} }
+@media (max-width:700px){
+  .rk-svg.is-wide{display:none}
+  .rk-svg.is-phone{display:block; min-width:0}
+  .rk-scroll{overflow:visible}
+  .club-facts{grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px}
+  .club-facts > div{padding:12px}
+  .club-facts b{font-size:1.65rem}
+  .club-facts span{font-size:.88rem}
+  .rk-facts dt{font-size:.86rem}
+  .rk-facts dd{font-size:1.6rem}
+}
+.club-facts .club-trio span{font-size:inherit; color:inherit; font-weight:400}

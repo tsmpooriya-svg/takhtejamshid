@@ -774,7 +774,7 @@
 					<section class="tp-card"><h2>برگزیده‌ها <small class="tp-pill dim">${fa(SC.picks.length)} از ۸</small></h2>${SC.picks.length ? `<ol class="tp-order">${SC.picks.map(card).join('')}</ol>` : '<p class="tp-fine">هنوز مقاله‌ای برنگزیده‌اید.</p>'}</section>
 				</div>
 				<section class="tp-card"><h2>افزودن مقاله</h2><label class="tp-search"><span>جست‌وجوی مقاله</span><input type="search" name="q" placeholder="بخشی از عنوان" autocomplete="off"></label><ul class="tp-hits wide"></ul>
-					<div class="tp-row-actions"><button class="tp-btn gold" type="button" data-save>ذخیرهٔ ویترین</button><a class="tp-btn ghost" href="${esc(C.home)}#archive-preview" target="_blank" rel="noopener">${icon('out')}<span>دیدن صفحهٔ اول</span></a></div></section>`;
+					<div class="tp-row-actions tp-savebar is-stick"><button class="tp-btn gold" type="button" data-save>ذخیرهٔ ویترین</button><a class="tp-btn ghost" href="${esc(C.home)}#archive-preview" target="_blank" rel="noopener">${icon('out')}<span>دیدن صفحهٔ اول</span></a></div></section>`;
 			const move = (i, j) => { const x = SC.picks.splice(i, 1)[0]; SC.picks.splice(j, 0, x); paint(); };
 			main.querySelectorAll('[data-up]').forEach((b) => b.addEventListener('click', () => move(Number(b.dataset.up), Number(b.dataset.up) - 1)));
 			main.querySelectorAll('[data-down]').forEach((b) => b.addEventListener('click', () => move(Number(b.dataset.down), Number(b.dataset.down) + 1)));
@@ -1036,10 +1036,10 @@
 				<label><span>نام سایت</span><input name="title" required value="${esc(s.title)}"></label>
 				<label><span>شعار زیر نام</span><input name="description" value="${esc(s.description)}"></label>
 				<label><span>تعداد مقاله در هر صفحهٔ فهرست</span><input name="posts_per_page" type="number" min="1" max="50" required value="${esc(s.posts_per_page)}"><small>بین ۱ تا ۵۰</small></label>
-				<button class="tp-btn gold" type="submit">ذخیرهٔ تنظیمات</button></form></section>
+				<div class="tp-savebar is-stick"><button class="tp-btn gold" type="submit">${icon('ok')}<span>ذخیرهٔ تنظیمات</span></button></div></form></section>
 			<section class="tp-card"><h2>بقیهٔ تنظیمات وردپرس</h2><div class="tp-quick">${[['options-general.php', 'عمومی'], ['options-reading.php', 'خواندن'], ['options-permalink.php', 'پیوندهای یکتا'], ['options-privacy.php', 'حریم خصوصی'], ['profile.php', 'نمایه و رمز من'], ['tools.php', 'ابزارها']].map(([u, l]) => `<a class="tp-btn ghost" href="${esc(C.admin + u)}">${l}</a>`).join('')}</div></section>`;
 		const f = main.querySelector('form');
-		f.addEventListener('submit', (e) => { e.preventDefault(); busy(f.querySelector('button'), async () => { await api({ path: '/wp/v2/settings', method: 'POST', data: { title: f.title.value, description: f.description.value, posts_per_page: Number(f.posts_per_page.value) } }); toast('تنظیمات ذخیره شد.'); }); });
+		f.addEventListener('submit', (e) => { e.preventDefault(); busy(f.querySelector('[type=submit]'), async () => { await api({ path: '/wp/v2/settings', method: 'POST', data: { title: f.title.value, description: f.description.value, posts_per_page: Number(f.posts_per_page.value) } }); toast('تنظیمات ذخیره شد.'); }); });
 	}
 
 	/* ============================================================
@@ -1071,11 +1071,12 @@
 		const cat = p ? p.categories[0] : 0;
 		const sched = p && p.status === 'future' ? p.date.slice(0, 16) : '';
 		main.innerHTML = `
-			<div class="tp-write" style="--tp-wz:${WSIZES[wsize()]}">
+			<div class="tp-write${paperOn() ? ' is-paper' : ''}" style="--tp-wz:${WSIZES[wsize()]}">
 				<header class="tp-wbar">
 					<a class="tp-btn ghost sm" href="#articles">${icon('up', 16)}<span>مقاله‌ها</span></a>
 					<span class="tp-wstate"><em class="tp-pill ${(STATUS[W.status] || ['', 'dim'])[1]}">${isNew ? 'مقالهٔ تازه' : (STATUS[W.status] || [W.status])[0]}</em><small data-saved>${isNew ? 'هنوز ذخیره نشده' : 'آخرین ذخیره: ' + jtime(new Date().toISOString())}</small></span>
 					<span class="tp-wbar-actions">
+						<button type="button" class="tp-btn ghost sm tp-paperbtn" data-paper aria-pressed="${paperOn()}" title="صفحهٔ کاغذی روشن برای نوشتن طولانی (چشم کمتر خسته می‌شود)">${icon('page', 15)}<span>کاغذی</span></button>
 						<button type="button" class="tp-icon" data-focus title="حالت تمرکز (فقط متن)" aria-label="حالت تمرکز">${icon('eye')}</button>
 						<a class="tp-btn ghost sm" data-preview href="#" target="_blank" rel="noopener" ${W.id ? '' : 'hidden'}>${icon('out', 15)}<span>پیش‌نمایش</span></a>
 						<button type="button" class="tp-btn ghost sm" data-save="draft">${icon('draft', 15)}<span>ذخیرهٔ پیش‌نویس</span></button>
@@ -1561,6 +1562,13 @@
 			} catch (e) { fail(e); } finally { dz.classList.remove('busy'); }
 		}
 		$('[data-focus]').addEventListener('click', () => document.body.classList.toggle('tp-focus'));
+		// paper sheet (2026-11-27, the employer's eyes): cream page + dark-brown ink, on by default, remembered per browser
+		$('[data-paper]').addEventListener('click', (e) => {
+			const on = !$('.tp-write').classList.contains('is-paper');
+			$('.tp-write').classList.toggle('is-paper', on); e.currentTarget.setAttribute('aria-pressed', String(on));
+			try { localStorage.setItem('tpPaper', on ? '1' : '0'); } catch (er) { /* private mode */ }
+			toast(on ? 'صفحهٔ کاغذی روشن شد.' : 'صفحهٔ تیره برگشت.');
+		});
 
 		/* --- saving --- */
 		main.querySelectorAll('[data-save]').forEach((b) => b.addEventListener('click', () => save(b.dataset.save, b)));
@@ -1681,6 +1689,7 @@
 	/** Pasted HTML (Word, other sites) reduced to plain structure: no styles, classes or scripts. */
 	// writing-page text size steps (multipliers of the CSS sizes); index 2 = the default, already one step larger than before
 	const WSIZES = [0.86, 0.93, 1, 1.1, 1.22, 1.36];
+	const paperOn = () => { try { return localStorage.getItem('tpPaper') !== '0'; } catch (e) { return true; } };
 	const WSIZE_NAMES = ['خیلی کوچک', 'کوچک', 'معمولی', 'بزرگ', 'خیلی بزرگ', 'بسیار بزرگ'];
 	const wsize = () => { try { const v = parseInt(localStorage.getItem('tpWriteSize'), 10); return v >= 0 && v < WSIZES.length ? v : 2; } catch (e) { return 2; } };
 

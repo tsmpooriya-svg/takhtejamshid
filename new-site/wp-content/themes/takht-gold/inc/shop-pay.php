@@ -160,11 +160,11 @@ function tg_shop_pay_view( $order_id ) {
 		'holder'    => $s['pay_holder'],
 		'bank'      => $s['pay_bank'],
 		'sheba'     => $s['pay_sheba'],
-		'note'      => $s['pay_note'],
+		'note'      => str_replace( 'پس از واریز، شمارهٔ پیگیری رسید را همین‌جا بفرستید.', 'پس از واریز، عکس رسید را همین‌جا بفرستید.', (string) $s['pay_note'] ), // the old default asked for a tracking number
 		'until'     => $until ? tg_pay_when( $until ) : '',
 		'expired'   => $until && $until < time() && 'await' === $state,
 		'hours'     => tg_fa( (string) $s['pay_hold'] ),
-		'reported'  => is_array( $paid ) ? array( 'ref' => tg_fa( $paid['ref'] ), 'when' => $paid['when'] ) : null,
+		'reported'  => is_array( $paid ) ? array( 'ref' => tg_fa( $paid['ref'] ), 'when' => $paid['when'], 'receipt' => ! empty( $paid['receipt'] ) ) : null,
 	);
 }
 
@@ -201,7 +201,11 @@ function tg_shop_pay_get( WP_REST_Request $req ) {
 	return tg_shop_pay_view( $o->ID );
 }
 
-/** The buyer reports the transfer: tracking number, last 4 digits of their card, when. */
+/**
+ * The buyer reports the transfer. Since 2026-11-27 (owner) by a photo of the receipt (field `receipt`, stored like a
+ * visitor photo: re-encoded JPEG, random name, uploads/takht-visitor/ closed to the web; the panel shows it to the owner).
+ * The older fields (tracking number, last 4 digits, time) are still accepted when no photo is sent.
+ */
 function tg_shop_pay_report( WP_REST_Request $req ) {
 	$o = tg_shop_pay_order( $req['order'], $req['t'] );
 	if ( ! $o ) {
@@ -219,6 +223,18 @@ function tg_shop_pay_report( WP_REST_Request $req ) {
 	$ref   = preg_replace( '/\D/', '', tg_pay_digits( (string) $req['ref'] ) );
 	$last4 = preg_replace( '/\D/', '', tg_pay_digits( (string) $req['last4'] ) );
 	$when  = mb_substr( sanitize_text_field( (string) $req['when'] ), 0, 40 );
+	$files = $req->get_file_params();
+	if ( ! empty( $files['receipt'] ) && function_exists( 'takht_reports_store_photo' ) ) {
+		set_transient( $key, $sent + 1, HOUR_IN_SECONDS );
+		$name = takht_reports_store_photo( $files['receipt'] );
+		if ( is_wp_error( $name ) ) {
+			return $name;
+		}
+		$old = get_post_meta( $o->ID, '_tr_pay', true );
+		$old = is_array( $old ) && ! empty( $old['receipts'] ) ? (array) $old['receipts'] : array();
+		update_post_meta( $o->ID, '_tr_pay', array( 'ref' => '', 'last4' => '', 'when' => '', 'at' => time(), 'receipt' => $name, 'receipts' => array_slice( array_merge( $old, array( $name ) ), -5 ) ) );
+		return tg_shop_pay_reported( $o->ID );
+	}
 	if ( strlen( $ref ) < 4 || strlen( $ref ) > 24 ) {
 		return new WP_Error( 'tg_pay_ref', 'شمارهٔ پیگیری یا شمارهٔ مرجع رسید را بنویسید (فقط عدد).', array( 'status' => 400 ) );
 	}
@@ -227,14 +243,18 @@ function tg_shop_pay_report( WP_REST_Request $req ) {
 	}
 	set_transient( $key, $sent + 1, HOUR_IN_SECONDS );
 	update_post_meta( $o->ID, '_tr_pay', array( 'ref' => $ref, 'last4' => $last4, 'when' => $when, 'at' => time() ) );
-	update_post_meta( $o->ID, '_tr_state', 'reported' );
-	// now the owner has something to check: back into the panel's red count
-	wp_update_post( array( 'ID' => $o->ID, 'post_status' => 'pending' ) );
+	return tg_shop_pay_reported( $o->ID );
+}
+
+/** After a report: state «واریز اعلام شد», back into the panel's red count, log, e-mail. */
+function tg_shop_pay_reported( $id ) {
+	update_post_meta( $id, '_tr_state', 'reported' );
+	wp_update_post( array( 'ID' => $id, 'post_status' => 'pending' ) );
 	if ( function_exists( 'takht_log' ) ) {
-		takht_log( 'shop', 0, 'سفارش #' . $o->ID . ': واریز اعلام شد' );
+		takht_log( 'shop', 0, 'سفارش #' . $id . ': واریز اعلام شد' );
 	}
-	do_action( 'takht_pay_reported', $o->ID );
-	return tg_shop_pay_view( $o->ID );
+	do_action( 'takht_pay_reported', $id );
+	return tg_shop_pay_view( $id );
 }
 
 /** E-mail the owner when a transfer is reported (same switch and address as new orders). */
@@ -252,9 +272,14 @@ add_action( 'takht_pay_reported', function ( $id ) {
 	$body = "خریدار می‌گوید مبلغ سفارش را کارت‌به‌کارت کرده است. لطفاً حساب را بررسی و در پنل تأیید کنید.\n\n" .
 		'سفارش: #' . $id . ( $v['item'] ? ' — آیتم ' . $v['item']['code'] . ': ' . $v['item']['title'] : '' ) . "\n" .
 		'مبلغ: ' . $v['amount_fa'] . " تومان\n" .
-		'شمارهٔ پیگیری: ' . $p['ref'] . "\n" .
-		'چهار رقم آخر کارت خریدار: ' . $p['last4'] . "\n" .
-		'زمان واریز (به گفتهٔ خریدار): ' . ( '' !== $p['when'] ? $p['when'] : '—' ) . "\n" .
+		( ! empty( $p['receipt'] ) ? "خریدار عکس رسید را فرستاده است؛ در پنل ببینید.
+" :
+		'شمارهٔ پیگیری: ' . $p['ref'] . "
+" .
+		'چهار رقم آخر کارت خریدار: ' . $p['last4'] . "
+" .
+		'زمان واریز (به گفتهٔ خریدار): ' . ( '' !== $p['when'] ? $p['when'] : '—' ) . "
+" ) .
 		'نام: ' . get_post_meta( $id, '_tr_name', true ) . ' — تماس: ' . get_post_meta( $id, '_tr_contact', true ) . "\n\n" .
 		'رسیدگی در پنل: ' . admin_url( 'admin.php?page=takht-panel#orders?state=reported' );
 	wp_mail( $to, 'واریز اعلام شد — سفارش #' . $id, $body );
