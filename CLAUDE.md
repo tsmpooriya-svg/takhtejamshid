@@ -286,7 +286,7 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   rounded square, new bag drawing (`tg_shop_bag( $s, $bolt )`, same paths in shop.js `BAG`/`BOLT`). Items that can be
   paid at once by card-to-card (`tg_shop_instant()`: one fixed price, available, not held, payment set up) say
   «خرید آنی» with a bag-and-lightning icon (`.is-now`); the others keep «درخواست خرید».
-- TG 1.8.2 (2026-11-27, owner; NOT YET UPLOADED when written — Chrome disconnected): product card footer = price left,
+- TG 1.8.2 (2026-11-27, owner, live; checked: refresh at scroll 1600 stays at 1600, curtain fades ~1 s): product card footer = price left,
   button right (`.shop-foot{flex-direction:row-reverse}`; featured item: price `order:3`), column on ≤560px as before;
   a reserved item's card button says only «خبرم کنید» (it ran out of the card), the detail view's button knows `held`.
   Intro curtain: `body{overflow:hidden}` removed (a refresh partway down a page snapped to its scroll position when the
