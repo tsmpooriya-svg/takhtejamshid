@@ -286,6 +286,12 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   rounded square, new bag drawing (`tg_shop_bag( $s, $bolt )`, same paths in shop.js `BAG`/`BOLT`). Items that can be
   paid at once by card-to-card (`tg_shop_instant()`: one fixed price, available, not held, payment set up) say
   «خرید آنی» with a bag-and-lightning icon (`.is-now`); the others keep «درخواست خرید».
+- TG 1.8.2 (2026-11-27, owner; NOT YET UPLOADED when written — Chrome disconnected): product card footer = price left,
+  button right (`.shop-foot{flex-direction:row-reverse}`; featured item: price `order:3`), column on ≤560px as before;
+  a reserved item's card button says only «خبرم کنید» (it ran out of the card), the detail view's button knows `held`.
+  Intro curtain: `body{overflow:hidden}` removed (a refresh partway down a page snapped to its scroll position when the
+  curtain left); inner pages exit with a soft fade + slight zoom + blur (lux.css) instead of the upward wipe, `end()` at
+  1.2 s there. Files: assets/css/shop.css, assets/css/lux.css, assets/js/shop.js, inc/shop.php, functions.php.
 - Panel colour switch (2026-11-27, employer, live; panel 1.13.1, shell 1.0.5): «رنگ پنل» in the panel head = «طلایی»
   (unchanged default) | «خاکستری». Round 2 (panel 1.13.2, shell 1.0.6; employer: darker, «آبی‌ها قشنگ نشد», colours must
   match): neutral greys only (page #2b2b2b, cards #383838, fields #232323, bars #262626), gold muted to brass #c9a95c /

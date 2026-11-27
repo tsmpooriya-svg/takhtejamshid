@@ -341,7 +341,7 @@ function tg_shop_card( $it, $eager = false ) {
 					<b class="shop-price"><?php echo '' !== $it['per'] ? '<small>' . esc_html( $it['per'] ) . '</small> ' : ''; ?><?php echo esc_html( tg_shop_money( $it['price'] ) ); ?> <small>تومان</small></b>
 				<?php endif; ?>
 				<?php if ( $open ) : ?>
-					<?php $now = ! $sold && ! $held && tg_shop_instant( $it ); ?><button type="button" class="shop-buy<?php echo $sold || $held ? ' is-alt' : ''; ?><?php echo $now ? ' is-now' : ''; ?>" data-shop-order><span class="shop-buy-ico"><?php echo tg_shop_bag( 16, $now ); // phpcs:ignore ?></span><span class="shop-buy-t"><?php echo $sold ? 'سراغ مشابهش' : ( $held ? 'رزرو شده؛ خبرم کنید' : ( $now ? 'خرید آنی' : 'درخواست خرید' ) ); ?></span></button>
+					<?php $now = ! $sold && ! $held && tg_shop_instant( $it ); ?><button type="button" class="shop-buy<?php echo $sold || $held ? ' is-alt' : ''; ?><?php echo $now ? ' is-now' : ''; ?>" data-shop-order><span class="shop-buy-ico"><?php echo tg_shop_bag( 16, $now ); // phpcs:ignore ?></span><span class="shop-buy-t"><?php echo $sold ? 'سراغ مشابهش' : ( $held ? 'خبرم کنید' : ( $now ? 'خرید آنی' : 'درخواست خرید' ) ); ?></span></button>
 				<?php endif; ?>
 			</div>
 		</div>

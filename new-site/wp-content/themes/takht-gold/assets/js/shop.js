@@ -54,8 +54,8 @@
 		return it.price ? '<b class="shop-price">' + esc(it.price.replace(/ تومان$/, '')) + ' <small>تومان</small></b>' : '<b class="shop-price is-ask">قیمت با استعلام</b>';
 	}
 	var BAG = '<path d="M5.6 8.5h12.8l-1 10.3a2 2 0 0 1-2 1.8H8.6a2 2 0 0 1-2-1.8l-1-10.3Z"/><path d="M9 11V7.2a3 3 0 0 1 6 0V11"/>', BOLT = '<path d="M5.6 8.5h12.8l-1 10.3a2 2 0 0 1-2 1.8H8.6a2 2 0 0 1-2-1.8l-1-10.3Z"/><path d="M9.2 8.5V7.2a2.8 2.8 0 0 1 5.6 0v1.3"/><path d="m12.9 11.2-2.6 3.9h2.2l-.9 3 2.8-4.1h-2.2l.7-2.8Z" fill="currentColor" stroke-width="1.1"/>';
-	function buyBtn(code, sold, attr, now) {
-		return '<button type="button" class="shop-buy is-lg' + (sold ? ' is-alt' : '') + (now ? ' is-now' : '') + '" ' + attr + '="' + esc(code) + '"><span class="shop-buy-ico">' + svg(now ? BOLT : BAG, 18) + '</span><span class="shop-buy-t">' + (sold ? 'سراغ مشابهش را بگیرید' : now ? 'خرید آنی' : 'درخواست خرید') + '</span></button>';
+	function buyBtn(code, sold, attr, now, held) {
+		return '<button type="button" class="shop-buy is-lg' + (sold || held ? ' is-alt' : '') + (now ? ' is-now' : '') + '" ' + attr + '="' + esc(code) + '"><span class="shop-buy-ico">' + svg(now ? BOLT : BAG, 18) + '</span><span class="shop-buy-t">' + (sold ? 'سراغ مشابهش را بگیرید' : held ? 'رزرو شده؛ خبرم کنید' : now ? 'خرید آنی' : 'درخواست خرید') + '</span></button>';
 	}
 	function contactsHtml(title) {
 		var c = cfg.contacts || [];
@@ -75,7 +75,7 @@
 			'<h3>' + esc(it.title) + '</h3><dl>' + specs + '</dl>' + pts +
 			(it.note ? '<p class="shop-featured-note">' + esc(it.note) + '</p>' : '') +
 			(it.link ? '<a class="shop-src" href="' + esc(it.link) + '">متن کامل این آیتم در آرشیو ←</a>' : '') +
-			'<div class="shop-foot">' + priceHtml(it) + (cfg.report ? buyBtn(code, it.sold, 'data-go-order', !!(cfg.pay && it.pay && !it.held && !it.sold)) : '') + '</div>' +
+			'<div class="shop-foot">' + priceHtml(it) + (cfg.report ? buyBtn(code, it.sold, 'data-go-order', !!(cfg.pay && it.pay && !it.held && !it.sold), !!it.held) : '') + '</div>' +
 			'</div></div>', it.title);
 	}
 

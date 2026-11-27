@@ -385,3 +385,14 @@
   .shop-buy{padding-block:6px; padding-inline:6px 10px; border-radius:11px}
   .shop-buy-ico{width:26px; height:26px; border-radius:8px}
 }
+
+/* Card footer (2026-11-27, owner): price on the left, buy button on the right, on every product (the footer is a
+   right-to-left row, so the order is reversed). A reserved item's button says only «خبرم کنید» (the photo already
+   carries «رزرو شده»), and a button may shrink instead of running out of the card. */
+.shop-foot{flex-direction:row-reverse}
+.shop-foot .shop-price{white-space:nowrap}
+.shop-foot .shop-buy{min-width:0; flex:0 1 auto}
+.shop-foot .shop-buy-t{overflow:hidden; text-overflow:ellipsis}
+@media (max-width:560px){ .shop-foot{flex-direction:column} }
+.shop-featured-foot .shop-price{order:3; margin-inline-end:0; margin-inline-start:auto}
+@media (max-width:560px){ .shop-featured-foot .shop-price{order:0; margin-inline-start:0} }
