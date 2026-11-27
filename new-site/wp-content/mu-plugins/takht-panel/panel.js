@@ -234,6 +234,8 @@
 	/* ---------- shell ---------- */
 	// Four groups instead of thirteen tabs in a row: the group row is always short, and the active group's sections
 	// appear under it as a segmented control with a sliding highlight.
+	const themeNow = () => { try { return localStorage.getItem('tkTheme') === 'ps' ? 'ps' : 'gold'; } catch (e) { return 'gold'; } };
+	document.documentElement.classList.toggle('tk-th-ps', themeNow() === 'ps'); // also without the sidebar (?tk_classic=1)
 	const GROUPS = [
 		{ key: 'home', label: 'خانه', icon: 'home', hint: 'نمای کلی و آمار', items: [['dashboard', 'پیشخوان', 'home'], ['stats', 'آمار و فعالیت', 'chart']] },
 		{ key: 'content', label: 'محتوا', icon: 'doc', hint: 'نوشتن، مقاله‌ها، صفحهٔ اول', items: [['write', 'نوشتن مقاله', 'edit'], ['articles', 'مقاله‌ها', 'doc'], ['review', 'بازبینی دسته‌ها', 'sort'], ['showcase', 'ویترین صفحهٔ اول', 'star'], ['videos', 'ویدیوها', 'play'], ['replace', 'جست‌وجو و جایگزینی', 'swap']] },
@@ -247,6 +249,7 @@
 		<header class="tp-head">
 			<div class="tp-brand"><span class="tp-cup">${CUP}</span><div><h1>پنل تخت جمشید</h1><p>مدیریت آرشیو · ${esc(C.user)}</p></div></div>
 			<div class="tp-head-actions">
+				<span class="tp-theme" role="group" aria-label="رنگ پنل"><small>رنگ پنل</small>${[['gold', 'طلایی'], ['ps', 'خاکستری']].map(([k, l]) => `<button type="button" data-theme="${k}" aria-pressed="${themeNow() === k}"><i aria-hidden="true"></i>${l}</button>`).join('')}</span>
 				<a class="tp-btn ghost" href="${esc(C.home)}" target="_blank" rel="noopener">${icon('out')}<span>دیدن سایت</span></a>
 				<a class="tp-btn gold" href="#write">${icon('plus')}<span>مقالهٔ تازه</span></a>
 			</div>
@@ -257,6 +260,13 @@
 		</nav>
 		<main class="tp-main" tabindex="-1"></main>
 		<div class="tp-toast" role="status" aria-live="polite"></div>`;
+	// panel colour (2026-11-27, employer): «طلایی» (the site's own) or «خاکستری» (Photoshop-like grey + #0B2631), per browser
+	root.querySelectorAll('[data-theme]').forEach((b) => b.addEventListener('click', () => {
+		const k = b.dataset.theme;
+		try { localStorage.setItem('tkTheme', k); } catch (e) { /* private mode */ }
+		document.documentElement.classList.toggle('tk-th-ps', k === 'ps');
+		root.querySelectorAll('[data-theme]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+	}));
 	function paintNav(view) {
 		const g = groupOf(view);
 		root.querySelectorAll('.tp-groups a').forEach((a) => (a.dataset.group === g.key ? a.setAttribute('aria-selected', 'true') : a.removeAttribute('aria-selected')));

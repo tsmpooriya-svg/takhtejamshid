@@ -281,6 +281,11 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   cards, scorers; block at the end of plus.css); «رتبه در فصل‌ها» has a second, narrower drawing for phones
   (`tg_club_rank_stage( $c, 'phone' )`, 380 wide, same type sizes) so all six seasons fit without sliding; on phones the
   «سکوی قهرمانی» label sits under the band. `tg_today_map_v2_` cache key (local rebuild).
+- Panel colour switch (2026-11-27, employer, live; panel 1.13.1, shell 1.0.5): «رنگ پنل» in the panel head = «طلایی»
+  (unchanged default) | «خاکستری» (Photoshop-like: page #424242, cards #535353, fields / sticky bars / sidebar rail
+  #0B2631, gold stays the action colour). Class `html.tk-th-ps`, localStorage `tkTheme`='ps' (per browser, not per
+  user); set before paint by shell.php's inline head script and again by panel.js (for ?tk_classic=1). CSS at the end of
+  panel.css and shell.css. Other wp-admin screens keep the theme's admin skin; only the sidebar follows the switch.
 - Archive tree, second batch (2026-11-23, live, TG_VERSION 1.5.2): five more topics from the owner's next three images
   appended to `inc/archive-tree.json` (now 8 topics, 538 nodes): دو و میدانی، کشتی، والیبال مردان، بازیهای آسیایی
   (all sports — the owner said the site's «بازی‌های آسیایی» category is the football one, so this topic carries pin

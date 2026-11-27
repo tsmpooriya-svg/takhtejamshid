@@ -195,3 +195,11 @@ html.tk-pinned .tk-pin{color:var(--tk-gold) !important}
 @media (prefers-reduced-motion: reduce){
 	.tk-side, .tk-panel, .tk-k-box, .tk-k-scrim, html.tk-ready #wpcontent{transition:none !important; animation:none !important}
 }
+
+/* «خاکستری» theme (2026-11-27): see the end of panel.css. Sidebar = blue-teal rail + grey panel. */
+html.tk-th-ps{--tk-text:#efefef; --tk-dim:#cfcfcf; --tk-mute:#a8a8a8; --tk-line:rgba(255,255,255,.10); --tk-line2:rgba(255,255,255,.18)}
+html.tk-th-ps .tk-rail{background:linear-gradient(180deg,#0e3040,#0B2631)}
+html.tk-th-ps .tk-panel-in{background:linear-gradient(180deg,#4a4a4a,#424242)}
+html.tk-th-ps .tk-rb[data-tip]::before, html.tk-th-ps .tk-ava[data-tip]::before{background:#0B2631}
+html.tk-th-ps .tk-k-box{background:linear-gradient(180deg,#535353,#464646)}
+html.tk-th-ps .tk-scrim, html.tk-th-ps .tk-k-scrim{background:rgba(20,20,20,.6)}

@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TAKHT_SHELL_VERSION', '1.0.4' );
+define( 'TAKHT_SHELL_VERSION', '1.0.5' );
 
 function takht_mode( $user_id = 0 ) {
 	$id = $user_id ? $user_id : get_current_user_id();
@@ -154,7 +154,7 @@ add_action(
 		}
 		// tk-pre hides WordPress's menu and reserves the room; shell.js swaps it for tk-ready. If shell.js never runs,
 		// WordPress's own menu comes back after 4 s, so the admin can never be left without a menu.
-		echo "<script>(function(d){var c=d.documentElement.classList,p;try{p=localStorage.getItem('tkPin')}catch(e){}if(p===null)p=innerWidth>=1280?'1':'0';c.add('tk-pre');if(p==='1')c.add('tk-pinned');setTimeout(function(){if(!c.contains('tk-ready'))c.remove('tk-pre','tk-pinned')},4000)})(document)</script>\n";
+		echo "<script>(function(d){var c=d.documentElement.classList,p;try{p=localStorage.getItem('tkPin')}catch(e){}if(p===null)p=innerWidth>=1280?'1':'0';c.add('tk-pre');if(p==='1')c.add('tk-pinned');try{if(localStorage.getItem('tkTheme')==='ps')c.add('tk-th-ps')}catch(e){}setTimeout(function(){if(!c.contains('tk-ready'))c.remove('tk-pre','tk-pinned')},4000)})(document)</script>\n";
 	},
 	1
 );

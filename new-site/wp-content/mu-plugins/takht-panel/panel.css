@@ -1044,3 +1044,50 @@ body.toplevel_page_takht-panel #wpbody-content{background:#1d1813}
 #takht-panel .tp-receipt{grid-column:1/-1; display:grid; grid-template-columns:120px minmax(0,1fr); gap:12px; align-items:center; padding:8px; border-radius:12px; border:1px solid rgba(216,178,74,.45); background:var(--ink); color:var(--parchment)}
 #takht-panel .tp-receipt img{width:120px; height:120px; object-fit:cover; border-radius:8px; background:#000}
 #takht-panel .tp-receipt span{display:flex; align-items:center; gap:6px; color:var(--gold-bright); font-weight:600}
+
+/* ============================================================
+   «خاکستری» theme (2026-11-27, employer: a second look beside the gold one, like Photoshop's dark UI; colours given:
+   #535353 #424242 #0B2631). Grey #424242 page, #535353 cards, deep blue-teal #0B2631 for fields and the bars that stay
+   on screen; gold stays the action colour. Switch: «رنگ پنل» in the panel head → html.tk-th-ps, localStorage tkTheme
+   (set before paint by the inline script in shell.php, so there is no flash). The gold theme is untouched.
+   ============================================================ */
+html.tk-th-ps body.toplevel_page_takht-panel,
+html.tk-th-ps body.toplevel_page_takht-panel #wpcontent,
+html.tk-th-ps body.toplevel_page_takht-panel #wpbody-content{background:#424242}
+html.tk-th-ps #takht-panel{
+  --ink:#0B2631; --ink-2:#484848; --surface:#535353; --surface-2:#5e5e5e;
+  --line:#6b6b6b; --line-soft:#5b5b5b;
+  --parchment:#efefef; --parchment-dim:#d4d4d4; --muted:#adadad;
+  background:radial-gradient(900px 420px at 85% -120px, rgba(255,255,255,.05), transparent 65%)}
+html.tk-th-ps #takht-panel input::placeholder{color:#8fa3ab}
+html.tk-th-ps #takht-panel select option{background:#424242; color:#efefef}
+html.tk-th-ps .tp-cup{background:radial-gradient(circle at 35% 30%, #1d4a5c, #0B2631)}
+html.tk-th-ps .tp-nav,
+html.tk-th-ps .tp-listbar,
+html.tk-th-ps .tp-wbar,
+html.tk-th-ps .tp-bulkbar,
+html.tk-th-ps .tp-savebar,
+html.tk-th-ps .tp-savebar.is-static,
+html.tk-th-ps .tp-savebar.is-stick{background:rgba(11,38,49,.95); border-color:#2c5566}
+html.tk-th-ps .tp-write:not(.is-paper) .tp-toolbar{background:rgba(11,38,49,.97); border-color:#2c5566}
+html.tk-th-ps .tp-menu-list,
+html.tk-th-ps .tp-colpop,
+html.tk-th-ps .tp-clrpop{background:#3b3b3b; border-color:#6b6b6b}
+html.tk-th-ps .tp-modal,
+html.tk-th-ps .tp-sheet-box{background:linear-gradient(180deg,#535353,#454545)}
+html.tk-th-ps #takht-panel .tp-q{background:rgba(0,0,0,.16)}
+html.tk-th-ps .tp-drop.has > span{background:rgba(11,38,49,.8)}
+html.tk-th-ps #takht-panel .tp-groups a[aria-selected]{box-shadow:0 10px 24px -14px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.35)}
+html.tk-th-ps #takht-panel .tp-sub-row a[aria-current]{color:var(--gold-bright)}
+html.tk-th-ps .tp-sub-glow{background:rgba(11,38,49,.9); border-color:#2c5566}
+html.tk-th-ps #takht-panel input[type=datetime-local]{color-scheme:dark}
+
+/* theme switch in the panel head */
+.tp-theme{display:inline-flex; align-items:center; gap:4px; padding:4px; border-radius:999px; border:1px solid var(--line); background:var(--ink-2)}
+.tp-theme > small{padding:0 8px 0 4px; color:var(--muted); font-size:12px; white-space:nowrap}
+#takht-panel .tp-theme button{display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:4px 12px; border-radius:999px; border:1px solid transparent; background:none; color:var(--parchment-dim); font:600 13px var(--body); cursor:pointer}
+#takht-panel .tp-theme button i{width:14px; height:14px; border-radius:50%; box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+#takht-panel .tp-theme button[data-theme="gold"] i{background:linear-gradient(135deg,#2b2117 50%,#d8b24a 50%)}
+#takht-panel .tp-theme button[data-theme="ps"] i{background:linear-gradient(135deg,#535353 0 34%,#424242 34% 67%,#0B2631 67%)}
+#takht-panel .tp-theme button[aria-pressed="true"]{background:var(--surface-2); border-color:var(--gold-deep); color:var(--parchment)}
+@media (max-width:600px){ .tp-theme{width:100%; justify-content:center} }
