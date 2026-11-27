@@ -320,6 +320,16 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   (email sign-up/sign-in/wrong password/reset, SMS sign-up via the test filter, save, history + resume, comment +
   staff reply, order + pay step from the account, block/unblock, phone 375 px). SMS against a real gateway NOT tested:
   the owner must save a provider + key and press «فرستادن پیامک آزمایشی». All live since 2026-11-28 (panel 1.14.0 checked).
+  Sign-in round 2 (2026-11-28, owner: «برای ورود و ثبت نام … از این استفاده کن» = the 21st.dev «Magic Link and OTP Code
+  Login Form»; live TG 1.9.6): passwordless by default. account.js `AuthCard`: header bar (logo, name, «بدون رمز» pill),
+  ONE field for email or mobile (mobile only when SMS is on) → code step with the opening envelope, separate code boxes
+  (paste / one-time-code autofill / arrows / backspace), auto-check, shake, resend countdown → success stamp with
+  «ایمیل تأیید شد»; footer steps ایمیل · کد · ورود; «ورود با رمز» link keeps the password route (+ lost password). The
+  password sign-up form is gone: a new email or number gets an account on its first code (name step after). Server:
+  takht/v1/account/email/send|verify — 6-digit code by wp_mail, hashed in a transient 10 min, 5 tries, 30 s between
+  sends, 8/hour per connection; meta tg_joined_via='code' (password form then asks no current password), tg_email_ok.
+  Filter `tg_acc_mail_pre` lets a test capture the code. Tested locally end to end; real e-mail delivery from the host
+  NOT tested (the owner should try once; if mails do not arrive, an SMTP plugin is needed).
 - Buy button round 2 (2026-11-27, owner, live TG 1.8.1): icon and text were off-centre (physical LTR padding in an RTL
   button + line-height:1 on Persian text) → logical padding + `.shop-buy-t` line box; radius 999px → 12/14px; icon in a
   rounded square, new bag drawing (`tg_shop_bag( $s, $bolt )`, same paths in shop.js `BAG`/`BOLT`). Items that can be

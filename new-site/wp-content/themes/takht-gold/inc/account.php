@@ -248,6 +248,8 @@ add_action( 'rest_api_init', function () {
 	$r( '/account/lost', 'tg_acc_rest_lost', $open );
 	$r( '/account/sms/send', 'tg_acc_rest_sms_send', $open );
 	$r( '/account/sms/verify', 'tg_acc_rest_sms_verify', $open );
+	$r( '/account/email/send', 'tg_acc_rest_email_send', $open );
+	$r( '/account/email/verify', 'tg_acc_rest_email_verify', $open );
 	$r( '/account/logout', 'tg_acc_rest_logout', $mine );
 	$r( '/account/profile', 'tg_acc_rest_profile', $mine );
 	$r( '/account/password', 'tg_acc_rest_password', $mine );
@@ -409,6 +411,76 @@ function tg_acc_rest_sms_verify( WP_REST_Request $req ) {
 	return array_merge( tg_acc_signin( $u ), array( 'created' => $created ) );
 }
 
+/* ---------- one-time code by e-mail (2026-11-28, owner: sign-in like the 21st.dev «Magic Link and OTP Code Login
+   Form» — no password: e-mail → 6-digit code → in; a new address gets an account) ---------- */
+
+function tg_acc_rest_email_send( WP_REST_Request $req ) {
+	$email = sanitize_email( (string) $req['email'] );
+	if ( ! is_email( $email ) ) {
+		return tg_acc_err( 'tg_email', 'ایمیل درست نیست؛ مثل name@example.com.' );
+	}
+	$u = get_user_by( 'email', $email );
+	if ( $u && tg_acc_blocked( $u ) ) {
+		return tg_acc_err( 'tg_blocked', 'این حساب از طرف مدیر سایت بسته شده است.', 403 );
+	}
+	if ( ! $u && ! tg_acc_settings()['register'] ) {
+		return tg_acc_err( 'tg_closed', 'ثبت‌نام تازه فعلاً بسته است.', 403 );
+	}
+	if ( ! tg_acc_limit( 'mail', 8, HOUR_IN_SECONDS ) ) {
+		return tg_acc_err( 'tg_slow', 'از این اتصال چند کد پشت سر هم خواسته شد. یک ساعت دیگر دوباره امتحان کنید.', 429 );
+	}
+	$key  = tg_acc_otp_key( 'mail:' . strtolower( $email ) );
+	$prev = get_transient( $key );
+	if ( is_array( $prev ) && $prev['sent'] > time() - 30 ) {
+		return tg_acc_err( 'tg_wait', 'کد قبلی همین چند لحظه پیش فرستاده شد. کمی صبر کنید.', 429 );
+	}
+	$code = (string) random_int( 100000, 999999 );
+	$site = get_bloginfo( 'name' );
+	$body = "کد ورود شما به {$site}:\n\n    " . $code . "\n\nاین کد تا ۱۰ دقیقه معتبر است. آن را در صفحهٔ ورود بنویسید.\nاگر شما درخواست ورود نداده‌اید، این پیام را نادیده بگیرید؛ کسی بدون این کد وارد حساب شما نمی‌شود.";
+	$pre  = apply_filters( 'tg_acc_mail_pre', null, $email, $code ); // tests can answer instead of wp_mail
+	$ok   = null !== $pre ? (bool) $pre : wp_mail( $email, 'کد ورود: ' . $code . ' — ' . $site, $body );
+	if ( ! $ok ) {
+		return tg_acc_err( 'tg_mailfail', 'فرستادن ایمیل ممکن نشد. کمی بعد دوباره تلاش کنید یا با رمز وارد شوید.', 502 );
+	}
+	set_transient( $key, array( 'hash' => wp_hash_password( $code ), 'sent' => time(), 'tries' => 0 ), 10 * MINUTE_IN_SECONDS );
+	return array( 'ok' => true, 'known' => (bool) $u, 'wait' => 30, 'length' => 6 );
+}
+
+function tg_acc_rest_email_verify( WP_REST_Request $req ) {
+	$email = sanitize_email( (string) $req['email'] );
+	$code  = preg_replace( '/\D/', '', strtr( (string) $req['code'], array_combine( preg_split( '//u', '۰۱۲۳۴۵۶۷۸۹', -1, PREG_SPLIT_NO_EMPTY ), str_split( '0123456789' ) ) ) );
+	$key   = tg_acc_otp_key( 'mail:' . strtolower( $email ) );
+	$otp   = is_email( $email ) ? get_transient( $key ) : false;
+	if ( ! is_array( $otp ) ) {
+		return tg_acc_err( 'tg_expired', 'کد منقضی شده است. کد تازه بخواهید.', 410 );
+	}
+	if ( $otp['tries'] >= 5 ) {
+		delete_transient( $key );
+		return tg_acc_err( 'tg_tries', 'چند بار کد اشتباه وارد شد. کد تازه بخواهید.', 429 );
+	}
+	if ( ! wp_check_password( $code, $otp['hash'] ) ) {
+		$otp['tries']++;
+		set_transient( $key, $otp, 10 * MINUTE_IN_SECONDS );
+		return tg_acc_err( 'tg_code', 'کد درست نیست. ' . ( 5 - $otp['tries'] > 0 ? tg_fa( 5 - $otp['tries'] ) . ' بار دیگر می‌توانید امتحان کنید.' : '' ), 403 );
+	}
+	delete_transient( $key );
+	$u = get_user_by( 'email', $email );
+	if ( $u && tg_acc_blocked( $u ) ) {
+		return tg_acc_err( 'tg_blocked', 'این حساب از طرف مدیر سایت بسته شده است.', 403 );
+	}
+	$created = false;
+	if ( ! $u ) {
+		$u = tg_acc_create( '', $email );
+		if ( is_wp_error( $u ) ) {
+			return tg_acc_err( 'tg_fail', 'ساختن حساب ممکن نشد. کمی بعد دوباره تلاش کنید.', 500 );
+		}
+		update_user_meta( $u->ID, 'tg_joined_via', 'code' );
+		$created = true;
+	}
+	update_user_meta( $u->ID, 'tg_email_ok', 1 ); // the address is proven by the code
+	return array_merge( tg_acc_signin( $u ), array( 'created' => $created ) );
+}
+
 function tg_acc_rest_logout() {
 	wp_logout();
 	return array( 'ok' => true );
@@ -444,7 +516,7 @@ function tg_acc_rest_profile( WP_REST_Request $req ) {
 
 /** Joined by SMS and never chose a password: the password form asks no current password. */
 function tg_acc_has_password( $uid ) {
-	return ! ( 'sms' === get_user_meta( $uid, 'tg_joined_via', true ) && ! get_user_meta( $uid, 'tg_pass_set', true ) );
+	return ! ( in_array( get_user_meta( $uid, 'tg_joined_via', true ), array( 'sms', 'code' ), true ) && ! get_user_meta( $uid, 'tg_pass_set', true ) );
 }
 
 function tg_acc_rest_password( WP_REST_Request $req ) {

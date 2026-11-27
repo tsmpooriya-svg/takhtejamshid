@@ -54,193 +54,197 @@
 	   The sign-in / sign-up card
 	   ================================================================ */
 	function AuthCard(host, opts) {
+		/* 2026-11-28 (owner: «برای ورود و ثبت نام کاربران از این استفاده کن», the 21st.dev «Magic Link and OTP Code Login
+		   Form» by dhxwhy): one card with a header bar (logo, name, «بدون رمز» pill), steps that slide, a footer of three
+		   steps. Email or mobile → a one-time code (email: 6 digits by e-mail; mobile: by SMS when the owner switched it on)
+		   → in; a new address or number gets an account. The envelope opens when the code is sent, the code boxes take a
+		   paste or the phone's autofill and check themselves, a wrong code shakes, «فرستادن دوباره» counts down, success
+		   stamps. «ورود با رمز» is still there for members who set a password. */
 		opts = opts || {};
-		var st = { mode: opts.mode || 'login', method: 'email', step: 'start', dir: 1, mobile: '', name: '', attach: !!opts.attach, wait: 0, len: 5, created: false, t0: Date.now() };
-		if (st.attach) { st.method = 'mobile'; st.mode = 'login'; }
+		var st = { step: 'start', dir: 1, id: '', chan: 'mail', name: '', attach: !!opts.attach, wait: 30, len: 6, sentAt: 0, created: false, t0: Date.now() };
 		host.classList.add('acc-card-host');
-		host.innerHTML = '<div class="acc-auth"><div class="acc-auth-in"></div></div>';
-		var box = $('.acc-auth', host), inner = $('.acc-auth-in', host), timer = 0;
+		host.innerHTML = '<div class="mk"><div class="mk-bar"><span class="mk-brand"><i class="mk-mark" aria-hidden="true"></i><b>جام تخت جمشید</b></span><span class="mk-pill">' + (st.attach ? 'تأیید شماره' : 'بدون رمز') + '</span></div>' +
+			'<div class="acc-auth"><div class="acc-auth-in"></div></div><ol class="mk-steps" aria-label="مراحل ورود"></ol><p class="sr-only" role="status" aria-live="polite"></p></div>';
+		var box = $('.acc-auth', host), inner = $('.acc-auth-in', host), stepsEl = $('.mk-steps', host), live = $('[role=status]', host), timer = 0;
+		var idLabel = st.attach ? 'شمارهٔ موبایل' : A.sms ? 'ایمیل یا شمارهٔ موبایل' : 'ایمیل';
 
-		function seg(name, items, value) {
-			var i = Math.max(0, items.findIndex(function (x) { return x[0] === value; }));
-			return '<div class="acc-seg" role="tablist" data-seg="' + name + '" style="--n:' + items.length + ';--i:' + i + '"><i class="acc-seg-pill" aria-hidden="true"></i>' +
-				items.map(function (x) { return '<button type="button" role="tab" aria-selected="' + (x[0] === value) + '" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
-		}
 		function field(name, label, icon, attrs) {
 			return '<label class="acc-in"><span class="acc-in-ico">' + svg(icon, 18) + '</span><input name="' + name + '" placeholder=" " ' + (attrs || '') + '><span class="acc-in-l">' + label + '</span>' +
 				(name === 'password' ? '<button type="button" class="acc-eye" data-eye aria-label="نمایش رمز" aria-pressed="false">' + svg('eye', 18) + '</button>' : '') + '</label>';
 		}
-		function err(msg) { return '<p class="acc-err" role="alert"' + (msg ? '' : ' hidden') + '>' + esc(msg || '') + '</p>'; }
-		var title = function (t, sub) { return '<div class="acc-t"><h2>' + t + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>'; };
+		var err = function () { return '<p class="acc-err" role="alert" hidden></p>'; };
+		var title = function (t, sub, center) { return '<div class="acc-t' + (center ? ' is-c' : '') + '"><h2 tabindex="-1">' + t + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>'; };
+		var envelope = '<div class="mk-env" aria-hidden="true"><i class="mk-env-back"></i><i class="mk-env-flap"></i><span class="mk-env-paper"><i class="mk-env-check">' + svg('check', 12) + '</i><i class="mk-ln"></i><i class="mk-ln s"></i></span>' +
+			'<svg class="mk-env-front" viewBox="0 0 74 50"><path d="M1 2 37 26 73 2v39a8 8 0 0 1-8 8H9a8 8 0 0 1-8-8Z"/><path class="mk-env-line" d="m1 2 36 24L73 2M1 40l24-17m48 17L49 23"/></svg></div>';
+		var pwLink = st.attach ? '' : '<button type="button" class="mk-alt" data-go="password">' + svg('lock', 13) + 'ورود با رمز</button>';
 
 		function view() {
-			var s = st, h = '';
+			var s = st;
 			if (s.step === 'start') {
-				if (s.attach) {
-					h = title('افزودن شمارهٔ موبایل', 'یک کد ۵ رقمی به این شماره پیامک می‌شود.') + '<form data-f="send" novalidate>' + field('mobile', 'شمارهٔ موبایل', 'phone', 'type="tel" inputmode="tel" dir="ltr" autocomplete="tel-national" maxlength="16"') + err() +
-						'<button type="submit" class="acc-btn">فرستادن کد</button></form>';
-				} else {
-					h = LOGO + title(s.mode === 'login' ? 'ورود به حساب' : 'ساختن حساب', s.mode === 'login' ? 'خوش برگشتید.' : 'نشان کردن مقاله‌ها، ادامهٔ مطالعه، سفارش‌ها و نظر دادن.') +
-						(A.register ? seg('mode', [['login', 'ورود'], ['register', 'ثبت‌نام']], s.mode) : '') +
-						(A.sms ? seg('method', [['email', 'با ایمیل'], ['mobile', 'با موبایل']], s.method) : '');
-					if (s.method === 'mobile') {
-						h += '<form data-f="send" novalidate>' + (s.mode === 'register' ? field('name', 'نام شما', 'user', 'autocomplete="name" maxlength="60"') : '') +
-							field('mobile', 'شمارهٔ موبایل', 'phone', 'type="tel" inputmode="tel" dir="ltr" autocomplete="tel-national" maxlength="16"') + err() +
-							'<button type="submit" class="acc-btn">فرستادن کد تأیید</button><p class="acc-fine">اگر با این شماره حساب ندارید، حساب تازه ساخته می‌شود.</p></form>';
-					} else if (s.mode === 'login') {
-						h += '<form data-f="login" novalidate>' + field('login', 'ایمیل' + (A.sms ? ' یا شمارهٔ موبایل' : ''), 'mail', 'dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false"') +
-							field('password', 'رمز', 'lock', 'type="password" dir="ltr" autocomplete="current-password"') +
-							'<div class="acc-row"><label class="acc-check"><input type="checkbox" name="remember" checked><i>' + svg('check', 14) + '</i><span>مرا به خاطر بسپار</span></label><button type="button" class="acc-link" data-go="lost">رمز را فراموش کرده‌ام</button></div>' + err() +
-							'<button type="submit" class="acc-btn">ورود</button></form>';
-					} else {
-						h += '<form data-f="register" novalidate>' + field('name', 'نام شما', 'user', 'autocomplete="name" maxlength="60"') +
-							field('email', 'ایمیل', 'mail', 'type="email" dir="ltr" autocomplete="email" autocapitalize="none" spellcheck="false"') +
-							field('password', 'رمز', 'lock', 'type="password" dir="ltr" autocomplete="new-password"') +
-							'<ul class="acc-rules"><li data-r="len"><i>' + svg('check', 12) + '</i>دست‌کم ۸ نویسه</li><li data-r="num"><i>' + svg('check', 12) + '</i>یک عدد</li><li data-r="let"><i>' + svg('check', 12) + '</i>یک حرف</li></ul>' +
-							'<div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>' + err() +
-							'<button type="submit" class="acc-btn">ساختن حساب</button></form>';
-					}
-				}
-			} else if (s.step === 'code') {
-				h = '<button type="button" class="acc-back" data-go="start">' + svg('back', 18) + 'عوض کردن شماره</button>' +
-					'<div class="acc-sms" aria-hidden="true"><span class="acc-sms-phone">' + svg('phone', 40) + '</span><span class="acc-sms-bubble">' + svg('sms', 18) + '</span></div>' +
-					title('کد تأیید را وارد کنید', 'کد ' + fa(s.len) + ' رقمی به <bdi dir="ltr">' + fa(s.mobile) + '</bdi> پیامک شد.') +
-					'<div class="acc-otp" data-otp><input data-otp-in inputmode="numeric" autocomplete="one-time-code" maxlength="' + s.len + '" aria-label="کد ' + fa(s.len) + ' رقمی" dir="ltr">' +
-					'<div class="acc-otp-boxes" aria-hidden="true">' + Array.from({ length: s.len }, function () { return '<span></span>'; }).join('') + '</div></div>' + err() +
-					'<p class="acc-otp-state" aria-live="polite">کد کامل شود، خودش بررسی می‌شود.</p>' +
-					'<div class="acc-row"><button type="button" class="acc-link" data-resend disabled></button><span class="acc-fine">کد تا ۵ دقیقه معتبر است.</span></div>';
-			} else if (s.step === 'name') {
-				h = title('خوش آمدید!', 'حساب شما ساخته شد. نامتان را بنویسید تا در نظرها و سفارش‌ها نشان داده شود.') +
-					'<form data-f="name" novalidate>' + field('name', 'نام شما', 'user', 'autocomplete="name" maxlength="60"') + err() + '<button type="submit" class="acc-btn">ادامه</button><button type="button" class="acc-link acc-skip" data-done>بعداً</button></form>';
-			} else if (s.step === 'lost') {
-				h = '<button type="button" class="acc-back" data-go="start">' + svg('back', 18) + 'بازگشت به ورود</button>' + title('بازیابی رمز', 'ایمیل حساب را بنویسید تا پیوند ساختن رمز تازه برایتان فرستاده شود.') +
-					'<form data-f="lost" novalidate>' + field('email', 'ایمیل', 'mail', 'type="email" dir="ltr" autocomplete="email"') + err() + '<button type="submit" class="acc-btn">فرستادن پیوند</button></form>';
-			} else if (s.step === 'sent') {
-				h = '<div class="acc-done"><span class="acc-stamp is-mail">' + svg('mail', 34) + '</span>' + title('ایمیل را ببینید', 'اگر این ایمیل حسابی داشته باشد، پیوند ساختن رمز تازه تا چند دقیقهٔ دیگر می‌رسد. پوشهٔ هرزنامه را هم ببینید.') +
-					'<button type="button" class="acc-btn is-ghost" data-go="start">بازگشت به ورود</button></div>';
-			} else if (s.step === 'done') {
-				h = '<div class="acc-done"><span class="acc-stamp"><svg viewBox="0 0 52 52" width="46" height="46" fill="none" aria-hidden="true"><circle cx="26" cy="26" r="22"/><path d="M16 27l7 7 13-15"/></svg></span>' +
-					title(s.attach ? 'شماره تأیید شد' : 'خوش آمدید' + (s.name ? '، ' + esc(s.name) : ''), s.attach ? 'از این پس می‌توانید با همین شماره و کد پیامکی وارد شوید.' : 'وارد حساب شدید.') + '</div>';
+				return '<form data-f="send" novalidate><div class="mk-ico" aria-hidden="true">' + svg(st.attach ? 'phone' : 'mail', 24) + '</div>' +
+					title(st.attach ? 'شمارهٔ موبایل خود را تأیید کنید' : (A.sms ? 'ایمیل یا موبایل شما، کلید ورود است.' : 'ایمیل شما، کلید ورود است.'),
+						st.attach ? 'یک کد یک‌بارمصرف به این شماره پیامک می‌شود.' : 'یک کد یک‌بارمصرف برایتان می‌فرستیم؛<br>رمزی برای به خاطر سپردن نیست.') +
+					field('id', idLabel, st.attach ? 'phone' : 'mail', 'dir="ltr" inputmode="' + (st.attach ? 'tel' : 'email') + '" autocomplete="' + (st.attach ? 'tel-national' : 'username') + '" autocapitalize="none" spellcheck="false"') + err() +
+					'<button type="submit" class="acc-btn">فرستادن کد <span class="mk-arrow" aria-hidden="true">←</span></button>' +
+					(st.attach || !A.register ? '' : '<p class="acc-fine">اگر با این ' + (A.sms ? 'ایمیل یا شماره' : 'ایمیل') + ' حساب ندارید، حساب تازه ساخته می‌شود.</p>') + '</form>' + pwLink;
 			}
-			return h;
+			if (s.step === 'code') {
+				return '<div class="mk-code">' + envelope +
+					title(s.chan === 'sms' ? 'پیامک‌تان را ببینید' : 'ایمیل‌تان را ببینید', 'کد را به این ' + (s.chan === 'sms' ? 'شماره' : 'نشانی') + ' فرستادیم', true) +
+					'<p class="mk-sent" dir="ltr">' + esc(s.chan === 'sms' ? fa(s.id) : s.id) + '</p>' +
+					'<div class="mk-or"><i></i><span>کد ' + fa(s.len) + ' رقمی را بنویسید</span><i></i></div>' +
+					'<div class="mk-boxes" data-boxes role="group" aria-label="کد ' + fa(s.len) + ' رقمی" style="--n:' + s.len + '" dir="ltr">' +
+					Array.from({ length: s.len }, function (_, i) { return '<input data-i="' + i + '" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="' + s.len + '" autocomplete="' + (i ? 'off' : 'one-time-code') + '" aria-label="رقم ' + fa(i + 1) + ' از ' + fa(s.len) + '">'; }).join('') + '</div>' +
+					'<p class="mk-state" data-state>کد کامل شود، خودش وارد می‌شوید.</p>' + err() +
+					'<div class="mk-row"><button type="button" class="mk-link" data-go="start">' + (s.chan === 'sms' ? 'عوض کردن شماره' : 'عوض کردن ایمیل') + '</button><button type="button" class="mk-link is-b" data-resend disabled></button></div>' +
+					(s.chan === 'mail' ? '<p class="acc-fine is-c">ایمیل نیامد؟ پوشهٔ هرزنامه (Spam) را هم ببینید.</p>' : '') + '</div>' + pwLink;
+			}
+			if (s.step === 'name') {
+				return title('خوش آمدید!', 'حسابتان ساخته شد. نامتان را بنویسید تا کنار نظرها و سفارش‌هایتان دیده شود.') +
+					'<form data-f="name" novalidate>' + field('name', 'نام شما', 'user', 'autocomplete="name" maxlength="60"') + err() + '<button type="submit" class="acc-btn">ادامه</button><button type="button" class="acc-link acc-skip" data-done>بعداً</button></form>';
+			}
+			if (s.step === 'password') {
+				return '<button type="button" class="acc-back" data-go="start">' + svg('back', 18) + 'ورود با کد، بدون رمز</button>' + title('ورود با رمز', 'اگر برای حسابتان رمز گذاشته‌اید.') +
+					'<form data-f="login" novalidate>' + field('login', idLabel, 'mail', 'dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false"') +
+					field('password', 'رمز', 'lock', 'type="password" dir="ltr" autocomplete="current-password"') +
+					'<div class="acc-row"><label class="acc-check"><input type="checkbox" name="remember" checked><i>' + svg('check', 14) + '</i><span>مرا به خاطر بسپار</span></label><button type="button" class="acc-link" data-go="lost">رمز را فراموش کرده‌ام</button></div>' + err() +
+					'<button type="submit" class="acc-btn">ورود</button></form>';
+			}
+			if (s.step === 'lost') {
+				return '<button type="button" class="acc-back" data-go="password">' + svg('back', 18) + 'بازگشت</button>' + title('بازیابی رمز', 'ایمیل حساب را بنویسید تا پیوند ساختن رمز تازه فرستاده شود. یا ساده‌تر: با کد وارد شوید و در «تنظیمات حساب» رمز تازه بگذارید.') +
+					'<form data-f="lost" novalidate>' + field('email', 'ایمیل', 'mail', 'type="email" dir="ltr" autocomplete="email"') + err() + '<button type="submit" class="acc-btn">فرستادن پیوند</button></form>';
+			}
+			if (s.step === 'sent') {
+				return '<div class="acc-done"><span class="acc-stamp is-mail">' + svg('mail', 34) + '</span>' + title('ایمیل را ببینید', 'اگر این ایمیل حسابی داشته باشد، پیوند ساختن رمز تازه تا چند دقیقهٔ دیگر می‌رسد.', true) +
+					'<button type="button" class="acc-btn is-ghost" data-go="start">بازگشت به ورود</button></div>';
+			}
+			// done
+			return '<div class="acc-done mk-done"><span class="mk-stamp" aria-hidden="true">' + svg('check', 38) + '</span>' +
+				title(s.attach ? 'شماره تأیید شد' : 'وارد شدید' + (s.name ? '، ' + esc(s.name) : ''), s.attach ? 'از این پس با همین شماره هم وارد می‌شوید.' : 'به جام تخت جمشید خوش آمدید.', true) +
+				'<span class="mk-verified">' + svg('check', 13) + (s.chan === 'sms' ? 'شماره تأیید شد' : s.chan === 'mail' ? 'ایمیل تأیید شد' : 'ورود با رمز') + '</span></div>';
 		}
 
-		function go(step, dir) {
-			st.dir = dir || 1; st.step = step; render(true);
+		function paintSteps() {
+			var order = ['start', 'code', 'done'], at = st.step === 'name' ? 2 : Math.max(0, order.indexOf(st.step === 'password' || st.step === 'lost' || st.step === 'sent' ? 'start' : st.step));
+			var labels = [st.attach ? 'شماره' : A.sms ? 'ایمیل یا شماره' : 'ایمیل', 'کد', 'ورود'];
+			stepsEl.innerHTML = labels.map(function (l, i) { return '<li class="' + (i === at ? 'on' : i < at ? 'done' : '') + '"' + (i === at ? ' aria-current="step"' : '') + '><span>' + (i < at ? svg('check', 10) : fa(i + 1)) + '</span>' + l + '</li>'; }).join('');
 		}
+		function go(step, dir) { st.dir = dir || 1; st.step = step; render(true); }
 		function render(animate) {
+			clearInterval(timer);
 			var from = box.offsetHeight;
-			inner.innerHTML = '<div class="acc-step' + (animate && !reduce ? (st.dir > 0 ? ' in-next' : ' in-prev') : '') + '">' + view() + '</div>';
-			wire();
+			inner.innerHTML = '<div class="acc-step' + (animate && !reduce ? (st.dir > 0 ? ' in-next' : ' in-prev') : '') + (st.step === 'code' && animate && !reduce ? ' is-open' : '') + '">' + view() + '</div>';
+			paintSteps(); wire();
 			if (animate && !reduce && from) { var to = inner.offsetHeight; box.style.height = from + 'px'; void box.offsetHeight; box.style.height = to + 'px'; setTimeout(function () { box.style.height = ''; }, 460); }
-			var first = $('input:not([type=checkbox]):not([name=website]), [data-otp-in]', inner);
-			if (first && (opts.focus !== false || animate)) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }, animate ? 60 : 0);
+			var first = st.step === 'code' ? $('[data-boxes] input', inner) : $('input:not([type=checkbox])', inner);
+			if (first && (opts.focus !== false || animate)) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }, animate ? 80 : 0);
+			live.textContent = st.step === 'code' ? 'کد ' + fa(st.len) + ' رقمی را بنویسید.' : st.step === 'done' ? 'وارد شدید.' : '';
 		}
-		function showErr(f, msg) { var e = $('.acc-err', f || inner); if (e) { e.textContent = msg; e.hidden = !msg; } }
+		function showErr(msg) { var e = $('.acc-err', inner); if (e) { e.textContent = msg; e.hidden = !msg; } }
 		function busy(btn, on) { if (btn) { btn.classList.toggle('is-busy', on); btn.disabled = on; } }
 
 		function wire() {
-			$$('[data-seg]', inner).forEach(function (sg) {
-				sg.addEventListener('click', function (e) {
-					var b = e.target.closest('button[data-v]'); if (!b) return;
-					var k = sg.dataset.seg, v = b.dataset.v; if (st[k] === v) return;
-					var old = st[k]; st[k] = v; var items = $$('button', sg).map(function (x) { return x.dataset.v; });
-					sg.style.setProperty('--i', items.indexOf(v));
-					$$('button', sg).forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
-					setTimeout(function () { st.dir = items.indexOf(v) > items.indexOf(old) ? -1 : 1; render(true); }, reduce ? 0 : 180);
-				});
-			});
-			$$('[data-go]', inner).forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.go, b.dataset.go === 'start' ? -1 : 1); }); });
+			$$('[data-go]', inner).forEach(function (b) { b.addEventListener('click', function () { var to = b.dataset.go; go(to, to === 'start' || to === 'password' && st.step === 'lost' ? -1 : 1); }); });
 			$$('[data-eye]', inner).forEach(function (b) { b.addEventListener('click', function () { var i = b.parentNode.querySelector('input'); var on = i.type === 'password'; i.type = on ? 'text' : 'password'; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on); }); });
-			var pw = $('form[data-f=register] [name=password]', inner);
-			if (pw) pw.addEventListener('input', function () { rules($('.acc-rules', inner), pw.value); });
 			var f = $('form[data-f]', inner);
 			if (f) f.addEventListener('submit', function (e) { e.preventDefault(); submit(f); });
 			var done = $('[data-done]', inner); if (done) done.addEventListener('click', finish);
-			if (st.step === 'code') otp();
+			if (st.step === 'start' && st.id) { var i = $('[name=id]', inner); if (i) i.value = st.chan === 'sms' ? st.id : st.id; }
+			if (st.step === 'code') codeBoxes();
 		}
 
+		function sendCode() {
+			return st.chan === 'sms'
+				? api('account/sms/send', { mobile: st.id, attach: st.attach }).then(function (r) { st.wait = r.wait || 60; st.len = r.length || 5; st.sentAt = Date.now(); })
+				: api('account/email/send', { email: st.id }).then(function (r) { st.wait = r.wait || 30; st.len = r.length || 6; st.sentAt = Date.now(); });
+		}
 		function submit(f) {
 			var k = f.dataset.f, el = f.elements, btn = $('.acc-btn', f);
-			showErr(f, '');
-			if (k === 'login') {
+			showErr('');
+			if (k === 'send') {
+				var v = en(el.id.value.trim()), m = mobileOk(v);
+				if (EMAIL.test(v) && !st.attach) { st.chan = 'mail'; st.id = v.toLowerCase(); }
+				else if (m && (A.sms || st.attach)) { st.chan = 'sms'; st.id = m; }
+				else if (m) { showErr('ورود با شمارهٔ موبایل هنوز راه نیفتاده است؛ ایمیل خود را بنویسید.'); shake(f); return; }
+				else { showErr(st.attach ? 'شمارهٔ موبایل درست نیست؛ مثل ۰۹۱۲۱۲۳۴۵۶۷.' : 'ایمیل درست نیست؛ مثل name@example.com' + (A.sms ? ' یا شماره‌ای مثل ۰۹۱۲۱۲۳۴۵۶۷.' : '.')); shake(f); return; }
+				busy(btn, true);
+				sendCode().then(function () { go('code'); }, function (er) { busy(btn, false); showErr(er.message); shake(f); });
+			} else if (k === 'login') {
 				var login = el.login.value.trim(), pass = el.password.value;
-				if (!login || !pass) return showErr(f, 'ایمیل (یا شماره) و رمز را بنویسید.');
+				if (!login || !pass) return showErr('ایمیل (یا شماره) و رمز را بنویسید.');
 				busy(btn, true);
-				api('account/login', { login: en(login), password: pass, remember: el.remember.checked }).then(signedIn, function (er) { busy(btn, false); showErr(f, er.message); shake(f); });
-			} else if (k === 'register') {
-				var name = el.name.value.trim(), email = el.email.value.trim(), p = el.password.value;
-				if (name.length < 2) return showErr(f, 'نام خود را بنویسید.');
-				if (!EMAIL.test(email)) return showErr(f, 'ایمیل درست نیست؛ مثل name@example.com.');
-				if (!rules($('.acc-rules', f), p)) return showErr(f, 'رمز باید دست‌کم ۸ نویسه و شامل عدد و حرف باشد.');
-				busy(btn, true);
-				api('account/register', { name: name, email: email, password: p, website: el.website.value, elapsed: Date.now() - st.t0 }).then(function (r) { st.name = name; signedIn(r); }, function (er) { busy(btn, false); showErr(f, er.message); shake(f); });
-			} else if (k === 'send') {
-				var m = mobileOk(el.mobile.value);
-				if (!m) return showErr(f, 'شمارهٔ موبایل درست نیست؛ مثل ۰۹۱۲۱۲۳۴۵۶۷.');
-				st.mobile = m; st.name = el.name ? el.name.value.trim() : '';
-				busy(btn, true);
-				sendCode().then(function () { go('code'); }, function (er) { busy(btn, false); showErr(f, er.message); });
+				api('account/login', { login: en(login), password: pass, remember: el.remember.checked }).then(function (r) { st.chan = 'pass'; signedIn(r); }, function (er) { busy(btn, false); showErr(er.message); shake(f); });
 			} else if (k === 'name') {
-				var nm = el.name.value.trim(); if (nm.length < 2) return showErr(f, 'نام دست‌کم دو حرف باشد.');
+				var nm = el.name.value.trim(); if (nm.length < 2) return showErr('نام دست‌کم دو حرف باشد.');
 				busy(btn, true);
-				api('account/profile', { name: nm }).then(function () { st.name = nm; finish(); }, function (er) { busy(btn, false); showErr(f, er.message); });
+				api('account/profile', { name: nm }).then(function () { st.name = nm; finish(); }, function (er) { busy(btn, false); showErr(er.message); });
 			} else if (k === 'lost') {
-				var em = el.email.value.trim(); if (!EMAIL.test(em)) return showErr(f, 'ایمیل درست نیست.');
+				var em = el.email.value.trim(); if (!EMAIL.test(em)) return showErr('ایمیل درست نیست.');
 				busy(btn, true);
-				api('account/lost', { email: em }).then(function () { go('sent'); }, function (er) { busy(btn, false); showErr(f, er.message); });
+				api('account/lost', { email: em }).then(function () { go('sent'); }, function (er) { busy(btn, false); showErr(er.message); });
 			}
 		}
-		function sendCode() {
-			return api('account/sms/send', { mobile: st.mobile, attach: st.attach }).then(function (r) { st.wait = r.wait || 60; st.len = r.length || 5; st.sentAt = Date.now(); });
-		}
-		function otp() {
-			var wrap = $('[data-otp]', inner), inp = $('[data-otp-in]', inner), boxes = $$('.acc-otp-boxes span', inner), state = $('.acc-otp-state', inner), rs = $('[data-resend]', inner), busyNow = false;
-			function paint() {
-				var v = inp.value, focused = document.activeElement === inp;
-				boxes.forEach(function (b, i) { b.textContent = v[i] ? fa(v[i]) : ''; b.className = (v[i] ? 'has' : '') + (focused && (i === v.length || (i === st.len - 1 && v.length === st.len)) ? ' cur' : ''); });
+
+		function codeBoxes() {
+			var wrap = $('[data-boxes]', inner), ins = $$('input', wrap), state = $('[data-state]', inner), rs = $('[data-resend]', inner), pending = false, tried = '';
+			var val = function () { return ins.map(function (i) { return i.value; }).join(''); };
+			function paint() { ins.forEach(function (i) { i.classList.toggle('has', !!i.value); }); }
+			function put(text, at) {
+				var d = en(text).replace(/\D/g, ''); if (!d) return;
+				var start = d.length >= st.len ? 0 : at; // a whole code (paste or SMS autofill) fills from the first box
+				d.slice(0, st.len - start).split('').forEach(function (c, k) { ins[start + k].value = c; });
+				var next = Math.min(start + d.length, st.len - 1); ins[next].focus(); paint(); check();
 			}
-			inp.addEventListener('input', function () {
-				inp.value = en(inp.value).replace(/\D/g, '').slice(0, st.len); wrap.classList.remove('bad'); showErr(inner, ''); paint();
-				if (inp.value.length === st.len && !busyNow) verify(inp.value);
+			ins.forEach(function (inp, i) {
+				inp.addEventListener('focus', function () { inp.select(); });
+				inp.addEventListener('input', function () { var v = inp.value; inp.value = ''; if (v) put(v, i); else paint(); wrap.classList.remove('bad'); showErr(''); });
+				inp.addEventListener('paste', function (e) { e.preventDefault(); put((e.clipboardData || window.clipboardData).getData('text'), i); });
+				inp.addEventListener('keydown', function (e) {
+					if (pending) return;
+					if (e.key === 'Backspace') { e.preventDefault(); if (inp.value) inp.value = ''; else if (i) { ins[i - 1].value = ''; ins[i - 1].focus(); } paint(); tried = ''; }
+					else if (e.key === 'ArrowRight' && i < st.len - 1) { e.preventDefault(); ins[i + 1].focus(); }
+					else if (e.key === 'ArrowLeft' && i) { e.preventDefault(); ins[i - 1].focus(); }
+				});
 			});
-			inp.addEventListener('focus', paint); inp.addEventListener('blur', paint);
-			function verify(code) {
-				busyNow = true; wrap.classList.add('is-busy'); state.textContent = 'در حال بررسی کد…';
-				api('account/sms/verify', { mobile: st.mobile, code: code, name: st.name, attach: st.attach }).then(function (r) {
+			function check() {
+				var code = val(); if (code.length !== st.len || pending || code === tried) return;
+				tried = code; pending = true; wrap.classList.add('is-busy'); ins.forEach(function (x) { x.readOnly = true; }); state.textContent = 'در حال بررسی کد…';
+				var req = st.chan === 'sms' ? api('account/sms/verify', { mobile: st.id, code: code, name: st.name, attach: st.attach }) : api('account/email/verify', { email: st.id, code: code });
+				req.then(function (r) {
 					wrap.classList.remove('is-busy'); wrap.classList.add('ok'); state.textContent = 'کد درست است.';
-					if (st.attach) { setTimeout(function () { go('done'); setTimeout(function () { location.reload(); }, 1100); }, 350); return; }
-					st.created = !!r.created; if (r.user) st.name = st.name || (r.user.name !== 'عضو تخت جمشید' ? r.user.name : '');
-					A.nonce = r.nonce || A.nonce;
-					setTimeout(function () { if (st.created && !st.name) go('name'); else signedIn(r); }, 350);
+					if (st.attach) { setTimeout(function () { go('done'); setTimeout(function () { location.reload(); }, 1200); }, 380); return; }
+					if (r.nonce) A.nonce = r.nonce;
+					if (r.user) { A.user = r.user; if (r.user.name && r.user.name !== 'عضو تخت جمشید') st.name = r.user.name; }
+					st.created = !!r.created;
+					setTimeout(function () { if (st.created && !st.name) go('name'); else finish(); }, 380);
 				}, function (er) {
-					busyNow = false; wrap.classList.remove('is-busy'); wrap.classList.add('bad'); state.textContent = '';
-					showErr(inner, er.message); shake(wrap);
-					setTimeout(function () { inp.value = ''; paint(); inp.focus(); }, 650);
+					pending = false; wrap.classList.remove('is-busy'); wrap.classList.add('bad'); state.textContent = '';
+					ins.forEach(function (x) { x.readOnly = false; }); showErr(er.message); shake(wrap);
+					setTimeout(function () { ins.forEach(function (x) { x.value = ''; }); paint(); ins[0].focus(); tried = ''; }, 650);
 					if (er.code === 'tg_expired' || er.code === 'tg_tries') { st.wait = 0; tick(); }
 				});
 			}
 			function tick() {
 				clearInterval(timer);
-				var left = function () { return Math.max(0, Math.ceil((st.sentAt + st.wait * 1000 - Date.now()) / 1000)); };
-				var draw = function () { var l = st.wait ? left() : 0; rs.disabled = l > 0; rs.textContent = l > 0 ? 'فرستادن دوباره تا ' + fa(Math.floor(l / 60)) + ':' + fa(String(l % 60).padStart(2, '0')) : 'فرستادن دوبارهٔ کد'; if (!l) clearInterval(timer); };
-				draw(); timer = setInterval(draw, 500);
+				var left = function () { return st.wait ? Math.max(0, Math.ceil((st.sentAt + st.wait * 1000 - Date.now()) / 1000)) : 0; };
+				var draw = function () { var l = left(); rs.disabled = l > 0; rs.textContent = l > 0 ? 'فرستادن دوباره تا ' + fa(l) + ' ثانیه' : 'فرستادن دوبارهٔ کد'; if (!l) clearInterval(timer); };
+				draw(); timer = setInterval(draw, 250);
 			}
 			rs.addEventListener('click', function () {
 				rs.disabled = true; rs.textContent = 'در حال فرستادن…';
-				sendCode().then(function () { toast('کد تازه فرستاده شد.'); inp.value = ''; paint(); inp.focus(); tick(); }, function (er) { showErr(inner, er.message); tick(); });
+				sendCode().then(function () { toast('کد تازه فرستاده شد.'); ins.forEach(function (x) { x.value = ''; }); paint(); ins[0].focus(); tried = ''; tick(); }, function (er) { showErr(er.message); tick(); });
 			});
 			paint(); tick();
 		}
 		function signedIn(r) {
 			if (r && r.nonce) A.nonce = r.nonce;
-			if (r && r.user) { A.user = r.user; if (!st.name && r.user.name !== 'عضو تخت جمشید') st.name = r.user.name; }
+			if (r && r.user) { A.user = r.user; if (r.user.name !== 'عضو تخت جمشید') st.name = r.user.name; }
 			finish();
 		}
 		function finish() {
 			go('done');
 			if (typeof opts.onDone === 'function') opts.onDone(A.user);
-			setTimeout(function () { if (opts.reloadTo) location.href = opts.reloadTo; else location.reload(); }, 1150);
+			setTimeout(function () { if (opts.reloadTo) location.href = opts.reloadTo; else location.reload(); }, 1300);
 		}
 		render(false);
 		return { destroy: function () { clearInterval(timer); } };
