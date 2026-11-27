@@ -292,6 +292,10 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   Intro curtain: `body{overflow:hidden}` removed (a refresh partway down a page snapped to its scroll position when the
   curtain left); inner pages exit with a soft fade + slight zoom + blur (lux.css) instead of the upward wipe, `end()` at
   1.2 s there. Files: assets/css/shop.css, assets/css/lux.css, assets/js/shop.js, inc/shop.php, functions.php.
+  1.8.3 (phone check, live): the featured item on /shop/ ignored «reserved» (said «درخواست خرید») → it now checks sold /
+  held like the cards («خبرم کنید»); on ≤560px its price is one centred line and the buy + details buttons sit side by side.
+  Checked at 375 px: grid cards (column foot, full-width button), home shop band, detail view, intro on an inner page
+  (scroll kept at 1111 through the whole curtain, fade ~1 s).
 - Panel colour switch (2026-11-27, employer, live; panel 1.13.1, shell 1.0.5): «رنگ پنل» in the panel head = «طلایی»
   (unchanged default) | «خاکستری». Round 2 (panel 1.13.2, shell 1.0.6; employer: darker, «آبی‌ها قشنگ نشد», colours must
   match): neutral greys only (page #2b2b2b, cards #383838, fields #232323, bars #262626), gold muted to brass #c9a95c /

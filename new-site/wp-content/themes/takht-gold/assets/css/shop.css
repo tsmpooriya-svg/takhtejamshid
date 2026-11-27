@@ -396,3 +396,10 @@
 @media (max-width:560px){ .shop-foot{flex-direction:column} }
 .shop-featured-foot .shop-price{order:3; margin-inline-end:0; margin-inline-start:auto}
 @media (max-width:560px){ .shop-featured-foot .shop-price{order:0; margin-inline-start:0} }
+/* featured item on phones (2026-11-27): price on its own line, then the buy and details buttons side by side, same height */
+@media (max-width:560px){
+  .shop-featured-foot{display:grid; grid-template-columns:1fr auto; gap:10px}
+  .shop-featured-foot .shop-price{grid-column:1/-1; text-align:center}
+  .shop-featured-foot .shop-buy{justify-content:center; min-width:0}
+  .shop-featured-foot .btn{min-height:0; height:100%; padding-inline:18px}
+}
