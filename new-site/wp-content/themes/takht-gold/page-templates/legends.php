@@ -7,9 +7,9 @@ $people = get_term_by( 'slug', 'people', 'category' );
 ?>
 <div class="view">
 	<div class="view-head">
-		<div class="breadcrumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">خانه</a><span class="sep">/</span><span>افسانه‌ها</span></div>
-		<h1 class="view-title">افسانه‌ها و چهره‌ها</h1>
-		<p class="view-desc">بازیکنان، مربیان و ستارگانی که تاریخ فوتبال ایران را ساختند. روی هر چهره بزنید تا روایتش را بخوانید</p>
+		<div class="breadcrumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">خانه</a><span class="sep">/</span><span>چهره‌ها</span></div>
+		<h1 class="view-title">چهره‌ها</h1>
+		<p class="view-desc">بازیکنان، مربیان و چهره‌های ورزش ایران. روی هر نفر بزنید تا زندگی‌نامه‌اش را بخوانید</p>
 	</div>
 	<div class="legends-row" style="grid-template-columns:repeat(5,1fr)"><?php foreach ( tg_legends() as $l ) { echo tg_legend_card( $l ); } // phpcs:ignore ?></div>
 	<?php if ( $people ) : ?>

@@ -142,7 +142,7 @@ foreach ( $latest as $p ) {
 		<div class="shop-band reveal">
 			<div class="shop-band-copy">
 				<span class="shop-band-flag"><?php echo tg_shop_bag( 16 ); // phpcs:ignore ?> فروشگاه جام تخت جمشید</span>
-				<h2 class="section-title" id="shopHomeTitle">گنجینه‌ای برای کلکسیونرها</h2>
+				<h2 class="section-title" id="shopHomeTitle">نشریه‌ها و کتاب‌های ورزشی قدیمی</h2>
 				<p>کیهان ورزشی، دنیای ورزش، تاج و کتاب‌های کمیاب ورزشی؛ صحافی‌شده یا تک‌شماره، با ارسال پستی به سراسر ایران.</p>
 				<div class="shop-band-stats">
 					<div><b><?php echo esc_html( tg_num( count( $shop_avail ) ) ); ?></b><span>آیتم موجود</span></div>
@@ -155,7 +155,7 @@ foreach ( $latest as $p ) {
 			</div>
 			<a class="shop-fan" href="<?php echo esc_url( tg_shop_url() ); ?>" tabindex="-1" aria-hidden="true">
 				<?php foreach ( $shop_fan as $k => $it ) : ?><img src="<?php echo esc_url( function_exists( 'tg_img' ) ? tg_img( $it['img'], 480 ) : $it['img'] ); ?>" alt="" loading="lazy" decoding="async" style="--k:<?php echo (int) $k; ?>"><?php endforeach; ?>
-				<span class="shop-fan-tag">نشریه‌های ورزشی قدیمی</span>
+				<span class="shop-fan-tag">فروشگاه</span>
 			</a>
 		</div>
 		<div class="shop-grid shop-grid-home"><?php foreach ( $shop_items as $it ) { echo tg_shop_card( $it ); } // phpcs:ignore ?></div>
@@ -170,7 +170,7 @@ foreach ( $latest as $p ) {
 		<div class="section-head reveal">
 			<div><span class="kicker">۱۳۵۲ تا ۱۳۵۷</span><h2 class="section-title">فصل‌های مسابقات</h2></div>
 			<?php if ( function_exists( 'tg_club_url' ) ) : ?><span class="link-pair"><a class="link-more" href="<?php echo esc_url( tg_club_url() ); ?>">باشگاه‌ها <?php echo tg_icon( 'arrow' ); // phpcs:ignore ?></a><?php if ( function_exists( 'tg_timeline_url' ) ) : ?><a class="link-more" href="<?php echo esc_url( tg_timeline_url() ); ?>">خط زمانی <?php echo tg_icon( 'arrow' ); // phpcs:ignore ?></a><?php endif; ?></span><?php endif; ?>
-			<p class="section-sub">شش فصل از لیگ سراسری فوتبال ایران؛ از امجدیه تا آزادی.</p>
+			<p class="section-sub">شش فصل لیگ سراسری فوتبال ایران، از ۱۳۵۲ تا ۱۳۵۷.</p>
 		</div>
 		<div class="seasons-grid"><?php get_template_part( 'template-parts/seasons' ); ?></div>
 	</section>
@@ -185,7 +185,7 @@ foreach ( $latest as $p ) {
 		?>
 	<section class="section tx" id="topics">
 		<div class="section-head reveal">
-			<div><span class="kicker">فقط فوتبال نیست</span><h2 class="section-title">همهٔ دسته‌های آرشیو</h2></div>
+			<div><span class="kicker">همهٔ رشته‌ها</span><h2 class="section-title">همهٔ دسته‌های آرشیو</h2></div>
 			<p class="section-sub"><?php echo esc_html( tg_num( count( $topics ) ) ); ?> دسته و <?php echo esc_html( tg_num( $tx_all ) ); ?> مقاله؛ از جام تخت جمشید و تیم ملی تا والیبال، کشتی، بسکتبال و ورزش بانوان.</p>
 		</div>
 		<div class="tx-lead">
@@ -229,7 +229,7 @@ foreach ( $latest as $p ) {
 	<?php if ( $legends ) : ?>
 	<section class="section section-alt" id="legends">
 		<div class="section-head reveal">
-			<div><span class="kicker">چهره‌های ماندگار</span><h2 class="section-title">افسانه‌ها</h2></div>
+			<div><span class="kicker">بازیکنان و مربیان</span><h2 class="section-title">چهره‌ها</h2></div>
 			<a class="link-more" href="<?php echo esc_url( tg_url( 'legends' ) ); ?>">همهٔ چهره‌ها <?php echo tg_icon( 'arrow' ); // phpcs:ignore ?></a>
 		</div>
 		<div class="legends-row"><?php foreach ( $legends as $l ) { echo tg_legend_card( $l ); } // phpcs:ignore ?></div>
@@ -247,7 +247,7 @@ foreach ( $latest as $p ) {
 		?>
 	<section class="section vid-home" id="video-preview">
 		<div class="section-head reveal">
-			<div><span class="kicker">کانال یوتیوب جام تخت جمشید</span><h2 class="section-title">سینمای تخت جمشید</h2></div>
+			<div><span class="kicker">کانال یوتیوب جام تخت جمشید</span><h2 class="section-title">ویدیوها</h2></div>
 			<div class="vid-arrows"><button type="button" data-dir="prev" aria-label="ویدیوهای قبلی" style="transform:scaleX(-1)"><?php echo tg_icon( 'arrow', 18 ); // phpcs:ignore ?></button><button type="button" data-dir="next" aria-label="ویدیوهای بعدی"><?php echo tg_icon( 'arrow', 18 ); // phpcs:ignore ?></button></div>
 		</div>
 		<?php foreach ( array_filter( tg_videos(), fn( $x ) => 'none' !== $x['live'] ) as $l ) : ?>
@@ -267,7 +267,7 @@ foreach ( $latest as $p ) {
 	<?php if ( $photos ) : ?>
 	<section class="section section-alt" id="gallery-preview">
 		<div class="section-head reveal">
-			<div><span class="kicker">عکس‌های تاریخی</span><h2 class="section-title">دیوار عکس</h2></div>
+			<div><span class="kicker">عکس‌های تاریخی</span><h2 class="section-title">گالری عکس</h2></div>
 			<a class="link-more" href="<?php echo esc_url( tg_url( 'gallery' ) ); ?>">گالری کامل <?php echo esc_html( tg_num( $stats['photos'] ) ); ?> عکس <?php echo tg_icon( 'arrow' ); // phpcs:ignore ?></a>
 		</div>
 		<div class="photo-wall" id="homeWall" data-lightbox-wall><?php foreach ( $photos as $i => $ph ) { echo tg_photo_figure( $ph, $i ); } // phpcs:ignore ?></div>
@@ -278,9 +278,9 @@ foreach ( $latest as $p ) {
 		<div class="about-grid">
 			<div class="about-copy reveal">
 				<span class="kicker">دربارهٔ جام</span>
-				<h2 class="section-title">نامی از تخت جمشید، میدانی از خاطره</h2>
-				<p>جام تخت جمشید نام لیگ برتر فوتبال ایران در سال‌های ۱۳۵۲ تا ۱۳۵۷ بود؛ دورانی که باشگاه‌های تاج، پرسپولیس، شاهین، عقاب، ملوان، پاس و آرارات و ستارگانی چون حسن روشن، غفور جهانی، علی پروین و پرویز دهداری، فصل‌های ماندگار فوتبال ایران را رقم زدند.</p>
-				<a class="btn btn-ghost" href="<?php echo esc_url( tg_url( 'about' ) ); ?>">روایت کامل جام <?php echo tg_icon( 'arrow', 18 ); // phpcs:ignore ?></a>
+				<h2 class="section-title">دربارهٔ جام تخت جمشید</h2>
+				<p>جام تخت جمشید نام لیگ برتر فوتبال ایران در سال‌های ۱۳۵۲ تا ۱۳۵۷ بود؛ دورانی که باشگاه‌های تاج، پرسپولیس، شاهین، عقاب، ملوان، پاس و آرارات در آن بازی می‌کردند و بازیکنانی مثل حسن روشن، غفور جهانی، علی پروین و پرویز دهداری در همین لیگ به شهرت رسیدند.</p>
+				<a class="btn btn-ghost" href="<?php echo esc_url( tg_url( 'about' ) ); ?>">دربارهٔ جام <?php echo tg_icon( 'arrow', 18 ); // phpcs:ignore ?></a>
 			</div>
 			<div class="about-badge reveal">
 				<div class="era-card">

@@ -308,7 +308,7 @@
 		const h = new Date().getHours(), greet = h < 12 ? 'صبح بخیر' : h < 17 ? 'روز بخیر' : 'عصر بخیر';
 		let today = ''; try { today = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()); } catch (e) { /* old browser */ }
 		const QUICK = [
-			['نوشتن مقاله', '#write', 'edit', 'یک روایت تازه برای آرشیو'],
+			['نوشتن مقاله', '#write', 'edit', 'مقالهٔ تازه بنویسید'],
 			['ویدیوها', '#videos', 'play', 'کانال یوتیوب و پیوند با مقاله‌ها'],
 			['سفارش‌ها', '#orders', 'bag', S.counts.orders ? `${num(S.counts.orders)} سفارش تازه منتظر شماست` : 'درخواست‌های خرید فروشگاه', S.counts.orders],
 			['گزارش خوانندگان', '#reports', 'flag', S.counts.reports ? `${num(S.counts.reports)} گزارش تازه` : 'غلط‌ها و پیشنهادهای خوانندگان', S.counts.reports],

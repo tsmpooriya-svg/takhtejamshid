@@ -37,7 +37,7 @@ if ( $current ) :
 	$share   = rawurlencode( tg_video_link( $v ) );
 	?>
 <div class="view vid-view vid-watch" data-vid="<?php echo esc_attr( $v['id'] ); ?>">
-	<div class="breadcrumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">خانه</a><span class="sep">/</span><a href="<?php echo esc_url( tg_video_url() ); ?>">سینمای تخت جمشید</a><span class="sep">/</span><span><?php echo esc_html( wp_trim_words( $v['title'], 6, '…' ) ); ?></span></div>
+	<div class="breadcrumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">خانه</a><span class="sep">/</span><a href="<?php echo esc_url( tg_video_url() ); ?>">ویدیوها</a><span class="sep">/</span><span><?php echo esc_html( wp_trim_words( $v['title'], 6, '…' ) ); ?></span></div>
 	<div class="vid-watch-grid">
 		<div class="vid-watch-main">
 			<div class="vid-screen vid-inline" data-inline-player>
@@ -137,9 +137,9 @@ else :
 <div class="view vid-view">
 	<div class="vid-marquee" aria-hidden="true"><?php echo str_repeat( '<i></i>', 28 ); // phpcs:ignore ?></div>
 	<div class="view-head vid-head<?php echo ! empty( $ch['banner'] ) ? ' has-banner' : ''; ?>"<?php echo ! empty( $ch['banner'] ) ? ' style="--vid-banner:url(\'' . esc_url( $ch['banner'] ) . '\')"' : ''; ?>>
-		<div class="breadcrumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">خانه</a><span class="sep">/</span><span>سینمای تخت جمشید</span></div>
+		<div class="breadcrumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">خانه</a><span class="sep">/</span><span>ویدیوها</span></div>
 		<span class="vid-eyebrow">Takhte Jamshid Cup · YouTube</span>
-		<h1 class="view-title">سینمای تخت جمشید</h1>
+		<h1 class="view-title">ویدیوهای جام تخت جمشید</h1>
 		<p class="view-desc"><?php echo esc_html( $s['intro'] ); ?></p>
 		<div class="vid-channel">
 			<span class="vid-channel-mark"><?php if ( ! empty( $ch['avatar'] ) ) : ?><img src="<?php echo esc_url( $ch['avatar'] ); ?>" alt=""><?php else : echo tg_icon( 'cup', 26 ); endif; // phpcs:ignore ?></span>

@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TG_VERSION', '1.9.7' );
+define( 'TG_VERSION', '1.9.8' );
 
 /* ============================================================
    Setup and assets
@@ -25,6 +25,17 @@ add_action( 'after_setup_theme', function () {
 	add_theme_support( 'html5', array( 'search-form', 'gallery', 'caption', 'style', 'script' ) );
 	add_image_size( 'tg-card', 640, 400, true );
 } );
+
+// 2026-11-28 (owner: plain everyday Persian): the stored page titles «افسانه‌ها» / «سینمای تخت جمشید» show as «چهره‌ها» / «ویدیوها»
+add_filter( 'the_title', function ( $t, $id = 0 ) {
+	return 'افسانه‌ها' === $t ? 'چهره‌ها' : ( 'سینمای تخت جمشید' === $t ? 'ویدیوهای جام تخت جمشید' : $t );
+}, 10, 2 );
+add_filter( 'document_title_parts', function ( $p ) {
+	if ( isset( $p['title'] ) ) {
+		$p['title'] = 'افسانه‌ها' === $p['title'] ? 'چهره‌ها' : ( 'سینمای تخت جمشید' === $p['title'] ? 'ویدیوهای جام تخت جمشید' : $p['title'] );
+	}
+	return $p;
+}, 20 );
 
 add_action( 'wp_enqueue_scripts', function () {
 	$uri = get_template_directory_uri();
@@ -123,11 +134,11 @@ function tg_palette_nav() {
 		return $nav;
 	}
 	$nav = array();
-	foreach ( array( 'home' => array( 'خانه', 'صفحهٔ اول' ), 'archive' => array( 'آرشیو کامل', 'همهٔ مقاله‌ها و گزارش‌ها' ), 'seasons' => array( 'فصل‌ها', 'شش فصل جام، ۱۳۵۲ تا ۱۳۵۷' ), 'legends' => array( 'افسانه‌ها', 'بازیکنان و مربیان' ), 'gallery' => array( 'گالری تصاویر', 'عکس‌های تاریخی' ), 'about' => array( 'درباره', 'دربارهٔ جام و این آرشیو' ) ) as $key => $l ) {
+	foreach ( array( 'home' => array( 'خانه', 'صفحهٔ اول' ), 'archive' => array( 'آرشیو کامل', 'همهٔ مقاله‌ها و گزارش‌ها' ), 'seasons' => array( 'فصل‌ها', 'شش فصل جام، ۱۳۵۲ تا ۱۳۵۷' ), 'legends' => array( 'چهره‌ها', 'بازیکنان و مربیان' ), 'gallery' => array( 'گالری تصاویر', 'عکس‌های تاریخی' ), 'about' => array( 'درباره', 'دربارهٔ جام و این آرشیو' ) ) as $key => $l ) {
 		$nav[] = array( 't' => $l[0], 's' => $l[1], 'u' => tg_url( $key ), 'g' => 'صفحه‌ها' );
 	}
 	if ( function_exists( 'tg_random_url' ) ) {
-		$nav[] = array( 't' => 'یک مقالهٔ تصادفی', 's' => 'گشتی اتفاقی در آرشیو', 'u' => tg_random_url(), 'g' => 'صفحه‌ها' );
+		$nav[] = array( 't' => 'یک مقالهٔ تصادفی', 's' => 'یکی از مقاله‌ها، به‌تصادف', 'u' => tg_random_url(), 'g' => 'صفحه‌ها' );
 	}
 	$cats = get_categories( array( 'parent' => 0, 'hide_empty' => true, 'orderby' => 'count', 'order' => 'DESC' ) );
 	foreach ( $cats as $c ) {

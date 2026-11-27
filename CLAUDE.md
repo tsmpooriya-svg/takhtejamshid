@@ -335,6 +335,17 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   direction); «ورود با رمز» is a full-width button under a «یا» divider; plain wording: «ورود به حساب», «ایمیلتان را
   بنویسید تا کد ورود برایتان فرستاده شود.», «دریافت کد ورود», «هنوز عضو نیستید؟ با همین کد عضو می‌شوید.», «کد ورود را
   بنویسید», «ارسال دوباره (۰:۲۸)», «یک قدم مانده», pill «ورود با کد». Avoid catchy slogans in UI copy.
+- Plain-Persian pass (2026-11-28, owner: «check the whole … write the texts in plain everyday Persian»; live TG 1.9.8,
+  panel 1.14.1): all visible theme/panel strings were extracted (scratch strings.py, ~2,150 runs) and the slogan-like
+  ones rewritten (37 edits): «افسانه‌ها» → «چهره‌ها» (nav, home, page, palette), «سینمای تخت جمشید» → «ویدیوها» /
+  «ویدیوهای جام تخت جمشید» (nav, menus, page, footer, video titles); footer blurb, column titles «آرشیو / بیشتر /
+  آمار آرشیو»; home «دربارهٔ جام تخت جمشید» + plain about text, «گالری عکس», «همهٔ رشته‌ها», «بازیکنان و مربیان»,
+  shop band «نشریه‌ها و کتاب‌های ورزشی قدیمی»; «گزارش قهرمانی …»; «ویدیوی این مطلب»; account «ورود یا عضویت».
+  The stored page titles «افسانه‌ها» / «سینمای تخت جمشید» stay in the database; `the_title` + `document_title_parts`
+  filters in functions.php show the new names. A saved video intro that is still the 2026-11-18 default is shown with
+  the new default. Kept on purpose (owner's own choices): identity line, hero title/slogan/lead, «ورق‌زدن آرشیو»,
+  guard notice. NOT changed: the site tagline (blogdescription «روایت ورزش ایران، از زمین خاکی تا جام جهانی», a
+  setting in the database) and article texts.
 - Buy button round 2 (2026-11-27, owner, live TG 1.8.1): icon and text were off-centre (physical LTR padding in an RTL
   button + line-height:1 on Persian text) → logical padding + `.shop-buy-t` line box; radius 999px → 12/14px; icon in a
   rounded square, new bag drawing (`tg_shop_bag( $s, $bolt )`, same paths in shop.js `BAG`/`BOLT`). Items that can be

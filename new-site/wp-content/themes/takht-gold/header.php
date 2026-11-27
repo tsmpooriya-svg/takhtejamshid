@@ -10,7 +10,7 @@ $tg_links = array(
 	'home'    => array( 'خانه', '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>' ),
 	'archive' => array( 'آرشیو', '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8"/><path d="M10 12h4"/>' ),
 	'seasons' => array( 'فصل‌ها', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/>' ),
-	'legends' => array( 'افسانه‌ها', '<path d="m12 3 2.6 5.6 6 .7-4.4 4.2 1.2 6L12 16.9 6.6 19.5l1.2-6L3.4 9.3l6-.7L12 3Z"/>' ),
+	'legends' => array( 'چهره‌ها', '<path d="m12 3 2.6 5.6 6 .7-4.4 4.2 1.2 6L12 16.9 6.6 19.5l1.2-6L3.4 9.3l6-.7L12 3Z"/>' ),
 	'gallery' => array( 'گالری', '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 4.5-4.5 3 3L16 11l4 4"/>' ),
 	'about'   => array( 'درباره', '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>' ),
 );
@@ -60,7 +60,7 @@ $tg_cup = '<svg viewBox="0 0 32 32" width="%1$d" height="%1$d"><path d="M10 7h12
 			<?php if ( $tg_shop ) : ?><a href="<?php echo esc_url( tg_shop_url() ); ?>" class="nav-shop<?php echo is_page( 'shop' ) ? ' active' : ''; ?>"<?php echo is_page( 'shop' ) ? ' aria-current="page"' : ''; ?>><?php echo tg_shop_bag( 15 ); // phpcs:ignore ?>فروشگاه<i aria-hidden="true"></i></a><?php endif; ?>
 		</nav>
 		<div class="nav-actions">
-			<?php if ( $tg_vid ) : ?><a class="icon-btn nav-vid<?php echo is_page( 'video' ) ? ' active' : ''; ?>" href="<?php echo esc_url( tg_video_url() ); ?>" aria-label="سینمای تخت جمشید (ویدیوها)" title="سینمای تخت جمشید"><?php echo tg_video_play_icon( 18 ); // phpcs:ignore ?></a><?php endif; ?>
+			<?php if ( $tg_vid ) : ?><a class="icon-btn nav-vid<?php echo is_page( 'video' ) ? ' active' : ''; ?>" href="<?php echo esc_url( tg_video_url() ); ?>" aria-label="ویدیوها" title="ویدیوها"><?php echo tg_video_play_icon( 18 ); // phpcs:ignore ?></a><?php endif; ?>
 			<?php if ( function_exists( 'tg_random_url' ) ) : ?><a class="icon-btn rd-random" href="<?php echo esc_url( tg_random_url() ); ?>" rel="nofollow" aria-label="یک مقالهٔ تصادفی" title="یک مقالهٔ تصادفی"><?php echo tg_reader_icon( 'shuffle', 20 ); // phpcs:ignore ?></a><?php endif; ?>
 			<?php echo function_exists( 'tg_acc_nav_button' ) ? tg_acc_nav_button() : ''; // phpcs:ignore ?>
 			<a class="icon-btn" id="searchBtn" href="<?php echo esc_url( home_url( '/?s=' ) ); ?>" aria-label="جستجو در آرشیو" role="button"><?php echo tg_icon( 'search', 20 ); // phpcs:ignore ?></a>
@@ -117,7 +117,7 @@ $tg_cup = '<svg viewBox="0 0 32 32" width="%1$d" height="%1$d"><path d="M10 7h12
 		<?php if ( $tg_vid ) : ?>
 			<a href="<?php echo esc_url( tg_video_url() ); ?>"<?php echo is_page( 'video' ) ? ' class="active"' : ''; ?>>
 				<span class="mm-ico"><?php echo tg_video_play_icon( 20 ); // phpcs:ignore ?></span>
-				<span class="mm-label">سینمای تخت جمشید</span>
+				<span class="mm-label">ویدیوها</span>
 				<span class="mm-arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg></span>
 			</a>
 		<?php endif; ?>

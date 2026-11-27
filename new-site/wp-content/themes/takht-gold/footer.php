@@ -16,28 +16,28 @@ $tg_rows  = array(
 			<div class="footer-brand">
 				<span class="brand-mark gold has-img" aria-hidden="true"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/brand-mark.png' ); ?>" alt="" width="54" height="54" decoding="async"></span>
 				<b><?php bloginfo( 'name' ); ?></b>
-				<p>گنجینهٔ کامل فوتبال ایران؛ گزارش بازی‌ها، عکس‌های کمیاب و روایت ستارگان جام تخت جمشید.</p>
+				<p>آرشیو تاریخ ورزش ایران: گزارش مسابقه‌ها، عکس‌های قدیمی و زندگی‌نامهٔ ورزشکاران.</p>
 			</div>
-			<nav class="footer-col fc-explore" aria-label="کاوش در آرشیو">
-				<span class="footer-col-title">کاوش</span>
+			<nav class="footer-col fc-explore" aria-label="بخش‌های آرشیو">
+				<span class="footer-col-title">آرشیو</span>
 				<a href="<?php echo esc_url( tg_url( 'archive' ) ); ?>">آرشیو کامل</a>
 				<a href="<?php echo esc_url( tg_url( 'seasons' ) ); ?>">فصل‌ها</a>
-				<a href="<?php echo esc_url( tg_url( 'legends' ) ); ?>">افسانه‌ها</a>
+				<a href="<?php echo esc_url( tg_url( 'legends' ) ); ?>">چهره‌ها</a>
 				<?php if ( function_exists( 'tg_club_url' ) ) : ?><a href="<?php echo esc_url( tg_club_url() ); ?>">باشگاه‌ها</a><?php endif; ?>
 				<?php if ( function_exists( 'tg_player_url' ) ) : ?><a href="<?php echo esc_url( tg_player_url() ); ?>">گلزنان جام</a><?php endif; ?>
 				<?php if ( function_exists( 'tg_timeline_url' ) ) : ?><a href="<?php echo esc_url( tg_timeline_url() ); ?>">خط زمانی ۱۳۵۲–۱۳۵۷</a><?php endif; ?>
 				<?php if ( function_exists( 'tg_random_url' ) ) : ?><a href="<?php echo esc_url( tg_random_url() ); ?>" rel="nofollow">یک مقالهٔ تصادفی</a><?php endif; ?>
 			</nav>
-			<nav class="footer-col fc-treasure" aria-label="گنجینه">
-				<span class="footer-col-title">گنجینه</span>
+			<nav class="footer-col fc-treasure" aria-label="بیشتر">
+				<span class="footer-col-title">بیشتر</span>
 				<a href="<?php echo esc_url( tg_url( 'gallery' ) ); ?>">گالری تصاویر</a>
-				<?php if ( function_exists( 'tg_video_in_nav' ) && tg_video_in_nav() ) : ?><a href="<?php echo esc_url( tg_video_url() ); ?>">سینمای تخت جمشید</a><a href="<?php echo esc_url( tg_video_channel_url() ); ?>" target="_blank" rel="noopener">کانال یوتیوب ↗</a><?php endif; ?>
+				<?php if ( function_exists( 'tg_video_in_nav' ) && tg_video_in_nav() ) : ?><a href="<?php echo esc_url( tg_video_url() ); ?>">ویدیوها</a><a href="<?php echo esc_url( tg_video_channel_url() ); ?>" target="_blank" rel="noopener">کانال یوتیوب ↗</a><?php endif; ?>
 				<?php if ( function_exists( 'tg_shop_in_nav' ) && tg_shop_in_nav() ) : ?><a href="<?php echo esc_url( tg_shop_url() ); ?>">فروشگاه</a><?php endif; ?>
 				<a href="<?php echo esc_url( tg_url( 'about' ) ); ?>">دربارهٔ جام</a>
 				<a href="<?php echo esc_url( home_url( '/?s=' ) ); ?>" data-open-search>جستجو در آرشیو</a>
 			</nav>
 			<div class="footer-col fc-numbers">
-				<span class="footer-col-title">آرشیو در یک نگاه</span>
+				<span class="footer-col-title">آمار آرشیو</span>
 				<?php foreach ( $tg_rows as $r ) : ?>
 					<span class="frow"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><?php echo $r[2]; // phpcs:ignore ?></svg><span class="frow-t"><b><?php echo esc_html( tg_num( $r[0] ) ); ?></b> <?php echo esc_html( $r[1] ); ?></span></span>
 				<?php endforeach; ?>

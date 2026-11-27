@@ -159,7 +159,7 @@ add_action( 'wp_head', function () {
 	printf( '<link rel="canonical" href="%s">' . "\n", esc_url( 'all' === $r ? tg_player_url() : tg_player_url( $r ) ) );
 	if ( 'all' !== $r ) {
 		$p = tg_players()[ $r ];
-		$d = $p['goals'] ? sprintf( '%s: %s گل در جام تخت جمشید؛ گل‌های فصل‌به‌فصل، باشگاه‌ها و گزارش‌های آرشیو.', $r, tg_fa( (string) $p['goals'] ) ) : sprintf( '%s در آرشیو جام تخت جمشید: گزارش‌ها، عکس‌ها و روایت‌ها.', $r );
+		$d = $p['goals'] ? sprintf( '%s: %s گل در جام تخت جمشید؛ گل‌های فصل‌به‌فصل، باشگاه‌ها و گزارش‌های آرشیو.', $r, tg_fa( (string) $p['goals'] ) ) : sprintf( '%s در آرشیو جام تخت جمشید: گزارش‌ها و عکس‌ها.', $r );
 		printf( '<meta name="description" content="%s">' . "\n", esc_attr( $d ) );
 	}
 }, 2 );

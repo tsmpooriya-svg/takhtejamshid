@@ -15,7 +15,7 @@ if ( 'all' === $req ) :
 		<div class="view-head">
 			<div class="breadcrumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">خانه</a><span class="sep">/</span><a href="<?php echo esc_url( tg_club_url() ); ?>">باشگاه‌ها</a><span class="sep">/</span><span>بازیکنان</span></div>
 			<h1 class="view-title">گلزنان و چهره‌ها</h1>
-			<p class="view-desc">گلزنان برتر شش فصل جام تخت جمشید و چهره‌های ماندگار آرشیو؛ پروندهٔ هر نفر با گل‌ها، باشگاه‌ها و گزارش‌هایش.</p>
+			<p class="view-desc">گلزنان برتر شش فصل جام تخت جمشید و چهره‌های آرشیو؛ صفحهٔ هر نفر با گل‌ها، باشگاه‌ها و گزارش‌هایش.</p>
 		</div>
 		<section class="club-sec">
 			<h2 class="related-title">جدول همیشگی گلزنان جام</h2>
@@ -34,7 +34,7 @@ if ( 'all' === $req ) :
 		</section>
 		<?php if ( $others ) : ?>
 		<section class="club-sec">
-			<h2 class="related-title">چهره‌های ماندگار آرشیو</h2>
+			<h2 class="related-title">چهره‌های آرشیو</h2>
 			<nav class="club-others"><?php foreach ( $others as $p ) : ?><a href="<?php echo esc_url( tg_player_url( $p['name'] ) ); ?>"><?php echo esc_html( $p['name'] ); ?></a><?php endforeach; ?></nav>
 		</section>
 		<?php endif; ?>
@@ -53,7 +53,7 @@ else :
 		<div class="view-head club-head">
 			<div class="breadcrumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">خانه</a><span class="sep">/</span><a href="<?php echo esc_url( tg_player_url() ); ?>">بازیکنان</a><span class="sep">/</span><span><?php echo esc_html( $p['name'] ); ?></span></div>
 			<?php if ( $photo ) : ?><div class="club-hero" style="--bg:url(<?php echo esc_url( tg_img( $photo, 1200 ) ); ?>)" aria-hidden="true"></div><?php endif; ?>
-			<span class="kicker"><?php echo $p['goals'] ? 'گلزن جام تخت جمشید' : 'چهرهٔ ماندگار آرشیو'; ?></span>
+			<span class="kicker"><?php echo $p['goals'] ? 'گلزن جام تخت جمشید' : 'از چهره‌های آرشیو'; ?></span>
 			<h1 class="view-title"><?php echo esc_html( $p['name'] ); ?></h1>
 			<?php if ( $clubs ) : ?>
 				<p class="view-desc player-clubs"><?php foreach ( $clubs as $label => $slug ) : ?><?php echo $slug ? '<a href="' . esc_url( tg_club_url( $slug ) ) . '">' . esc_html( tg_clubs_list()[ $slug ][0] ) . '</a>' : '<span>' . esc_html( $label ) . '</span>'; // phpcs:ignore ?><?php endforeach; ?></p>

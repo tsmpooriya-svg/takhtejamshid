@@ -337,7 +337,7 @@ function tg_video_link( $v ) {
 add_filter( 'document_title_parts', function ( $parts ) {
 	$v = tg_video_current();
 	if ( $v ) {
-		$parts['title'] = $v['title'] . ' — سینمای تخت جمشید';
+		$parts['title'] = $v['title'] . ' — ویدیوهای جام تخت جمشید';
 	}
 	return $parts;
 } );

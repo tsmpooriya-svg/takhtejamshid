@@ -37,7 +37,7 @@ function tg_video_settings() {
 		'comments'      => true,
 		'show_likes'    => true,
 		'note'          => 'یوتیوب در ایران فیلتر است؛ برای تماشا ممکن است به فیلترشکن نیاز داشته باشید.',
-		'intro'         => 'روایت‌های تصویری جام تخت جمشید: گفت‌وگو با ستارگان، داستان باشگاه‌ها و رویدادهای تاریخ ورزش ایران، بر پایهٔ آرشیو و مستندات سال‌های دور.',
+		'intro'         => 'ویدیوهای کانال یوتیوب جام تخت جمشید: گفت‌وگو با بازیکنان قدیمی، تاریخچهٔ باشگاه‌ها و رویدادهای ورزش ایران.',
 	);
 	$s = get_option( 'takht_video_settings', array() );
 	$s = is_array( $s ) ? array_merge( $d, array_intersect_key( $s, $d ) ) : $d;
@@ -45,6 +45,9 @@ function tg_video_settings() {
 		$s[ $b ] = (bool) $s[ $b ];
 	}
 	$s['home_count'] = min( 12, max( 3, (int) $s['home_count'] ) );
+	if ( str_starts_with( (string) $s['intro'], 'روایت‌های تصویری جام تخت جمشید' ) ) { // the 2026-11-18 default, replaced by plain wording 2026-11-28
+		$s['intro'] = $d['intro'];
+	}
 	return $s;
 }
 
@@ -406,12 +409,12 @@ function tg_video_article_card( $post_id ) {
 	}
 	ob_start();
 	?>
-	<section class="vid-article" aria-label="ویدیوی این داستان">
-		<span class="vid-article-kicker"><?php echo tg_video_play_icon( 14 ); // phpcs:ignore ?> این داستان را ببینید</span>
+	<section class="vid-article" aria-label="ویدیوی این مطلب">
+		<span class="vid-article-kicker"><?php echo tg_video_play_icon( 14 ); // phpcs:ignore ?> ویدیوی این مطلب</span>
 		<div class="vid-article-row">
 			<?php foreach ( array_slice( $vs, 0, 3 ) as $v ) { echo tg_video_tile( $v, 'is-article' ); } // phpcs:ignore ?>
 		</div>
-		<a class="vid-article-more" href="<?php echo esc_url( tg_video_url() ); ?>">همهٔ ویدیوهای سینمای تخت جمشید ←</a>
+		<a class="vid-article-more" href="<?php echo esc_url( tg_video_url() ); ?>">همهٔ ویدیوها ←</a>
 		<script type="application/json" class="vid-data"><?php echo wp_json_encode( tg_video_payload( $vs ), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ); ?></script>
 	</section>
 	<?php

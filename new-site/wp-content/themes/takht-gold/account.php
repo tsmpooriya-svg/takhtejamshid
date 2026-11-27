@@ -13,7 +13,7 @@ if ( ! $u->exists() ) :
 		<div class="acc-guest-in">
 			<div class="acc-guest-copy">
 				<span class="kicker">حساب کاربری</span>
-				<h1 class="view-title">به جمع خوانندگان تخت جمشید بپیوندید</h1>
+				<h1 class="view-title">ورود یا عضویت</h1>
 				<ul class="acc-perks">
 					<li><?php echo tg_acc_icon( 'save', 20 ); // phpcs:ignore ?><span><b>نشان کردن مقاله‌ها و ویدیوها</b>برای خواندن و دیدن دوباره، روی هر دستگاهی</span></li>
 					<li><?php echo tg_acc_icon( 'clock', 20 ); // phpcs:ignore ?><span><b>ادامهٔ مطالعه</b>هر مقاله از همان‌جایی که ماندید</span></li>

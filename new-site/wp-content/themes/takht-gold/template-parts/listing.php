@@ -60,7 +60,7 @@ while ( $top && $top->parent ) {
 					<i></i><b><?php echo esc_html( tg_num( $win['l'] ) ); ?></b> باخت
 					<i></i><b><?php echo esc_html( tg_num( $win['gf'] ) ); ?></b> گل زده
 				</span></span>
-				<?php if ( $go ) : ?><span class="champ-line"><span><a class="champ-go" href="<?php echo esc_url( $go ); ?>">داستان قهرمانی <?php echo esc_html( $win['team'] ); ?> <?php echo tg_icon( 'arrow', 16 ); // phpcs:ignore ?></a></span></span><?php endif; ?>
+				<?php if ( $go ) : ?><span class="champ-line"><span><a class="champ-go" href="<?php echo esc_url( $go ); ?>">گزارش قهرمانی <?php echo esc_html( $win['team'] ); ?> <?php echo tg_icon( 'arrow', 16 ); // phpcs:ignore ?></a></span></span><?php endif; ?>
 			</div>
 	</section>
 	<script>
