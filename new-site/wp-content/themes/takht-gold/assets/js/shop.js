@@ -169,9 +169,12 @@
 			'<header class="shop-pay-head"><small>سفارش شمارهٔ ' + esc(p.number) + (it.title ? '<br><b>' + esc(it.title) + '</b>' : '') + '</small>' +
 				'<div class="shop-pay-amount"><span>مبلغ قابل پرداخت</span><b>' + esc(p.amount_fa) + ' <small>تومان</small></b>' + copyBtn(String(p.amount)) + '</div>' +
 				(p.ship ? '<p class="shop-pay-ship">شامل ' + esc(p.ship) + ' تومان هزینهٔ ارسال</p>' : '<p class="shop-pay-ship">هزینهٔ ارسال جداگانه حساب می‌شود.</p>') + '</header>' +
-			(p.card ? '<div class="shop-paycard"><span class="shop-paycard-bank">' + esc(p.bank || 'کارت فروشگاه') + '</span><div class="shop-paycard-chip" aria-hidden="true"><i></i></div>' +
-				'<b class="shop-paycard-num" dir="ltr">' + esc(p.card).split(' ').map(function (g) { return '<span>' + g + '</span>'; }).join('') + '</b>' +
-				'<div class="shop-paycard-foot"><span class="shop-paycard-name">' + esc(p.holder || '') + '</span>' + copyBtn(p.card, 'کپی شمارهٔ کارت') + '</div></div>' : '') +
+			(p.card ? '<div class="shop-paycard is-black"><div class="pc-top"><b class="pc-bank">' + esc(p.bank || 'کارت فروشگاه') + '</b><small dir="ltr">Debit Card</small></div>' +
+				'<span class="pc-chip" aria-hidden="true"><i></i></span>' +
+				'<b class="shop-paycard-num" dir="ltr"><i class="pc-arrow" aria-hidden="true"></i>' + esc(p.card).split(' ').map(function (g) { return '<span>' + g + '</span>'; }).join('') + '</b>' +
+				'<span class="shop-paycard-name">' + esc(p.holder || '') + '</span>' +
+				'<span class="pc-dots" aria-hidden="true">' + new Array(10).join('<svg viewBox="0 0 20 20" width="13" height="13"><path d="M10 1.5l1.6 4.6 4.4-2.1-2.1 4.4 4.6 1.6-4.6 1.6 2.1 4.4-4.4-2.1L10 18.5l-1.6-4.6-4.4 2.1 2.1-4.4L1.5 10l4.6-1.6-2.1-4.4 4.4 2.1z"/></svg>') + '</span></div>' +
+				'<div class="shop-paycard-acts">' + copyBtn(p.card, 'کپی شمارهٔ کارت') + '</div>' : '') +
 			(p.sheba ? '<p class="shop-pay-sheba">شبا: <bdi dir="ltr">' + esc(p.sheba) + '</bdi> ' + copyBtn(p.sheba) + '</p>' : '') +
 			'<p class="shop-pay-until' + (p.expired ? ' bad' : '') + '">' + (p.expired ? 'مهلت رزرو این سفارش گذشته است؛ اگر هنوز واریز نکرده‌اید، پیش از واریز با فروشگاه تماس بگیرید.' : 'این آیتم تا ' + esc(p.until) + ' برای شما رزرو است.') + '</p>' +
 			(p.note ? '<p class="shop-pay-note">' + esc(p.note) + '</p>' : '') +

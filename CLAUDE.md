@@ -281,6 +281,11 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   cards, scorers; block at the end of plus.css); «رتبه در فصل‌ها» has a second, narrower drawing for phones
   (`tg_club_rank_stage( $c, 'phone' )`, 380 wide, same type sizes) so all six seasons fit without sliding; on phones the
   «سکوی قهرمانی» label sits under the band. `tg_today_map_v2_` cache key (local rebuild).
+- Pay card round 3 (2026-11-28, owner sent a photo of a black bank debit card to copy; live TG 1.9.1): `.shop-paycard.is-black`
+  (shop.js markup + end of shop.css): matte black, bank name (the owner's own text) + «Debit Card», blue chip, gold
+  number with a red arrow, gold holder name, nine gold rosettes; copy button under the card; no bank logo, no expiry
+  date or CVV2. The owner gave a new card number and holder name in chat: NOT typed by Claude — the owner enters them
+  (and the bank name) in «فروشگاه ← تنظیمات فروشگاه»; the number passes the Luhn check.
 - Visitor accounts (2026-11-27/28, owner: «حساب کاربری … همه چیز تمام»; owner chose email+password AND mobile+SMS code,
   saves, reading history, shop orders, comments, and a panel screen). TG 1.9.0, panel 1.14.0, shell 1.0.8.
   Theme `inc/account.php` (REST takht/v1/account/* + takht/v1/comments, /account/ rewrite → template `account.php`,
