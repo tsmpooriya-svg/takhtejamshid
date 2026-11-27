@@ -282,8 +282,10 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   (`tg_club_rank_stage( $c, 'phone' )`, 380 wide, same type sizes) so all six seasons fit without sliding; on phones the
   «سکوی قهرمانی» label sits under the band. `tg_today_map_v2_` cache key (local rebuild).
 - Panel colour switch (2026-11-27, employer, live; panel 1.13.1, shell 1.0.5): «رنگ پنل» in the panel head = «طلایی»
-  (unchanged default) | «خاکستری» (Photoshop-like: page #424242, cards #535353, fields / sticky bars / sidebar rail
-  #0B2631, gold stays the action colour). Class `html.tk-th-ps`, localStorage `tkTheme`='ps' (per browser, not per
+  (unchanged default) | «خاکستری». Round 2 (panel 1.13.2, shell 1.0.6; employer: darker, «آبی‌ها قشنگ نشد», colours must
+  match): neutral greys only (page #2b2b2b, cards #383838, fields #232323, bars #262626), gold muted to brass #c9a95c /
+  #e3c987 / #8c7440 in this theme. The «فنی» blueprint tone is no longer blue in either theme: `--tk-dev*` variables, pewter
+  #bdb5a3 in gold, silver #b2b8c0 in grey (also the «بایگانی» pill). Class `html.tk-th-ps`, localStorage `tkTheme`='ps' (per browser, not per
   user); set before paint by shell.php's inline head script and again by panel.js (for ?tk_classic=1). CSS at the end of
   panel.css and shell.css. Other wp-admin screens keep the theme's admin skin; only the sidebar follows the switch.
 - Archive tree, second batch (2026-11-23, live, TG_VERSION 1.5.2): five more topics from the owner's next three images
