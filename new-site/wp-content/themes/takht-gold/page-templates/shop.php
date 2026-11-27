@@ -53,7 +53,7 @@ $contacts = tg_shop_contacts( $s );
 					<b class="shop-price"><?php echo esc_html( tg_shop_money( $featured['price'] ) ); ?> <small>تومان</small></b>
 				<?php endif; ?>
 				<?php if ( $s['enabled'] ) : ?>
-					<button type="button" class="shop-buy is-lg" data-shop-order><span class="shop-buy-ico"><?php echo tg_shop_bag( 18 ); // phpcs:ignore ?></span><span>درخواست خرید</span></button>
+					<?php $now = tg_shop_instant( $featured ); ?><button type="button" class="shop-buy is-lg<?php echo $now ? ' is-now' : ''; ?>" data-shop-order><span class="shop-buy-ico"><?php echo tg_shop_bag( 18, $now ); // phpcs:ignore ?></span><span class="shop-buy-t"><?php echo $now ? 'خرید آنی' : 'درخواست خرید'; ?></span></button>
 				<?php endif; ?>
 				<button type="button" class="btn btn-ghost" data-shop-open>جزئیات</button>
 			</div>

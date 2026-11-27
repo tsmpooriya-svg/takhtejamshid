@@ -300,8 +300,16 @@ function tg_shop_payload( $items ) {
 }
 
 /** Small bag icon used by the buy buttons. */
-function tg_shop_bag( $s = 18 ) {
-	return '<svg viewBox="0 0 24 24" width="' . (int) $s . '" height="' . (int) $s . '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>';
+function tg_shop_bag( $s = 18, $bolt = false ) {
+	// 2026-11-27 (owner: «آیکون باید قشنگ‌تر بشه»): a rounded bag; with a lightning bolt for «خرید آنی»
+	$d = $bolt ? '<path d="M5.6 8.5h12.8l-1 10.3a2 2 0 0 1-2 1.8H8.6a2 2 0 0 1-2-1.8l-1-10.3Z"/><path d="M9.2 8.5V7.2a2.8 2.8 0 0 1 5.6 0v1.3"/><path d="m12.9 11.2-2.6 3.9h2.2l-.9 3 2.8-4.1h-2.2l.7-2.8Z" fill="currentColor" stroke-width="1.1"/>' : '<path d="M5.6 8.5h12.8l-1 10.3a2 2 0 0 1-2 1.8H8.6a2 2 0 0 1-2-1.8l-1-10.3Z"/><path d="M9 11V7.2a3 3 0 0 1 6 0V11"/>';
+	return '<svg viewBox="0 0 24 24" width="' . (int) $s . '" height="' . (int) $s . '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $d . '</svg>';
+}
+
+/** Can this item be bought at once by card-to-card (one fixed price, available, payment set up)? */
+function tg_shop_instant( $it ) {
+	return function_exists( 'tg_shop_pay_on' ) && tg_shop_pay_on() && null !== $it['price'] && '' === ( $it['per'] ?? '' )
+		&& 'sold' !== ( $it['status'] ?? '' ) && ! ( function_exists( 'tg_shop_hold_of' ) && tg_shop_hold_of( $it['code'] ?? '' ) );
 }
 
 /** One product card. */
@@ -333,7 +341,7 @@ function tg_shop_card( $it, $eager = false ) {
 					<b class="shop-price"><?php echo '' !== $it['per'] ? '<small>' . esc_html( $it['per'] ) . '</small> ' : ''; ?><?php echo esc_html( tg_shop_money( $it['price'] ) ); ?> <small>تومان</small></b>
 				<?php endif; ?>
 				<?php if ( $open ) : ?>
-					<button type="button" class="shop-buy<?php echo $sold || $held ? ' is-alt' : ''; ?>" data-shop-order><span class="shop-buy-ico"><?php echo tg_shop_bag( 16 ); // phpcs:ignore ?></span><span><?php echo $sold ? 'سراغ مشابهش' : ( $held ? 'رزرو شده؛ خبرم کنید' : ( function_exists( 'tg_shop_pay_on' ) && tg_shop_pay_on() && null !== $it['price'] && '' === $it['per'] ? 'خرید' : 'درخواست خرید' ) ); ?></span></button>
+					<?php $now = ! $sold && ! $held && tg_shop_instant( $it ); ?><button type="button" class="shop-buy<?php echo $sold || $held ? ' is-alt' : ''; ?><?php echo $now ? ' is-now' : ''; ?>" data-shop-order><span class="shop-buy-ico"><?php echo tg_shop_bag( 16, $now ); // phpcs:ignore ?></span><span class="shop-buy-t"><?php echo $sold ? 'سراغ مشابهش' : ( $held ? 'رزرو شده؛ خبرم کنید' : ( $now ? 'خرید آنی' : 'درخواست خرید' ) ); ?></span></button>
 				<?php endif; ?>
 			</div>
 		</div>

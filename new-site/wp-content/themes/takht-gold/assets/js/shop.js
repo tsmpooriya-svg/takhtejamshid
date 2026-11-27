@@ -53,9 +53,9 @@
 	function priceHtml(it) {
 		return it.price ? '<b class="shop-price">' + esc(it.price.replace(/ تومان$/, '')) + ' <small>تومان</small></b>' : '<b class="shop-price is-ask">قیمت با استعلام</b>';
 	}
-	var BAG = '<path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>';
-	function buyBtn(code, sold, attr) {
-		return '<button type="button" class="shop-buy is-lg' + (sold ? ' is-alt' : '') + '" ' + attr + '="' + esc(code) + '"><span class="shop-buy-ico">' + svg(BAG, 18) + '</span><span>' + (sold ? 'سراغ مشابهش را بگیرید' : 'درخواست خرید') + '</span></button>';
+	var BAG = '<path d="M5.6 8.5h12.8l-1 10.3a2 2 0 0 1-2 1.8H8.6a2 2 0 0 1-2-1.8l-1-10.3Z"/><path d="M9 11V7.2a3 3 0 0 1 6 0V11"/>', BOLT = '<path d="M5.6 8.5h12.8l-1 10.3a2 2 0 0 1-2 1.8H8.6a2 2 0 0 1-2-1.8l-1-10.3Z"/><path d="M9.2 8.5V7.2a2.8 2.8 0 0 1 5.6 0v1.3"/><path d="m12.9 11.2-2.6 3.9h2.2l-.9 3 2.8-4.1h-2.2l.7-2.8Z" fill="currentColor" stroke-width="1.1"/>';
+	function buyBtn(code, sold, attr, now) {
+		return '<button type="button" class="shop-buy is-lg' + (sold ? ' is-alt' : '') + (now ? ' is-now' : '') + '" ' + attr + '="' + esc(code) + '"><span class="shop-buy-ico">' + svg(now ? BOLT : BAG, 18) + '</span><span class="shop-buy-t">' + (sold ? 'سراغ مشابهش را بگیرید' : now ? 'خرید آنی' : 'درخواست خرید') + '</span></button>';
 	}
 	function contactsHtml(title) {
 		var c = cfg.contacts || [];
@@ -75,7 +75,7 @@
 			'<h3>' + esc(it.title) + '</h3><dl>' + specs + '</dl>' + pts +
 			(it.note ? '<p class="shop-featured-note">' + esc(it.note) + '</p>' : '') +
 			(it.link ? '<a class="shop-src" href="' + esc(it.link) + '">متن کامل این آیتم در آرشیو ←</a>' : '') +
-			'<div class="shop-foot">' + priceHtml(it) + (cfg.report ? buyBtn(code, it.sold, 'data-go-order') : '') + '</div>' +
+			'<div class="shop-foot">' + priceHtml(it) + (cfg.report ? buyBtn(code, it.sold, 'data-go-order', !!(cfg.pay && it.pay && !it.held && !it.sold)) : '') + '</div>' +
 			'</div></div>', it.title);
 	}
 
@@ -90,7 +90,7 @@
 		var it = data[code]; if (!it) return;
 		if (!cfg.report) { detail(code); return; }
 		var pays = !!(cfg.pay && it.pay && !it.held && !it.sold);
-		var title = it.sold ? 'درخواست آیتم مشابه' : it.held ? 'خبرم کنید اگر آزاد شد' : pays ? 'خرید' : 'درخواست خرید';
+		var title = it.sold ? 'درخواست آیتم مشابه' : it.held ? 'خبرم کنید اگر آزاد شد' : pays ? 'خرید آنی' : 'درخواست خرید';
 		show('<div class="shop-order">' +
 			'<div class="shop-order-art"><img src="' + esc(it.img) + '" alt=""><div class="shop-order-cap"><small>' + esc(it.kind) + ' · آیتم ' + esc(it.code) + '</small><b>' + esc(it.title) + '</b>' +
 				(it.price ? '<span class="shop-order-tag">' + esc(it.price) + '</span>' : '<span class="shop-order-tag is-ask">قیمت با استعلام</span>') + '</div></div>' +

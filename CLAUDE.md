@@ -281,6 +281,11 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   cards, scorers; block at the end of plus.css); «رتبه در فصل‌ها» has a second, narrower drawing for phones
   (`tg_club_rank_stage( $c, 'phone' )`, 380 wide, same type sizes) so all six seasons fit without sliding; on phones the
   «سکوی قهرمانی» label sits under the band. `tg_today_map_v2_` cache key (local rebuild).
+- Buy button round 2 (2026-11-27, owner, live TG 1.8.1): icon and text were off-centre (physical LTR padding in an RTL
+  button + line-height:1 on Persian text) → logical padding + `.shop-buy-t` line box; radius 999px → 12/14px; icon in a
+  rounded square, new bag drawing (`tg_shop_bag( $s, $bolt )`, same paths in shop.js `BAG`/`BOLT`). Items that can be
+  paid at once by card-to-card (`tg_shop_instant()`: one fixed price, available, not held, payment set up) say
+  «خرید آنی» with a bag-and-lightning icon (`.is-now`); the others keep «درخواست خرید».
 - Panel colour switch (2026-11-27, employer, live; panel 1.13.1, shell 1.0.5): «رنگ پنل» in the panel head = «طلایی»
   (unchanged default) | «خاکستری». Round 2 (panel 1.13.2, shell 1.0.6; employer: darker, «آبی‌ها قشنگ نشد», colours must
   match): neutral greys only (page #2b2b2b, cards #383838, fields #232323, bars #262626), gold muted to brass #c9a95c /
