@@ -335,6 +335,19 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   direction); «ورود با رمز» is a full-width button under a «یا» divider; plain wording: «ورود به حساب», «ایمیلتان را
   بنویسید تا کد ورود برایتان فرستاده شود.», «دریافت کد ورود», «هنوز عضو نیستید؟ با همین کد عضو می‌شوید.», «کد ورود را
   بنویسید», «ارسال دوباره (۰:۲۸)», «یک قدم مانده», pill «ورود با کد». Avoid catchy slogans in UI copy.
+- Sign-in round 3 + mails (2026-11-28, owner; live TG 1.9.9, panel 1.14.2): card icon/title/line centred, the
+  dialog's × on the right. Mails: `tg_acc_mail_layout()` / `tg_acc_mail_send()` in inc/account.php = one designed HTML
+  frame (dark header + logo, white sheet, code in a dashed gold box / gold button) with a plain-text AltBody
+  (multipart) for the login code, the welcome mail and WordPress's reset mail (`retrieve_password_notification_email`).
+  Default sender wordpress@ → «جام تخت جمشید <no-reply@takhtejamshidcup.com>» (wp_mail_from filters). cPanel Email
+  Deliverability: DKIM/SPF/PTR valid, DMARC missing — installing it is the owner's call (not done).
+  Sign in with Google: settings `google_id` / `google_secret` in option takht_account (typed by the OWNER in
+  «کاربران سایت», secret shown as ••••+4); redirect URI = REST GET `takht/v1/account/google` (start: state in a
+  transient + httponly cookie `tg_gstate`, 10 min; back: code exchanged at oauth2.googleapis.com/token, id_token claims
+  checked aud/iss/exp/email_verified). Staff emails refused (they use wp-login). New member tg_joined_via=google.
+  Errors return to /account/?tg_g=<code> (TG_ACC.gerr). The button (`.mk-google`, Google's white pill) shows only when
+  both are saved. Playground's CLI drops an `error` query param, so "no code" also counts as cancel. Tested locally with
+  a faked token endpoint; NOT tested against real Google (needs the owner's OAuth client). Google is filtered in Iran.
 - Plain-Persian pass (2026-11-28, owner: «check the whole … write the texts in plain everyday Persian»; live TG 1.9.8,
   panel 1.14.1): all visible theme/panel strings were extracted (scratch strings.py, ~2,150 runs) and the slogan-like
   ones rewritten (37 edits): «افسانه‌ها» → «چهره‌ها» (nav, home, page, palette), «سینمای تخت جمشید» → «ویدیوها» /

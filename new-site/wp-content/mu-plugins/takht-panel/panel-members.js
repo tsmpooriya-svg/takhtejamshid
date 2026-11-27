@@ -63,6 +63,18 @@
 					<label data-param ${s.sms_provider === 'smsir' ? '' : 'hidden'}><span>نام متغیر کد در قالب sms.ir</span><input name="sms_param" dir="ltr" value="${H.esc(s.sms_param)}" autocomplete="off"></label>
 				</div>
 				<div class="tp-row-actions tp-smstest"><input name="test_mobile" dir="ltr" inputmode="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰" aria-label="شماره برای پیامک آزمایشی"><button type="button" class="tp-btn ghost" data-smstest>${H.icon('phone', 15)}<span>فرستادن پیامک آزمایشی</span></button></div></section>
+			<section class="tp-card"><h2>${H.icon('user', 20)} ورود با گوگل</h2>
+				<div class="tp-switch-row ${s.google_ready ? '' : 'off'}" data-gsw><span>${s.google_ready ? 'دکمهٔ «ورود با گوگل» در صفحهٔ ورود نشان داده می‌شود.' : 'ورود با گوگل خاموش است.'}</span></div>
+				<p class="tp-fine">در console.cloud.google.com یک پروژه بسازید، در «APIs &amp; Services ← OAuth consent screen» نام سایت را بنویسید، بعد در «Credentials ← Create credentials ← OAuth client ID» نوع <b>Web application</b> را انتخاب کنید و دو نشانی زیر را در آن بگذارید. شناسه و رمزی را که گوگل می‌دهد این‌جا بنویسید؛ رمز فقط روی سرور می‌ماند.</p>
+				<div class="tp-form-grid tp-copyrows">
+					<label><span>Authorized JavaScript origins</span><input readonly dir="ltr" value="${H.esc(s.google_origin || '')}" onclick="this.select()"></label>
+					<label><span>Authorized redirect URIs</span><input readonly dir="ltr" value="${H.esc(s.google_back || '')}" onclick="this.select()"></label>
+				</div>
+				<div class="tp-form-grid">
+					<label><span>Client ID</span><input name="google_id" dir="ltr" value="${H.esc(s.google_id || '')}" autocomplete="off" spellcheck="false" placeholder="….apps.googleusercontent.com"></label>
+					<label><span>Client secret</span><input name="google_secret" type="password" dir="ltr" value="${H.esc(s.google_secret || '')}" autocomplete="off" spellcheck="false"></label>
+				</div>
+				<p class="tp-fine">گوگل در ایران فیلتر است؛ بازدیدکننده‌ای که بدون فیلترشکن روی دکمه بزند صفحهٔ گوگل برایش باز نمی‌شود و باید با ایمیل یا پیامک وارد شود.</p></section>
 			<div class="tp-savebar is-stick"><button type="submit" class="tp-btn gold">${H.icon('ok')}<span>ذخیرهٔ تنظیمات</span></button></div></form>`;
 	}
 	function wireSettings(s) {
@@ -71,10 +83,13 @@
 		f.addEventListener('submit', (e) => {
 			e.preventDefault();
 			H.busy(f.querySelector('[type=submit]'), async () => {
-				const out = { register: f.register.checked, comments: f.comments.checked, sms_provider: f.sms_provider.value, sms_key: f.sms_key.value, sms_template: f.sms_template.value, sms_param: f.sms_param.value };
+				const out = { register: f.register.checked, comments: f.comments.checked, sms_provider: f.sms_provider.value, sms_key: f.sms_key.value, sms_template: f.sms_template.value, sms_param: f.sms_param.value, google_id: f.google_id.value, google_secret: f.google_secret.value };
 				const r = await H.apiAny({ path: '/takht-panel/v1/members/settings', method: 'POST', data: { settings: out } });
 				H.toast('تنظیمات ذخیره شد.' + (r.settings.sms_ready ? ' ورود با پیامک روشن است.' : ''));
 				f.sms_key.value = r.settings.sms_key;
+				f.google_secret.value = r.settings.google_secret;
+				const gw = f.querySelector('[data-gsw]'); gw.classList.toggle('off', !r.settings.google_ready);
+				gw.querySelector('span').textContent = r.settings.google_ready ? 'دکمهٔ «ورود با گوگل» در صفحهٔ ورود نشان داده می‌شود.' : 'ورود با گوگل خاموش است.';
 				const sw = f.querySelector('.tp-switch-row'); sw.classList.toggle('off', !r.settings.sms_ready);
 				sw.querySelector('span').textContent = r.settings.sms_ready ? 'ورود با کد پیامکی روشن است.' : 'ورود با پیامک خاموش است؛ بازدیدکنندگان با ایمیل و رمز وارد می‌شوند.';
 			});

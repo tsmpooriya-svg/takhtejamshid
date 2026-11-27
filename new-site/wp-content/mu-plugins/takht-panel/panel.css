@@ -1128,3 +1128,7 @@ html.tk-th-ps #takht-panel :focus-visible{outline-color:#e3c987}
   .tp-member{grid-template-columns:42px minmax(0,1fr); }
   .tp-mem-n,.tp-mem-a{grid-column:1/-1}
 }
+
+/* 2026-11-28: the two addresses to paste into Google Cloud (read-only, click selects) */
+#takht-panel .tp-copyrows input[readonly]{font-size:12.5px; opacity:.85; cursor:copy}
+#takht-panel .tp-copyrows{margin-bottom:14px}

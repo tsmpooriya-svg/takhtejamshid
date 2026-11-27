@@ -37,6 +37,8 @@ function tg_acc_settings() {
 			'sms_key'      => '',
 			'sms_template' => '',     // Kavenegar template name / sms.ir template id
 			'sms_param'    => 'CODE', // sms.ir parameter name
+			'google_id'     => '',   // OAuth client ID (Web application), typed by the owner in the panel
+			'google_secret' => '',   // its client secret, typed by the owner; never sent back to the browser
 		)
 	);
 }
@@ -44,6 +46,16 @@ function tg_acc_settings() {
 function tg_acc_sms_on( $s = null ) {
 	$s = $s ?: tg_acc_settings();
 	return in_array( $s['sms_provider'], array( 'kavenegar', 'smsir' ), true ) && '' !== trim( $s['sms_key'] ) && '' !== trim( $s['sms_template'] );
+}
+
+function tg_acc_google_on( $s = null ) {
+	$s = $s ?: tg_acc_settings();
+	return '' !== trim( (string) $s['google_id'] ) && '' !== trim( (string) $s['google_secret'] );
+}
+
+/** The redirect URI to register in Google Cloud: a REST address, so no rewrite rule is needed. */
+function tg_acc_google_back() {
+	return rest_url( 'takht/v1/account/google' );
 }
 
 function tg_acc_url( $tab = '' ) {
@@ -250,6 +262,7 @@ add_action( 'rest_api_init', function () {
 	$r( '/account/sms/verify', 'tg_acc_rest_sms_verify', $open );
 	$r( '/account/email/send', 'tg_acc_rest_email_send', $open );
 	$r( '/account/email/verify', 'tg_acc_rest_email_verify', $open );
+	$r( '/account/google', 'tg_acc_rest_google', $open, 'GET' );
 	$r( '/account/logout', 'tg_acc_rest_logout', $mine );
 	$r( '/account/profile', 'tg_acc_rest_profile', $mine );
 	$r( '/account/password', 'tg_acc_rest_password', $mine );
@@ -319,7 +332,7 @@ function tg_acc_rest_register( WP_REST_Request $req ) {
 	if ( is_wp_error( $u ) ) {
 		return tg_acc_err( 'tg_fail', 'ساختن حساب ممکن نشد. کمی بعد دوباره تلاش کنید.', 500 );
 	}
-	wp_mail( $email, 'خوش آمدید به ' . get_bloginfo( 'name' ), "سلام {$name}،\n\nحساب شما در " . get_bloginfo( 'name' ) . " ساخته شد.\nصفحهٔ حساب شما: " . tg_acc_url() . "\n\nاگر این حساب را شما نساخته‌اید، این پیام را نادیده بگیرید." );
+	tg_acc_mail_welcome( $email, $name );
 	return tg_acc_signin( $u );
 }
 
@@ -411,6 +424,103 @@ function tg_acc_rest_sms_verify( WP_REST_Request $req ) {
 	return array_merge( tg_acc_signin( $u ), array( 'created' => $created ) );
 }
 
+/* ---------- the login-code e-mail (2026-11-28, owner: «صفحه‌اش باید خیلی قشنگ‌تر باشه … به پوشهٔ اسپم نره») ----------
+   A designed HTML message (tables + inline styles: what mail apps render) with a plain-text copy beside it (multipart:
+   HTML-only mail scores worse), sent from «جام تخت جمشید <no-reply@domain>» instead of «WordPress <wordpress@…>».
+   The domain's SPF and DKIM already pass on the host; DMARC is the owner's to add in cPanel → Email Deliverability. */
+
+function tg_acc_mail_from() {
+	$host = wp_parse_url( home_url(), PHP_URL_HOST );
+	return array( 'no-reply@' . preg_replace( '/^www\./', '', (string) $host ), get_bloginfo( 'name' ) );
+}
+
+// Every mail WordPress sends with its default sender (password reset, notices) leaves as «جام تخت جمشید <no-reply@…>»
+// too; a sender a plugin or the owner set on purpose is left alone.
+add_filter( 'wp_mail_from', function ( $f ) {
+	return 0 === strpos( (string) $f, 'wordpress@' ) ? tg_acc_mail_from()[0] : $f;
+} );
+add_filter( 'wp_mail_from_name', function ( $n ) {
+	return 'WordPress' === $n ? tg_acc_mail_from()[1] : $n;
+} );
+
+// One frame for all account mails: dark header with the logo, white sheet, quiet footer. $mid = the centred block.
+function tg_acc_mail_layout( $email, $pre, $title, $lead, $mid, $after, $why ) {
+	$site = get_bloginfo( 'name' );
+	$home = home_url( '/' );
+	$logo = get_template_directory_uri() . '/assets/img/brand-mark.png';
+	return '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>' . esc_html( $title ) . '</title></head>'
+		. '<body style="margin:0;padding:0;background:#f4efe4;">'
+		. '<div style="display:none;max-height:0;overflow:hidden;">' . esc_html( $pre ) . '</div>'
+		. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4efe4;padding:28px 12px;"><tr><td align="center">'
+		. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e6dcc6;font-family:Tahoma,Vazirmatn,Arial,sans-serif;direction:rtl;text-align:right;">'
+		. '<tr><td style="background:#16110b;padding:20px 24px;border-bottom:3px solid #c9a24a;" align="right"><table role="presentation" cellpadding="0" cellspacing="0"><tr>'
+		. '<td style="padding-left:12px;"><img src="' . esc_url( $logo ) . '" width="46" height="46" alt="" style="display:block;border-radius:12px;"></td>'
+		. '<td style="font-size:18px;font-weight:bold;color:#f1d27a;">' . esc_html( $site ) . '<div style="font-size:12px;font-weight:normal;color:#bfae8a;padding-top:4px;">نخستین رسانهٔ تخصصی تاریخ ورزش ایران</div></td>'
+		. '</tr></table></td></tr>'
+		. '<tr><td style="padding:30px 26px 6px;">'
+		. '<div style="font-size:20px;font-weight:bold;color:#1c1509;padding-bottom:10px;">' . esc_html( $title ) . '</div>'
+		. '<div style="font-size:15px;line-height:28px;color:#4a3f2c;">' . $lead . '</div>'
+		. '</td></tr>'
+		. '<tr><td align="center" style="padding:18px 26px 6px;">' . $mid . '</td></tr>'
+		. '<tr><td style="padding:16px 26px 26px;font-size:14px;line-height:26px;color:#6b5f4b;">' . $after . '</td></tr>'
+		. '<tr><td style="background:#faf6ec;border-top:1px solid #eee3cc;padding:16px 26px;font-size:12px;line-height:22px;color:#8a7c62;">'
+		. 'این ایمیل به ' . esc_html( $email ) . ' فرستاده شد، ' . esc_html( $why ) . '<br>'
+		. '<a href="' . esc_url( $home ) . '" style="color:#8a6420;text-decoration:none;font-weight:bold;">' . esc_html( wp_parse_url( $home, PHP_URL_HOST ) ) . '</a>'
+		. '</td></tr>'
+		. '</table></td></tr></table></body></html>';
+}
+
+// HTML with a plain-text copy beside it (multipart/alternative), from the site's own name and address.
+function tg_acc_mail_send( $email, $subject, $html, $text ) {
+	list( $from, $name ) = tg_acc_mail_from();
+	$alt = function ( $m ) use ( $text ) {
+		$m->AltBody = $text;
+	};
+	add_action( 'phpmailer_init', $alt );
+	$ok = wp_mail( $email, $subject, $html, array( 'Content-Type: text/html; charset=UTF-8', 'From: ' . $name . ' <' . $from . '>' ) );
+	remove_action( 'phpmailer_init', $alt );
+	return $ok;
+}
+
+function tg_acc_btn( $url, $label ) {
+	return '<a href="' . esc_url( $url ) . '" style="display:inline-block;padding:13px 30px;border-radius:12px;background:#c9a24a;color:#1c1509;font-size:15px;font-weight:bold;text-decoration:none;">' . esc_html( $label ) . '</a>';
+}
+
+function tg_acc_mail_code( $email, $code, $known ) {
+	$site = get_bloginfo( 'name' );
+	$lead = $known ? 'برای ورود به حسابتان در ' . esc_html( $site ) . ' این کد را در صفحهٔ ورود بنویسید:' : 'برای ساختن حساب و ورود به ' . esc_html( $site ) . ' این کد را در صفحهٔ ورود بنویسید:';
+	$mid  = '<div dir="ltr" style="display:inline-block;padding:16px 26px;border-radius:14px;background:#fbf4e0;border:1px dashed #c9a24a;font-family:Consolas,Menlo,monospace;font-size:34px;font-weight:bold;letter-spacing:6px;color:#7a5a14;">' . implode( '&nbsp;', str_split( $code ) ) . '</div>';
+	$aft  = 'این کد تا <b>۱۰ دقیقه</b> معتبر است و فقط یک بار کار می‌کند.<br>اگر شما درخواست ورود نداده‌اید، این ایمیل را نادیده بگیرید؛ بدون این کد کسی وارد حساب شما نمی‌شود.';
+	$html = tg_acc_mail_layout( $email, 'کد ورود شما: ' . $code . ' (تا ۱۰ دقیقه معتبر است)', 'کد ورود شما', $lead, $mid, $aft, 'چون در سایت با این نشانی درخواست کد ورود شد.' );
+	$text = "کد ورود شما به {$site}: {$code}\n\nاین کد تا ۱۰ دقیقه معتبر است و فقط یک بار کار می‌کند.\nاگر شما درخواست ورود نداده‌اید، این ایمیل را نادیده بگیرید.\n\n" . home_url( '/' );
+	return tg_acc_mail_send( $email, 'کد ورود شما: ' . $code, $html, $text );
+}
+
+// WordPress's own "reset your password" mail in the same frame, with a button (the link is WordPress's own).
+add_filter( 'retrieve_password_notification_email', function ( $m, $key, $login, $user ) {
+	$url  = network_site_url( 'wp-login.php?action=rp&key=' . $key . '&login=' . rawurlencode( $login ), 'login' );
+	$site = get_bloginfo( 'name' );
+	$text = "برای گذاشتن رمز تازه در {$site} این نشانی را باز کنید:\n{$url}\n\nاگر شما درخواست نداده‌اید، این ایمیل را نادیده بگیرید؛ رمز فعلی شما عوض نمی‌شود.";
+	$m['message'] = tg_acc_mail_layout( $user->user_email, 'برای گذاشتن رمز تازه روی دکمه بزنید', 'رمز تازه', 'کسی (احتمالاً خودتان) خواسته رمز حساب شما در ' . esc_html( $site ) . ' عوض شود. برای گذاشتن رمز تازه روی دکمه بزنید:', tg_acc_btn( $url, 'گذاشتن رمز تازه' ), 'اگر شما درخواست نداده‌اید، این ایمیل را نادیده بگیرید؛ رمز فعلی شما عوض نمی‌شود.', 'چون برای این حساب درخواست رمز تازه شد.' );
+	$m['subject'] = 'رمز تازه برای ' . $site;
+	$m['headers'] = array( 'Content-Type: text/html; charset=UTF-8' );
+	$once = function ( $pm ) use ( $text, &$once ) {
+		$pm->AltBody = $text;
+		remove_action( 'phpmailer_init', $once );
+	};
+	add_action( 'phpmailer_init', $once );
+	return $m;
+}, 10, 4 );
+
+function tg_acc_mail_welcome( $email, $name ) {
+	$site = get_bloginfo( 'name' );
+	$hi   = $name ? 'سلام ' . esc_html( $name ) . '، ' : 'سلام، ';
+	$lead = $hi . 'حساب شما در ' . esc_html( $site ) . ' ساخته شد. از این به بعد می‌توانید مقاله‌ها را نشان کنید، از همان جایی که خواندن را رها کرده‌اید ادامه دهید و نظر بنویسید.';
+	$html = tg_acc_mail_layout( $email, 'حساب شما ساخته شد', 'خوش آمدید', $lead, tg_acc_btn( tg_acc_url(), 'رفتن به حساب من' ), 'اگر این حساب را شما نساخته‌اید، این ایمیل را نادیده بگیرید.', 'چون با این نشانی در سایت حساب ساخته شد.' );
+	$text = "سلام {$name}،\n\nحساب شما در {$site} ساخته شد.\nصفحهٔ حساب شما: " . tg_acc_url() . "\n\nاگر این حساب را شما نساخته‌اید، این ایمیل را نادیده بگیرید.";
+	return tg_acc_mail_send( $email, 'خوش آمدید به ' . $site, $html, $text );
+}
+
 /* ---------- one-time code by e-mail (2026-11-28, owner: sign-in like the 21st.dev «Magic Link and OTP Code Login
    Form» — no password: e-mail → 6-digit code → in; a new address gets an account) ---------- */
 
@@ -435,10 +545,8 @@ function tg_acc_rest_email_send( WP_REST_Request $req ) {
 		return tg_acc_err( 'tg_wait', 'کد قبلی همین چند لحظه پیش فرستاده شد. کمی صبر کنید.', 429 );
 	}
 	$code = (string) random_int( 100000, 999999 );
-	$site = get_bloginfo( 'name' );
-	$body = "کد ورود شما به {$site}:\n\n    " . $code . "\n\nاین کد تا ۱۰ دقیقه معتبر است. آن را در صفحهٔ ورود بنویسید.\nاگر شما درخواست ورود نداده‌اید، این پیام را نادیده بگیرید؛ کسی بدون این کد وارد حساب شما نمی‌شود.";
-	$pre  = apply_filters( 'tg_acc_mail_pre', null, $email, $code ); // tests can answer instead of wp_mail
-	$ok   = null !== $pre ? (bool) $pre : wp_mail( $email, 'کد ورود: ' . $code . ' — ' . $site, $body );
+	$pre = apply_filters( 'tg_acc_mail_pre', null, $email, $code ); // tests can answer instead of wp_mail
+	$ok  = null !== $pre ? (bool) $pre : tg_acc_mail_code( $email, $code, (bool) $u );
 	if ( ! $ok ) {
 		return tg_acc_err( 'tg_mailfail', 'فرستادن ایمیل ممکن نشد. کمی بعد دوباره تلاش کنید یا با رمز وارد شوید.', 502 );
 	}
@@ -516,7 +624,7 @@ function tg_acc_rest_profile( WP_REST_Request $req ) {
 
 /** Joined by SMS and never chose a password: the password form asks no current password. */
 function tg_acc_has_password( $uid ) {
-	return ! ( in_array( get_user_meta( $uid, 'tg_joined_via', true ), array( 'sms', 'code' ), true ) && ! get_user_meta( $uid, 'tg_pass_set', true ) );
+	return ! ( in_array( get_user_meta( $uid, 'tg_joined_via', true ), array( 'sms', 'code', 'google' ), true ) && ! get_user_meta( $uid, 'tg_pass_set', true ) );
 }
 
 function tg_acc_rest_password( WP_REST_Request $req ) {
@@ -718,6 +826,131 @@ add_action( 'template_redirect', function () {
 } );
 
 /* ------------------------------------------------------------------
+   Sign in with Google (2026-11-28, owner: «دکمهٔ ورود با gmail»). OAuth 2.0 code flow on the server:
+   GET account/google?back=URL → Google's consent page → back here with ?code&state → the code is exchanged at
+   oauth2.googleapis.com/token (with the secret, server to server) → the id_token from that answer gives the e-mail
+   (taken only when Google says it is verified) → that member signs in, or a new member is made. The state is random,
+   kept 10 minutes and tied to a cookie of this browser. Staff accounts are refused (they keep wp-login.php).
+   ------------------------------------------------------------------ */
+
+function tg_acc_google_msg( $c ) {
+	$m = array(
+		'off'     => 'ورود با گوگل فعلاً خاموش است.',
+		'cancel'  => 'ورود با گوگل نیمه‌کاره ماند. دوباره امتحان کنید یا با ایمیل وارد شوید.',
+		'state'   => 'صفحهٔ ورود کهنه شده بود. یک بار دیگر روی «ورود با گوگل» بزنید.',
+		'fail'    => 'پاسخ گوگل نرسید. کمی بعد دوباره امتحان کنید یا با ایمیل وارد شوید.',
+		'email'   => 'گوگل ایمیل تأییدشده‌ای برای این حساب نداد. با ایمیل یا پیامک وارد شوید.',
+		'blocked' => 'این حساب از طرف مدیر سایت بسته شده است.',
+		'closed'  => 'ثبت‌نام تازه فعلاً بسته است.',
+		'staff'   => 'حساب‌های مدیر سایت از صفحهٔ ورود وردپرس وارد می‌شوند.',
+	);
+	return $m[ $c ] ?? '';
+}
+
+function tg_acc_google_fail( $c ) {
+	wp_safe_redirect( add_query_arg( 'tg_g', $c, home_url( '/account/' ) ) );
+	exit;
+}
+
+function tg_acc_google_cookie( $v, $ttl ) {
+	setcookie( 'tg_gstate', $v, array( 'expires' => time() + $ttl, 'path' => '/', 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Lax' ) );
+}
+
+function tg_acc_rest_google( WP_REST_Request $req ) {
+	$s = tg_acc_settings();
+	if ( ! tg_acc_google_on( $s ) ) {
+		tg_acc_google_fail( 'off' );
+	}
+	$code  = (string) $req['code'];
+	$state = preg_replace( '/[^A-Za-z0-9]/', '', (string) $req['state'] );
+	$gerr  = (string) ( $req['error'] ?? '' ) . ( isset( $_GET['error'] ) ? 'x' : '' ); // phpcs:ignore WordPress.Security.NonceVerification -- Google's answer
+	if ( '' === $code && '' === $state && '' === $gerr ) { // start
+		if ( ! tg_acc_limit( 'google', 20, HOUR_IN_SECONDS ) ) {
+			tg_acc_google_fail( 'fail' );
+		}
+		$back  = wp_validate_redirect( esc_url_raw( (string) $req['back'] ), home_url( '/account/' ) );
+		$state = wp_generate_password( 32, false, false );
+		set_transient( 'tg_g_' . $state, $back, 10 * MINUTE_IN_SECONDS );
+		tg_acc_google_cookie( $state, 600 );
+		$url = add_query_arg(
+			array(
+				'client_id'     => rawurlencode( trim( $s['google_id'] ) ),
+				'redirect_uri'  => rawurlencode( tg_acc_google_back() ),
+				'response_type' => 'code',
+				'scope'         => rawurlencode( 'openid email profile' ),
+				'state'         => $state,
+				'prompt'        => 'select_account',
+			),
+			'https://accounts.google.com/o/oauth2/v2/auth'
+		);
+		wp_redirect( $url ); // phpcs:ignore WordPress.Security.SafeRedirect -- Google's own address
+		exit;
+	}
+	// back from Google
+	$back = $state ? get_transient( 'tg_g_' . $state ) : false;
+	$mine = $state && isset( $_COOKIE['tg_gstate'] ) && hash_equals( (string) $_COOKIE['tg_gstate'], $state );
+	if ( $state ) {
+		delete_transient( 'tg_g_' . $state );
+	}
+	tg_acc_google_cookie( '', -3600 );
+	if ( '' !== $gerr || '' === $code ) { // Google answers ?error=… (or no code) when the visitor turns it down
+		tg_acc_google_fail( 'cancel' );
+	}
+	if ( false === $back || ! $mine ) {
+		tg_acc_google_fail( 'state' );
+	}
+	$res = wp_remote_post(
+		'https://oauth2.googleapis.com/token',
+		array(
+			'timeout' => 15,
+			'body'    => array(
+				'code'          => $code,
+				'client_id'     => trim( $s['google_id'] ),
+				'client_secret' => trim( $s['google_secret'] ),
+				'redirect_uri'  => tg_acc_google_back(),
+				'grant_type'    => 'authorization_code',
+			),
+		)
+	);
+	$tok = is_wp_error( $res ) ? null : json_decode( wp_remote_retrieve_body( $res ), true );
+	$jwt = is_array( $tok ) ? (string) ( $tok['id_token'] ?? '' ) : '';
+	$prt = explode( '.', $jwt );
+	// the id_token came straight from Google's token endpoint over TLS (OpenID Connect Core 3.1.3.7): its claims are checked, not its signature
+	$c = 3 === count( $prt ) ? json_decode( (string) base64_decode( strtr( $prt[1], '-_', '+/' ) ), true ) : null;
+	if ( ! is_array( $c ) || ( $c['aud'] ?? '' ) !== trim( $s['google_id'] ) || ! in_array( $c['iss'] ?? '', array( 'https://accounts.google.com', 'accounts.google.com' ), true ) || (int) ( $c['exp'] ?? 0 ) < time() ) {
+		tg_acc_google_fail( 'fail' );
+	}
+	$email = sanitize_email( (string) ( $c['email'] ?? '' ) );
+	if ( ! is_email( $email ) || true !== filter_var( $c['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN ) ) {
+		tg_acc_google_fail( 'email' );
+	}
+	$u = get_user_by( 'email', $email );
+	if ( $u && user_can( $u, 'edit_posts' ) ) {
+		tg_acc_google_fail( 'staff' );
+	}
+	if ( $u && tg_acc_blocked( $u ) ) {
+		tg_acc_google_fail( 'blocked' );
+	}
+	if ( ! $u ) {
+		if ( ! $s['register'] ) {
+			tg_acc_google_fail( 'closed' );
+		}
+		$u = tg_acc_create( sanitize_text_field( (string) ( $c['name'] ?? '' ) ), $email );
+		if ( is_wp_error( $u ) ) {
+			tg_acc_google_fail( 'fail' );
+		}
+		update_user_meta( $u->ID, 'tg_joined_via', 'google' );
+	}
+	update_user_meta( $u->ID, 'tg_email_ok', 1 );
+	if ( ! empty( $c['sub'] ) ) {
+		update_user_meta( $u->ID, 'tg_google_sub', sanitize_text_field( (string) $c['sub'] ) );
+	}
+	tg_acc_signin( $u );
+	wp_safe_redirect( $back );
+	exit;
+}
+
+/* ------------------------------------------------------------------
    Assets and the pieces other templates print
    ------------------------------------------------------------------ */
 
@@ -734,6 +967,8 @@ add_action( 'wp_enqueue_scripts', function () {
 			'nonce'    => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
 			'user'     => tg_acc_public(),
 			'sms'      => tg_acc_sms_on( $s ),
+			'google'   => tg_acc_google_on( $s ) ? tg_acc_google_back() : '',
+			'gerr'     => isset( $_GET['tg_g'] ) ? tg_acc_google_msg( sanitize_key( wp_unslash( $_GET['tg_g'] ) ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification
 			'register' => (bool) $s['register'],
 			'comments' => (bool) $s['comments'],
 			'account'  => tg_acc_url(),

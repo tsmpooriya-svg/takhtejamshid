@@ -29,6 +29,11 @@ function takht_members_settings_out() {
 	}
 	$k = (string) $s['sms_key'];
 	$s['sms_key']  = '' !== $k ? '••••' . substr( $k, -4 ) : '';
+	$g = (string) ( $s['google_secret'] ?? '' );
+	$s['google_secret'] = '' !== $g ? '••••' . substr( $g, -4 ) : '';
+	$s['google_ready']  = function_exists( 'tg_acc_google_on' ) && tg_acc_google_on();
+	$s['google_back']   = function_exists( 'tg_acc_google_back' ) ? tg_acc_google_back() : '';
+	$s['google_origin'] = home_url();
 	$s['sms_ready'] = function_exists( 'tg_acc_sms_on' ) && tg_acc_sms_on();
 	return $s;
 }
@@ -105,6 +110,7 @@ function takht_members_settings( WP_REST_Request $req ) {
 	$in  = (array) $req['settings'];
 	$old = function_exists( 'tg_acc_settings' ) ? tg_acc_settings() : array();
 	$key = trim( (string) ( $in['sms_key'] ?? '' ) );
+	$gs  = trim( (string) ( $in['google_secret'] ?? '' ) );
 	$new = array(
 		'register'     => ! empty( $in['register'] ),
 		'comments'     => ! empty( $in['comments'] ),
@@ -112,6 +118,8 @@ function takht_members_settings( WP_REST_Request $req ) {
 		'sms_key'      => str_starts_with( $key, '••••' ) ? (string) ( $old['sms_key'] ?? '' ) : preg_replace( '/\s+/', '', $key ),
 		'sms_template' => sanitize_text_field( (string) ( $in['sms_template'] ?? '' ) ),
 		'sms_param'    => preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) ( $in['sms_param'] ?? 'CODE' ) ) ?: 'CODE',
+		'google_id'     => preg_replace( '/[^A-Za-z0-9_.\-]/', '', (string) ( $in['google_id'] ?? '' ) ),
+		'google_secret' => str_starts_with( $gs, '••••' ) ? (string) ( $old['google_secret'] ?? '' ) : preg_replace( '/\s+/', '', $gs ),
 	);
 	update_option( 'takht_account', $new, false );
 	if ( function_exists( 'takht_log' ) ) {
