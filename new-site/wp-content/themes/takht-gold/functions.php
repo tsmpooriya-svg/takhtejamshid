@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TG_VERSION', '1.8.3' );
+define( 'TG_VERSION', '1.9.0' );
 
 /* ============================================================
    Setup and assets
@@ -201,6 +201,7 @@ require get_template_directory() . '/inc/players.php';
 require get_template_directory() . '/inc/today.php'; // «امروز در تاریخ ورزش ایران» on the home page
 require get_template_directory() . '/inc/quiz.php'; // «این کیست؟» weekly photo quiz on the home page
 require get_template_directory() . '/inc/timeline.php'; // /timeline/
+require get_template_directory() . '/inc/account.php'; // visitor accounts: /account/, sign-in window, saves, history, comments (2026-11-27)
 
 /* ============================================================
    Persian helpers

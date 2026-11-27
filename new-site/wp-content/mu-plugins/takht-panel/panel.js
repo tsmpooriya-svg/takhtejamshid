@@ -59,6 +59,7 @@
 		play: '<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="m10 9 5 3-5 3V9Z"/>',
 		phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/>',
 		mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+		chat: '<path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12h5"/>',
 		users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.5a3 3 0 0 1 0 6M18 20a5 5 0 0 0-3-4.6"/>',
 		code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
 		sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
@@ -238,12 +239,12 @@
 	document.documentElement.classList.toggle('tk-th-ps', themeNow() === 'ps'); // also without the sidebar (?tk_classic=1)
 	const GROUPS = [
 		{ key: 'home', label: 'خانه', icon: 'home', hint: 'نمای کلی و آمار', items: [['dashboard', 'پیشخوان', 'home'], ['stats', 'آمار و فعالیت', 'chart']] },
-		{ key: 'content', label: 'محتوا', icon: 'doc', hint: 'نوشتن، مقاله‌ها، صفحهٔ اول', items: [['write', 'نوشتن مقاله', 'edit'], ['articles', 'مقاله‌ها', 'doc'], ['review', 'بازبینی دسته‌ها', 'sort'], ['showcase', 'ویترین صفحهٔ اول', 'star'], ['videos', 'ویدیوها', 'play'], ['replace', 'جست‌وجو و جایگزینی', 'swap']] },
+		{ key: 'content', label: 'محتوا', icon: 'doc', hint: 'نوشتن، مقاله‌ها، صفحهٔ اول', items: [['write', 'نوشتن مقاله', 'edit'], ['articles', 'مقاله‌ها', 'doc'], ['review', 'بازبینی دسته‌ها', 'sort'], ['showcase', 'ویترین صفحهٔ اول', 'star'], ['videos', 'ویدیوها', 'play'], ['replace', 'جست‌وجو و جایگزینی', 'swap'], ['comments', 'نظرها', 'chat']] },
 		{ key: 'shop', label: 'فروشگاه', icon: 'bag', hint: 'سفارش‌ها و محصولات', items: [['orders', 'سفارش‌ها', 'flag'], ['shop', 'محصولات', 'bag'], ['shopset', 'تنظیمات فروشگاه', 'gear']] },
 		{ key: 'care', label: 'رسیدگی', icon: 'tool', hint: 'خرابی‌ها و گزارش‌ها', items: [['reports', 'گزارش‌های خوانندگان', 'flag'], ['links', 'لینک‌های شکسته', 'unlink'], ['photos', 'عکس‌های گم‌شده', 'photo'], ['quality', 'کیفیت محتوا', 'check']] },
-		{ key: 'site', label: 'ساختار و تنظیمات', icon: 'layers', hint: 'دسته‌ها، برگه‌ها، تنظیمات', items: [['categories', 'دسته‌ها و برچسب‌ها', 'tree'], ['pages', 'برگه‌ها', 'page'], ['settings', 'تنظیمات', 'gear']] },
+		{ key: 'site', label: 'ساختار و تنظیمات', icon: 'layers', hint: 'دسته‌ها، برگه‌ها، تنظیمات', items: [['categories', 'دسته‌ها و برچسب‌ها', 'tree'], ['members', 'کاربران سایت', 'users'], ['pages', 'برگه‌ها', 'page'], ['settings', 'تنظیمات', 'gear']] },
 	];
-	const BADGED = { review: 1, reports: 1, links: 1, orders: 1 };
+	const BADGED = { review: 1, reports: 1, links: 1, orders: 1, comments: 1 };
 	const groupOf = (view) => GROUPS.find((g) => g.items.some(([k]) => k === view)) || GROUPS[0];
 	root.innerHTML = `
 		<header class="tp-head">
@@ -1734,7 +1735,7 @@
 	};
 	const HELP = { C, main, api, apiAny, toast, ask, icon, esc, num, fa, busy, loading, empty, fail, jtime, jdate, qs, pager, checkFile, uploadMedia, loadCounts,
 		setCount: (k, v) => { S.counts[k] = v; paintBadges(); } };
-	['orders', 'shop', 'shopset', 'videos', 'tree', 'backup'].forEach((k) => { if (typeof EXT[k] === 'function') VIEWS[k] = (params) => EXT[k](params, HELP); });
+	['orders', 'shop', 'shopset', 'videos', 'tree', 'backup', 'members', 'comments'].forEach((k) => { if (typeof EXT[k] === 'function') VIEWS[k] = (params) => EXT[k](params, HELP); });
 	const shopDirty = () => typeof EXT.shopDirty === 'function' && EXT.shopDirty();
 	let here = location.hash, skip = false;
 	window.addEventListener('beforeunload', (e) => { if ((W.dirty && main.querySelector('.tp-editor')) || shopDirty()) { e.preventDefault(); e.returnValue = ''; } });

@@ -1095,3 +1095,36 @@ html.tk-th-ps #takht-panel :focus-visible{outline-color:#e3c987}
 #takht-panel .tp-theme button[data-theme="ps"] i{background:linear-gradient(135deg,#383838 50%,#c9a95c 50%)}
 #takht-panel .tp-theme button[aria-pressed="true"]{background:var(--surface-2); border-color:var(--gold-deep); color:var(--parchment)}
 @media (max-width:600px){ .tp-theme{width:100%; justify-content:center} }
+
+/* «کاربران سایت» + «نظرها» (2026-11-27, panel-members.js) */
+.tp-members,.tp-cmts{display:grid; gap:10px}
+.tp-member{display:grid; grid-template-columns:48px minmax(0,1fr) auto auto; gap:14px; align-items:center; padding:12px 16px; border-radius:16px; border:1px solid var(--line); background:var(--surface)}
+.tp-member.is-blocked{opacity:.7; border-style:dashed}
+.tp-mem-ava{display:grid; place-items:center; width:42px; height:42px; flex:none; border-radius:13px; font:400 20px/1 var(--display); color:#1b1206; background:linear-gradient(135deg,var(--gold-bright),var(--gold))}
+.tp-mem-t{display:grid; gap:2px; min-width:0}
+.tp-mem-t b{color:var(--parchment); font-size:15.5px}
+.tp-mem-t small{display:flex; flex-wrap:wrap; gap:2px 12px; color:var(--muted); font-size:12.5px}
+.tp-mem-n{display:flex; gap:6px}
+.tp-mem-n span{display:grid; justify-items:center; min-width:54px; padding:4px 8px; border-radius:10px; background:var(--ink-2); font-size:12px; color:var(--muted)}
+.tp-mem-n b{font:400 18px/1.2 var(--display); color:var(--gold-bright)}
+.tp-mem-a{display:flex; align-items:center; gap:8px}
+#takht-panel .tp-chips a.on{border-color:var(--gold); color:var(--gold-bright)}
+.tp-smstest{align-items:center}
+#takht-panel .tp-smstest input{max-width:220px}
+.tp-cmt{padding:14px 16px; border-radius:16px; border:1px solid var(--line); background:var(--surface); transition:opacity .25s, transform .25s}
+.tp-cmt.is-hold{border-color:rgba(216,178,74,.5)}
+.tp-cmt.is-gone{opacity:0; transform:scale(.98)}
+.tp-cmt header{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.tp-cmt header .tp-mem-ava{width:34px; height:34px; border-radius:10px; font-size:16px}
+.tp-cmt header b{color:var(--parchment)}
+.tp-cmt header small{color:var(--muted); font-size:12.5px}
+.tp-cmt header a{margin-inline-start:auto; font-size:13.5px}
+.tp-cmt-parent{margin:8px 0 0 !important; padding:6px 10px; border-radius:10px; background:var(--ink-2); color:var(--muted); font-size:13px}
+.tp-cmt-text{margin:10px 0 !important; color:var(--parchment-dim); line-height:2; font-size:15px; white-space:normal}
+.tp-cmt footer{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.tp-cmt-reply{margin-top:10px; display:grid; gap:8px}
+#takht-panel .tp-cmt-reply textarea{width:100%; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:var(--ink); color:var(--parchment); font:500 14.5px/1.9 var(--body)}
+@media (max-width:900px){
+  .tp-member{grid-template-columns:42px minmax(0,1fr); }
+  .tp-mem-n,.tp-mem-a{grid-column:1/-1}
+}

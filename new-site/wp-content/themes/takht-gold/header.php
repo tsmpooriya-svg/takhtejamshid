@@ -62,6 +62,7 @@ $tg_cup = '<svg viewBox="0 0 32 32" width="%1$d" height="%1$d"><path d="M10 7h12
 		<div class="nav-actions">
 			<?php if ( $tg_vid ) : ?><a class="icon-btn nav-vid<?php echo is_page( 'video' ) ? ' active' : ''; ?>" href="<?php echo esc_url( tg_video_url() ); ?>" aria-label="سینمای تخت جمشید (ویدیوها)" title="سینمای تخت جمشید"><?php echo tg_video_play_icon( 18 ); // phpcs:ignore ?></a><?php endif; ?>
 			<?php if ( function_exists( 'tg_random_url' ) ) : ?><a class="icon-btn rd-random" href="<?php echo esc_url( tg_random_url() ); ?>" rel="nofollow" aria-label="یک مقالهٔ تصادفی" title="یک مقالهٔ تصادفی"><?php echo tg_reader_icon( 'shuffle', 20 ); // phpcs:ignore ?></a><?php endif; ?>
+			<?php echo function_exists( 'tg_acc_nav_button' ) ? tg_acc_nav_button() : ''; // phpcs:ignore ?>
 			<a class="icon-btn" id="searchBtn" href="<?php echo esc_url( home_url( '/?s=' ) ); ?>" aria-label="جستجو در آرشیو" role="button"><?php echo tg_icon( 'search', 20 ); // phpcs:ignore ?></a>
 			<button class="icon-btn menu-toggle" id="menuToggle" aria-label="منو" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
 		</div>
@@ -117,6 +118,13 @@ $tg_cup = '<svg viewBox="0 0 32 32" width="%1$d" height="%1$d"><path d="M10 7h12
 			<a href="<?php echo esc_url( tg_video_url() ); ?>"<?php echo is_page( 'video' ) ? ' class="active"' : ''; ?>>
 				<span class="mm-ico"><?php echo tg_video_play_icon( 20 ); // phpcs:ignore ?></span>
 				<span class="mm-label">سینمای تخت جمشید</span>
+				<span class="mm-arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg></span>
+			</a>
+		<?php endif; ?>
+		<?php if ( function_exists( 'tg_acc_url' ) ) : ?>
+			<a href="<?php echo esc_url( tg_acc_url() ); ?>" class="mm-acc<?php echo function_exists( 'tg_is_account' ) && tg_is_account() ? ' active' : ''; ?>"<?php echo is_user_logged_in() ? '' : ' data-acc-open'; ?>>
+				<span class="mm-ico"><?php echo tg_acc_icon( 'user', 21 ); // phpcs:ignore ?></span>
+				<span class="mm-label"><?php echo is_user_logged_in() ? esc_html( 'حساب من (' . wp_get_current_user()->display_name . ')' ) : 'ورود / ثبت‌نام'; ?></span>
 				<span class="mm-arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg></span>
 			</a>
 		<?php endif; ?>

@@ -1,0 +1,190 @@
+<?php
+/**
+ * «پنل ← کاربران سایت» and «پنل ← رسیدگی ← نظرها» (2026-11-27). Server side of panel-members.js.
+ * Members (visitor accounts) are made by the theme's inc/account.php; their settings live in option `takht_account`
+ * (registration on/off, comments on/off, SMS provider + key + template). The SMS key is typed by the OWNER in the panel
+ * and never sent back to the browser (only «••••» + its last 4).
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+add_action( 'rest_api_init', function () {
+	$can   = fn() => current_user_can( TAKHT_PANEL_CAP );
+	$admin = fn() => current_user_can( 'manage_options' );
+	$r     = fn( $path, $method, $cb, $perm ) => register_rest_route( 'takht-panel/v1', $path, array( 'methods' => $method, 'callback' => $cb, 'permission_callback' => $perm ) );
+	$r( '/members', 'GET', 'takht_members_list', $can );
+	$r( '/members/(?P<id>\d+)', 'POST', 'takht_members_do', $can );
+	$r( '/members/settings', 'POST', 'takht_members_settings', $admin );
+	$r( '/members/sms-test', 'POST', 'takht_members_sms_test', $admin );
+	$r( '/comments', 'GET', 'takht_comments_list', $can );
+	$r( '/comments/(?P<id>\d+)', 'POST', 'takht_comments_do', $can );
+} );
+
+function takht_members_settings_out() {
+	$s = function_exists( 'tg_acc_settings' ) ? tg_acc_settings() : array();
+	if ( ! $s ) {
+		return null;
+	}
+	$k = (string) $s['sms_key'];
+	$s['sms_key']  = '' !== $k ? '••••' . substr( $k, -4 ) : '';
+	$s['sms_ready'] = function_exists( 'tg_acc_sms_on' ) && tg_acc_sms_on();
+	return $s;
+}
+
+function takht_members_list( WP_REST_Request $req ) {
+	$page   = max( 1, (int) $req['page'] );
+	$search = trim( (string) $req['search'] );
+	$args   = array( 'role' => 'subscriber', 'number' => 30, 'paged' => $page, 'orderby' => 'registered', 'order' => 'DESC', 'count_total' => true );
+	if ( '' !== $search ) {
+		$m = function_exists( 'tg_acc_mobile' ) ? tg_acc_mobile( $search ) : '';
+		if ( $m ) {
+			$args['meta_key']   = 'tg_mobile'; // phpcs:ignore
+			$args['meta_value'] = $m; // phpcs:ignore
+		} else {
+			$args['search']         = '*' . $search . '*';
+			$args['search_columns'] = array( 'user_email', 'display_name', 'user_login' );
+		}
+	}
+	if ( 'blocked' === $req['filter'] ) {
+		$args['meta_key']   = 'tg_blocked'; // phpcs:ignore
+		$args['meta_value'] = '1'; // phpcs:ignore
+	}
+	$q     = new WP_User_Query( $args );
+	$items = array();
+	foreach ( $q->get_results() as $u ) {
+		$orders  = function_exists( 'tg_acc_orders' ) ? count( tg_acc_orders( $u->ID ) ) : 0;
+		$items[] = array(
+			'id'         => $u->ID,
+			'name'       => $u->display_name,
+			'email'      => $u->user_email,
+			'mobile'     => (string) get_user_meta( $u->ID, 'tg_mobile', true ),
+			'registered' => gmdate( 'c', strtotime( $u->user_registered . ' UTC' ) ),
+			'last'       => ( $t = (int) get_user_meta( $u->ID, 'tg_last_login', true ) ) ? gmdate( 'c', $t ) : '', // phpcs:ignore
+			'via'        => (string) get_user_meta( $u->ID, 'tg_joined_via', true ),
+			'saves'      => count( (array) get_user_meta( $u->ID, 'tg_saves', true ) ) - ( get_user_meta( $u->ID, 'tg_saves', true ) ? 0 : 1 ),
+			'read'       => count( (array) get_user_meta( $u->ID, 'tg_hist', true ) ) - ( get_user_meta( $u->ID, 'tg_hist', true ) ? 0 : 1 ),
+			'orders'     => $orders,
+			'comments'   => (int) get_comments( array( 'user_id' => $u->ID, 'count' => true, 'status' => 'all' ) ),
+			'blocked'    => '1' === (string) get_user_meta( $u->ID, 'tg_blocked', true ),
+		);
+	}
+	$all = count_users();
+	return array(
+		'items'    => $items,
+		'total'    => (int) $q->get_total(),
+		'pages'    => max( 1, (int) ceil( $q->get_total() / 30 ) ),
+		'members'  => (int) ( $all['avail_roles']['subscriber'] ?? 0 ),
+		'week'     => count( get_users( array( 'role' => 'subscriber', 'fields' => 'ID', 'date_query' => array( array( 'after' => '7 days ago' ) ) ) ) ),
+		'settings' => current_user_can( 'manage_options' ) ? takht_members_settings_out() : null,
+		'account'  => function_exists( 'tg_acc_url' ) ? tg_acc_url() : home_url( '/account/' ),
+	);
+}
+
+function takht_members_do( WP_REST_Request $req ) {
+	$u = get_user_by( 'id', (int) $req['id'] );
+	if ( ! $u || user_can( $u, 'edit_posts' ) ) {
+		return new WP_Error( 'takht_member', 'این کاربر عضو عادی سایت نیست؛ نقش مدیران را در «اعضا و نقش‌ها» عوض کنید.', array( 'status' => 400 ) );
+	}
+	if ( null !== $req['blocked'] ) {
+		if ( $req['blocked'] ) {
+			update_user_meta( $u->ID, 'tg_blocked', '1' );
+			WP_Session_Tokens::get_instance( $u->ID )->destroy_all(); // signed out everywhere
+		} else {
+			delete_user_meta( $u->ID, 'tg_blocked' );
+		}
+		if ( function_exists( 'takht_log' ) ) {
+			takht_log( 'member', 0, ( $req['blocked'] ? 'عضو مسدود شد: ' : 'عضو باز شد: ' ) . $u->display_name );
+		}
+	}
+	return array( 'ok' => true, 'blocked' => '1' === (string) get_user_meta( $u->ID, 'tg_blocked', true ) );
+}
+
+function takht_members_settings( WP_REST_Request $req ) {
+	$in  = (array) $req['settings'];
+	$old = function_exists( 'tg_acc_settings' ) ? tg_acc_settings() : array();
+	$key = trim( (string) ( $in['sms_key'] ?? '' ) );
+	$new = array(
+		'register'     => ! empty( $in['register'] ),
+		'comments'     => ! empty( $in['comments'] ),
+		'sms_provider' => in_array( $in['sms_provider'] ?? '', array( '', 'kavenegar', 'smsir' ), true ) ? $in['sms_provider'] : '',
+		'sms_key'      => str_starts_with( $key, '••••' ) ? (string) ( $old['sms_key'] ?? '' ) : preg_replace( '/\s+/', '', $key ),
+		'sms_template' => sanitize_text_field( (string) ( $in['sms_template'] ?? '' ) ),
+		'sms_param'    => preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) ( $in['sms_param'] ?? 'CODE' ) ) ?: 'CODE',
+	);
+	update_option( 'takht_account', $new, false );
+	if ( function_exists( 'takht_log' ) ) {
+		takht_log( 'member', 0, 'تنظیمات حساب‌های کاربری ذخیره شد' );
+	}
+	return array( 'ok' => true, 'settings' => takht_members_settings_out() );
+}
+
+function takht_members_sms_test( WP_REST_Request $req ) {
+	$m = function_exists( 'tg_acc_mobile' ) ? tg_acc_mobile( (string) $req['mobile'] ) : '';
+	if ( ! $m ) {
+		return new WP_Error( 'takht_mobile', 'شمارهٔ موبایل درست نیست.', array( 'status' => 400 ) );
+	}
+	if ( ! tg_acc_sms_on() ) {
+		return new WP_Error( 'takht_nosms', 'اول سرویس پیامک، کلید و قالب را ذخیره کنید.', array( 'status' => 400 ) );
+	}
+	return tg_acc_sms_send( $m, '12345' ) ? array( 'ok' => true ) : new WP_Error( 'takht_smsfail', 'سرویس پیامک پیام را نپذیرفت. کلید، نام یا شمارهٔ قالب و اعتبار حساب پیامک را بررسی کنید.', array( 'status' => 502 ) );
+}
+
+/* ---------- comments ---------- */
+
+function takht_comments_list( WP_REST_Request $req ) {
+	$state = in_array( $req['state'], array( 'hold', 'approve', 'spam', 'trash', 'all' ), true ) ? $req['state'] : 'hold';
+	$page  = max( 1, (int) $req['page'] );
+	$args  = array( 'status' => $state, 'type' => 'comment', 'number' => 30, 'offset' => ( $page - 1 ) * 30, 'orderby' => 'comment_date_gmt', 'order' => 'DESC' );
+	$list  = get_comments( $args );
+	$total = (int) get_comments( array_merge( $args, array( 'count' => true, 'number' => 0, 'offset' => 0 ) ) );
+	$items = array();
+	foreach ( $list as $c ) {
+		$parent  = $c->comment_parent ? get_comment( $c->comment_parent ) : null;
+		$items[] = array(
+			'id'      => (int) $c->comment_ID,
+			'post'    => (int) $c->comment_post_ID,
+			'title'   => get_the_title( (int) $c->comment_post_ID ),
+			'link'    => get_permalink( (int) $c->comment_post_ID ),
+			'author'  => $c->comment_author,
+			'email'   => $c->comment_author_email,
+			'user'    => (int) $c->user_id,
+			'staff'   => $c->user_id && user_can( (int) $c->user_id, 'edit_posts' ),
+			'text'    => $c->comment_content,
+			'date'    => gmdate( 'c', strtotime( $c->comment_date_gmt . ' UTC' ) ),
+			'state'   => '1' === (string) $c->comment_approved ? 'approve' : ( '0' === (string) $c->comment_approved ? 'hold' : (string) $c->comment_approved ),
+			'parent'  => $parent ? array( 'author' => $parent->comment_author, 'text' => wp_trim_words( $parent->comment_content, 18, '…' ) ) : null,
+		);
+	}
+	$n = wp_count_comments();
+	return array( 'items' => $items, 'total' => $total, 'pages' => max( 1, (int) ceil( $total / 30 ) ), 'counts' => array( 'hold' => (int) $n->moderated, 'approve' => (int) $n->approved, 'spam' => (int) $n->spam, 'trash' => (int) $n->trash ) );
+}
+
+function takht_comments_do( WP_REST_Request $req ) {
+	$c = get_comment( (int) $req['id'] );
+	if ( ! $c ) {
+		return new WP_Error( 'takht_none', 'این نظر پیدا نشد.', array( 'status' => 404 ) );
+	}
+	$do = (string) $req['do'];
+	if ( 'reply' === $do ) {
+		$text = trim( wp_strip_all_tags( (string) $req['text'] ) );
+		if ( mb_strlen( $text ) < 2 ) {
+			return new WP_Error( 'takht_short', 'پاسخ خالی است.', array( 'status' => 400 ) );
+		}
+		$me = wp_get_current_user();
+		wp_set_comment_status( $c, 'approve' ); // answering a comment publishes it
+		$id = wp_insert_comment( array( 'comment_post_ID' => $c->comment_post_ID, 'comment_parent' => $c->comment_parent ?: $c->comment_ID, 'comment_content' => $text, 'user_id' => $me->ID, 'comment_author' => $me->display_name, 'comment_author_email' => $me->user_email, 'comment_approved' => 1, 'comment_type' => 'comment' ) );
+		return array( 'ok' => (bool) $id );
+	}
+	$map = array( 'approve' => 'approve', 'hold' => 'hold', 'spam' => 'spam', 'trash' => 'trash' );
+	if ( 'restore' === $do ) {
+		wp_untrash_comment( $c );
+		return array( 'ok' => true );
+	}
+	if ( ! isset( $map[ $do ] ) ) {
+		return new WP_Error( 'takht_do', 'کار نامعتبر.', array( 'status' => 400 ) );
+	}
+	wp_set_comment_status( $c, $map[ $do ] );
+	return array( 'ok' => true );
+}

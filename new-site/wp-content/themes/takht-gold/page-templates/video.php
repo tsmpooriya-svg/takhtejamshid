@@ -57,6 +57,7 @@ if ( $current ) :
 				<?php if ( $v['duration'] ) : ?><span><b><?php echo esc_html( tg_video_dur_label( $v['duration'] ) ); ?></b> دقیقه</span><?php endif; ?>
 			</div>
 			<div class="vid-actions">
+				<?php echo function_exists( 'tg_acc_save_button' ) ? tg_acc_save_button( 'v', $v['id'] ) : ''; // phpcs:ignore ?>
 				<a class="vid-yt" href="https://www.youtube.com/watch?v=<?php echo esc_attr( $v['id'] ); ?>" target="_blank" rel="noopener"><?php echo $play16; // phpcs:ignore ?>تماشا در یوتیوب</a>
 				<?php if ( $v['aparat'] ) : ?><button type="button" class="vid-chip" data-inline-play data-src="aparat">پخش از آپارات (بدون فیلترشکن)</button><?php endif; ?>
 				<a class="vid-chip" href="https://t.me/share/url?url=<?php echo $share; // phpcs:ignore ?>" target="_blank" rel="noopener">تلگرام</a>

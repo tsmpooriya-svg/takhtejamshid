@@ -281,6 +281,27 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   cards, scorers; block at the end of plus.css); «رتبه در فصل‌ها» has a second, narrower drawing for phones
   (`tg_club_rank_stage( $c, 'phone' )`, 380 wide, same type sizes) so all six seasons fit without sliding; on phones the
   «سکوی قهرمانی» label sits under the band. `tg_today_map_v2_` cache key (local rebuild).
+- Visitor accounts (2026-11-27/28, owner: «حساب کاربری … همه چیز تمام»; owner chose email+password AND mobile+SMS code,
+  saves, reading history, shop orders, comments, and a panel screen). TG 1.9.0, panel 1.14.0, shell 1.0.8.
+  Theme `inc/account.php` (REST takht/v1/account/* + takht/v1/comments, /account/ rewrite → template `account.php`,
+  `assets/{css,js}/account.*`). UI after the 21st.dev «Magic Link and OTP Code Login Form» (dhxwhy, id 37523) and «Sign
+  Up Flow» (romanvasnev, id 40166), both code-retrieved 2026-11-27, rewritten as plain JS. Members = role subscriber,
+  random login `m_…`, no wp-admin (redirect to /account/), no toolbar; WordPress's own registration stays off.
+  Meta: tg_mobile (verified by code), tg_saves [{t:p|v,id,at}], tg_hist [{id,at,pct}], tg_blocked, tg_joined_via,
+  tg_pass_set, tg_last_login. Orders: `_tr_user` (set on takht_order_received when the request carries the member's
+  nonce — shop.js sends X-WP-Nonce) or the member's verified mobile as contact; «حساب من» opens the pay step with
+  `?tg_pay=ID.me` (tg_shop_pay_order accepts token «me» for the owner). Comments: WordPress comments, ONLY through
+  takht/v1/comments (members, always held for approval; `comments_open` is false site-wide so wp-comments-post.php
+  takes nothing). Settings option `takht_account` (register, comments, sms_provider kavenegar|smsir, sms_key — typed
+  by the OWNER in «پنل ← ساختار سایت ← کاربران سایت», never by Claude —, sms_template, sms_param). SMS: 5-digit code,
+  hashed in a transient 5 min, 5 tries, 60 s between sends, 8/hour per connection; filter `tg_acc_sms_pre` lets a test
+  answer instead of the gateway. Panel: `takht-panel/members.php` + `panel-members.js`: «کاربران سایت» (list, search by
+  name/email/mobile, block = sessions destroyed, settings, test SMS) and «محتوا ← نظرها» (approve / take down / spam /
+  trash / reply as staff; badge = moderated count; the sidebar's «دیدگاه‌ها» now points here). wp_localize_script sends
+  scalars as text: account.js converts them («0» read as true showed a 0% resume pill). Tested end to end locally
+  (email sign-up/sign-in/wrong password/reset, SMS sign-up via the test filter, save, history + resume, comment +
+  staff reply, order + pay step from the account, block/unblock, phone 375 px). SMS against a real gateway NOT tested:
+  the owner must save a provider + key and press «فرستادن پیامک آزمایشی».
 - Buy button round 2 (2026-11-27, owner, live TG 1.8.1): icon and text were off-centre (physical LTR padding in an RTL
   button + line-height:1 on Persian text) → logical padding + `.shop-buy-t` line box; radius 999px → 12/14px; icon in a
   rounded square, new bag drawing (`tg_shop_bag( $s, $bolt )`, same paths in shop.js `BAG`/`BOLT`). Items that can be

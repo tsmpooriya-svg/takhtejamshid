@@ -170,7 +170,11 @@ function tg_shop_pay_view( $order_id ) {
 
 /** The order, if this token belongs to it. */
 function tg_shop_pay_order( $id, $token ) {
-	$o   = get_post( absint( $id ) );
+	$o = get_post( absint( $id ) );
+	// 2026-11-27: a signed-in member opens their own order from «حساب من» without the e-mailed secret
+	if ( 'me' === (string) $token && $o && 'takht_report' === $o->post_type && function_exists( 'tg_acc_owns_order' ) && tg_acc_owns_order( $o->ID ) ) {
+		return $o;
+	}
 	$key = $o ? (string) get_post_meta( $o->ID, '_tr_pay_key', true ) : '';
 	if ( ! $o || 'takht_report' !== $o->post_type || 'trash' === $o->post_status || '' === $key || ! hash_equals( $key, wp_hash( (string) $token ) ) ) {
 		return null;

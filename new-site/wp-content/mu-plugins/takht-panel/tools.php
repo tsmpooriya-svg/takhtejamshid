@@ -355,6 +355,7 @@ function takht_tools_counts() {
 		'orders'  => function_exists( 'takht_shop_new_orders' ) ? takht_shop_new_orders() : 0,
 		'links'   => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $t WHERE state = 0 AND hits >= 2" ), // phpcs:ignore
 		'review'  => takht_tools_waiting(),
+		'comments' => (int) wp_count_comments()->moderated,
 	);
 }
 

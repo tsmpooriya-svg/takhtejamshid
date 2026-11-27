@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TAKHT_SHELL_VERSION', '1.0.7' );
+define( 'TAKHT_SHELL_VERSION', '1.0.8' );
 
 function takht_mode( $user_id = 0 ) {
 	$id = $user_id ? $user_id : get_current_user_id();
@@ -63,7 +63,7 @@ function takht_shell_sections() {
 				array( 'ویدیوها', $p . '#videos', 'play', 'کانال یوتیوب و پیوند ویدیو با مقاله' ),
 				array( 'ویترین صفحهٔ اول', $p . '#showcase', 'star', 'مقاله‌های برگزیدهٔ صفحهٔ اول' ),
 				array( 'کتابخانهٔ رسانه', $a( 'upload.php' ), 'photo', 'همهٔ عکس‌ها و فایل‌های بارگذاری‌شده' ),
-				array( 'دیدگاه‌ها', $a( 'edit-comments.php' ), 'chat', 'نظرهای خوانندگان', 'comments' ),
+				array( 'نظرها', $p . '#comments', 'chat', 'نظرهای عضوها زیر مقاله‌ها؛ تأیید و پاسخ', 'comments' ),
 				array( 'جست‌وجو و جایگزینی', $p . '#replace', 'swap', 'یک عبارت را در همهٔ مقاله‌ها عوض کنید' ),
 			),
 		),
@@ -99,6 +99,7 @@ function takht_shell_sections() {
 			'items' => array(
 				array( 'دسته‌ها و برچسب‌ها', $p . '#categories', 'tree', 'ساختن، نام‌گذاری و مرتب کردن دسته‌ها' ),
 				array( 'فهرست تاریخی', $p . '#tree', 'tree', 'لینک‌های منوی تیم ملی، مسابقات و ورزش بانوان' ),
+				array( 'کاربران سایت', $p . '#members', 'user', 'عضوهای سایت، ورود با پیامک و تنظیمات حساب' ),
 				array( 'برگه‌ها', $p . '#pages', 'page', 'برگه‌های ثابت مثل «درباره»' ),
 				array( 'منوی سایت', $a( 'nav-menus.php' ), 'menu', 'فهرست پیوندهای بالای سایت' ),
 				array( 'نام و شعار سایت', $p . '#settings', 'gear', 'نام سایت، شعار و تعداد مقاله در هر صفحه' ),

@@ -10,6 +10,8 @@
 	var cfg = window.TGShop || {}, t0 = Date.now();
 	var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+	// signed-in members (inc/account.php): their nonce goes along, so an order is linked to the account and «حساب من» can open its payment step
+	var accH = function (h) { h = h || {}; if (window.TG_ACC && window.TG_ACC.nonce) h['X-WP-Nonce'] = window.TG_ACC.nonce; return h; };
 	var svg = function (d, s) { return '<svg viewBox="0 0 24 24" width="' + (s || 18) + '" height="' + (s || 18) + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
 	var I = {
 		user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
@@ -108,7 +110,9 @@
 					: '<p class="shop-form-fine">این درخواست، خرید قطعی نیست. پس از تماس ما و تأیید موجودی و قیمت، خرید با واریز به حساب مجموعه انجام می‌شود. راه تماس شما فقط برای همین درخواست به کار می‌رود.</p>') +
 			'</form></div>', title + ' ' + it.title);
 		var f = dlg.querySelector('form'), msg = f.querySelector('.shop-form-msg'), btn = f.querySelector('.shop-send');
-		setTimeout(function () { f.elements.name.focus(); }, 80);
+		var me = window.TG_ACC && window.TG_ACC.user;
+		if (me) { f.elements.name.value = me.name !== 'عضو تخت جمشید' ? me.name : ''; f.elements.contact.value = me.mobile || me.email || ''; }
+		setTimeout(function () { (me && f.elements.name.value ? f.elements.note || f.elements.name : f.elements.name).focus(); }, 80);
 		f.elements.contact.addEventListener('input', function () { this.closest('.shop-field').classList.remove('bad'); });
 		f.addEventListener('submit', function (e) {
 			e.preventDefault();
@@ -118,7 +122,7 @@
 			var text = title + ' — آیتم ' + it.code + ': ' + it.title + (it.price ? '\nقیمت درج‌شده: ' + it.price : '\nقیمت: با استعلام') +
 				(f.elements.note.value.trim() ? '\n\nتوضیح خریدار:\n' + f.elements.note.value.trim() : '');
 			fetch(cfg.report, {
-				method: 'POST', headers: { 'Content-Type': 'application/json' },
+				method: 'POST', credentials: 'same-origin', headers: accH({ 'Content-Type': 'application/json' }),
 				body: JSON.stringify({ kind: 'order', post: cfg.page, item: it.raw || code, message: text, name: f.elements.name.value.trim(), contact: contact, website: f.elements.website.value, elapsed: Date.now() - t0 })
 			}).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
 				if (!res.ok) throw new Error((res.j && res.j.message) || 'خطا');
@@ -201,7 +205,7 @@
 			if (!file) { msg.className = 'shop-form-msg bad'; msg.textContent = 'اول عکس رسید را انتخاب کنید.'; return; }
 			var fd = new FormData(); fd.append('order', p.order); fd.append('t', token); fd.append('receipt', file);
 			btn.classList.add('is-busy'); btn.disabled = true; msg.className = 'shop-form-msg'; msg.textContent = 'در حال فرستادن…';
-			fetch(cfg.pay, { method: 'POST', body: fd })
+			fetch(cfg.pay, { method: 'POST', credentials: 'same-origin', headers: accH(), body: fd })
 				.then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
 				.then(function (res) { if (!res.ok) throw new Error((res.j && res.j.message) || 'خطا'); payDone(res.j, token); })
 				.catch(function (err) { btn.classList.remove('is-busy'); btn.disabled = false; msg.className = 'shop-form-msg bad'; msg.textContent = err && err.message && err.message !== 'Failed to fetch' ? err.message : 'فرستادن ممکن نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.'; });
@@ -220,7 +224,7 @@
 	(function () {
 		var m = /[?&]tg_pay=(\d+)\.([^&#]+)/.exec(location.search); if (!m || !cfg.pay) return;
 		var id = m[1], token = decodeURIComponent(m[2]);
-		fetch(cfg.pay + (cfg.pay.indexOf('?') < 0 ? '?' : '&') + 'order=' + id + '&t=' + encodeURIComponent(token))
+		fetch(cfg.pay + (cfg.pay.indexOf('?') < 0 ? '?' : '&') + 'order=' + id + '&t=' + encodeURIComponent(token), { credentials: 'same-origin', headers: accH() })
 			.then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
 			.then(function (res) { if (!res.ok) throw new Error((res.j && res.j.message) || ''); payStep(res.j, token); })
 			.catch(function (err) { show('<div class="shop-done"><h3>سفارش پیدا نشد</h3><p>' + esc(err.message || 'این پیوند کامل نیست.') + '</p>' + contactsHtml('برای پیگیری:') + '<button type="button" class="btn btn-ghost" data-x>بستن</button></div>', 'سفارش'); });

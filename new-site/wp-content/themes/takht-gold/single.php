@@ -53,6 +53,7 @@ while ( have_posts() ) :
 					<span><?php echo tg_icon( 'eye' ); // phpcs:ignore ?> <?php echo esc_html( tg_num( tg_views() ) ); ?> بازدید</span>
 					<?php if ( $count ) : ?><span><?php echo tg_icon( 'image' ); // phpcs:ignore ?> <?php echo esc_html( tg_num( $count ) ); ?> عکس</span><?php endif; ?>
 					<span class="tag <?php echo esc_attr( $mclass ); ?>"><?php echo esc_html( $mname ); ?></span>
+					<?php echo function_exists( 'tg_acc_save_button' ) ? tg_acc_save_button( 'p', get_the_ID() ) : ''; // phpcs:ignore ?>
 				</div>
 				<?php
 				$ptags = get_the_tags();
@@ -81,6 +82,7 @@ while ( have_posts() ) :
 					<?php if ( $next ) : ?><a href="<?php echo esc_url( get_permalink( $next ) ); ?>" class="next"><small>مقالهٔ بعدی ←</small><b><?php echo esc_html( get_the_title( $next ) ); ?></b></a><?php else : ?><span></span><?php endif; ?>
 				</div>
 				<?php endif; ?>
+				<?php echo function_exists( 'tg_acc_comments' ) ? tg_acc_comments( get_the_ID() ) : ''; // phpcs:ignore ?>
 				<?php if ( $related ) : ?>
 					<h3 class="related-title">مرتبط</h3>
 					<div class="cards-grid"><?php foreach ( $related as $r ) { echo tg_card( $r ); } // phpcs:ignore ?></div>
