@@ -289,6 +289,11 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   TG 1.9.2 (owner: «لوگو بانک پاسارگاد … دقیقا»): bank logo `assets/img/bank-pasargad.webp` cut from the owner's own card
   photo (straightened, background removed; soft because the photo is small — swap in an official logo file if the owner
   sends one), shown only when the bank name contains «پاسارگاد» (`.has-logo`, TGShop.banks = assets/img/ URL).
+  TG 1.9.4 (owner then sent the bank's own flat 400×250 card image, «اینه عکس اصلی»): card rebuilt as `.shop-paycard.is-bank`
+  laid out in proportion to that image (cqw units; physical left/right like the image): top streak, bank name + «کارت
+  نقدی», blue network badge left (`card-chip-blue.webp`), logo right (`bank-pasargad.webp`, recut from the flat image,
+  only for «پاسارگاد»), red arrow, number in a dashed box, ten rosettes (`card-rosette.webp`), holder name where the
+  image has CVV2. Never show expiry/CVV2. The older `.is-black` CSS was removed.
 - Visitor accounts (2026-11-27/28, owner: «حساب کاربری … همه چیز تمام»; owner chose email+password AND mobile+SMS code,
   saves, reading history, shop orders, comments, and a panel screen). TG 1.9.0, panel 1.14.0, shell 1.0.8.
   Theme `inc/account.php` (REST takht/v1/account/* + takht/v1/comments, /account/ rewrite → template `account.php`,
