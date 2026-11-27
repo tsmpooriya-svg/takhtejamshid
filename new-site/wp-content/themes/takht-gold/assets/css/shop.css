@@ -428,3 +428,13 @@
 .pc-roses img{height:100%; width:auto}
 .shop-paycard-acts{display:flex; justify-content:center; margin-top:-4px}
 .shop-paycard-acts .shop-copy{min-height:40px}
+/* Pasargad card from the owner's finished card image (2026-11-28): assets/img/card-pasargad.webp = that image with its
+   header text and printed number removed (OpenCV inpaint) and the white edge cropped. The number and holder name are
+   drawn from the shop settings on top, so the picture and the copy button can never show two different numbers. */
+.shop-paycard.is-photo{display:block; position:relative; container-type:inline-size; aspect-ratio:1570/976; max-width:460px; width:100%; margin-inline:auto; padding:0; border-radius:16px; overflow:hidden;
+  background:#050505 var(--card) center/cover no-repeat; box-shadow:0 26px 50px -22px rgba(0,0,0,.95), 0 0 0 1px rgba(216,178,74,.18)}
+.shop-paycard.is-photo::after{display:none}
+.pcp-num{position:absolute; left:17.6%; right:14.6%; top:60.6%; transform:translateY(-50%); display:flex; justify-content:space-between; direction:ltr;
+  font:500 6cqw/1 'Vazirmatn',Arial,sans-serif; letter-spacing:.09em; color:#f2c641;
+  background:linear-gradient(180deg,#ffe48a,#f0bf35 55%,#c9962a); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; filter:drop-shadow(0 1px 0 rgba(0,0,0,.7))}
+.pcp-name{position:absolute; right:14.6%; top:69.5%; direction:rtl; font:700 3.7cqw/1.2 'Vazirmatn',sans-serif; color:#e9bd45; text-shadow:0 1px 2px rgba(0,0,0,.8)}

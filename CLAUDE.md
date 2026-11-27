@@ -294,6 +294,11 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   نقدی», blue network badge left (`card-chip-blue.webp`), logo right (`bank-pasargad.webp`, recut from the flat image,
   only for «پاسارگاد»), red arrow, number in a dashed box, ten rosettes (`card-rosette.webp`), holder name where the
   image has CVV2. Never show expiry/CVV2. The older `.is-black` CSS was removed.
+  TG 1.9.5 (owner sent a finished Pasargad card image with their number printed on it: «نوشته بالاشو حذف کن و تمیزش کن»):
+  `assets/img/card-pasargad.webp` = that image with the header text AND the printed number inpainted away (OpenCV TELEA)
+  and the white edge cropped; `.shop-paycard.is-photo` (only for «پاسارگاد») draws the number and holder name from the
+  shop settings on top (`.pcp-num`, `.pcp-name`), so the picture and the copy button always agree. Other banks keep
+  the drawn `.is-bank` card.
 - Visitor accounts (2026-11-27/28, owner: «حساب کاربری … همه چیز تمام»; owner chose email+password AND mobile+SMS code,
   saves, reading history, shop orders, comments, and a panel screen). TG 1.9.0, panel 1.14.0, shell 1.0.8.
   Theme `inc/account.php` (REST takht/v1/account/* + takht/v1/comments, /account/ rewrite → template `account.php`,

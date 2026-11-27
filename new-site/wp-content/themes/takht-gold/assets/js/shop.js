@@ -169,7 +169,11 @@
 			'<header class="shop-pay-head"><small>سفارش شمارهٔ ' + esc(p.number) + (it.title ? '<br><b>' + esc(it.title) + '</b>' : '') + '</small>' +
 				'<div class="shop-pay-amount"><span>مبلغ قابل پرداخت</span><b>' + esc(p.amount_fa) + ' <small>تومان</small></b>' + copyBtn(String(p.amount)) + '</div>' +
 				(p.ship ? '<p class="shop-pay-ship">شامل ' + esc(p.ship) + ' تومان هزینهٔ ارسال</p>' : '<p class="shop-pay-ship">هزینهٔ ارسال جداگانه حساب می‌شود.</p>') + '</header>' +
-			(p.card ? '<div class="shop-paycard is-bank"><i class="pc-streak" aria-hidden="true"></i>' +
+			(p.card && cfg.banks && /پاسارگاد/.test(p.bank || '') ? '<div class="shop-paycard is-photo" role="img" aria-label="' + esc('کارت ' + p.bank) + '" style="--card:url(' + esc(cfg.banks) + 'card-pasargad.webp)">' +
+				'<b class="pcp-num" dir="ltr">' + esc(p.card).split(' ').map(function (g) { return '<span>' + g + '</span>'; }).join('') + '</b>' +
+				(p.holder ? '<span class="pcp-name">' + esc(p.holder) + '</span>' : '') + '</div>' +
+				'<div class="shop-paycard-acts">' + copyBtn(p.card, 'کپی شمارهٔ کارت') + '</div>'
+			: p.card ? '<div class="shop-paycard is-bank"><i class="pc-streak" aria-hidden="true"></i>' +
 				'<div class="pc-head"><b>' + esc(p.bank || 'کارت فروشگاه') + '</b><small>کارت نقدی</small></div>' +
 				(cfg.banks ? '<img class="pc-badge" src="' + esc(cfg.banks) + 'card-chip-blue.webp" alt="" aria-hidden="true">' : '') +
 				(/پاسارگاد/.test(p.bank || '') && cfg.banks ? '<img class="pc-logo2" src="' + esc(cfg.banks) + 'bank-pasargad.webp" alt="" aria-hidden="true">' : '') +
