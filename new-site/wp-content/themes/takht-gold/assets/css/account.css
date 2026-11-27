@@ -394,3 +394,14 @@
 }
 @media (prefers-reduced-motion:reduce){ .acc-step.is-open .mk-env-flap, .acc-step.is-open .mk-env-paper, .mk-stamp, .mk-boxes.is-busy input{animation:none} }
 .acc-dlg .mk-bar{padding-inline-end:64px}
+
+/* 2026-11-28 (owner: the field turned light blue while typing; «ورود با رمز» too small): Chrome's autofill colour is
+   painted over with the field's own dark tone; the text no longer touches the edge; «ورود با رمز» is a full button. */
+.acc-in input{padding-left:14px; padding-right:4px}
+.acc-in input:-webkit-autofill, .acc-in input:-webkit-autofill:hover, .acc-in input:-webkit-autofill:focus, .acc-field input:-webkit-autofill{
+  -webkit-text-fill-color:var(--parchment); caret-color:var(--gold-bright); -webkit-box-shadow:0 0 0 1000px #241c13 inset; box-shadow:0 0 0 1000px #241c13 inset; transition:background-color 9999s ease-out 0s; border-radius:13px}
+.mk-or.is-alt{margin:14px 0 0}
+.mk-alt{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:50px; margin:12px 0 4px; padding:8px 16px; border-radius:14px;
+  border:1px solid var(--line); background:rgba(243,232,208,.04); color:var(--parchment); font:700 1rem var(--font-body)}
+.mk-alt svg{color:var(--gold)}
+.mk-alt:hover{border-color:var(--gold-deep); background:rgba(216,178,74,.08); color:var(--gold-bright)}

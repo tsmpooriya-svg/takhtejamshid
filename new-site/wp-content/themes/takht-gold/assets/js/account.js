@@ -63,7 +63,7 @@
 		opts = opts || {};
 		var st = { step: 'start', dir: 1, id: '', chan: 'mail', name: '', attach: !!opts.attach, wait: 30, len: 6, sentAt: 0, created: false, t0: Date.now() };
 		host.classList.add('acc-card-host');
-		host.innerHTML = '<div class="mk"><div class="mk-bar"><span class="mk-brand"><i class="mk-mark" aria-hidden="true"></i><b>جام تخت جمشید</b></span><span class="mk-pill">' + (st.attach ? 'تأیید شماره' : 'بدون رمز') + '</span></div>' +
+		host.innerHTML = '<div class="mk"><div class="mk-bar"><span class="mk-brand"><i class="mk-mark" aria-hidden="true"></i><b>جام تخت جمشید</b></span><span class="mk-pill">' + (st.attach ? 'تأیید شماره' : 'ورود با کد') + '</span></div>' +
 			'<div class="acc-auth"><div class="acc-auth-in"></div></div><ol class="mk-steps" aria-label="مراحل ورود"></ol><p class="sr-only" role="status" aria-live="polite"></p></div>';
 		var box = $('.acc-auth', host), inner = $('.acc-auth-in', host), stepsEl = $('.mk-steps', host), live = $('[role=status]', host), timer = 0;
 		var idLabel = st.attach ? 'شمارهٔ موبایل' : A.sms ? 'ایمیل یا شمارهٔ موبایل' : 'ایمیل';
@@ -76,42 +76,42 @@
 		var title = function (t, sub, center) { return '<div class="acc-t' + (center ? ' is-c' : '') + '"><h2 tabindex="-1">' + t + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>'; };
 		var envelope = '<div class="mk-env" aria-hidden="true"><i class="mk-env-back"></i><i class="mk-env-flap"></i><span class="mk-env-paper"><i class="mk-env-check">' + svg('check', 12) + '</i><i class="mk-ln"></i><i class="mk-ln s"></i></span>' +
 			'<svg class="mk-env-front" viewBox="0 0 74 50"><path d="M1 2 37 26 73 2v39a8 8 0 0 1-8 8H9a8 8 0 0 1-8-8Z"/><path class="mk-env-line" d="m1 2 36 24L73 2M1 40l24-17m48 17L49 23"/></svg></div>';
-		var pwLink = st.attach ? '' : '<button type="button" class="mk-alt" data-go="password">' + svg('lock', 13) + 'ورود با رمز</button>';
+		var pwLink = st.attach ? '' : '<div class="mk-or is-alt"><i></i><span>یا</span><i></i></div><button type="button" class="mk-alt" data-go="password">' + svg('lock', 18) + 'ورود با رمز</button>';
 
 		function view() {
 			var s = st;
 			if (s.step === 'start') {
 				return '<form data-f="send" novalidate><div class="mk-ico" aria-hidden="true">' + svg(st.attach ? 'phone' : 'mail', 24) + '</div>' +
-					title(st.attach ? 'شمارهٔ موبایل خود را تأیید کنید' : (A.sms ? 'ایمیل یا موبایل شما، کلید ورود است.' : 'ایمیل شما، کلید ورود است.'),
-						st.attach ? 'یک کد یک‌بارمصرف به این شماره پیامک می‌شود.' : 'یک کد یک‌بارمصرف برایتان می‌فرستیم؛<br>رمزی برای به خاطر سپردن نیست.') +
+					title(st.attach ? 'افزودن شمارهٔ موبایل' : 'ورود به حساب',
+						st.attach ? 'شماره را بنویسید تا کد تأیید برایتان پیامک شود.' : (A.sms ? 'ایمیل یا شمارهٔ موبایلتان را بنویسید تا کد ورود برایتان فرستاده شود.' : 'ایمیلتان را بنویسید تا کد ورود برایتان فرستاده شود.')) +
 					field('id', idLabel, st.attach ? 'phone' : 'mail', 'dir="ltr" inputmode="' + (st.attach ? 'tel' : 'email') + '" autocomplete="' + (st.attach ? 'tel-national' : 'username') + '" autocapitalize="none" spellcheck="false"') + err() +
-					'<button type="submit" class="acc-btn">فرستادن کد <span class="mk-arrow" aria-hidden="true">←</span></button>' +
-					(st.attach || !A.register ? '' : '<p class="acc-fine">اگر با این ' + (A.sms ? 'ایمیل یا شماره' : 'ایمیل') + ' حساب ندارید، حساب تازه ساخته می‌شود.</p>') + '</form>' + pwLink;
+					'<button type="submit" class="acc-btn">' + (st.attach ? 'فرستادن کد' : 'دریافت کد ورود') + '</button>' +
+					(st.attach || !A.register ? '' : '<p class="acc-fine">هنوز عضو نیستید؟ با همین کد عضو می‌شوید.</p>') + '</form>' + pwLink;
 			}
 			if (s.step === 'code') {
 				return '<div class="mk-code">' + envelope +
-					title(s.chan === 'sms' ? 'پیامک‌تان را ببینید' : 'ایمیل‌تان را ببینید', 'کد را به این ' + (s.chan === 'sms' ? 'شماره' : 'نشانی') + ' فرستادیم', true) +
+					title('کد ورود را بنویسید', 'کد ' + fa(s.len) + ' رقمی به ' + (s.chan === 'sms' ? 'این شماره پیامک شد:' : 'این ایمیل فرستاده شد:'), true) +
 					'<p class="mk-sent" dir="ltr">' + esc(s.chan === 'sms' ? fa(s.id) : s.id) + '</p>' +
-					'<div class="mk-or"><i></i><span>کد ' + fa(s.len) + ' رقمی را بنویسید</span><i></i></div>' +
+					'<div class="mk-or"><i></i><span>کد ورود</span><i></i></div>' +
 					'<div class="mk-boxes" data-boxes role="group" aria-label="کد ' + fa(s.len) + ' رقمی" style="--n:' + s.len + '" dir="ltr">' +
 					Array.from({ length: s.len }, function (_, i) { return '<input data-i="' + i + '" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="' + s.len + '" autocomplete="' + (i ? 'off' : 'one-time-code') + '" aria-label="رقم ' + fa(i + 1) + ' از ' + fa(s.len) + '">'; }).join('') + '</div>' +
-					'<p class="mk-state" data-state>کد کامل شود، خودش وارد می‌شوید.</p>' + err() +
+					'<p class="mk-state" data-state>با کامل شدن کد، خودکار وارد می‌شوید.</p>' + err() +
 					'<div class="mk-row"><button type="button" class="mk-link" data-go="start">' + (s.chan === 'sms' ? 'عوض کردن شماره' : 'عوض کردن ایمیل') + '</button><button type="button" class="mk-link is-b" data-resend disabled></button></div>' +
-					(s.chan === 'mail' ? '<p class="acc-fine is-c">ایمیل نیامد؟ پوشهٔ هرزنامه (Spam) را هم ببینید.</p>' : '') + '</div>' + pwLink;
+					(s.chan === 'mail' ? '<p class="acc-fine is-c">ایمیل نرسید؟ پوشهٔ Spam را هم نگاه کنید.</p>' : '') + '</div>' + pwLink;
 			}
 			if (s.step === 'name') {
-				return title('خوش آمدید!', 'حسابتان ساخته شد. نامتان را بنویسید تا کنار نظرها و سفارش‌هایتان دیده شود.') +
+				return title('یک قدم مانده', 'نامتان را بنویسید؛ کنار نظرها و سفارش‌هایتان نشان داده می‌شود.') +
 					'<form data-f="name" novalidate>' + field('name', 'نام شما', 'user', 'autocomplete="name" maxlength="60"') + err() + '<button type="submit" class="acc-btn">ادامه</button><button type="button" class="acc-link acc-skip" data-done>بعداً</button></form>';
 			}
 			if (s.step === 'password') {
-				return '<button type="button" class="acc-back" data-go="start">' + svg('back', 18) + 'ورود با کد، بدون رمز</button>' + title('ورود با رمز', 'اگر برای حسابتان رمز گذاشته‌اید.') +
+				return '<button type="button" class="acc-back" data-go="start">' + svg('back', 18) + 'ورود با کد</button>' + title('ورود با رمز', 'اگر در تنظیمات حسابتان رمز گذاشته‌اید.') +
 					'<form data-f="login" novalidate>' + field('login', idLabel, 'mail', 'dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false"') +
 					field('password', 'رمز', 'lock', 'type="password" dir="ltr" autocomplete="current-password"') +
 					'<div class="acc-row"><label class="acc-check"><input type="checkbox" name="remember" checked><i>' + svg('check', 14) + '</i><span>مرا به خاطر بسپار</span></label><button type="button" class="acc-link" data-go="lost">رمز را فراموش کرده‌ام</button></div>' + err() +
 					'<button type="submit" class="acc-btn">ورود</button></form>';
 			}
 			if (s.step === 'lost') {
-				return '<button type="button" class="acc-back" data-go="password">' + svg('back', 18) + 'بازگشت</button>' + title('بازیابی رمز', 'ایمیل حساب را بنویسید تا پیوند ساختن رمز تازه فرستاده شود. یا ساده‌تر: با کد وارد شوید و در «تنظیمات حساب» رمز تازه بگذارید.') +
+				return '<button type="button" class="acc-back" data-go="password">' + svg('back', 18) + 'بازگشت</button>' + title('فراموشی رمز', 'ایمیل حسابتان را بنویسید تا پیوند ساختن رمز تازه برایتان فرستاده شود. می‌توانید با کد هم وارد شوید و از «تنظیمات حساب» رمز تازه بگذارید.') +
 					'<form data-f="lost" novalidate>' + field('email', 'ایمیل', 'mail', 'type="email" dir="ltr" autocomplete="email"') + err() + '<button type="submit" class="acc-btn">فرستادن پیوند</button></form>';
 			}
 			if (s.step === 'sent') {
@@ -120,7 +120,7 @@
 			}
 			// done
 			return '<div class="acc-done mk-done"><span class="mk-stamp" aria-hidden="true">' + svg('check', 38) + '</span>' +
-				title(s.attach ? 'شماره تأیید شد' : 'وارد شدید' + (s.name ? '، ' + esc(s.name) : ''), s.attach ? 'از این پس با همین شماره هم وارد می‌شوید.' : 'به جام تخت جمشید خوش آمدید.', true) +
+				title(s.attach ? 'شماره تأیید شد' : 'خوش آمدید' + (s.name ? '، ' + esc(s.name) : ''), s.attach ? 'از این به بعد با همین شماره هم می‌توانید وارد شوید.' : 'وارد حسابتان شدید.', true) +
 				'<span class="mk-verified">' + svg('check', 13) + (s.chan === 'sms' ? 'شماره تأیید شد' : s.chan === 'mail' ? 'ایمیل تأیید شد' : 'ورود با رمز') + '</span></div>';
 		}
 
@@ -227,7 +227,7 @@
 			function tick() {
 				clearInterval(timer);
 				var left = function () { return st.wait ? Math.max(0, Math.ceil((st.sentAt + st.wait * 1000 - Date.now()) / 1000)) : 0; };
-				var draw = function () { var l = left(); rs.disabled = l > 0; rs.textContent = l > 0 ? 'فرستادن دوباره تا ' + fa(l) + ' ثانیه' : 'فرستادن دوبارهٔ کد'; if (!l) clearInterval(timer); };
+				var draw = function () { var l = left(); rs.disabled = l > 0; rs.textContent = l > 0 ? 'ارسال دوباره (' + fa(Math.floor(l / 60)) + ':' + fa(String(l % 60).padStart(2, '0')) + ')' : 'ارسال دوبارهٔ کد'; if (!l) clearInterval(timer); };
 				draw(); timer = setInterval(draw, 250);
 			}
 			rs.addEventListener('click', function () {

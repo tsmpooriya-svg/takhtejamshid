@@ -330,6 +330,11 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   sends, 8/hour per connection; meta tg_joined_via='code' (password form then asks no current password), tg_email_ok.
   Filter `tg_acc_mail_pre` lets a test capture the code. Tested locally end to end; real e-mail delivery from the host
   NOT tested (the owner should try once; if mails do not arrive, an SMTP plugin is needed).
+  TG 1.9.7 (owner: field ugly while typing, «ورود با رمز» bigger, texts «AI slop»): Chrome autofill colour painted over
+  (`-webkit-autofill` inset shadow), LTR field gets a physical padding-left (logical padding follows the input's own ltr
+  direction); «ورود با رمز» is a full-width button under a «یا» divider; plain wording: «ورود به حساب», «ایمیلتان را
+  بنویسید تا کد ورود برایتان فرستاده شود.», «دریافت کد ورود», «هنوز عضو نیستید؟ با همین کد عضو می‌شوید.», «کد ورود را
+  بنویسید», «ارسال دوباره (۰:۲۸)», «یک قدم مانده», pill «ورود با کد». Avoid catchy slogans in UI copy.
 - Buy button round 2 (2026-11-27, owner, live TG 1.8.1): icon and text were off-centre (physical LTR padding in an RTL
   button + line-height:1 on Persian text) → logical padding + `.shop-buy-t` line box; radius 999px → 12/14px; icon in a
   rounded square, new bag drawing (`tg_shop_bag( $s, $bolt )`, same paths in shop.js `BAG`/`BOLT`). Items that can be
