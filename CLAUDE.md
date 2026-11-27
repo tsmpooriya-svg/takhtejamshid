@@ -254,6 +254,11 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   mark `.has-kids`. Breadcrumbs already showed every ancestor. Moving an EXISTING category under another was not added
   (its address would change) — ask the owner first. Ideas from 21st.dev searches «Tree View» (uibrik) and
   «Multi-level Collapsible Menu» (guide lines, folders easing open); the day's 2 code retrievals were already used.
+- «ی‌ک» unifier fix (2026-11-27, owner: «غیر فعاله و پیغام میده چیزی برای یکسان سازی وجود نداره», panel 1.12.2): the
+  writing page's button now also turns ى→ی and Arabic-Indic digits (٠-٩, what Arabic phone keyboards type) into Persian
+  digits, counts changes in the title and summary too, and turns Latin digits into Persian only in Persian-majority text
+  nodes outside dir=ltr/code/pre/links, never inside words, addresses or numbers like 2:1 / 1.5. A scan of 500 live posts
+  found ي 189, ى 43, ك 47 and 0 Arabic-Indic digits; ى was missing from the old rule.
 - Quiz fix (1.7.4): `.btn` display beat the `hidden` attribute, so «زندگی‌نامه را بخوانید» (which names the answer) showed
   before any answer; now `.quiz-box [hidden]{display:none !important}` — it appears after a right or a wrong answer.
 - Archive tree, second batch (2026-11-23, live, TG_VERSION 1.5.2): five more topics from the owner's next three images

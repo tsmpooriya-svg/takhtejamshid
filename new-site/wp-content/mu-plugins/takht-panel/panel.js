@@ -1289,12 +1289,41 @@
 		}));
 		$('[data-block]').addEventListener('change', (e) => { restore(); document.execCommand('formatBlock', false, e.target.value); touch(); });
 		$('[data-zwnj]').addEventListener('mousedown', (e) => { e.preventDefault(); restore(); document.execCommand('insertText', false, ZWNJ); });
+		/* «ی‌ک» (fixed 2026-11-27, owner: it said «چیزی برای یکسان‌سازی نبود» and did nothing). Before, it knew only ي / ك and
+		   Latin digits: Arabic-keyboard text (ى at word ends, ٠١٢…٩ digits, ڪ) was left as it was, a change in the title or
+		   summary alone was not counted, and English text / tables had their digits turned Persian. Now:
+		   ي ى → ی، ك ڪ → ک، ٠–٩ → ۰–۹ everywhere; Latin digits → Persian only in Persian text (not inside dir="ltr", not in a
+		   text with more Latin than Persian letters, not inside a Latin word such as «A4» or a link address).
+		   The toast says what changed (and the title / summary too). */
+		$('[data-fixfa]').addEventListener('mousedown', (e) => e.preventDefault()); // keep the editor's selection
 		$('[data-fixfa]').addEventListener('click', () => {
-			const fix = (s) => s.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
-			const walk = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n, c = 0;
-			while ((n = walk.nextNode())) { const v = fix(n.nodeValue); if (v !== n.nodeValue) { n.nodeValue = v; c++; } }
-			ti.value = fix(ti.value); le.value = fix(le.value); touch();
-			toast(c ? 'ی و ک عربی و اعداد لاتین متن فارسی شد.' : 'چیزی برای یکسان‌سازی نبود.');
+			const tally = { ar: 0, dig: 0 };
+			const AR = /[يىكڪ]/g, ARDIG = /[٠-٩]/g;
+			const persianish = (s) => (s.match(/[؀-ۿ]/g) || []).length >= (s.match(/[A-Za-z]/g) || []).length;
+			const fix = (s, ltr) => {
+				let out = s.replace(AR, (ch) => { tally.ar++; return ch === 'ك' || ch === 'ڪ' ? 'ک' : 'ی'; });
+				out = out.replace(ARDIG, (d) => { tally.dig++; return '۰۱۲۳۴۵۶۷۸۹'[d.charCodeAt(0) - 0x660]; });
+				if (!ltr && persianish(out)) {
+					// a digit run that touches a Latin letter, «/», «:», «.» between digits or «@» stays as it is (A4, 2:1, 1.5, www…)
+					out = out.replace(/(^|[^A-Za-z0-9_@/:.])([0-9]+)(?![A-Za-z0-9_@]|[/:.][0-9])/g, (m, pre, num) => { tally.dig += num.length; return pre + num.replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]); });
+				}
+				return out;
+			};
+			const walk = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n, nodes = 0;
+			while ((n = walk.nextNode())) {
+				const el = n.parentElement, ltr = !!(el && el.closest('[dir="ltr"], code, pre, a[href^="http"]'));
+				const v = fix(n.nodeValue, ltr);
+				if (v !== n.nodeValue) { n.nodeValue = v; nodes++; }
+			}
+			const t0 = ti.value, l0 = le.value;
+			ti.value = fix(ti.value, false); le.value = fix(le.value, false);
+			const head = ti.value !== t0 || le.value !== l0;
+			if (!nodes && !head) { toast('همهٔ حرف‌ها و عددها از قبل فارسی بود؛ چیزی برای یکسان‌سازی نبود.'); return; }
+			touch(); grow(ti); grow(le);
+			const parts = [];
+			if (tally.ar) parts.push(`${num(tally.ar)} حرف عربی (ي ى ك) به ی و ک`);
+			if (tally.dig) parts.push(`${num(tally.dig)} رقم عربی یا انگلیسی به رقم فارسی`);
+			toast('یکسان شد: ' + parts.join('، ') + (head ? ' (عنوان یا خلاصه هم).' : '.'));
 		});
 		// text size of the writing page (2026-11-23, the employer's eyes): one step larger by default, A−/A+ per browser
 		const wz = $('.tp-write');
