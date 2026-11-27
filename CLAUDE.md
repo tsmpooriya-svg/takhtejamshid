@@ -301,7 +301,7 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   scalars as text: account.js converts them («0» read as true showed a 0% resume pill). Tested end to end locally
   (email sign-up/sign-in/wrong password/reset, SMS sign-up via the test filter, save, history + resume, comment +
   staff reply, order + pay step from the account, block/unblock, phone 375 px). SMS against a real gateway NOT tested:
-  the owner must save a provider + key and press «فرستادن پیامک آزمایشی».
+  the owner must save a provider + key and press «فرستادن پیامک آزمایشی». All live since 2026-11-28 (panel 1.14.0 checked).
 - Buy button round 2 (2026-11-27, owner, live TG 1.8.1): icon and text were off-centre (physical LTR padding in an RTL
   button + line-height:1 on Persian text) → logical padding + `.shop-buy-t` line box; radius 999px → 12/14px; icon in a
   rounded square, new bag drawing (`tg_shop_bag( $s, $bolt )`, same paths in shop.js `BAG`/`BOLT`). Items that can be
