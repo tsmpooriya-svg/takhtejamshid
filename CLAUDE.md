@@ -286,6 +286,9 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   number with a red arrow, gold holder name, nine gold rosettes; copy button under the card; no bank logo, no expiry
   date or CVV2. The owner gave a new card number and holder name in chat: NOT typed by Claude — the owner enters them
   (and the bank name) in «فروشگاه ← تنظیمات فروشگاه»; the number passes the Luhn check.
+  TG 1.9.2 (owner: «لوگو بانک پاسارگاد … دقیقا»): bank logo `assets/img/bank-pasargad.webp` cut from the owner's own card
+  photo (straightened, background removed; soft because the photo is small — swap in an official logo file if the owner
+  sends one), shown only when the bank name contains «پاسارگاد» (`.has-logo`, TGShop.banks = assets/img/ URL).
 - Visitor accounts (2026-11-27/28, owner: «حساب کاربری … همه چیز تمام»; owner chose email+password AND mobile+SMS code,
   saves, reading history, shop orders, comments, and a panel screen). TG 1.9.0, panel 1.14.0, shell 1.0.8.
   Theme `inc/account.php` (REST takht/v1/account/* + takht/v1/comments, /account/ rewrite → template `account.php`,

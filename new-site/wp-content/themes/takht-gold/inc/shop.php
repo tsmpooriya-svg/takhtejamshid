@@ -365,6 +365,7 @@ add_action( 'wp_enqueue_scripts', function () {
 		'report'   => function_exists( 'takht_reports_receive' ) && $s['enabled'] ? esc_url_raw( rest_url( 'takht/v1/report' ) ) : '',
 		'page'     => $page ? (int) $page->ID : 0,
 		'url'      => tg_shop_url(),
+		'banks'    => get_template_directory_uri() . '/assets/img/', // bank logos on the card-to-card card (shop.js)
 		'success'  => $s['success'],
 		'pay'      => function_exists( 'tg_shop_pay_on' ) && tg_shop_pay_on( $s ) ? esc_url_raw( rest_url( 'takht/v1/pay' ) ) : '',
 		'payHours' => tg_fa( (string) $s['pay_hold'] ),

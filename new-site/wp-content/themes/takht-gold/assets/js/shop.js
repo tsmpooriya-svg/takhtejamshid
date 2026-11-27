@@ -169,7 +169,7 @@
 			'<header class="shop-pay-head"><small>سفارش شمارهٔ ' + esc(p.number) + (it.title ? '<br><b>' + esc(it.title) + '</b>' : '') + '</small>' +
 				'<div class="shop-pay-amount"><span>مبلغ قابل پرداخت</span><b>' + esc(p.amount_fa) + ' <small>تومان</small></b>' + copyBtn(String(p.amount)) + '</div>' +
 				(p.ship ? '<p class="shop-pay-ship">شامل ' + esc(p.ship) + ' تومان هزینهٔ ارسال</p>' : '<p class="shop-pay-ship">هزینهٔ ارسال جداگانه حساب می‌شود.</p>') + '</header>' +
-			(p.card ? '<div class="shop-paycard is-black"><div class="pc-top"><b class="pc-bank">' + esc(p.bank || 'کارت فروشگاه') + '</b><small dir="ltr">Debit Card</small></div>' +
+			(p.card ? '<div class="shop-paycard is-black' + (/پاسارگاد/.test(p.bank || '') ? ' has-logo' : '') + '">' + (/پاسارگاد/.test(p.bank || '') && cfg.banks ? '<img class="pc-logo" src="' + esc(cfg.banks) + 'bank-pasargad.webp" alt="" aria-hidden="true">' : '') + '<div class="pc-top"><b class="pc-bank">' + esc(p.bank || 'کارت فروشگاه') + '</b><small dir="ltr">Debit Card</small></div>' +
 				'<span class="pc-chip" aria-hidden="true"><i></i></span>' +
 				'<b class="shop-paycard-num" dir="ltr"><i class="pc-arrow" aria-hidden="true"></i>' + esc(p.card).split(' ').map(function (g) { return '<span>' + g + '</span>'; }).join('') + '</b>' +
 				'<span class="shop-paycard-name">' + esc(p.holder || '') + '</span>' +

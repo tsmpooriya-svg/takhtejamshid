@@ -426,3 +426,9 @@
 .pc-dots svg{fill:#d9a443; opacity:.95}
 .shop-paycard-acts{display:flex; justify-content:center; margin-top:-4px}
 .shop-paycard-acts .shop-copy{min-height:40px}
+/* bank logo (only for a bank name with «پاسارگاد»: assets/img/bank-pasargad.webp, cut from the owner's photo) and the
+   photo's layout: logo top right, bank name + «Debit Card» beside it */
+.pc-logo{position:absolute; top:6%; inset-inline-start:5%; height:30%; width:auto; filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+.shop-paycard.has-logo .pc-top{inset-inline-start:29%; top:9%}
+.shop-paycard.has-logo .shop-paycard-num{top:50%}
+.shop-paycard.has-logo .shop-paycard-name{top:68%}
