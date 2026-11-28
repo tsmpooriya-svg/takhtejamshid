@@ -119,8 +119,8 @@
 	side.setAttribute('aria-label', 'منوی مدیریت');
 	side.innerHTML = `
 		<nav class="tk-rail" aria-label="بخش‌ها">
-			<a class="tk-logo" href="${esc(T.panel)}#dashboard" aria-label="پنل تخت جمشید">${CUP}</a>
 			<button type="button" class="tk-rb tk-bellb" data-notes aria-label="اعلان‌ها" data-tip="اعلان‌ها"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.5 1.8 6 1.8 6H4.2S6 14 6 9.5Z"/><path d="M10.2 19a2 2 0 0 0 3.6 0"/></svg><em class="tk-bell-n is-0"></em></button>
+			<a class="tk-logo" href="${esc(T.panel)}#dashboard" aria-label="پنل تخت جمشید">${CUP}</a>
 			<div class="tk-rail-list" role="list"><span class="tk-ind" aria-hidden="true"><i></i></span>
 				${T.sections.map((s) => `${s.dev ? '<i class="tk-rail-sep" aria-hidden="true"></i>' : ''}<div role="listitem"><button type="button" class="tk-rb${s.dev ? ' is-dev' : ''}" data-sec="${s.id}" aria-label="${esc(s.label)}" data-tip="${esc(s.label)}">${icon(s.icon, 21)}<em class="tk-sb" data-sbadge="${s.id}" hidden></em></button></div>`).join('')}
 			</div>

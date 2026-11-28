@@ -401,7 +401,7 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   «Modern Background Paths» / «Floating paths» (18 of the 36 curves × 2 mirrored sets, only stroke-dashoffset animated,
   own layer with `contain:strict`; the card is solid, no backdrop blur). The first version (72 paths animating the dash
   pattern + a blurred glass card) froze Chrome / painted black — keep this one light. Measured 61 fps in Chrome.
-  Notifications: in wp-admin the bell is in the shell rail under the logo (`[data-notes]`, shell.js); the admin-bar bell
+  Notifications: in wp-admin the bell is the first item of the shell rail, ABOVE the logo (owner, 2026-11-29; shell 1.0.10, panel 1.16.1) (`[data-notes]`, shell.js); the admin-bar bell
   only on the public site. notes.js rewritten: full-height sheet beside the rail with a scrim (dropdown on the site),
   tabs تازه / همه / انجام‌شده, kind chips with counts, search, per item: read, «انجام شد» (new `done` state, REST
   /notes/done|undone), dismiss + undo, quick «تأیید»/«اسپم» for comments (POST takht-panel/v1/comments/{ref} do=…),

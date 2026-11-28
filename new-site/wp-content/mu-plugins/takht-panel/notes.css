@@ -171,3 +171,6 @@ html.tk-th-ps .tkn-pill{background:#4a4a4a}
 .tkn .tkn-matrix input[type=checkbox]{border-radius:5px; border:1px solid var(--n-line); background:rgba(0,0,0,.25)}
 .tkn .tkn-matrix input[type=checkbox]:checked{background:var(--n-gold); border-color:var(--n-gold)}
 .tkn .tkn-matrix input[type=checkbox]:checked::before{filter:brightness(0)}
+
+/* 2026-11-29 (owner): the bell sits above the logo at the top of the rail */
+.tk-bellb{margin:0 0 8px}
