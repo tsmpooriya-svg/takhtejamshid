@@ -136,8 +136,10 @@
 			stepsEl.innerHTML = labels.map(function (l, i) { return '<li class="' + (i === at ? 'on' : i < at ? 'done' : '') + '"' + (i === at ? ' aria-current="step"' : '') + '><span>' + (i < at ? svg('check', 10) : fa(i + 1)) + '</span>' + l + '</li>'; }).join('');
 		}
 		function go(step, dir) { st.dir = dir || 1; st.step = step; render(true); }
+		var otpCh = null;
 		function render(animate) {
 			clearInterval(timer);
+			if (otpCh) { otpCh.close(); otpCh = null; }
 			var from = box.offsetHeight;
 			inner.innerHTML = '<div class="acc-step' + (animate && !reduce ? (st.dir > 0 ? ' in-next' : ' in-prev') : '') + (st.step === 'code' && animate && !reduce ? ' is-open' : '') + '">' + view() + '</div>';
 			paintSteps(); wire();
@@ -200,7 +202,7 @@
 				var d = en(text).replace(/\D/g, ''); if (!d) return;
 				var start = d.length >= st.len ? 0 : at; // a whole code (paste or SMS autofill) fills from the first box
 				d.slice(0, st.len - start).split('').forEach(function (c, k) { ins[start + k].value = c; });
-				var next = Math.min(start + d.length, st.len - 1); ins[next].focus(); paint(); check();
+				var next = Math.min(start + d.length, st.len - 1); ins[next].focus(); var L = ins[next].value.length; try { ins[next].setSelectionRange(L, L); } catch (e) { /* type=text: fine */ } paint(); check(); // 2026-11-28: after a paste the last box showed its digit selected
 			}
 			ins.forEach(function (inp, i) {
 				inp.addEventListener('focus', function () { inp.select(); });
@@ -242,6 +244,10 @@
 				sendCode().then(function () { toast('کد تازه فرستاده شد.'); ins.forEach(function (x) { x.value = ''; }); paint(); ins[0].focus(); tried = ''; tick(); }, function (er) { showErr(er.message); tick(); });
 			});
 			paint(); tick();
+			// 2026-11-28: the e-mail's «کپی کد ورود» opens /account/#otp-CODE; that page hands the code to this tab
+			var take = function (c) { c = String(c || ''); if (st.step === 'code' && /^\d{4,8}$/.test(c)) { tried = ''; put(c, 0); } };
+			if (window.BroadcastChannel) { otpCh = new BroadcastChannel('tg-otp'); otpCh.onmessage = function (e) { take(e.data && e.data.code); }; }
+			window.__tgOtpTake = take;
 		}
 		function signedIn(r) {
 			if (r && r.nonce) A.nonce = r.nonce;
@@ -254,7 +260,7 @@
 			setTimeout(function () { if (opts.reloadTo) location.href = opts.reloadTo; else location.reload(); }, 1300);
 		}
 		render(false);
-		return { destroy: function () { clearInterval(timer); } };
+		return { destroy: function () { clearInterval(timer); if (otpCh) otpCh.close(); } };
 	}
 
 	function rules(list, v) {
@@ -313,6 +319,37 @@
 		b.disabled = true;
 		api('account/logout').then(function () { location.href = A.account; }, function () { location.href = A.account; });
 	});
+
+	/* ---------- «کپی کد ورود» from the e-mail (2026-11-28) ----------
+	   The code travels in the address after «#», which browsers never send to the server. This page shows it with a copy
+	   button and hands it to any sign-in card waiting for a code in another tab of the same browser. */
+	var om = /^#otp-(\d{4,8})$/.exec(location.hash);
+	if (om) {
+		var code = om[1];
+		history.replaceState(null, '', location.pathname + location.search);
+		try { if (window.BroadcastChannel) { var bc = new BroadcastChannel('tg-otp'); bc.postMessage({ code: code }); setTimeout(function () { bc.close(); }, 1500); } } catch (e) { /* old browser */ }
+		try { localStorage.setItem('tgOtp', JSON.stringify({ code: code, t: Date.now() })); } catch (e) { /* private mode */ }
+		var od = document.createElement('dialog');
+		od.className = 'acc-otp-dlg';
+		od.innerHTML = '<div class="acc-otp-in"><span class="acc-otp-ico">' + svg('mail', 24) + '</span><h2>کد ورود شما</h2>' +
+			'<p class="acc-otp-code" dir="ltr">' + code.split('').map(function (c) { return '<b>' + c + '</b>'; }).join('') + '</p>' +
+			'<button type="button" class="acc-btn" data-otp-copy>' + svg('check', 18) + '<span>کپی کد</span></button>' +
+			'<p class="acc-otp-note">اگر صفحهٔ ورود در زبانهٔ دیگری از همین مرورگر باز است، کد همان‌جا نوشته شد. وگرنه کد را کپی کنید و در صفحهٔ ورود بچسبانید.</p>' +
+			'<button type="button" class="acc-link" data-otp-close>بستن</button></div>';
+		document.body.appendChild(od);
+		var cp = od.querySelector('[data-otp-copy]');
+		var done = function () { cp.classList.add('is-ok'); cp.querySelector('span').textContent = 'کپی شد'; };
+		cp.addEventListener('click', function () {
+			if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(code).then(done, function () { fallbackCopy(); });
+			else fallbackCopy();
+		});
+		var fallbackCopy = function () { var t = document.createElement('textarea'); t.value = code; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0'; od.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { /* select by hand */ } t.remove(); };
+		od.querySelector('[data-otp-close]').addEventListener('click', function () { od.close(); });
+		if (od.showModal) od.showModal(); else od.setAttribute('open', '');
+		if (window.__tgOtpTake) window.__tgOtpTake(code); // this very tab has a card waiting for a code
+	}
+	// a code handed over while this tab was in the background (no BroadcastChannel)
+	addEventListener('storage', function (e) { if (e.key === 'tgOtp' && e.newValue && window.__tgOtpTake) { try { var o = JSON.parse(e.newValue); if (Date.now() - o.t < 600000) window.__tgOtpTake(o.code); } catch (er) { /* ignore */ } } });
 
 	var inline = $('[data-acc-inline]');
 	if (inline && !A.user) AuthCard(inline, { focus: false, mode: /register/.test(location.hash) ? 'register' : 'login' });

@@ -451,31 +451,42 @@ add_filter( 'wp_mail_from_name', function ( $n ) {
 
 // One frame for all account mails: dark header with the logo, white sheet, quiet footer. $mid = the centred block.
 function tg_acc_mail_layout( $email, $pre, $title, $lead, $mid, $after, $why ) {
-	/* 2026-11-28 round 2 (owner: «فونت ایمیل خیلی ساده و بده … زیباترش کن»). Mail apps (Gmail above all) ignore web fonts,
-	   so the brand part is a picture: assets/img/mail-head.jpg (1200×340, shown 600×170) = the trophy, «جام تخت جمشید» in
-	   IranNastaliq and the identity line in Titr over the ruins, drawn from the site's own fonts. The text below asks for
-	   Vazirmatn (Apple Mail / iOS / Thunderbird load it) and falls back to Segoe UI, which draws Persian better than Tahoma. */
+	/* Round 3 (2026-11-28, owner: background in the site's colours, moving, attractive; 21st.dev for the mail system).
+	   Mail apps run no code and most ignore CSS animation, so the motion is in GIFs drawn from the 21st.dev «Sparkles Title»
+	   (uilayout.contact, id 26153, code retrieved 2026-11-28: three-layer glowing line, twinkling particles fading to the
+	   sides, faint grid) in the site's ink and gold with its own fonts:
+	   assets/img/mail-head.gif (900×300, 16 frames: light sweeping over «جام تخت جمشید» in Nastaliq, sparkles under the
+	   line) and mail-bg.gif (240×240 tile, twinkling gold points on ink) as the page background. Apple Mail / iOS also
+	   get a slow CSS glow. Gmail shows the GIFs; where pictures are blocked the dark colours and the gold name remain. */
 	$site = get_bloginfo( 'name' );
 	$home = home_url( '/' );
-	$head = get_template_directory_uri() . '/assets/img/mail-head.jpg';
+	$img  = get_template_directory_uri() . '/assets/img/';
 	$ff   = "Vazirmatn,'Segoe UI',Tahoma,Arial,sans-serif";
 	$link = function ( $url, $label ) {
-		return '<a href="' . esc_url( $url ) . '" style="color:#8a6420;text-decoration:none;font-weight:bold;">' . esc_html( $label ) . '</a>';
+		return '<a href="' . esc_url( $url ) . '" style="color:#e2bb55;text-decoration:none;font-weight:bold;">' . esc_html( $label ) . '</a>';
 	};
 	$nav  = array( $link( $home, 'صفحهٔ اول' ), $link( tg_url( 'archive' ), 'آرشیو' ) );
 	if ( function_exists( 'tg_shop_url' ) ) {
 		$nav[] = $link( tg_shop_url(), 'فروشگاه' );
 	}
 	$nav[] = $link( tg_acc_url(), 'حساب من' );
-	return '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>' . esc_html( $title ) . '</title>'
+	$bg = 'background-color:#120d08;background-image:url(' . esc_url( $img . 'mail-bg.gif' ) . ');background-repeat:repeat;';
+	return '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="supported-color-schemes" content="dark light"><title>' . esc_html( $title ) . '</title>'
 		. '<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800&display=swap" rel="stylesheet">'
-		. '<style>@media (max-width:520px){.tg-pad{padding-left:20px !important;padding-right:20px !important}.tg-dg{width:38px !important;height:50px !important;font-size:26px !important}}</style></head>'
-		. '<body style="margin:0;padding:0;background:#efe7d6;">'
+		. '<style>'
+		. '@media (max-width:520px){.tg-pad{padding-left:20px !important;padding-right:20px !important}.tg-dg{width:38px !important;height:50px !important;font-size:26px !important}}'
+		. '@keyframes tgGlow{0%,100%{background-position:0 0,50% 0}50%{background-position:0 0,50% 40px}}'
+		. '@keyframes tgLine{0%{background-position:200% 0}100%{background-position:-200% 0}}'
+		. '.tg-bg{background-image:url(' . esc_url( $img . 'mail-bg.gif' ) . '),radial-gradient(60% 40% at 50% 0,rgba(216,178,74,.28),rgba(216,178,74,0)) !important;animation:tgGlow 6s ease-in-out infinite}'
+		. '.tg-rule{background:linear-gradient(90deg,rgba(216,178,74,0),#f8e3a0,rgba(216,178,74,0)) !important;background-size:200% 100% !important;animation:tgLine 3.5s linear infinite}'
+		. '</style></head>'
+		. '<body style="margin:0;padding:0;' . $bg . '">'
 		. '<div style="display:none;max-height:0;overflow:hidden;">' . esc_html( $pre ) . '</div>'
-		. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#efe7d6;background-image:linear-gradient(180deg,#e9dfca,#f4eee2);"><tr><td align="center" style="padding:32px 12px;">'
-		. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #e2d4b4;box-shadow:0 18px 40px -22px rgba(60,40,10,.45);font-family:' . $ff . ';direction:rtl;text-align:right;">'
-		// the drawn header (on dark, so a blocked picture still shows the name in gold)
-		. '<tr><td style="background:#120d08;padding:0;line-height:0;" align="center"><a href="' . esc_url( $home ) . '" style="text-decoration:none;"><img src="' . esc_url( $head ) . '" width="600" alt="' . esc_attr( $site ) . '" style="display:block;width:100%;max-width:600px;height:auto;border:0;color:#f1d27a;font:bold 22px ' . $ff . ';line-height:60px;text-align:center;"></a></td></tr>'
+		. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="tg-bg" background="' . esc_url( $img . 'mail-bg.gif' ) . '" bgcolor="#120d08" style="' . $bg . '"><tr><td align="center" style="padding:30px 12px 26px;">'
+		. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fdf9ef;border-radius:22px;overflow:hidden;border:1px solid #6b5420;box-shadow:0 26px 60px -24px rgba(0,0,0,.9);font-family:' . $ff . ';direction:rtl;text-align:right;">'
+		// the moving header (on ink, so a blocked picture still shows the name in gold)
+		. '<tr><td style="background:#0e0a06;padding:0;line-height:0;" align="center"><a href="' . esc_url( $home ) . '" style="text-decoration:none;"><img src="' . esc_url( $img . 'mail-head.gif' ) . '" width="600" height="200" alt="' . esc_attr( $site ) . '" style="display:block;width:100%;max-width:600px;height:auto;border:0;color:#f1d27a;font:bold 24px ' . $ff . ';line-height:200px;text-align:center;background:#0e0a06;"></a></td></tr>'
+		. '<tr><td class="tg-rule" style="height:3px;line-height:3px;font-size:0;background:#c9a24a;">&nbsp;</td></tr>'
 		// title with a gold mark
 		. '<tr><td class="tg-pad" style="padding:34px 40px 4px;">'
 		. '<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="width:5px;background:#d8b24a;border-radius:3px;"></td><td style="padding-right:12px;font-family:' . $ff . ';font-size:24px;font-weight:800;color:#1c1509;line-height:34px;">' . esc_html( $title ) . '</td></tr></table>'
@@ -483,13 +494,13 @@ function tg_acc_mail_layout( $email, $pre, $title, $lead, $mid, $after, $why ) {
 		. '</td></tr>'
 		. '<tr><td align="center" class="tg-pad" style="padding:22px 40px 8px;">' . $mid . '</td></tr>'
 		. '<tr><td class="tg-pad" style="padding:18px 40px 30px;font-family:' . $ff . ';font-size:14px;line-height:27px;color:#6b5f4b;">' . $after . '</td></tr>'
-		// footer
-		. '<tr><td class="tg-pad" style="background:#faf5ea;border-top:1px solid #eee2c8;padding:20px 40px;font-family:' . $ff . ';">'
-		. '<div style="font-size:13px;line-height:26px;padding-bottom:10px;">' . implode( '<span style="color:#d9c9a3;">&nbsp;&nbsp;|&nbsp;&nbsp;</span>', $nav ) . '</div>'
-		. '<div style="font-size:12px;line-height:22px;color:#8a7c62;">این ایمیل به <span dir="ltr">' . esc_html( $email ) . '</span> فرستاده شد، ' . esc_html( $why ) . '</div>'
+		// footer on ink
+		. '<tr><td class="tg-pad" style="background:#16110b;padding:20px 40px;font-family:' . $ff . ';">'
+		. '<div style="font-size:13px;line-height:26px;padding-bottom:10px;">' . implode( '<span style="color:#5a4a2c;">&nbsp;&nbsp;|&nbsp;&nbsp;</span>', $nav ) . '</div>'
+		. '<div style="font-size:12px;line-height:22px;color:#a3957a;">این ایمیل به <span dir="ltr">' . esc_html( $email ) . '</span> فرستاده شد، ' . esc_html( $why ) . '</div>'
 		. '</td></tr>'
 		. '</table>'
-		. '<div style="font-family:' . $ff . ';font-size:12px;color:#a08f6c;padding-top:16px;">' . esc_html( $site ) . ' — ' . esc_html( wp_parse_url( $home, PHP_URL_HOST ) ) . '</div>'
+		. '<div style="font-family:' . $ff . ';font-size:12px;color:#a3957a;padding-top:16px;">' . esc_html( $site ) . ' — ' . esc_html( wp_parse_url( $home, PHP_URL_HOST ) ) . '</div>'
 		. '</td></tr></table></body></html>';
 }
 
@@ -516,11 +527,12 @@ function tg_acc_mail_code( $email, $code, $known ) {
 		$cells .= '<td style="padding:0 4px;"><div class="tg-dg" style="width:48px;height:60px;line-height:60px;border-radius:12px;background:#fbf4e0;border:1px solid #e3c77a;box-shadow:inset 0 -3px 0 #f0dfb0;text-align:center;font-family:\'Segoe UI\',Arial,sans-serif;font-size:30px;font-weight:700;color:#6e5012;">' . $dg . '</div></td>';
 	}
 	$mid  = '<table role="presentation" dir="ltr" cellpadding="0" cellspacing="0" style="margin:0 auto;"><tr>' . $cells . '</tr></table>'
-		. '<div style="font-family:Vazirmatn,\'Segoe UI\',Tahoma,sans-serif;font-size:12px;color:#a08f6c;padding-top:12px;">کد در عنوان همین ایمیل هم آمده است.</div>';
+		. '<div style="padding-top:20px;">' . tg_acc_btn( tg_acc_url() . '#otp-' . $code, 'کپی کد ورود' ) . '</div>'
+		. '<div style="font-family:Vazirmatn,\'Segoe UI\',Tahoma,sans-serif;font-size:12px;line-height:22px;color:#a08f6c;padding-top:10px;">صفحه‌ای از سایت باز می‌شود که کد را کپی می‌کند؛ اگر صفحهٔ ورود در همان مرورگر باز باشد، کد خودش آن‌جا نوشته می‌شود.</div>';
 	$aft  = 'این کد تا <b>۱۰ دقیقه</b> معتبر است و فقط یک بار کار می‌کند.<br>اگر شما درخواست ورود نداده‌اید، این ایمیل را نادیده بگیرید؛ بدون این کد کسی وارد حساب شما نمی‌شود.';
-	$html = tg_acc_mail_layout( $email, 'کد ورود شما: ' . $code . ' (تا ۱۰ دقیقه معتبر است)', 'کد ورود شما', $lead, $mid, $aft, 'چون در سایت با این نشانی درخواست کد ورود شد.' );
+	$html = tg_acc_mail_layout( $email, 'کد ورود شما آماده است؛ تا ۱۰ دقیقه معتبر است.', 'کد ورود شما', $lead, $mid, $aft, 'چون در سایت با این نشانی درخواست کد ورود شد.' );
 	$text = "کد ورود شما به {$site}: {$code}\n\nاین کد تا ۱۰ دقیقه معتبر است و فقط یک بار کار می‌کند.\nاگر شما درخواست ورود نداده‌اید، این ایمیل را نادیده بگیرید.\n\n" . home_url( '/' );
-	return tg_acc_mail_send( $email, 'کد ورود شما: ' . $code, $html, $text );
+	return tg_acc_mail_send( $email, 'کد ورود به ' . $site, $html, $text ); // 2026-11-28 (owner): the code is not in the subject
 }
 
 // WordPress's own "reset your password" mail in the same frame, with a button (the link is WordPress's own).

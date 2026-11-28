@@ -362,6 +362,20 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   meta, the order is never deleted), نظرها («پس گرفتن» pending → wp_trash_comment), مشخصات (+ «دریافت فایل» = GET
   account/export JSON), ورود و امنیت (sign-in ways, password, account/sessions = wp_destroy_other_sessions, delete).
   `#settings` maps to `#profile`. Styled yes/no `<dialog data-acc-ask>`. Panel order card shows «به دست خریدار».
+- Mail round 3 + paste fix (2026-11-28, owner; live TG 1.10.1): (1) a pasted code left the last box looking selected (focus
+  runs select(); put() now puts the caret at the end, and `.mk-boxes input::selection` is transparent). (2) The code is
+  no longer in the subject («کد ورود به جام تخت جمشید») or the preview line. (3) «کپی کد ورود» button under the digit
+  boxes → `/account/#otp-CODE` (the part after # never reaches the server): account.js shows `.acc-otp-dlg` (code +
+  clipboard copy with an execCommand fallback), removes the hash, and hands the code to any sign-in card waiting at the
+  code step in another tab of the same browser (BroadcastChannel 'tg-otp', localStorage 'tgOtp' + storage event), which
+  fills the boxes and checks the code by itself (tested locally across two tabs). (4) Moving background in the site's
+  colours, from the 21st.dev «Sparkles Title» (uilayout.contact, id 26153, code retrieved 2026-11-28): mail apps run no
+  code, so it is drawn as GIFs with the site's fonts — `assets/img/mail-head.gif` (900×300, 16 frames, 239 KB: light sweep
+  over the Nastaliq name, three-layer glowing line, twinkling sparkles; only those regions change per frame) and
+  `mail-bg.gif` (240×240 tile, 10 KB, twinkling gold points on #120d08) as the page background; Apple Mail/iOS also get
+  CSS keyframes (glow, running gold rule). Card on parchment, footer on ink. mail-head.jpg removed from the repo (still on
+  the host, unused). Frames were drawn on a canvas on the local test site and assembled with PIL (shared palette, no
+  dither: dithering made it 1.2 MB). 21st.dev has no ready e-mail templates (only shadcn-labs «Email Progress Bar»).
 - Staff notifications (2026-11-28, owner: «سیستم نوتیفیکیشن … نظر جدید، سفارش جدید»; live, panel 1.15.0):
   `mu-plugins/takht-panel/notes.{php,js,css}` (required by takht-panel.php). Table `{prefix}takht_notes` (option
   takht_notes_db), `takht_note( kind, ref, title, body, url )`; events: order (takht_order_received), pay
