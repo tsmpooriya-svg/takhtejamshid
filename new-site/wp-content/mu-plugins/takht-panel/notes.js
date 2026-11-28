@@ -260,7 +260,7 @@
 	function alertOn(it, ch) { var k = prefs.k[it.kind] || {}; return k[ch] !== false; }
 	function notify(fresh) {
 		var it = fresh[0];
-		if (prefs.toast && alertOn(it, 'toast')) toast(it, fresh.length);
+		if (prefs.toast) fresh.slice(0, 4).reverse().forEach(function (x) { if (alertOn(x, 'toast')) toast(x); });
 		if (prefs.sound && fresh.some(function (x) { return alertOn(x, 'sound'); })) chime();
 		fresh.slice(0, 3).forEach(function (x) { if (alertOn(x, 'desk')) desk(x); });
 		say('اعلان تازه: ' + it.title);
@@ -366,9 +366,9 @@
 			'<section class="tkn-card">' +
 			sw('sound', prefs.sound, svg('sound', 16) + 'صدای اعلان', 'یک صدای کوتاه برای اعلان تازه.') +
 			'<div class="tkn-rowbtn"><button type="button" class="tkn-btn" data-test="sound">شنیدن صدا</button></div>' +
-			sw('toast', prefs.toast, svg('bell', 16) + 'کارت کوچک داخل پنل', 'اعلان تازه چند ثانیه گوشهٔ پایین صفحه دیده می‌شود.') + '</section>' +
-			'<section class="tkn-card"><b class="tkn-cardt">کدام اعلان، چطور خبر بدهد</b><table class="tkn-matrix"><thead><tr><th></th><th>کارت</th><th>دسکتاپ</th><th>صدا</th></tr></thead><tbody>' +
-			KINDS.map(function (k) { return '<tr><th>' + svg(KIND[k].ico, 15) + KIND[k].name + '</th>' + ['toast', 'desk', 'sound'].map(function (c) { return '<td><input type="checkbox" data-mx="' + k + ':' + c + '"' + (prefs.k[k][c] ? ' checked' : '') + ' aria-label="' + KIND[k].name + ' — ' + ({ toast: 'کارت', desk: 'دسکتاپ', sound: 'صدا' })[c] + '"></td>'; }).join('') + '</tr>'; }).join('') +
+			sw('toast', prefs.toast, svg('bell', 16) + 'پاپ‌آپ اعلان تازه', 'اعلان تازه بالای صفحه باز می‌شود و ۹ ثانیه می‌ماند؛ با بردن موس روی آن می‌ماند.') + '</section>' +
+			'<section class="tkn-card"><b class="tkn-cardt">کدام اعلان، چطور خبر بدهد</b><table class="tkn-matrix"><thead><tr><th></th><th>پاپ‌آپ</th><th>دسکتاپ</th><th>صدا</th></tr></thead><tbody>' +
+			KINDS.map(function (k) { return '<tr><th>' + svg(KIND[k].ico, 15) + KIND[k].name + '</th>' + ['toast', 'desk', 'sound'].map(function (c) { return '<td><input type="checkbox" data-mx="' + k + ':' + c + '"' + (prefs.k[k][c] ? ' checked' : '') + ' aria-label="' + KIND[k].name + ' — ' + ({ toast: 'پاپ‌آپ', desk: 'دسکتاپ', sound: 'صدا' })[c] + '"></td>'; }).join('') + '</tr>'; }).join('') +
 			'</tbody></table><small class="tkn-note">همهٔ اعلان‌ها در فهرست می‌آیند؛ این‌ها فقط خبر دادن را تعیین می‌کنند. تنظیمات برای همین مرورگر است.</small></section>';
 		box.querySelectorAll('[data-pref]').forEach(function (i) { i.addEventListener('change', function () { prefs[i.dataset.pref] = i.checked; savePrefs(); if (i.dataset.pref === 'sound' && i.checked) chime(); }); });
 		box.querySelectorAll('[data-mx]').forEach(function (i) { i.addEventListener('change', function () { var p = i.dataset.mx.split(':'); prefs.k[p[0]][p[1]] = i.checked; savePrefs(); }); });
@@ -411,17 +411,66 @@
 		} catch (e) { /* no audio */ }
 	}
 
-	/* ---------- a card for a new one ---------- */
-	var tst;
-	function toast(it, n) {
-		if (!tst) { tst = document.createElement('a'); document.body.appendChild(tst); }
-		var k = KIND[it.kind] || { ico: 'bell' };
-		tst.href = it.url;
-		tst.className = 'tkn-toast k-' + it.kind;
-		tst.innerHTML = '<span class="tkn-ico">' + svg(k.ico, 18) + '</span><span class="tkn-t"><b>' + esc(it.title) + '</b><small>' + esc(n > 1 ? fa(n) + ' اعلان تازه' : (it.body || 'اعلان تازه')) + '</small></span><i class="tkn-tbar" aria-hidden="true"></i>';
-		void tst.offsetWidth;
-		requestAnimationFrame(function () { tst.classList.add('on'); });
-		clearTimeout(tst.t); tst.t = setTimeout(function () { tst.classList.remove('on'); }, 7000);
+	/* ---------- the pop-up for a new one (2026-11-29, owner: «وقتی نوتیفیکیشن در لحظه آمد یک پاپ‌آپ به ادمین‌ها نشان بده»)
+	   After the 21st.dev «Interactive Expandable Notification Stack» (themeocean: Dynamic-Island deck that fans out on hover)
+	   and «Notification Stack» (sarmaasis: new ones drop in from above, dismiss one or all); designs only. Top centre,
+	   newest in front, older ones peek behind; hover fans them out and pauses the timers; each has «باز کردن»,
+	   «خوانده شد» and ×; up to 4 at once. */
+	var isl = null;
+	function island() {
+		if (isl) return isl;
+		isl = document.createElement('div');
+		isl.className = 'tkn-island';
+		isl.setAttribute('role', 'region');
+		isl.setAttribute('aria-label', 'اعلان‌های تازه');
+		document.body.appendChild(isl);
+		isl.addEventListener('mouseenter', function () { isl.classList.add('is-fan'); isl.querySelectorAll('.tkn-pop').forEach(function (p) { p._pause && p._pause(); }); });
+		isl.addEventListener('mouseleave', function () { isl.classList.remove('is-fan'); isl.querySelectorAll('.tkn-pop').forEach(function (p) { p._resume && p._resume(); }); });
+		return isl;
+	}
+	function placeIsland() { var top = (document.getElementById('wpadminbar') || { offsetHeight: 0 }).offsetHeight; island().style.top = (top + 12) + 'px'; }
+	function layout() {
+		var pops = Array.prototype.slice.call(isl.querySelectorAll('.tkn-pop:not(.out)'));
+		pops.forEach(function (p, i) { p.style.setProperty('--i', i); p.style.zIndex = 10 - i; p.classList.toggle('is-back', i > 0); p.hidden = i > 3; });
+		var more = isl.querySelector('.tkn-more');
+		if (pops.length > 1) {
+			if (!more) { more = document.createElement('button'); more.type = 'button'; more.className = 'tkn-more'; isl.appendChild(more); more.addEventListener('click', function () { pops = Array.prototype.slice.call(isl.querySelectorAll('.tkn-pop')); pops.forEach(function (p) { closePop(p); }); }); }
+			more.textContent = 'بستن همه (' + fa(pops.length) + ')';
+		} else if (more) more.remove();
+	}
+	function closePop(p) {
+		if (p.classList.contains('out')) return;
+		clearTimeout(p._t); p.classList.add('out');
+		setTimeout(function () { p.remove(); layout(); }, reduce ? 0 : 320);
+		layout();
+	}
+	function toast(it) {
+		placeIsland();
+		var k = KIND[it.kind] || { ico: 'bell', name: '', open: 'باز کردن' };
+		var p = document.createElement('div');
+		p.className = 'tkn-pop k-' + it.kind;
+		p.setAttribute('role', 'alert');
+		p.innerHTML = '<span class="tkn-ico">' + svg(k.ico, 20) + '</span>' +
+			'<div class="tkn-pt"><div class="tkn-pm"><b class="tkn-pk">' + esc(k.name || 'اعلان') + '</b><time>همین حالا</time></div>' +
+			'<strong>' + esc(it.title) + '</strong>' + (it.body ? '<small>' + esc(it.body) + '</small>' : '') +
+			'<div class="tkn-pa"><a class="tkn-q" href="' + esc(it.url) + '" data-popopen>' + svg('open', 14) + esc(k.open) + '</a><button type="button" class="tkn-q" data-popread>' + svg('check', 14) + 'خوانده شد</button></div></div>' +
+			'<button type="button" class="tkn-ib sm tkn-px" aria-label="بستن">' + svg('x', 15) + '</button><i class="tkn-tbar" aria-hidden="true"></i>';
+		var box = island();
+		box.insertBefore(p, box.firstChild);
+		var life = 9000, left = life, started = 0;
+		var bar = p.querySelector('.tkn-tbar');
+		p._resume = function () { started = Date.now(); bar.style.animationDuration = life + 'ms'; bar.style.animationPlayState = 'running'; p._t = setTimeout(function () { closePop(p); }, left); };
+		p._pause = function () { clearTimeout(p._t); left -= Date.now() - started; bar.style.animationPlayState = 'paused'; };
+		requestAnimationFrame(function () { p.classList.add('in'); });
+		p._resume();
+		if (box.classList.contains('is-fan')) p._pause();
+		layout();
+		p.addEventListener('click', function (e) {
+			var item = find(it.id) || it;
+			if (e.target.closest('.tkn-px')) { closePop(p); return; }
+			if (e.target.closest('[data-popread]')) { setRead(item, true); closePop(p); return; }
+			if (e.target.closest('[data-popopen]')) { setRead(item, true); }
+		});
 	}
 
 	/* ---------- start ---------- */
@@ -442,7 +491,7 @@
 		addEventListener('resize', function () { if (open) { place(); movePill(); } });
 		paintCount(false); render();
 		api('?after=0').then(function (d) { last = d.last; items = d.items; unread = d.unread; loaded = true; render(); paintCount(false); }, function () {});
-		setInterval(poll, 45000);
+		setInterval(function () { if (document.visibilityState === 'visible' || deskState() === 'on') poll(); }, 15000); // every 15 s while the page is in view
 		document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') poll(); });
 	}
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); }); else boot(0);

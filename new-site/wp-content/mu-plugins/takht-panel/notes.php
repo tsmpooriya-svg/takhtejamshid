@@ -296,7 +296,7 @@ add_action(
 			array(
 				'id'     => 'tk-notes',
 				'parent' => 'top-secondary',
-				'title'  => '<span class="tk-bell" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.5 1.8 6 1.8 6H4.2S6 14 6 9.5Z"/><path d="M10.2 19a2 2 0 0 0 3.6 0"/></svg></span><span class="tk-bell-n' . ( $n ? '' : ' is-0' ) . '">' . ( $n > 99 ? '۹۹+' : esc_html( takht_notes_fa( $n ) ) ) . '</span><span class="screen-reader-text">اعلان‌ها</span>',
+				'title'  => '<span class="tk-bell" aria-hidden="true"><svg class="tkb" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><defs><linearGradient id="tkbgBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe7a6"/><stop offset=".55" stop-color="#d8b24a"/><stop offset="1" stop-color="#9c7424"/></linearGradient></defs><g class="tkb-body"><circle cx="12" cy="3.3" r="1.25" fill="#d8b24a"/><path d="M12 4.2a5.8 5.8 0 0 0-5.8 5.8v3.1c0 .95-.32 1.86-.9 2.6L4.2 17h15.6l-1.1-1.3a4.1 4.1 0 0 1-.9-2.6V10A5.8 5.8 0 0 0 12 4.2Z" fill="url(#tkbgBar)"/><path d="M8.6 7.6a4.3 4.3 0 0 1 2.6-1.9" fill="none" stroke="#fff6da" stroke-width="1.1" stroke-linecap="round" opacity=".75"/><rect x="4.2" y="16.2" width="15.6" height="1.6" rx=".8" fill="#b8892a"/></g><g class="tkb-clap"><circle cx="12" cy="19.6" r="1.9" fill="#c99a33"/></g></svg></span><span class="tk-bell-n' . ( $n ? '' : ' is-0' ) . '">' . ( $n > 99 ? '۹۹+' : esc_html( takht_notes_fa( $n ) ) ) . '</span><span class="screen-reader-text">اعلان‌ها</span>',
 				'href'   => admin_url( 'admin.php?page=takht-panel' ),
 				'meta'   => array( 'class' => 'tk-notes-node', 'title' => 'اعلان‌ها' ),
 			)

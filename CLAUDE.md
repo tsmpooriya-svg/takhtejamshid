@@ -394,6 +394,16 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   Shine Card» (dhileepkumargm): dark glass with backdrop blur, a light running round the edge (`@property --otp-a`
   conic gradient masked to the border), one shine sweep, trophy on top. Designs only: the day's 2 code retrievals were
   used (Notification Center, Sparkles Title).
+- Notifications round 3 (2026-11-29, owner: nicer bell; «وقتی نوتیفیکیشن در لحظه آمد یک پاپ‌آپ به ادمین‌ها نشان بده»;
+  live panel 1.16.2, shell 1.0.11): bell = filled gold SVG (gradient ids tkbgRail / tkbgBar) with a separate clapper
+  (`.tkb-body` swings, `.tkb-clap` strikes, on hover and on a new notification), in a gold tile; a breathing glow while
+  unread (`.tk-bellb:has(.tk-bell-n:not(.is-0))::after`). After the 21st.dev «Kokonut UI Bell Button» + «BellNotify».
+  Pop-ups: `.tkn-island` top centre (under the admin bar) on every admin page and on the public site for staff; newest in
+  front, older ones peek behind (deck), hover fans them out and pauses the 9 s timers; each has the kind label, title,
+  text, a gold open button, «خوانده شد», ×; «بستن همه (N)» when stacked; up to 4. After «Interactive Expandable
+  Notification Stack» (themeocean) + «Notification Stack» (sarmaasis); designs only (no retrievals left). New ones are
+  checked every 15 s while the page is in view (was 45 s). Settings: «پاپ‌آپ اعلان تازه» switch + the matrix column.
+  Tested locally: events fired from another tab arrived as pop-ups by themselves.
 - Round 4 of the copy-code screen + notifications round 2 (2026-11-29, owner; live TG 1.10.5, panel 1.16.0, shell 1.0.9).
   Result screen: bigger trophy (104×170) with a small status badge at its base (spinner / tick / ✕ / envelope) instead of
   the big tick; the card's running edge is coloured by state (`.otp-card[data-st=wait|ok|bad|code]`: amber, green, red,
