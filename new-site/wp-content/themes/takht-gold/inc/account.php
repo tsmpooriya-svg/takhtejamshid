@@ -757,6 +757,7 @@ function tg_acc_rest_order_cancel( WP_REST_Request $req ) {
 	if ( function_exists( 'takht_log' ) ) {
 		takht_log( 'order', $id, 'سفارش به دست خریدار لغو شد' );
 	}
+	do_action( 'takht_order_cancelled', $id, mb_substr( sanitize_text_field( (string) $req['why'] ), 0, 200 ) ); // the staff's bell: mu-plugins/takht-panel/notes.php
 	return array( 'ok' => true, 'state' => 'cancelled' );
 }
 

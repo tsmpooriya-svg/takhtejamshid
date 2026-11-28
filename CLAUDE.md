@@ -362,6 +362,20 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   meta, the order is never deleted), نظرها («پس گرفتن» pending → wp_trash_comment), مشخصات (+ «دریافت فایل» = GET
   account/export JSON), ورود و امنیت (sign-in ways, password, account/sessions = wp_destroy_other_sessions, delete).
   `#settings` maps to `#profile`. Styled yes/no `<dialog data-acc-ask>`. Panel order card shows «به دست خریدار».
+- Staff notifications (2026-11-28, owner: «سیستم نوتیفیکیشن … نظر جدید، سفارش جدید»; live, panel 1.15.0):
+  `mu-plugins/takht-panel/notes.{php,js,css}` (required by takht-panel.php). Table `{prefix}takht_notes` (option
+  takht_notes_db), `takht_note( kind, ref, title, body, url )`; events: order (takht_order_received), pay
+  (takht_pay_reported), cancel (new action `takht_order_cancelled` fired by the theme's account/order/cancel), comment
+  (wp_insert_comment, held, not staff), member (user_register, not staff), report (wp_after_insert_post takht_report,
+  kind ≠ order). Rows older than 60 days removed. Read state per user: meta `takht_notes_state` {upto, read[], gone[]}.
+  REST takht-panel/v1/notes (GET ?after=) + /notes/read|unread|dismiss|restore|all (TAKHT_PANEL_CAP). Bell = admin-bar
+  node `tk-notes` in top-secondary on wp-admin AND the public site (staff only), badge with Persian count. Panel after the
+  21st.dev «Notification Center» (infiniterraetincelle, id 47830, code retrieved 2026-11-28): همه/خوانده‌نشده tabs with
+  sliding pill + arrow keys, groups by day (امروز/دیروز/Jalali date), colour per kind, read/unread toggle, dismiss with
+  «برگرداندن» (6 s), «همه خوانده شد», empty state; polls every 45 s while visible, toast for new ones, «(N)» in the tab
+  title, optional desktop notifications (localStorage tkNoteDesk). Client writes are queued one at a time (each request
+  rewrites the whole state; two at once lost «همه خوانده شد» in a test). Tested locally (all events, actions, phone).
+  Live: files checked by size, REST answers 401 to visitors; the bell itself not seen live (Chrome was signed out).
 - Mail round 2 (2026-11-28, owner: «فونت ایمیل … خیلی ساده و بده … زیباترش کن», live): mail apps (Gmail) ignore web
   fonts, so the brand header is a picture `assets/img/mail-head.jpg` (1200×340 JPEG, 39 KB, shown 600 wide): ruins,
   trophy, «جام تخت جمشید» in IranNastaliq, identity line in Titr — drawn on a canvas with the site's own woff2 fonts on

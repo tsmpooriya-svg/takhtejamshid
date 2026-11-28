@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TAKHT_PANEL_VERSION', '1.14.3' );
+define( 'TAKHT_PANEL_VERSION', '1.15.0' );
 define( 'TAKHT_PANEL_CAP', 'edit_others_posts' ); // editors and administrators.
 
 // 2026-11-17: broken links, missing photos, reports, quality, showcase, search & replace, statistics. See the file header.
@@ -18,6 +18,7 @@ require __DIR__ . '/takht-panel/shop.php'; // «پنل ← فروشگاه»: pro
 require __DIR__ . '/takht-panel/video.php'; // «پنل ← محتوا ← ویدیوها»: the YouTube channel on the site
 require __DIR__ . '/takht-panel/members.php'; // 2026-11-27: «کاربران سایت» + «نظرها» (visitor accounts: theme inc/account.php)
 require __DIR__ . '/takht-panel/backup.php'; // 2026-11-20: daily database / weekly files backups, «فنی ← پشتیبان‌ها»
+require __DIR__ . '/takht-panel/notes.php'; // 2026-11-28: the bell in the top bar: new orders, receipts, comments, members, reports
 require __DIR__ . '/takht-panel/shell.php'; // 2026-11-19: one sidebar for all of wp-admin, editor/developer modes, Ctrl+K
 
 /* ------------------------------------------------------------
