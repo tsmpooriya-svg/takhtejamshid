@@ -157,12 +157,14 @@ function takht_notes_state( $uid = 0 ) {
 		'upto' => (int) ( $s['upto'] ?? 0 ),
 		'read' => array_map( 'intval', (array) ( $s['read'] ?? array() ) ),
 		'gone' => array_map( 'intval', (array) ( $s['gone'] ?? array() ) ),
+		'done' => array_map( 'intval', (array) ( $s['done'] ?? array() ) ), // 2026-11-28: «انجام شد» = dealt with, apart from «خوانده شد»
 	);
 }
 
 function takht_notes_save_state( $s ) {
 	$s['read'] = array_slice( array_values( array_unique( $s['read'] ) ), -300 );
 	$s['gone'] = array_slice( array_values( array_unique( $s['gone'] ) ), -300 );
+	$s['done'] = array_slice( array_values( array_unique( $s['done'] ) ), -300 );
 	update_user_meta( get_current_user_id(), 'takht_notes_state', $s );
 }
 
@@ -188,6 +190,8 @@ function takht_notes_list( $after = 0, $limit = 60 ) {
 			'url'   => 0 === strpos( $r['url'], '#' ) ? $base . $r['url'] : $r['url'],
 			'ts'    => strtotime( $r['created'] . ' UTC' ),
 			'read'  => $id <= $s['upto'] || in_array( $id, $s['read'], true ),
+			'done'  => in_array( $id, $s['done'], true ),
+			'ref'   => (int) $r['ref'],
 		);
 	}
 	return array( 'items' => $out, 'unread' => takht_notes_unread(), 'last' => $rows ? (int) $rows[0]['id'] : (int) $after );
@@ -220,7 +224,7 @@ add_action(
 		);
 		register_rest_route(
 			'takht-panel/v1',
-			'/notes/(?P<do>read|unread|dismiss|restore|all)',
+			'/notes/(?P<do>read|unread|dismiss|restore|all|done|undone|clearread)',
 			array(
 				'methods'             => 'POST',
 				'permission_callback' => $can,
@@ -251,6 +255,21 @@ add_action(
 						case 'restore':
 							$s['gone'] = array_diff( $s['gone'], array( $id ) );
 							break;
+						case 'done':
+							$s['done'][] = $id;
+							$s['read'][] = $id;
+							break;
+						case 'undone':
+							$s['done'] = array_diff( $s['done'], array( $id ) );
+							break;
+						case 'clearread': // take every read one off the list (they stay in the table for the other admins)
+							foreach ( $wpdb->get_col( 'SELECT id FROM ' . takht_notes_table() . ' ORDER BY id DESC LIMIT 300' ) as $x ) { // phpcs:ignore
+								$x = (int) $x;
+								if ( $x <= $s['upto'] || in_array( $x, $s['read'], true ) ) {
+									$s['gone'][] = $x;
+								}
+							}
+							break;
 					}
 					takht_notes_save_state( $s );
 					return array( 'ok' => true, 'unread' => takht_notes_unread() );
@@ -269,7 +288,7 @@ function takht_notes_on() {
 add_action(
 	'admin_bar_menu',
 	function ( $bar ) {
-		if ( ! takht_notes_on() ) {
+		if ( ! takht_notes_on() || ( is_admin() && function_exists( 'takht_shell_on' ) && takht_shell_on() ) ) {
 			return;
 		}
 		$n = takht_notes_unread();
@@ -303,7 +322,10 @@ function takht_notes_assets() {
 		array(
 			'api'   => esc_url_raw( rest_url( 'takht-panel/v1/notes' ) ),
 			'nonce' => wp_create_nonce( 'wp_rest' ),
-			'panel' => admin_url( 'admin.php?page=takht-panel' ),
+			'panel'  => admin_url( 'admin.php?page=takht-panel' ),
+			'unread' => takht_notes_unread(),
+			'mod'    => current_user_can( 'moderate_comments' ),
+			'icon'   => get_template_directory_uri() . '/assets/img/icon-192.png',
 		)
 	);
 }

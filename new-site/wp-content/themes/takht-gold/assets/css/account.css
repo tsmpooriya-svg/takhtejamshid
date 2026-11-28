@@ -708,3 +708,40 @@ html.tg-otp-mode body > .lux-cursor, html.tg-otp-mode body > .lux-burst{visibili
 .acc-otp-screen.is-ok .otp-edge{animation-duration:2.2s}
 .acc-otp-screen button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){ .otp-aurora i, .otp-edge, .otp-shine::before, .otp-ok i{animation:none} .otp-ok .c, .otp-ok .k{animation:none; stroke-dashoffset:0} .otp-aurora{transition:none} }
+
+/* ---------- round 4 (2026-11-28): flowing gold lines, status-coloured edge, big trophy with a small status badge ---------- */
+.acc-otp-screen{background:radial-gradient(70% 60% at 50% 45%, #1d150c 0%, #0b0805 70%)}
+.otp-aurora, .otp-grid, .otp-grain{display:none}
+.otp-bg{position:absolute; inset:0; z-index:-1; color:#d8b24a; pointer-events:none}
+.otp-paths{position:absolute; inset:0; width:100%; height:100%}
+.otp-paths path{fill:none; stroke:currentColor; stroke-dasharray:.3 .7; animation:otp-flow 24s linear infinite}
+@keyframes otp-flow{0%{stroke-dasharray:.3 .7; stroke-dashoffset:0; opacity:.35}50%{stroke-dasharray:.9 .1; stroke-dashoffset:-.5; opacity:.7}100%{stroke-dasharray:.3 .7; stroke-dashoffset:-1; opacity:.35}}
+.otp-bg::after{content:""; position:absolute; inset:0; background:radial-gradient(45% 40% at 50% 48%, rgba(11,8,5,.85), transparent 75%)}
+
+.otp-card{--e1:rgba(216,178,74,.14); --e2:#f8e3a0; --e3:#fff6da; --e4:#d8b24a; --glow:rgba(216,178,74,.35); padding:34px 30px 30px; box-shadow:0 40px 90px -30px rgba(0,0,0,.95), 0 0 70px -20px var(--glow), inset 0 1px 0 rgba(255,240,200,.08); transition:box-shadow .6s}
+.otp-card[data-st="ok"]{--e1:rgba(95,207,114,.18); --e2:#9be8a6; --e3:#e6ffe9; --e4:#5fcf72; --glow:rgba(95,207,114,.35)}
+.otp-card[data-st="bad"]{--e1:rgba(224,121,90,.18); --e2:#f3a48b; --e3:#ffe3da; --e4:#e0795a; --glow:rgba(224,121,90,.35)}
+.otp-card[data-st="wait"]{--e1:rgba(245,197,107,.16); --e2:#f5c56b; --e3:#fff1cc; --e4:#e6a93a; --glow:rgba(245,197,107,.3)}
+.otp-edge{padding:2px; background:conic-gradient(from var(--otp-a), var(--e1) 0deg, var(--e1) 240deg, var(--e2) 295deg, var(--e3) 318deg, var(--e4) 340deg, var(--e1) 360deg)}
+.otp-card[data-st="ok"] .otp-edge{animation-duration:2.4s}
+.otp-cupwrap{position:relative; display:block; width:104px; height:170px; margin:-14px auto 10px}
+.otp-cupwrap .otp-cup{width:100%; height:100%; margin:0; filter:drop-shadow(0 12px 26px rgba(216,178,74,.5))}
+.otp-badge{position:absolute; bottom:8px; inset-inline-end:-6px; display:grid; place-items:center; width:34px; height:34px; border-radius:50%;
+  background:#1a140d; box-shadow:0 0 0 3px #1a140d, 0 0 0 4.5px var(--e4), 0 6px 16px -4px var(--glow); color:var(--e2)}
+.otp-badge svg{width:20px; height:20px}
+.otp-badge .k{fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:30; stroke-dashoffset:30; animation:otp-draw .5s .15s cubic-bezier(.65,0,.35,1) forwards}
+.otp-card[data-st="ok"] .otp-badge{animation:otp-badge .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes otp-badge{from{transform:scale(.3); opacity:0}}
+.otp-badge .otp-wait{width:20px; height:20px}
+.otp-card .acc-otp-body h2{font-size:1.75rem}
+.otp-card .acc-otp-note{font-size:1.12rem; line-height:1.9; color:var(--parchment-dim)}
+.otp-card[data-st="ok"] .acc-otp-note{font-size:1.2rem; color:var(--parchment)}
+@media (prefers-reduced-motion:reduce){ .otp-paths path{animation:none; stroke-dasharray:none} .otp-badge .k{animation:none; stroke-dashoffset:0} }
+
+/* lighter (2026-11-29): animating the dash pattern and a blurred glass card over moving lines made browsers repaint the
+   whole screen every frame; now only the dash offset moves, the background is its own layer, and the card is solid */
+.otp-bg{contain:strict; transform:translateZ(0)}
+.otp-paths path{stroke-dasharray:.42 .58; animation-name:otp-flow2}
+@keyframes otp-flow2{from{stroke-dashoffset:0}to{stroke-dashoffset:-1}}
+.otp-card{-webkit-backdrop-filter:none; backdrop-filter:none; background:linear-gradient(180deg, rgba(34,26,17,.96), rgba(16,12,8,.98))}
+.otp-edge::after{display:none}

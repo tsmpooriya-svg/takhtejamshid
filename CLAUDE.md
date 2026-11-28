@@ -394,6 +394,24 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   Shine Card» (dhileepkumargm): dark glass with backdrop blur, a light running round the edge (`@property --otp-a`
   conic gradient masked to the border), one shine sweep, trophy on top. Designs only: the day's 2 code retrievals were
   used (Notification Center, Sparkles Title).
+- Round 4 of the copy-code screen + notifications round 2 (2026-11-29, owner; live TG 1.10.5, panel 1.16.0, shell 1.0.9).
+  Result screen: bigger trophy (104×170) with a small status badge at its base (spinner / tick / ✕ / envelope) instead of
+  the big tick; the card's running edge is coloured by state (`.otp-card[data-st=wait|ok|bad|code]`: amber, green, red,
+  gold); closing line bigger. Background replaced (owner disliked the aurora) by flowing gold lines after the 21st.dev
+  «Modern Background Paths» / «Floating paths» (18 of the 36 curves × 2 mirrored sets, only stroke-dashoffset animated,
+  own layer with `contain:strict`; the card is solid, no backdrop blur). The first version (72 paths animating the dash
+  pattern + a blurred glass card) froze Chrome / painted black — keep this one light. Measured 61 fps in Chrome.
+  Notifications: in wp-admin the bell is in the shell rail under the logo (`[data-notes]`, shell.js); the admin-bar bell
+  only on the public site. notes.js rewritten: full-height sheet beside the rail with a scrim (dropdown on the site),
+  tabs تازه / همه / انجام‌شده, kind chips with counts, search, per item: read, «انجام شد» (new `done` state, REST
+  /notes/done|undone), dismiss + undo, quick «تأیید»/«اسپم» for comments (POST takht-panel/v1/comments/{ref} do=…),
+  open link; «پاک کردن خوانده‌شده‌ها» (/notes/clearread); settings view (per browser, localStorage tkNotePrefs): desktop
+  switch with test + clear state text, sound (WebAudio chime) with test, in-panel card switch, matrix kind × (کارت،
+  دسکتاپ، صدا). Desktop notices now fire whenever the window is not focused. Why «اعلان دسکتاپ کار نمی‌کند»: the
+  owner's Chrome has Notification.permission = "denied" for takhtejamshidcup.com (checked live 2026-11-29) — the owner
+  must allow it (lock icon → Notifications → Allow); the panel now says so. wp-admin's checkbox CSS beat the switch class
+  → `.tkn input[type=checkbox].tkn-sw`. Designs from 21st.dev searches (Notification Panel, Sheet, Notification Settings
+  Field, Notification Preferences Matrix); no code retrieved (quota used).
 - Staff notifications (2026-11-28, owner: «سیستم نوتیفیکیشن … نظر جدید، سفارش جدید»; live, panel 1.15.0):
   `mu-plugins/takht-panel/notes.{php,js,css}` (required by takht-panel.php). Table `{prefix}takht_notes` (option
   takht_notes_db), `takht_note( kind, ref, title, body, url )`; events: order (takht_order_received), pay

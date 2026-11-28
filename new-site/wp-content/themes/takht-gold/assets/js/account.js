@@ -335,27 +335,37 @@
 		var scr = document.createElement('div');
 		scr.className = 'acc-otp-screen';
 		scr.setAttribute('role', 'status');
-		/* round 3 (owner: card and background «خیلی خفن‌تر», from 21st.dev; no stars): background after «Aurora Hero»
-		   (sarmaasis) — slow blurred light in the site's golds that eases toward the pointer, a faint masked grid, film
-		   grain; card after «Animated Border» (kevingirelli) + «Glass Shine Card» (dhileepkumargm) — dark glass, a light
-		   running round the edge, one shine sweep. Designs only (the day's code retrievals were used). */
-		scr.innerHTML = '<div class="otp-aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div><div class="otp-grid" aria-hidden="true"></div><div class="otp-grain" aria-hidden="true"></div>' +
-			'<div class="otp-card"><span class="otp-edge" aria-hidden="true"></span><span class="otp-shine" aria-hidden="true"></span><span class="otp-cup" aria-hidden="true"></span>' +
-			'<div class="acc-otp-body"><span class="otp-wait" aria-hidden="true"></span><h2>در حال ورود…</h2><p class="acc-otp-note">کد را به صفحهٔ ورود می‌دهیم.</p></div></div>';
-		var mv = function (e) { scr.style.setProperty('--mx', ((e.clientX / innerWidth) - 0.5).toFixed(3)); scr.style.setProperty('--my', ((e.clientY / innerHeight) - 0.5).toFixed(3)); };
-		scr.addEventListener('pointermove', mv);
+		/* round 4 (owner: bigger trophy, a small tick somewhere else, the card's edge coloured by the result, bigger closing
+		   line, a different background). Background after the 21st.dev «Modern Background Paths» / «Floating paths»
+		   (uniquesonu / bundui): two mirrored sets of 36 curved lines in the site's gold that keep flowing (dash offset +
+		   opacity, 20–30 s each); card after «Animated Border» — the running edge is amber while waiting, green when
+		   signed in, red when the code failed. Designs only (the day's code retrievals were used). */
+		var paths = function (pos) {
+			var h = '<svg class="otp-paths" viewBox="0 0 696 316" preserveAspectRatio="xMidYMid slice" aria-hidden="true">';
+			for (var i = 0; i < 36; i += 2) { // every second line of the 36: half the drawing work
+				var x = function (n) { return n - i * 5 * pos; };
+				h += '<path pathLength="1" style="stroke-width:' + (0.5 + i * 0.03).toFixed(2) + ';stroke-opacity:' + (0.1 + i * 0.022).toFixed(3) + ';animation-duration:' + (20 + ((i * 7919) % 100) / 10).toFixed(1) + 's;animation-delay:-' + ((i * 3571) % 200) / 10 + 's" d="M' + x(-380) + ' ' + (-189 - i * 6) + 'C' + x(-380) + ' ' + (-189 - i * 6) + ' ' + x(-312) + ' ' + (216 - i * 6) + ' ' + x(152) + ' ' + (343 - i * 6) + 'C' + x(616) + ' ' + (470 - i * 6) + ' ' + x(684) + ' ' + (875 - i * 6) + ' ' + x(684) + ' ' + (875 - i * 6) + '"/>';
+			}
+			return h + '</svg>';
+		};
+		scr.innerHTML = '<div class="otp-bg" aria-hidden="true">' + paths(1) + paths(-1) + '</div>' +
+			'<div class="otp-card" data-st="wait"><span class="otp-edge" aria-hidden="true"></span><span class="otp-shine" aria-hidden="true"></span>' +
+			'<span class="otp-cupwrap" aria-hidden="true"><span class="otp-cup"></span><span class="otp-badge"><span class="otp-wait"></span></span></span>' +
+			'<div class="acc-otp-body"><h2>در حال ورود…</h2><p class="acc-otp-note">کد را به صفحهٔ ورود می‌دهیم.</p></div></div>';
+		var card = scr.querySelector('.otp-card'), badge = scr.querySelector('.otp-badge');
+		var setSt = function (st, icon) { card.setAttribute('data-st', st); badge.innerHTML = icon; };
 		document.body.appendChild(scr);
 		document.documentElement.classList.add('tg-otp-mode');
 		var obody = scr.querySelector('.acc-otp-body');
 		var showOk = function (name) {
 			settled = true;
-			obody.innerHTML = '<span class="otp-ok" aria-hidden="true"><i></i><i></i><svg viewBox="0 0 80 80"><circle class="c" cx="40" cy="40" r="34"/><path class="k" d="M25 41.5 35.5 52 56 30"/></svg></span>' +
-				'<h2>ورود انجام شد</h2>' + (name ? '<span class="otp-who">' + esc(name) + '</span>' : '') +
+			setSt('ok', '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="k" d="M6 12.5l4 4L18 8"/></svg>');
+			obody.innerHTML = '<h2>ورود انجام شد</h2>' + (name ? '<span class="otp-who">' + esc(name) + '</span>' : '') +
 				'<p class="acc-otp-note">حالا می‌توانید این صفحه را ببندید.</p>';
-			scr.classList.add('is-ok');
 		};
 		var showCode = function (msg) {
 			settled = true;
+			setSt(msg ? 'bad' : 'code', msg ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="k" d="M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="k" d="M4 7h16v11H4zM4 7l8 6 8-6"/></svg>');
 			obody.innerHTML = (msg ? '<p class="acc-err">' + esc(msg) + '</p>' : '') + '<h2>کد ورود شما</h2>' +
 				'<p class="acc-otp-code" dir="ltr">' + code.split('').map(function (c) { return '<b>' + c + '</b>'; }).join('') + '</p>' +
 				'<button type="button" class="acc-btn" data-otp-copy><span>کپی کد</span></button>' +
