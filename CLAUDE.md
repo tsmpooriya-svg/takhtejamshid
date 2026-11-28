@@ -362,6 +362,13 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   meta, the order is never deleted), نظرها («پس گرفتن» pending → wp_trash_comment), مشخصات (+ «دریافت فایل» = GET
   account/export JSON), ورود و امنیت (sign-in ways, password, account/sessions = wp_destroy_other_sessions, delete).
   `#settings` maps to `#profile`. Styled yes/no `<dialog data-acc-ask>`. Panel order card shows «به دست خریدار».
+- Mail round 2 (2026-11-28, owner: «فونت ایمیل … خیلی ساده و بده … زیباترش کن», live): mail apps (Gmail) ignore web
+  fonts, so the brand header is a picture `assets/img/mail-head.jpg` (1200×340 JPEG, 39 KB, shown 600 wide): ruins,
+  trophy, «جام تخت جمشید» in IranNastaliq, identity line in Titr — drawn on a canvas with the site's own woff2 fonts on
+  the local test site (PIL here has no raqm, so it cannot shape Persian). Text asks for Vazirmatn (Google Fonts link;
+  Apple Mail/iOS) then Segoe UI, Tahoma. Gold-marked title, code in six digit boxes, gradient gold button, footer links
+  (صفحهٔ اول | آرشیو | فروشگاه | حساب من). The account header menu was already on every page for signed-in users
+  (hidden on phones ≤480 px; the owner said the menu is fine as it is).
 - Plain-Persian pass (2026-11-28, owner: «check the whole … write the texts in plain everyday Persian»; live TG 1.9.8,
   panel 1.14.1): all visible theme/panel strings were extracted (scratch strings.py, ~2,150 runs) and the slogan-like
   ones rewritten (37 edits): «افسانه‌ها» → «چهره‌ها» (nav, home, page, palette), «سینمای تخت جمشید» → «ویدیوها» /
