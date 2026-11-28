@@ -340,7 +340,9 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   frame (dark header + logo, white sheet, code in a dashed gold box / gold button) with a plain-text AltBody
   (multipart) for the login code, the welcome mail and WordPress's reset mail (`retrieve_password_notification_email`).
   Default sender wordpress@ → «جام تخت جمشید <no-reply@takhtejamshidcup.com>» (wp_mail_from filters). cPanel Email
-  Deliverability: DKIM/SPF/PTR valid, DMARC missing — installing it is the owner's call (not done).
+  Deliverability: DKIM/SPF/PTR valid; DMARC installed 2026-11-29 on the owner's request («رکورد DMARC رو نصب کن») =
+  cPanel's suggested `_dmarc.takhtejamshidcup.com TXT "v=DMARC1; p=none;"` (monitor only, rejects nothing); confirmed on the
+  authoritative NS ml1.7hostir.com. The .net domain was not touched.
   Sign in with Google: settings `google_id` / `google_secret` in option takht_account (typed by the OWNER in
   «کاربران سایت», secret shown as ••••+4); redirect URI = REST GET `takht/v1/account/google` (start: state in a
   transient + httponly cookie `tg_gstate`, 10 min; back: code exchanged at oauth2.googleapis.com/token, id_token claims
