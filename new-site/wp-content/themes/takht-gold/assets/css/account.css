@@ -660,3 +660,51 @@ html.tg-otp-mode body > *:not(.acc-otp-screen){visibility:hidden}
 @keyframes acc-otp-pop{from{transform:scale(.4); opacity:0}}
 @media (prefers-reduced-motion:reduce){ .acc-otp-spin{animation-duration:2.4s} .acc-otp-stamp{animation:none} }
 html.tg-otp-mode body > .acc-otp-screen{visibility:visible}
+
+/* ---------- round 3 (2026-11-28): the e-mail button's result screen — aurora background + glass card with a running edge ---------- */
+html.tg-otp-mode body > .lux-cursor, html.tg-otp-mode body > .lux-burst{visibility:visible}
+.acc-otp-screen{--mx:0; --my:0; background:#0b0805; overflow:hidden; isolation:isolate}
+.otp-aurora{position:absolute; inset:-20%; z-index:-3; filter:blur(70px) saturate(1.15); transform:translate(calc(var(--mx) * 60px), calc(var(--my) * 60px)); transition:transform 1.6s cubic-bezier(.22,1,.36,1)}
+.otp-aurora i{position:absolute; border-radius:50%; mix-blend-mode:screen; opacity:.75}
+.otp-aurora .a1{width:46vmax; height:30vmax; left:18%; top:8%; background:radial-gradient(closest-side, rgba(226,187,85,.75), transparent); animation:otp-drift1 18s ease-in-out infinite alternate}
+.otp-aurora .a2{width:40vmax; height:28vmax; right:10%; top:30%; background:radial-gradient(closest-side, rgba(176,98,36,.7), transparent); animation:otp-drift2 22s ease-in-out infinite alternate}
+.otp-aurora .a3{width:36vmax; height:24vmax; left:28%; bottom:4%; background:radial-gradient(closest-side, rgba(120,84,30,.8), transparent); animation:otp-drift3 26s ease-in-out infinite alternate}
+.otp-aurora .a4{width:24vmax; height:18vmax; left:44%; top:34%; background:radial-gradient(closest-side, rgba(255,232,170,.45), transparent); animation:otp-drift1 14s ease-in-out infinite alternate-reverse}
+@keyframes otp-drift1{to{transform:translate(12vmax, 6vmax) rotate(25deg) scale(1.15)}}
+@keyframes otp-drift2{to{transform:translate(-14vmax, -8vmax) rotate(-20deg) scale(.9)}}
+@keyframes otp-drift3{to{transform:translate(8vmax, -10vmax) rotate(15deg) scale(1.2)}}
+.otp-grid{position:absolute; inset:0; z-index:-2; background-image:linear-gradient(rgba(241,210,122,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(241,210,122,.07) 1px, transparent 1px); background-size:48px 48px;
+  -webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 45%, #000 30%, transparent 75%); mask-image:radial-gradient(ellipse 60% 55% at 50% 45%, #000 30%, transparent 75%)}
+.otp-grain{position:absolute; inset:0; z-index:-1; opacity:.18; pointer-events:none; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+@property --otp-a{syntax:'<angle>'; inherits:false; initial-value:0deg}
+.otp-card{position:relative; width:min(420px, 100%); padding:30px 28px 28px; border-radius:28px; text-align:center;
+  background:linear-gradient(180deg, rgba(34,26,17,.78), rgba(16,12,8,.86)); -webkit-backdrop-filter:blur(18px) saturate(1.2); backdrop-filter:blur(18px) saturate(1.2);
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,240,200,.08); animation:otp-rise .7s cubic-bezier(.22,1,.36,1)}
+@keyframes otp-rise{from{opacity:0; transform:translateY(18px) scale(.97)}}
+.otp-edge{position:absolute; inset:0; border-radius:inherit; padding:1.5px; pointer-events:none;
+  background:conic-gradient(from var(--otp-a), rgba(216,178,74,.12) 0deg, rgba(216,178,74,.12) 250deg, #f8e3a0 300deg, #fff6da 320deg, #d8b24a 340deg, rgba(216,178,74,.12) 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation:otp-run 3.2s linear infinite}
+.otp-edge::after{content:""; position:absolute; inset:-1px; border-radius:inherit; filter:blur(10px); opacity:.55; background:inherit; -webkit-mask:none; mask:none}
+@keyframes otp-run{to{--otp-a:360deg}}
+.otp-shine{position:absolute; inset:0; border-radius:inherit; overflow:hidden; pointer-events:none}
+.otp-shine::before{content:""; position:absolute; top:-50%; left:-60%; width:40%; height:200%; transform:rotate(18deg); background:linear-gradient(90deg, transparent, rgba(255,240,200,.13), transparent); animation:otp-sweep 1.4s .5s ease forwards}
+@keyframes otp-sweep{to{left:130%}}
+.otp-cup{display:block; width:54px; height:92px; margin:-6px auto 6px; background:url(../img/trophy-sm.webp) center/contain no-repeat; filter:drop-shadow(0 8px 18px rgba(216,178,74,.45))}
+.otp-card .acc-otp-body{position:relative}
+.otp-card .acc-otp-body h2{font-size:1.65rem}
+.otp-wait{width:46px; height:46px; border-radius:50%; background:conic-gradient(from 0deg, transparent 0 60%, #f1d27a 85%, #fff6da); -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask:radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); animation:acc-otp-spin .9s linear infinite}
+.otp-ok{position:relative; display:grid; place-items:center; width:88px; height:88px}
+.otp-ok svg{width:88px; height:88px; position:relative; z-index:1}
+.otp-ok .c{fill:rgba(95,207,114,.12); stroke:#6fdc82; stroke-width:3; stroke-dasharray:214; stroke-dashoffset:214; transform:rotate(-90deg); transform-origin:center; animation:otp-draw .7s .1s cubic-bezier(.65,0,.35,1) forwards}
+.otp-ok .k{fill:none; stroke:#b8f0b0; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:50; stroke-dashoffset:50; animation:otp-draw .45s .7s cubic-bezier(.65,0,.35,1) forwards}
+@keyframes otp-draw{to{stroke-dashoffset:0}}
+.otp-ok i{position:absolute; inset:0; border-radius:50%; border:2px solid rgba(111,220,130,.55); opacity:0; animation:otp-ripple 1.6s 1s ease-out infinite}
+.otp-ok i + i{animation-delay:1.5s}
+@keyframes otp-ripple{from{opacity:.8; transform:scale(.9)}to{opacity:0; transform:scale(1.9)}}
+.otp-who{padding:3px 12px; border-radius:999px; border:1px solid rgba(216,178,74,.3); background:rgba(216,178,74,.08); color:var(--gold-bright); font-size:.88rem; direction:ltr; unicode-bidi:plaintext}
+.acc-otp-screen.is-ok .otp-edge{animation-duration:2.2s}
+.acc-otp-screen button{cursor:pointer}
+@media (prefers-reduced-motion:reduce){ .otp-aurora i, .otp-edge, .otp-shine::before, .otp-ok i{animation:none} .otp-ok .c, .otp-ok .k{animation:none; stroke-dashoffset:0} .otp-aurora{transition:none} }

@@ -335,15 +335,24 @@
 		var scr = document.createElement('div');
 		scr.className = 'acc-otp-screen';
 		scr.setAttribute('role', 'status');
-		scr.innerHTML = '<div class="acc-otp-in"><span class="mk-mark acc-otp-logo" aria-hidden="true"></span><div class="acc-otp-body"><span class="acc-otp-spin" aria-hidden="true"></span><h2>در حال ورود…</h2><p class="acc-otp-note">کد را به صفحهٔ ورود می‌دهیم.</p></div></div>';
+		/* round 3 (owner: card and background «خیلی خفن‌تر», from 21st.dev; no stars): background after «Aurora Hero»
+		   (sarmaasis) — slow blurred light in the site's golds that eases toward the pointer, a faint masked grid, film
+		   grain; card after «Animated Border» (kevingirelli) + «Glass Shine Card» (dhileepkumargm) — dark glass, a light
+		   running round the edge, one shine sweep. Designs only (the day's code retrievals were used). */
+		scr.innerHTML = '<div class="otp-aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div><div class="otp-grid" aria-hidden="true"></div><div class="otp-grain" aria-hidden="true"></div>' +
+			'<div class="otp-card"><span class="otp-edge" aria-hidden="true"></span><span class="otp-shine" aria-hidden="true"></span><span class="otp-cup" aria-hidden="true"></span>' +
+			'<div class="acc-otp-body"><span class="otp-wait" aria-hidden="true"></span><h2>در حال ورود…</h2><p class="acc-otp-note">کد را به صفحهٔ ورود می‌دهیم.</p></div></div>';
+		var mv = function (e) { scr.style.setProperty('--mx', ((e.clientX / innerWidth) - 0.5).toFixed(3)); scr.style.setProperty('--my', ((e.clientY / innerHeight) - 0.5).toFixed(3)); };
+		scr.addEventListener('pointermove', mv);
 		document.body.appendChild(scr);
 		document.documentElement.classList.add('tg-otp-mode');
 		var obody = scr.querySelector('.acc-otp-body');
 		var showOk = function (name) {
 			settled = true;
-			obody.innerHTML = '<span class="mk-stamp acc-otp-stamp" aria-hidden="true">' + svg('check', 40) + '</span><h2>وارد شدید' + (name ? '، ' + esc(name) : '') + '</h2>' +
-				'<p class="acc-otp-note">ورود در زبانهٔ قبلی انجام شد. این زبانه را می‌توانید ببندید.</p>' +
-				'<a class="acc-btn" href="' + esc(A.account) + '">رفتن به حساب من</a>';
+			obody.innerHTML = '<span class="otp-ok" aria-hidden="true"><i></i><i></i><svg viewBox="0 0 80 80"><circle class="c" cx="40" cy="40" r="34"/><path class="k" d="M25 41.5 35.5 52 56 30"/></svg></span>' +
+				'<h2>ورود انجام شد</h2>' + (name ? '<span class="otp-who">' + esc(name) + '</span>' : '') +
+				'<p class="acc-otp-note">حالا می‌توانید این صفحه را ببندید.</p>';
+			scr.classList.add('is-ok');
 		};
 		var showCode = function (msg) {
 			settled = true;

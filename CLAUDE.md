@@ -385,6 +385,15 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   written only without BroadcastChannel (receiving both wiped `st.via`, the id to answer). Bug found in testing: a
   `var body` in that block was overwritten by the reading-progress `var body` later in account.js (same function scope)
   → renamed `obody`. Tested locally across two tabs (and a third tab listening to the channel).
+- Copy-code page round 3 (2026-11-28, owner: no pointer, no «رفتن به حساب من», no word «زبانه», card and background
+  «خیلی خفن‌تر» from 21st.dev, no stars; live TG 1.10.4): the gold lux pointer was hidden with the page
+  (`html.tg-otp-mode body > .lux-cursor/.lux-burst{visibility:visible}`). Success = drawn tick (circle + check stroke,
+  two ripples), «ورود انجام شد», display-name chip, «حالا می‌توانید این صفحه را ببندید.», no button. Background after
+  the 21st.dev «Aurora Hero» (sarmaasis): four blurred gold/amber light blobs drifting (CSS keyframes) and easing
+  toward the pointer (--mx/--my), masked grid, SVG film grain. Card after «Animated Border» (kevingirelli) + «Glass
+  Shine Card» (dhileepkumargm): dark glass with backdrop blur, a light running round the edge (`@property --otp-a`
+  conic gradient masked to the border), one shine sweep, trophy on top. Designs only: the day's 2 code retrievals were
+  used (Notification Center, Sparkles Title).
 - Staff notifications (2026-11-28, owner: «سیستم نوتیفیکیشن … نظر جدید، سفارش جدید»; live, panel 1.15.0):
   `mu-plugins/takht-panel/notes.{php,js,css}` (required by takht-panel.php). Table `{prefix}takht_notes` (option
   takht_notes_db), `takht_note( kind, ref, title, body, url )`; events: order (takht_order_received), pay
