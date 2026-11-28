@@ -349,8 +349,8 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   both are saved. Playground's CLI drops an `error` query param, so "no code" also counts as cancel. Tested locally with
   a faked token endpoint; NOT tested against real Google (needs the owner's OAuth client). Google is filtered in Iran.
 - Account page round 2 (2026-11-28, owner: «صفحهٔ اکانت خیلی بهتر … پرآپشن‌تر», cancel/delete orders, settings icon
-  unrelated, «پ» avatar ugly; TG 1.10.0, panel 1.14.3; built + tested locally, NOT YET UPLOADED when written — cPanel
-  session expired). Designs from 21st.dev searches «User Profile Dropdown Menu» (shadcnspace), «Settings Sidebar Layout»
+  unrelated, «پ» avatar ugly; TG 1.10.0, panel 1.14.3; built + tested locally, LIVE since 2026-11-28 (all
+  10 files checked by size; /account/, /, /shop/, /archive/ 200 without errors)). Designs from 21st.dev searches «User Profile Dropdown Menu» (shadcnspace), «Settings Sidebar Layout»
   (felipemenezes098), «Order History» (kavikatiyar); no code retrieved (day's quota used). `tg_acc_avatar()` (ring +
   dark face + gold letter + green dot) in header, menu, phone menu and page; member header button opens `.acc-menu`
   (links, panel for staff, خروج; Esc/arrows). Icons: real cog `gear`, new account/idcard/shield/book/… in
