@@ -236,6 +236,7 @@ function takht_shop_orders( WP_REST_Request $req ) {
 			'name'    => (string) get_post_meta( $r->ID, '_tr_name', true ),
 			'contact' => (string) get_post_meta( $r->ID, '_tr_contact', true ),
 			'note'    => (string) get_post_meta( $r->ID, '_tr_admin_note', true ),
+			'byBuyer' => 'cancelled' === $state && 'buyer' === ( ( (array) get_post_meta( $r->ID, '_tr_cancel', true ) )['by'] ?? '' ), // the buyer called it off from «حساب من»
 			'pay'     => takht_shop_order_pay( $r->ID ),
 			'item'    => $it ? array( 'code' => $it['code'], 'title' => $it['title'], 'img' => $it['img'], 'status' => $it['status'], 'price' => $it['price'] ) : ( '' !== $code ? array( 'code' => $code ) : null ),
 		);

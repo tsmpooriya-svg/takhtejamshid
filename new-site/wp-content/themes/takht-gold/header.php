@@ -123,7 +123,7 @@ $tg_cup = '<svg viewBox="0 0 32 32" width="%1$d" height="%1$d"><path d="M10 7h12
 		<?php endif; ?>
 		<?php if ( function_exists( 'tg_acc_url' ) ) : ?>
 			<a href="<?php echo esc_url( tg_acc_url() ); ?>" class="mm-acc<?php echo function_exists( 'tg_is_account' ) && tg_is_account() ? ' active' : ''; ?>"<?php echo is_user_logged_in() ? '' : ' data-acc-open'; ?>>
-				<span class="mm-ico"><?php echo tg_acc_icon( 'user', 21 ); // phpcs:ignore ?></span>
+				<span class="mm-ico"><?php echo is_user_logged_in() ? tg_acc_avatar( wp_get_current_user(), 26, false ) : tg_acc_icon( 'account', 21 ); // phpcs:ignore ?></span>
 				<span class="mm-label"><?php echo is_user_logged_in() ? esc_html( 'حساب من (' . wp_get_current_user()->display_name . ')' ) : 'ورود / ثبت‌نام'; ?></span>
 				<span class="mm-arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg></span>
 			</a>

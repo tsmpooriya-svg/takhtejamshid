@@ -348,6 +348,20 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   Errors return to /account/?tg_g=<code> (TG_ACC.gerr). The button (`.mk-google`, Google's white pill) shows only when
   both are saved. Playground's CLI drops an `error` query param, so "no code" also counts as cancel. Tested locally with
   a faked token endpoint; NOT tested against real Google (needs the owner's OAuth client). Google is filtered in Iran.
+- Account page round 2 (2026-11-28, owner: «صفحهٔ اکانت خیلی بهتر … پرآپشن‌تر», cancel/delete orders, settings icon
+  unrelated, «پ» avatar ugly; TG 1.10.0, panel 1.14.3; built + tested locally, NOT YET UPLOADED when written — cPanel
+  session expired). Designs from 21st.dev searches «User Profile Dropdown Menu» (shadcnspace), «Settings Sidebar Layout»
+  (felipemenezes098), «Order History» (kavikatiyar); no code retrieved (day's quota used). `tg_acc_avatar()` (ring +
+  dark face + gold letter + green dot) in header, menu, phone menu and page; member header button opens `.acc-menu`
+  (links, panel for staff, خروج; Esc/arrows). Icons: real cog `gear`, new account/idcard/shield/book/… in
+  `tg_acc_icon()`. account.php: banner (loader-bg ruins) + chips + 4 stat tiles; side menu grouped فعالیت من / خرید /
+  حساب; panes خلاصه (completeness ring, resume, open order with steps, saves, suggestions from read categories),
+  نشان‌شده‌ها (+search), ادامهٔ مطالعه (filter, remove one: REST account/history/remove), سفارش‌ها (4-step tracker;
+  «لغو سفارش» only in new/await/contacted → REST account/order/cancel: state cancelled, `_tr_cancel` {by:buyer,at,why},
+  hold released, takht_log; «reported» = contact the shop; «برداشتن از فهرست» for cancelled/sent → `_tr_hidden_by`
+  meta, the order is never deleted), نظرها («پس گرفتن» pending → wp_trash_comment), مشخصات (+ «دریافت فایل» = GET
+  account/export JSON), ورود و امنیت (sign-in ways, password, account/sessions = wp_destroy_other_sessions, delete).
+  `#settings` maps to `#profile`. Styled yes/no `<dialog data-acc-ask>`. Panel order card shows «به دست خریدار».
 - Plain-Persian pass (2026-11-28, owner: «check the whole … write the texts in plain everyday Persian»; live TG 1.9.8,
   panel 1.14.1): all visible theme/panel strings were extracted (scratch strings.py, ~2,150 runs) and the slogan-like
   ones rewritten (37 edits): «افسانه‌ها» → «چهره‌ها» (nav, home, page, palette), «سینمای تخت جمشید» → «ویدیوها» /

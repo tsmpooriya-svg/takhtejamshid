@@ -291,6 +291,29 @@
 		openAuth(t.dataset.accReason || '', { mode: t.dataset.accMode || 'login' });
 	});
 
+	/* ---------- the member's avatar menu in the header (2026-11-28; after the 21st.dev «User Profile Dropdown Menu») ---------- */
+	var mBtn = $('[data-acc-menu]'), menu = mBtn && mBtn.parentNode.querySelector('.acc-menu');
+	if (menu) {
+		var setMenu = function (on) {
+			mBtn.setAttribute('aria-expanded', String(on));
+			if (on) { menu.hidden = false; requestAnimationFrame(function () { menu.classList.add('on'); }); var f = $('a,button', menu); if (f) f.focus({ preventScroll: true }); }
+			else { menu.classList.remove('on'); setTimeout(function () { if (mBtn.getAttribute('aria-expanded') === 'false') menu.hidden = true; }, 200); }
+		};
+		mBtn.addEventListener('click', function (e) { e.stopPropagation(); setMenu(mBtn.getAttribute('aria-expanded') !== 'true'); });
+		document.addEventListener('click', function (e) { if (!menu.hidden && !e.target.closest('.acc-menu')) setMenu(false); });
+		document.addEventListener('keydown', function (e) {
+			if (menu.hidden) return;
+			if (e.key === 'Escape') { setMenu(false); mBtn.focus(); }
+			if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); var it = $$('[role=menuitem]', menu), i = it.indexOf(document.activeElement); it[(i + (e.key === 'ArrowDown' ? 1 : -1) + it.length) % it.length].focus(); }
+		});
+		$$('a', menu).forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
+	}
+	document.addEventListener('click', function (e) {
+		var b = e.target.closest('[data-acc-logout]'); if (!b) return;
+		b.disabled = true;
+		api('account/logout').then(function () { location.href = A.account; }, function () { location.href = A.account; });
+	});
+
 	var inline = $('[data-acc-inline]');
 	if (inline && !A.user) AuthCard(inline, { focus: false, mode: /register/.test(location.hash) ? 'register' : 'login' });
 
@@ -390,7 +413,7 @@
 			$$('[data-acc-pane]', page).forEach(function (p) { var on = p.dataset.accPane === k; p.hidden = !on; if (on && !reduce && !quiet) { p.classList.remove('in'); void p.offsetWidth; p.classList.add('in'); } });
 			tabs.forEach(function (t) { var on = t.dataset.accTab === k; t.setAttribute('aria-selected', String(on)); if (on && pill) { pill.style.setProperty('--y', t.offsetTop + 'px'); pill.style.setProperty('--x', t.offsetLeft + 'px'); pill.style.setProperty('--w', t.offsetWidth + 'px'); pill.style.setProperty('--h', t.offsetHeight + 'px'); pill.classList.add('on'); if (t.scrollIntoView && innerWidth < 900) t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: quiet || reduce ? 'auto' : 'smooth' }); } });
 		};
-		var fromHash = function (quiet) { show((location.hash || '#home').slice(1), quiet); };
+		var fromHash = function (quiet) { var k = (location.hash || '#home').slice(1); show(k === 'settings' ? 'profile' : k, quiet); };
 		addEventListener('hashchange', function () { fromHash(false); });
 		addEventListener('resize', function () { fromHash(true); });
 		fromHash(true);
@@ -402,10 +425,90 @@
 				$$('.acc-save-it', page).forEach(function (it) { it.hidden = b.dataset.accF !== 'all' && it.dataset.kind !== b.dataset.accF; });
 			});
 		});
-		var out = $('[data-acc-logout]', page);
-		if (out) out.addEventListener('click', function () { out.disabled = true; api('account/logout').then(function () { location.href = A.account; }, function () { location.href = A.account; }); });
+		/* a styled yes/no window (instead of the browser's confirm) */
+		var ask = $('[data-acc-ask]', page);
+		var askYes = function (o) {
+			return new Promise(function (res) {
+				if (!ask || !ask.showModal) { res(confirm(o.title) ? { why: '' } : null); return; }
+				$('[data-ask-t]', ask).textContent = o.title; $('[data-ask-p]', ask).textContent = o.text || '';
+				$('[data-ask-ok]', ask).textContent = o.ok; $('[data-ask-why]', ask).hidden = !o.why; ask.querySelector('input[name=why]').value = '';
+				ask.returnValue = ''; ask.showModal();
+				ask.addEventListener('close', function done() { ask.removeEventListener('close', done); res(ask.returnValue === 'ok' ? { why: ask.querySelector('input[name=why]').value.trim() } : null); });
+			});
+		};
+		var fade = function (el, then) { el.classList.add('gone'); setTimeout(function () { el.remove(); if (then) then(); }, 320); };
+
+		/* history: filter, remove one, clear all */
+		$$('[data-acc-hf]', page).forEach(function (b) {
+			b.addEventListener('click', function () {
+				$$('[data-acc-hf]', page).forEach(function (x) { x.classList.toggle('on', x === b); });
+				$$('.acc-pane[data-acc-pane=history] .acc-hrow', page).forEach(function (r) { r.hidden = b.dataset.accHf !== 'all' && r.dataset.done !== b.dataset.accHf; });
+			});
+		});
+		page.addEventListener('click', function (e) {
+			var b = e.target.closest('[data-hist-rm]'); if (!b) return;
+			var row = b.closest('.acc-hrow'); b.disabled = true;
+			api('account/history/remove', { id: +b.dataset.histRm }).then(function (r) { fade(row); toast('از تاریخچه برداشته شد.'); if (!r.left) setTimeout(function () { location.reload(); }, 400); }, function (er) { b.disabled = false; toast(er.message); });
+		});
 		var clr = $('[data-acc-clear]', page);
-		if (clr) clr.addEventListener('click', function () { if (!confirm('تاریخچهٔ مطالعه پاک شود؟')) return; api('account/history/clear').then(function () { location.reload(); }, function (er) { toast(er.message); }); });
+		if (clr) clr.addEventListener('click', function () {
+			askYes({ title: 'همهٔ تاریخچهٔ مطالعه پاک شود؟', text: 'فهرست مقاله‌هایی که خوانده‌اید و جای ماندنتان در هر مقاله پاک می‌شود.', ok: 'پاک کردن' }).then(function (y) {
+				if (y) api('account/history/clear').then(function () { location.reload(); }, function (er) { toast(er.message); });
+			});
+		});
+
+		/* search inside a list (saves) */
+		$$('[data-acc-find]', page).forEach(function (inp) {
+			inp.addEventListener('input', function () {
+				var q = inp.value.trim().toLowerCase(), pane = inp.closest('.acc-pane'), any = false;
+				$$(inp.dataset.accFind, pane).forEach(function (it) { var hit = !q || it.textContent.toLowerCase().indexOf(q) > -1; it.classList.toggle('is-miss', !hit); if (hit && !it.hidden) any = true; });
+				var none = $('.acc-none', pane); if (none) none.hidden = any;
+			});
+		});
+
+		/* orders: cancel, take off the list */
+		page.addEventListener('click', function (e) {
+			var c = e.target.closest('[data-order-cancel]'), h = e.target.closest('[data-order-hide]');
+			if (c) {
+				askYes({ title: 'این سفارش لغو شود؟', text: 'اگر کالا برای شما رزرو شده باشد، آزاد می‌شود و دیگران می‌توانند آن را بخرند. این کار برگشت ندارد.', ok: 'لغو سفارش', why: true }).then(function (y) {
+					if (!y) return; c.disabled = true;
+					api('account/order/cancel', { id: +c.dataset.orderCancel, why: y.why }).then(function () { toast('سفارش لغو شد.'); setTimeout(function () { location.reload(); }, 600); }, function (er) { c.disabled = false; toast(er.message); });
+				});
+			}
+			if (h) {
+				askYes({ title: 'این سفارش از فهرست شما برداشته شود؟', text: 'فقط از فهرست شما برداشته می‌شود؛ سابقهٔ آن برای فروشگاه می‌ماند.', ok: 'برداشتن' }).then(function (y) {
+					if (!y) return; h.disabled = true;
+					api('account/order/hide', { id: +h.dataset.orderHide }).then(function () { fade(h.closest('.acc-order')); toast('از فهرست برداشته شد.'); }, function (er) { h.disabled = false; toast(er.message); });
+				});
+			}
+			var w = e.target.closest('[data-cmt-withdraw]');
+			if (w) {
+				askYes({ title: 'این نظر پس گرفته شود؟', text: 'نظری که هنوز منتظر تأیید است برای مدیر سایت فرستاده نمی‌شود.', ok: 'پس گرفتن' }).then(function (y) {
+					if (!y) return; w.disabled = true;
+					api('account/comment/withdraw', { id: +w.dataset.cmtWithdraw }).then(function () { fade(w.closest('.acc-cmt')); toast('نظر پس گرفته شد.'); }, function (er) { w.disabled = false; toast(er.message); });
+				});
+			}
+		});
+
+		/* other devices, my data */
+		var ses = $('[data-acc-sessions]', page);
+		if (ses) ses.addEventListener('click', function () {
+			ses.disabled = true;
+			api('account/sessions').then(function () { ses.disabled = false; toast('از همهٔ دستگاه‌های دیگر خارج شدید.'); }, function (er) { ses.disabled = false; toast(er.message); });
+		});
+		var exp = $('[data-acc-export]', page);
+		if (exp) exp.addEventListener('click', function () {
+			exp.disabled = true;
+			api('account/export', null, 'GET').then(function (d) {
+				exp.disabled = false;
+				var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' }));
+				a.download = 'takhtejamshid-account.json'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+			}, function (er) { exp.disabled = false; toast(er.message); });
+		});
+
+		/* the avatar letter follows the name while typing */
+		var ln = $('[data-acc-livename]', page);
+		if (ln) ln.addEventListener('input', function () { var c = (ln.value.trim() || 'ع').charAt(0); $$('.ava-in').forEach(function (x) { x.textContent = c; }); });
 
 		var formMsg = function (f, text, ok) { var m = $('.acc-msg', f); if (m) { m.textContent = text; m.className = 'acc-msg ' + (ok ? 'ok' : 'bad'); } };
 		var pf = $('[data-acc-profile]', page);

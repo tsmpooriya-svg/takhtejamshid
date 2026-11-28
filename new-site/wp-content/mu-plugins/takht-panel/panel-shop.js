@@ -46,7 +46,7 @@
 			<div class="tp-order-item">${img(it.img)}<div><small>${it.code ? 'آیتم ' + H.fa(it.code) : 'آیتم نامشخص'}${it.status === 'sold' ? ' · <em class="tp-pill warn">فروخته شد</em>' : ''}</small>
 				<b>${H.esc(it.title || (r.message.split('\n')[0] || ''))}</b>${it.title ? `<span>${money(it.price)}</span>` : ''}</div></div>
 			<div class="tp-order-body">
-				<header><em class="tp-pill ${STATE_PILL[r.state] || 'dim'}">${H.esc(states[r.state] || r.state)}</em><time>${H.jtime(r.date)}</time></header>
+				<header><em class="tp-pill ${STATE_PILL[r.state] || 'dim'}">${H.esc(states[r.state] || r.state)}</em>${r.byBuyer ? '<small class="tp-bybuyer">به دست خریدار</small>' : ''}<time>${H.jtime(r.date)}</time></header>
 				<div class="tp-buyer"><b>${H.esc(r.name || 'بی‌نام')}</b><bdi dir="ltr">${H.esc(r.contact)}</bdi>
 					<span class="tp-quick-contact">${ph ? `<a class="tp-btn ghost sm" href="tel:${H.esc(ph)}">${H.icon('phone', 15)}<span>تماس</span></a><a class="tp-btn ghost sm" href="https://wa.me/${H.esc(wa)}" target="_blank" rel="noopener">واتس‌اپ</a>` : ''}${mail ? `<a class="tp-btn ghost sm" href="mailto:${H.esc(mail)}">${H.icon('mail', 15)}<span>ایمیل</span></a>` : ''}<button type="button" class="tp-btn ghost sm" data-copy="${H.esc(r.contact)}">کپی</button></span></div>
 				${(() => { const m = r.message.split('توضیح خریدار:'); return m[1] ? `<p class="tp-order-msg">${H.esc(m[1].trim()).replace(/\n/g, '<br>')}</p>` : ''; })()}

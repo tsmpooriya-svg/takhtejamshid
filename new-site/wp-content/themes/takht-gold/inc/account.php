@@ -270,6 +270,12 @@ add_action( 'rest_api_init', function () {
 	$r( '/account/save', 'tg_acc_rest_save', $mine );
 	$r( '/account/progress', 'tg_acc_rest_progress', $mine );
 	$r( '/account/history/clear', 'tg_acc_rest_hist_clear', $mine );
+	$r( '/account/history/remove', 'tg_acc_rest_hist_remove', $mine );
+	$r( '/account/order/cancel', 'tg_acc_rest_order_cancel', $mine );
+	$r( '/account/order/hide', 'tg_acc_rest_order_hide', $mine );
+	$r( '/account/comment/withdraw', 'tg_acc_rest_comment_withdraw', $mine );
+	$r( '/account/sessions', 'tg_acc_rest_sessions', $mine );
+	$r( '/account/export', 'tg_acc_rest_export', $mine, 'GET' );
 	$r( '/comments', 'tg_acc_rest_comment', $mine );
 } );
 
@@ -690,6 +696,107 @@ function tg_acc_rest_hist_clear() {
 	return array( 'ok' => true );
 }
 
+/* 2026-11-28 (owner: «حذف سفارش و لغو فرایند سفارش … صفحهٔ اکانت خیلی پرآپشن‌تر») ---------------------------------- */
+
+function tg_acc_rest_hist_remove( WP_REST_Request $req ) {
+	$uid  = get_current_user_id();
+	$id   = (int) $req['id'];
+	$hist = array_values( array_filter( (array) get_user_meta( $uid, 'tg_hist', true ), fn( $h ) => is_array( $h ) && (int) ( $h['id'] ?? 0 ) !== $id ) );
+	update_user_meta( $uid, 'tg_hist', $hist );
+	return array( 'ok' => true, 'left' => count( $hist ) );
+}
+
+/** States in which the buyer may still call an order off themselves (nothing paid or reported yet). */
+function tg_acc_order_cancellable( $state ) {
+	return in_array( (string) $state, array( '', 'new', 'await', 'contacted' ), true );
+}
+
+/** States after which the buyer may take an order off their own list (it stays in the shop's records). */
+function tg_acc_order_hideable( $state ) {
+	return in_array( (string) $state, array( 'cancelled', 'sent' ), true );
+}
+
+function tg_acc_rest_order_cancel( WP_REST_Request $req ) {
+	$id = (int) $req['id'];
+	if ( ! tg_acc_owns_order( $id ) ) {
+		return tg_acc_err( 'tg_order', 'این سفارش پیدا نشد.', 404 );
+	}
+	$state = (string) get_post_meta( $id, '_tr_state', true );
+	if ( 'cancelled' === $state ) {
+		return array( 'ok' => true, 'state' => 'cancelled' );
+	}
+	if ( ! tg_acc_order_cancellable( $state ) ) {
+		return tg_acc_err( 'tg_late', 'reported' === $state ? 'رسید واریز این سفارش فرستاده شده است؛ برای لغو با فروشگاه تماس بگیرید تا مبلغ برگردانده شود.' : 'این سفارش دیگر از این‌جا لغو نمی‌شود؛ با فروشگاه تماس بگیرید.', 409 );
+	}
+	update_post_meta( $id, '_tr_state', 'cancelled' );
+	update_post_meta( $id, '_tr_cancel', array( 'by' => 'buyer', 'at' => time(), 'why' => mb_substr( sanitize_text_field( (string) $req['why'] ), 0, 200 ) ) );
+	if ( function_exists( 'tg_shop_hold_drop' ) ) {
+		tg_shop_hold_drop( (string) get_post_meta( $id, '_tr_item', true ), $id ); // the item is free for others again
+	}
+	if ( function_exists( 'takht_log' ) ) {
+		takht_log( 'order', $id, 'سفارش به دست خریدار لغو شد' );
+	}
+	return array( 'ok' => true, 'state' => 'cancelled' );
+}
+
+function tg_acc_rest_order_hide( WP_REST_Request $req ) {
+	$id = (int) $req['id'];
+	if ( ! tg_acc_owns_order( $id ) ) {
+		return tg_acc_err( 'tg_order', 'این سفارش پیدا نشد.', 404 );
+	}
+	if ( ! tg_acc_order_hideable( get_post_meta( $id, '_tr_state', true ) ) ) {
+		return tg_acc_err( 'tg_open', 'سفارشی را که هنوز باز است نمی‌شود از فهرست برداشت؛ اول آن را لغو کنید.', 409 );
+	}
+	add_post_meta( $id, '_tr_hidden_by', get_current_user_id() ); // only off this member's list; the shop keeps the order
+	return array( 'ok' => true );
+}
+
+function tg_acc_rest_comment_withdraw( WP_REST_Request $req ) {
+	$c = get_comment( (int) $req['id'] );
+	if ( ! $c || (int) $c->user_id !== get_current_user_id() ) {
+		return tg_acc_err( 'tg_cmt', 'این نظر پیدا نشد.', 404 );
+	}
+	if ( '0' !== (string) $c->comment_approved ) {
+		return tg_acc_err( 'tg_cmt', 'فقط نظری که هنوز منتظر تأیید است پس گرفته می‌شود.', 409 );
+	}
+	wp_trash_comment( $c->comment_ID ); // trash, not erased: WordPress empties it after 30 days
+	return array( 'ok' => true );
+}
+
+/** Sign out everywhere else (other browsers and phones); this browser stays signed in. */
+function tg_acc_rest_sessions() {
+	wp_destroy_other_sessions();
+	return array( 'ok' => true );
+}
+
+/** «دریافت اطلاعات من»: the member's own data as JSON. */
+function tg_acc_rest_export() {
+	$u   = wp_get_current_user();
+	$uid = $u->ID;
+	$out = array(
+		'site'    => home_url( '/' ),
+		'made'    => gmdate( 'c' ),
+		'account' => array( 'name' => $u->display_name, 'email' => $u->user_email, 'mobile' => (string) get_user_meta( $uid, 'tg_mobile', true ), 'joined' => $u->user_registered ),
+		'saves'   => array(),
+		'history' => array(),
+		'orders'  => array(),
+		'comments' => array(),
+	);
+	foreach ( array_filter( (array) get_user_meta( $uid, 'tg_saves', true ), 'is_array' ) as $x ) {
+		$out['saves'][] = 'v' === ( $x['t'] ?? 'p' ) ? array( 'video' => $x['id'], 'at' => gmdate( 'c', (int) ( $x['at'] ?? 0 ) ) ) : array( 'article' => get_the_title( (int) $x['id'] ), 'url' => get_permalink( (int) $x['id'] ), 'at' => gmdate( 'c', (int) ( $x['at'] ?? 0 ) ) );
+	}
+	foreach ( array_filter( (array) get_user_meta( $uid, 'tg_hist', true ), 'is_array' ) as $h ) {
+		$out['history'][] = array( 'article' => get_the_title( (int) $h['id'] ), 'url' => get_permalink( (int) $h['id'] ), 'read' => (int) $h['pct'], 'at' => gmdate( 'c', (int) $h['at'] ) );
+	}
+	foreach ( tg_acc_orders( $uid, true ) as $o ) {
+		$out['orders'][] = array( 'number' => $o->ID, 'title' => get_the_title( $o ), 'state' => (string) get_post_meta( $o->ID, '_tr_state', true ), 'amount' => (int) get_post_meta( $o->ID, '_tr_amount', true ), 'at' => get_post_time( 'c', true, $o ) );
+	}
+	foreach ( get_comments( array( 'user_id' => $uid, 'status' => 'all', 'number' => 500 ) ) as $c ) {
+		$out['comments'][] = array( 'article' => get_the_title( (int) $c->comment_post_ID ), 'text' => $c->comment_content, 'at' => $c->comment_date_gmt );
+	}
+	return $out;
+}
+
 function tg_acc_rest_comment( WP_REST_Request $req ) {
 	$u = wp_get_current_user();
 	if ( ! tg_acc_settings()['comments'] && ! user_can( $u, 'edit_posts' ) ) {
@@ -748,13 +855,13 @@ add_action( 'takht_order_received', function ( $id ) {
 }, 5 );
 
 /** The member's orders: linked by account, or by the member's own verified mobile written as the contact. */
-function tg_acc_orders( $uid ) {
+function tg_acc_orders( $uid, $all = false ) {
 	$mobile = (string) get_user_meta( $uid, 'tg_mobile', true );
 	$meta   = array( 'relation' => 'OR', array( 'key' => '_tr_user', 'value' => $uid ) );
 	if ( $mobile ) {
 		$meta[] = array( 'key' => '_tr_contact', 'value' => array( $mobile, tg_fa( $mobile ) ), 'compare' => 'IN' );
 	}
-	return get_posts(
+	$list = get_posts(
 		array(
 			'post_type'      => 'takht_report',
 			'post_status'    => array( 'pending', 'private', 'publish', 'draft' ),
@@ -764,6 +871,7 @@ function tg_acc_orders( $uid ) {
 			'order'          => 'DESC',
 		)
 	);
+	return $all ? $list : array_values( array_filter( $list, fn( $o ) => ! in_array( (string) $uid, array_map( 'strval', (array) get_post_meta( $o->ID, '_tr_hidden_by' ) ), true ) ) );
 }
 
 /** May the signed-in member open this order's payment step (without the e-mailed token)? */
@@ -772,7 +880,7 @@ function tg_acc_owns_order( $order_id ) {
 	if ( ! $uid ) {
 		return false;
 	}
-	foreach ( tg_acc_orders( $uid ) as $o ) {
+	foreach ( tg_acc_orders( $uid, true ) as $o ) {
 		if ( (int) $o->ID === (int) $order_id ) {
 			return true;
 		}
@@ -990,27 +1098,72 @@ function tg_acc_resume( $post_id ) {
 }
 
 function tg_acc_icon( $name, $s = 20 ) {
+	// 2026-11-28: the old «gear» was a sun (lines round a dot); now a real cog. New icons for the account page.
 	$i = array(
-		'user'  => '<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>',
-		'save'  => '<path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1Z"/>',
-		'chat'  => '<path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12h5"/>',
-		'clock' => '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-		'bag'   => '<path d="M5.6 8.5h12.8l-1 10.3a2 2 0 0 1-2 1.8H8.6a2 2 0 0 1-2-1.8l-1-10.3Z"/><path d="M9 11V7.2a3 3 0 0 1 6 0V11"/>',
-		'gear'  => '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>',
-		'home'  => '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1v-8Z"/>',
-		'out'   => '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10"/>',
+		'user'    => '<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+		'account' => '<circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="10" r="3.1"/><path d="M6.4 18.6a6.4 6.4 0 0 1 11.2 0"/>',
+		'save'    => '<path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1Z"/>',
+		'chat'    => '<path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12h5"/>',
+		'clock'   => '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+		'book'    => '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8.5 7.5h7"/>',
+		'bag'     => '<path d="M5.6 8.5h12.8l-1 10.3a2 2 0 0 1-2 1.8H8.6a2 2 0 0 1-2-1.8l-1-10.3Z"/><path d="M9 11V7.2a3 3 0 0 1 6 0V11"/>',
+		'gear'    => '<path d="M10.3 3.6a1.8 1.8 0 0 1 3.4 0l.3.9a1.8 1.8 0 0 0 2.5 1l.9-.4a1.8 1.8 0 0 1 2.4 2.4l-.4.9a1.8 1.8 0 0 0 1 2.5l.9.3a1.8 1.8 0 0 1 0 3.4l-.9.3a1.8 1.8 0 0 0-1 2.5l.4.9a1.8 1.8 0 0 1-2.4 2.4l-.9-.4a1.8 1.8 0 0 0-2.5 1l-.3.9a1.8 1.8 0 0 1-3.4 0l-.3-.9a1.8 1.8 0 0 0-2.5-1l-.9.4a1.8 1.8 0 0 1-2.4-2.4l.4-.9a1.8 1.8 0 0 0-1-2.5l-.9-.3a1.8 1.8 0 0 1 0-3.4l.9-.3a1.8 1.8 0 0 0 1-2.5l-.4-.9a1.8 1.8 0 0 1 2.4-2.4l.9.4a1.8 1.8 0 0 0 2.5-1l.3-.9Z"/><circle cx="12" cy="12" r="3"/>',
+		'idcard'  => '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.2a3.4 3.4 0 0 1 6.4 0M14.5 10h4M14.5 13.5h3"/>',
+		'shield'  => '<path d="M12 3 5 6v5.5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>',
+		'home'    => '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1v-8Z"/>',
+		'grid'    => '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+		'out'     => '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10"/>',
+		'mail'    => '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
+		'phone'   => '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+		'lock'    => '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+		'devices' => '<rect x="2.5" y="4.5" width="13" height="10" rx="1.8"/><path d="M5.5 18h7"/><rect x="17" y="8" width="4.5" height="11" rx="1.2"/>',
+		'download' => '<path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5"/><path d="M4.5 16.5V19a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-2.5"/>',
+		'trash'   => '<path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.9 12a1.8 1.8 0 0 0 1.8 1.7h5.6a1.8 1.8 0 0 0 1.8-1.7l.9-12"/>',
+		'x'       => '<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
+		'check'   => '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+		'spark'   => '<path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.6 2.6M15.4 15.4 18 18M18 6l-2.6 2.6M8.6 15.4 6 18"/>',
+		'shuffle' => '<path d="M3.5 7h3.2a4 4 0 0 1 3.3 1.8l4 6.4a4 4 0 0 0 3.3 1.8h3.2M17.5 4.5 20.5 7l-3 2.5M3.5 17h3.2a4 4 0 0 0 3.3-1.8M14 8.8A4 4 0 0 1 17.3 7M17.5 14.5l3 2.5-3 2.5"/>',
+		'card'    => '<rect x="2.5" y="5.5" width="19" height="13" rx="2.2"/><path d="M2.5 9.8h19M6 15h4"/>',
+		'truck'   => '<path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3.2v2.8h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+		'receipt' => '<path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4v-17Z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/>',
+		'google'  => '<path d="M20.5 12.2c0-.6-.1-1.2-.2-1.8H12v3.4h4.8a4.1 4.1 0 0 1-1.8 2.7v2.2h2.9c1.7-1.6 2.6-3.9 2.6-6.5Z"/><path d="M12 21c2.4 0 4.5-.8 5.9-2.2L15 16.6c-.8.5-1.8.9-3 .9-2.3 0-4.3-1.6-5-3.7H4v2.3A9 9 0 0 0 12 21Z"/><path d="M7 13.8a5.4 5.4 0 0 1 0-3.5V8H4a9 9 0 0 0 0 8.1l3-2.3Z"/><path d="M12 6.6c1.3 0 2.5.5 3.4 1.3l2.6-2.6A9 9 0 0 0 4 8l3 2.3c.7-2.1 2.7-3.7 5-3.7Z"/>',
+		'arrow'   => '<path d="m14 6-6 6 6 6"/>',
+		'panel'   => '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M12.5 9h5M12.5 13h5"/>',
 	);
 	return '<svg viewBox="0 0 24 24" width="' . (int) $s . '" height="' . (int) $s . '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ( $i[ $name ] ?? '' ) . '</svg>';
 }
 
-/** Header button: «ورود» for visitors (opens the window), the member's initial + link to /account/ for members. */
+/** The member's first letter in a round gold-ringed badge (header, menu, account page). 2026-11-28, owner: the flat gold
+    square with «پ» looked cheap. Ring + dark inner face + gold letter + a small "signed in" dot, after the avatar of the
+    21st.dev «User Profile Dropdown Menu» (shadcnspace). */
+function tg_acc_avatar( $u, $size = 36, $dot = true ) {
+	$ini = mb_substr( trim( (string) $u->display_name ) ?: 'ع', 0, 1 );
+	return '<span class="ava" style="--s:' . (int) $size . 'px" aria-hidden="true"><span class="ava-in">' . esc_html( $ini ) . '</span>' . ( $dot ? '<i class="ava-dot"></i>' : '' ) . '</span>';
+}
+
+/** Header button: «ورود» for visitors (opens the window); for members their avatar, which opens a small account menu. */
 function tg_acc_nav_button() {
 	$u = wp_get_current_user();
-	if ( $u->exists() ) {
-		$ini = mb_substr( trim( $u->display_name ) ?: 'ع', 0, 1 );
-		return '<a class="icon-btn acc-nav is-in" href="' . esc_url( user_can( $u, 'edit_posts' ) ? tg_acc_url() : tg_acc_url() ) . '" aria-label="حساب من" title="حساب من"><span class="acc-ini">' . esc_html( $ini ) . '</span></a>';
+	if ( ! $u->exists() ) {
+		return '<a class="icon-btn acc-nav" href="' . esc_url( tg_acc_url() ) . '" data-acc-open aria-label="ورود یا ثبت‌نام" title="ورود / ثبت‌نام">' . tg_acc_icon( 'account', 22 ) . '</a>';
 	}
-	return '<a class="icon-btn acc-nav" href="' . esc_url( tg_acc_url() ) . '" data-acc-open aria-label="ورود یا ثبت‌نام" title="ورود / ثبت‌نام">' . tg_acc_icon( 'user', 20 ) . '</a>';
+	$items = array(
+		array( 'home', 'خلاصهٔ حساب', '' ),
+		array( 'save', 'نشان‌شده‌ها', 'saves' ),
+		array( 'book', 'ادامهٔ مطالعه', 'history' ),
+		array( 'bag', 'سفارش‌ها', 'orders' ),
+		array( 'idcard', 'مشخصات', 'profile' ),
+	);
+	$h  = '<div class="acc-nav-wrap"><button type="button" class="icon-btn acc-nav is-in" data-acc-menu aria-haspopup="menu" aria-expanded="false" aria-label="حساب من" title="حساب من">' . tg_acc_avatar( $u, 34 ) . '</button>';
+	$h .= '<div class="acc-menu" role="menu" hidden><div class="acc-menu-h">' . tg_acc_avatar( $u, 44 ) . '<span><b>' . esc_html( $u->display_name ) . '</b>' . ( $u->user_email ? '<small dir="ltr">' . esc_html( $u->user_email ) . '</small>' : '' ) . '</span></div><div class="acc-menu-l">';
+	foreach ( $items as $it ) {
+		$h .= '<a role="menuitem" href="' . esc_url( tg_acc_url( $it[2] ) ) . '">' . tg_acc_icon( $it[0], 18 ) . '<span>' . esc_html( $it[1] ) . '</span></a>';
+	}
+	if ( user_can( $u, 'edit_posts' ) ) {
+		$h .= '<a role="menuitem" href="' . esc_url( admin_url( 'admin.php?page=takht-panel' ) ) . '">' . tg_acc_icon( 'panel', 18 ) . '<span>پنل مدیریت</span></a>';
+	}
+	$h .= '</div><button type="button" role="menuitem" class="acc-menu-out" data-acc-logout>' . tg_acc_icon( 'out', 18 ) . '<span>خروج از حساب</span></button></div></div>';
+	return $h;
 }
 
 /** «نشان کردن» button for an article (t=p) or a video (t=v). */

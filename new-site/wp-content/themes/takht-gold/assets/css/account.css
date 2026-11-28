@@ -420,3 +420,205 @@
 .mk-google:active{transform:translateY(1px)}
 .mk-google:focus-visible{outline:2px solid var(--gold, #d4af37); outline-offset:3px}
 .mk-google .mk-g{flex:none}
+
+/* ================================================================
+   Account page, round 2 (2026-11-28, owner: «صفحهٔ اکانت خیلی بهتر … پرآپشن‌تر»; the «پ» square was not liked).
+   Avatar + header menu after the 21st.dev «User Profile Dropdown Menu» (shadcnspace), grouped side menu after
+   «Settings Sidebar Layout» (felipemenezes098), order steps after «Order History» (kavikatiyar); designs only,
+   no code retrieved (the day's quota was used).
+   ================================================================ */
+
+/* ---------- avatar: gold ring, dark face, gold letter, green "signed in" dot ---------- */
+.ava{--s:36px; position:relative; display:inline-grid; place-items:center; flex:none; width:var(--s); height:var(--s); border-radius:50%;
+  padding:2px; background:conic-gradient(from 210deg,#f8e3a0,#b8892a,#6e5016,#d8b24a,#f8e3a0);
+  box-shadow:0 4px 14px -6px rgba(216,178,74,.55)}
+.ava-in{display:grid; place-items:center; width:100%; height:100%; border-radius:50%;
+  background:radial-gradient(120% 120% at 30% 20%,#3a2c16,#18120b 70%); box-shadow:inset 0 0 0 1px rgba(0,0,0,.6);
+  font:400 calc(var(--s) * .46)/1 var(--font-display); color:var(--gold-bright); text-shadow:0 1px 0 rgba(0,0,0,.5); padding-top:.08em}
+.ava-dot{position:absolute; inset-block-end:2%; inset-inline-end:2%; width:max(8px, calc(var(--s) * .24)); height:max(8px, calc(var(--s) * .24));
+  border-radius:50%; background:#5fcf72; box-shadow:0 0 0 2px #120d08}
+.acc-nav.is-in{padding:0; background:none; border-color:transparent}
+.acc-nav.is-in:hover .ava{box-shadow:0 0 0 3px rgba(216,178,74,.22), 0 6px 18px -6px rgba(216,178,74,.7)}
+.mm-acc .mm-ico .ava{--s:26px}
+
+/* ---------- header menu ---------- */
+.acc-nav-wrap{position:relative; display:inline-flex}
+.acc-menu{position:absolute; top:calc(100% + 10px); inset-inline-end:0; z-index:60; width:260px; padding:6px; border-radius:18px; border:1px solid var(--line);
+  background:linear-gradient(180deg,#221a11,#17110b); box-shadow:0 24px 50px -18px rgba(0,0,0,.9), 0 0 0 1px rgba(216,178,74,.05);
+  opacity:0; transform:translateY(-6px) scale(.98); transform-origin:top left; transition:opacity .18s, transform .18s}
+.acc-menu.on{opacity:1; transform:none}
+.acc-menu-h{display:flex; align-items:center; gap:12px; padding:10px 10px 12px; border-bottom:1px solid var(--line-soft); margin-bottom:4px}
+.acc-menu-h > span:last-child{display:grid; min-width:0}
+.acc-menu-h b{color:var(--parchment); font-size:.98rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.acc-menu-h small{color:var(--muted); font-size:.78rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:end}
+.acc-menu-l{display:grid; gap:1px}
+.acc-menu a, .acc-menu-out{display:flex; align-items:center; gap:11px; min-height:40px; padding:6px 10px; border-radius:11px; border:0; background:none; width:100%;
+  color:var(--parchment-dim); text-decoration:none; font:600 .9rem var(--font-body); cursor:pointer; text-align:start}
+.acc-menu a svg, .acc-menu-out svg{color:var(--gold); opacity:.85}
+.acc-menu a:hover, .acc-menu a:focus-visible, .acc-menu-out:hover, .acc-menu-out:focus-visible{background:rgba(216,178,74,.09); color:var(--parchment); outline:none}
+.acc-menu-out{margin-top:4px; border-top:1px solid var(--line-soft); border-radius:0 0 11px 11px}
+.acc-menu-out:hover{color:#ffb9a3} .acc-menu-out:hover svg{color:#ffb9a3}
+
+/* ---------- profile banner ---------- */
+.acc-hero{position:relative; border-radius:26px; border:1px solid var(--line); overflow:hidden; background:#16110b}
+.acc-hero-bg{position:absolute; inset:0 0 auto; height:150px;
+  background:linear-gradient(180deg, rgba(22,17,11,.15), #16110b 98%), radial-gradient(60% 120% at 80% 0%, rgba(216,178,74,.28), transparent 70%), url(../img/loader-bg.webp) center 40%/cover;
+  filter:saturate(.85)}
+.acc-hero-in{position:relative; display:flex; align-items:flex-end; gap:20px; flex-wrap:wrap; padding:84px 26px 18px}
+.acc-hero-in > .ava{--s:96px; box-shadow:0 0 0 5px #16110b, 0 14px 30px -10px rgba(0,0,0,.9)}
+.acc-hero-in > .ava .ava-dot{box-shadow:0 0 0 3px #16110b}
+.acc-hero-t{flex:1; min-width:220px}
+.acc-hero-t .kicker{display:block; margin-bottom:.15em}
+.acc-hero .acc-name{margin:0; font:400 2.1rem/1.35 var(--font-display); color:var(--parchment)}
+.acc-chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+.acc-chip{display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px; border:1px solid var(--line-soft); background:rgba(243,232,208,.04); color:var(--parchment-dim); font-size:.8rem}
+.acc-chip svg{color:var(--gold); flex:none}
+.acc-chip.is-g{border-color:rgba(127,207,134,.35); color:#bfe6b8}
+.acc-hero-a{display:flex; gap:8px; flex-wrap:wrap}
+.acc-hero-a .btn{padding:10px 16px; font-size:.9rem}
+.acc-stats{position:relative; display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; padding:0 26px 22px}
+.acc-stats a{display:flex; align-items:center; gap:12px; padding:14px; border-radius:18px; border:1px solid var(--line-soft); background:rgba(243,232,208,.03); color:inherit; text-decoration:none; transition:border-color .2s, background .2s, transform .2s}
+.acc-stats a:hover{border-color:var(--gold-deep); background:rgba(216,178,74,.06); transform:translateY(-2px)}
+.acc-stats span:last-child{display:grid; min-width:0; color:var(--parchment-dim); font-size:.84rem; line-height:1.5}
+.acc-stats b{font:400 1.7rem/1.15 var(--font-display); color:var(--gold-bright)}
+.acc-stats small{color:var(--muted); font-size:.75rem}
+.acc-tile-ico{display:grid; place-items:center; flex:none; width:42px; height:42px; border-radius:13px; color:var(--gold-bright);
+  background:linear-gradient(180deg, rgba(216,178,74,.16), rgba(216,178,74,.05)); box-shadow:inset 0 0 0 1px rgba(216,178,74,.22)}
+.acc-tile-ico.is-bad{color:#ffb9a3; background:rgba(224,121,90,.1); box-shadow:inset 0 0 0 1px rgba(224,121,90,.3)}
+
+/* ---------- side menu with group labels ---------- */
+.acc-tabs-g{padding:12px 14px 4px; font-size:.74rem; font-weight:700; color:var(--muted)}
+.acc-tabs-g:first-of-type{padding-top:4px}
+.acc-tabs a svg{flex:none; opacity:.85}
+.acc-tabs a[aria-selected="true"] svg{opacity:1}
+
+/* ---------- section heads in cards ---------- */
+.acc-sec-h{display:flex; align-items:flex-start; gap:14px; margin-bottom:16px}
+.acc-sec-h h2{margin:0 0 2px !important; font-size:1.25rem !important}
+.acc-sec-h p{margin:0; color:var(--muted); font-size:.88rem; line-height:1.8}
+.acc-mini{display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap}
+.acc-mini .acc-sec-h{margin:0; flex:1; min-width:240px}
+.acc-mini .btn{padding:10px 18px; font-size:.9rem}
+.acc-danger summary .acc-sec-h{margin:0}
+.acc-danger summary h2{color:#ffb9a3}
+
+/* ---------- completeness meter ---------- */
+.acc-meter{display:flex; align-items:center; gap:20px}
+.acc-ring{position:relative; width:84px; height:84px; flex:none}
+.acc-ring svg{width:100%; height:100%; transform:rotate(-90deg)}
+.acc-ring circle{fill:none; stroke:rgba(243,232,208,.08); stroke-width:4}
+.acc-ring circle.v{stroke:var(--gold); stroke-linecap:round; stroke-dasharray:calc(var(--p) * 1) 100}
+.acc-ring b{position:absolute; inset:0; display:grid; place-items:center; font:400 1.3rem var(--font-display); color:var(--gold-bright)}
+.acc-meter-t h2{margin:0 0 8px !important; font-size:1.25rem !important}
+.acc-meter-t ul{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px 14px}
+.acc-meter-t li{display:inline-flex; align-items:center; gap:6px; font-size:.88rem; color:var(--parchment-dim)}
+.acc-meter-t li svg{color:var(--gold)}
+.acc-meter-t li.ok{color:var(--muted)} .acc-meter-t li.ok svg{color:#7fcf86}
+.acc-meter-t a{color:var(--gold-bright); text-decoration:none; border-bottom:1px dashed rgba(241,210,122,.5)}
+
+/* ---------- toolbars inside panes ---------- */
+.acc-bar-row{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+.acc-find{display:flex; align-items:center; gap:8px; min-height:40px; padding:0 12px; border-radius:12px; border:1px solid var(--line); background:rgba(243,232,208,.04); color:var(--muted); flex:1; max-width:300px}
+.acc-find input{flex:1; min-width:0; border:0; background:none; outline:none; color:var(--parchment); font:500 .92rem var(--font-body)}
+.acc-find:focus-within{border-color:var(--gold-deep)}
+.acc-save-it.is-miss{display:none}
+.acc-none{margin:0; color:var(--muted); text-align:center; padding:20px}
+.acc-link{display:inline-flex; align-items:center; gap:6px}
+.acc-link.is-danger{color:#f0a48c}
+.acc-link.is-danger:hover{color:#ffb9a3}
+
+/* history rows with a remove button */
+.acc-hrow{position:relative; transition:opacity .3s, transform .3s}
+.acc-hrow.gone, .acc-order.gone, .acc-cmt.gone{opacity:0; transform:translateX(12px)}
+.acc-hrow[hidden]{display:none}
+.acc-hrow:has(.acc-x-btn) .acc-hrow-a{padding-inline-end:52px}
+.acc-x-btn{position:absolute; top:50%; inset-inline-end:10px; transform:translateY(-50%); display:grid; place-items:center; width:34px; height:34px; border-radius:10px; border:1px solid var(--line-soft); background:rgba(14,10,6,.6); color:var(--muted); cursor:pointer; transition:color .2s, border-color .2s}
+.acc-x-btn:hover{color:#ffb9a3; border-color:rgba(224,121,90,.45)}
+.acc-pane[data-acc-pane=history] .acc-hrow-go{display:none}
+@media (min-width:701px){ .acc-pane[data-acc-pane=history] .acc-hrow-go{display:inline-block} }
+
+/* ---------- orders ---------- */
+.acc-order{display:grid; grid-template-columns:none; gap:14px; padding:16px; border-radius:20px; transition:opacity .3s, transform .3s}
+.acc-order-top{display:grid; grid-template-columns:72px minmax(0,1fr) auto; gap:14px; align-items:center}
+.acc-order-img{width:72px; height:72px; border-radius:14px}
+.acc-order-amt{color:var(--gold-bright); font:400 1.15rem var(--font-display)}
+.acc-order-amt small{font:500 .8rem var(--font-body); color:var(--muted)}
+.acc-order.is-off{opacity:.78}
+.acc-order.is-off .acc-order-img img{filter:grayscale(.8)}
+.acc-order-note{display:flex; align-items:center; gap:8px; margin:0; padding:10px 12px; border-radius:12px; background:rgba(224,121,90,.07); color:#f0b8a6; font-size:.9rem}
+.acc-order-a{display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap}
+.acc-order-a:empty{display:none}
+.acc-order-a .btn{padding:10px 18px; font-size:.9rem}
+.acc-order-hint{color:var(--muted); font-size:.86rem}
+.acc-steps{--d:1; position:relative; list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4, minmax(0,1fr))}
+.acc-steps::before, .acc-steps::after{content:""; position:absolute; top:15px; inset-inline-start:12.5%; height:2px; border-radius:2px; background:var(--line)}
+.acc-steps::before{inset-inline-end:12.5%}
+.acc-steps::after{width:calc((var(--d) - 1) / 3 * 75%); background:var(--gold)}
+.acc-steps li{position:relative; z-index:1; display:grid; justify-items:center; gap:6px; text-align:center; font-size:.8rem; color:var(--muted)}
+.acc-steps i{display:grid; place-items:center; width:32px; height:32px; border-radius:50%; border:2px solid var(--line); background:#1a140d; color:var(--muted)}
+.acc-steps li.is-done i{border-color:var(--gold); background:var(--gold); color:#2a1e08}
+.acc-steps li.is-done{color:var(--parchment-dim)}
+.acc-steps li.is-now i{border-color:var(--gold); color:var(--gold-bright); box-shadow:0 0 0 5px rgba(216,178,74,.14); animation:acc-now 2s ease-in-out infinite}
+.acc-steps li.is-now{color:var(--gold-bright); font-weight:700}
+@keyframes acc-now{50%{box-shadow:0 0 0 8px rgba(216,178,74,.06)}}
+
+/* ---------- comments ---------- */
+.acc-cmt{transition:opacity .3s, transform .3s}
+.acc-cmt-h{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.acc-cmt small .acc-link{margin-inline-start:auto; font-size:.84rem}
+
+/* ---------- profile and sign-in ways ---------- */
+.acc-prof{display:flex; gap:20px; align-items:flex-start}
+.acc-prof > .ava{--s:72px; margin-top:24px}
+.acc-prof-f{flex:1; display:grid; gap:12px; min-width:0}
+.acc-ways{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+.acc-ways li{display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:14px; border:1px solid var(--line-soft); background:rgba(243,232,208,.02); color:var(--muted)}
+.acc-ways li > svg{flex:none; color:var(--muted)}
+.acc-ways li.on > svg{color:var(--gold)}
+.acc-ways li > span{flex:1; display:grid; min-width:0; font-size:.84rem}
+.acc-ways li b{color:var(--parchment); font-size:.95rem}
+.acc-ways li.on{border-color:rgba(216,178,74,.22)}
+.acc-ways em{font-style:normal; font-size:.8rem; font-weight:700; color:var(--muted)}
+.acc-ways li.on em{color:#9fd38f}
+.acc-ways em a{color:var(--gold-bright)}
+
+/* ---------- yes/no window ---------- */
+.acc-ask{width:min(420px, calc(100vw - 32px)); padding:0; border:0; border-radius:22px; background:transparent; color:var(--parchment)}
+.acc-ask::backdrop{background:rgba(8,6,4,.7); backdrop-filter:blur(5px)}
+.acc-ask[open]{animation:acc-fade .25s ease}
+.acc-ask-in{display:grid; justify-items:center; gap:10px; padding:26px 24px 22px; border-radius:22px; border:1px solid var(--line); background:linear-gradient(180deg,#221a11,#17110b); text-align:center}
+.acc-ask-in h2{margin:4px 0 0; font:400 1.35rem/1.5 var(--font-display)}
+.acc-ask-in p{margin:0; color:var(--parchment-dim); line-height:1.9; font-size:.92rem}
+.acc-ask-in .acc-field{width:100%; text-align:start}
+.acc-ask-a{display:flex; gap:10px; margin-top:8px; width:100%}
+.acc-ask-a .btn{flex:1; justify-content:center; padding:11px 14px}
+
+@media (max-width:900px){
+  .acc-tabs-g{display:none}
+  .acc-stats{grid-template-columns:repeat(2, minmax(0,1fr))}
+}
+@media (max-width:700px){
+  .acc-hero-bg{height:110px}
+  .acc-hero-in{padding:56px 16px 14px; gap:14px}
+  .acc-hero-in > .ava{--s:76px}
+  .acc-hero .acc-name{font-size:1.65rem}
+  .acc-hero-a{width:100%}
+  .acc-hero-a .btn{flex:1; justify-content:center}
+  .acc-stats{padding:0 16px 16px; gap:8px}
+  .acc-stats a{padding:10px; gap:10px}
+  .acc-stats .acc-tile-ico{width:36px; height:36px; border-radius:11px}
+  .acc-stats b{font-size:1.4rem}
+  .acc-meter{gap:14px}
+  .acc-ring{width:66px; height:66px}
+  .acc-order{padding:12px}
+  .acc-order-top{grid-template-columns:56px minmax(0,1fr)}
+  .acc-order-top > .acc-pill{grid-column:1/-1; justify-self:start}
+  .acc-order-img{width:56px; height:56px}
+  .acc-steps li{font-size:.72rem}
+  .acc-prof{flex-direction:column; align-items:center}
+  .acc-prof > .ava{margin-top:0}
+  .acc-prof-f{width:100%}
+  .acc-find{max-width:none}
+  .acc-menu{position:fixed; top:64px; inset-inline:12px; width:auto}
+}
+@media (prefers-reduced-motion:reduce){ .acc-steps li.is-now i{animation:none} .acc-menu{transition:none} }
