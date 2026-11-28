@@ -1096,6 +1096,13 @@ function tg_acc_rest_google( WP_REST_Request $req ) {
    Assets and the pieces other templates print
    ------------------------------------------------------------------ */
 
+// 2026-11-28: the e-mail's «کپی کد ورود» opens /account/#otp-CODE; hide the page before paint (account.js shows the result screen)
+add_action( 'wp_head', function () {
+	if ( get_query_var( 'tg_account' ) ) {
+		echo "<script>if(/^#otp-\\d{4,8}$/.test(location.hash))document.documentElement.classList.add('tg-otp-mode')</script><style>html.tg-otp-mode body{background:#120d08}html.tg-otp-mode body>*{visibility:hidden}</style>\n";
+	}
+}, 1 );
+
 add_action( 'wp_enqueue_scripts', function () {
 	$uri = get_template_directory_uri();
 	wp_enqueue_style( 'tg-account', $uri . '/assets/css/account.css', array( 'tg-plus' ), TG_VERSION );

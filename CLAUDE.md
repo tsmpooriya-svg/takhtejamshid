@@ -376,6 +376,15 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   CSS keyframes (glow, running gold rule). Card on parchment, footer on ink. mail-head.jpg removed from the repo (still on
   the host, unused). Frames were drawn on a canvas on the local test site and assembled with PIL (shared palette, no
   dither: dithering made it 1.2 MB). 21st.dev has no ready e-mail templates (only shadcn-labs «Email Progress Bar»).
+- Copy-code page round 2 (2026-11-28, owner: «فقط پیام موفق بودن ورود را ببیند»; the account page showed behind the code
+  dialog, sometimes signed in, sometimes not; live TG 1.10.3): /account/#otp-CODE now covers the page completely (inline
+  wp_head script on the account page adds `html.tg-otp-mode` before paint; `.acc-otp-screen` on the mail-bg tile) and
+  talks to the waiting tab: it posts {code, from}; the card at the code step answers {ack} at once and, after the check,
+  {result: ok|bad}; ok → only «وارد شدید» + «رفتن به حساب من»; bad → message + code + copy; no ack within 1.6 s (no
+  waiting tab, or the mail app's own browser) → code + copy; no result in 15 s → code + copy. The localStorage backup is
+  written only without BroadcastChannel (receiving both wiped `st.via`, the id to answer). Bug found in testing: a
+  `var body` in that block was overwritten by the reading-progress `var body` later in account.js (same function scope)
+  → renamed `obody`. Tested locally across two tabs (and a third tab listening to the channel).
 - Staff notifications (2026-11-28, owner: «سیستم نوتیفیکیشن … نظر جدید، سفارش جدید»; live, panel 1.15.0):
   `mu-plugins/takht-panel/notes.{php,js,css}` (required by takht-panel.php). Table `{prefix}takht_notes` (option
   takht_notes_db), `takht_note( kind, ref, title, body, url )`; events: order (takht_order_received), pay

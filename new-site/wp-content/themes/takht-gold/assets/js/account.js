@@ -137,6 +137,7 @@
 		}
 		function go(step, dir) { st.dir = dir || 1; st.step = step; render(true); }
 		var otpCh = null;
+		var otpReply = function (m) { try { var c = new BroadcastChannel('tg-otp'); c.postMessage(m); setTimeout(function () { c.close(); }, 800); } catch (e) { /* no channel */ } };
 		function render(animate) {
 			clearInterval(timer);
 			if (otpCh) { otpCh.close(); otpCh = null; }
@@ -221,6 +222,7 @@
 				var req = st.chan === 'sms' ? api('account/sms/verify', { mobile: st.id, code: code, name: st.name, attach: st.attach }) : api('account/email/verify', { email: st.id, code: code });
 				req.then(function (r) {
 					wrap.classList.remove('is-busy'); wrap.classList.add('ok'); state.textContent = 'کد درست است.';
+					if (st.via) { otpReply({ result: 'ok', to: st.via, name: (r.user && r.user.name !== 'عضو تخت جمشید' && r.user.name) || '', created: !!r.created }); st.via = ''; }
 					if (st.attach) { setTimeout(function () { go('done'); setTimeout(function () { location.reload(); }, 1200); }, 380); return; }
 					if (r.nonce) A.nonce = r.nonce;
 					if (r.user) { A.user = r.user; if (r.user.name && r.user.name !== 'عضو تخت جمشید') st.name = r.user.name; }
@@ -228,6 +230,7 @@
 					setTimeout(function () { if (st.created && !st.name) go('name'); else finish(); }, 380);
 				}, function (er) {
 					pending = false; wrap.classList.remove('is-busy'); wrap.classList.add('bad'); state.textContent = '';
+					if (st.via) { otpReply({ result: 'bad', to: st.via, msg: er.message }); st.via = ''; }
 					ins.forEach(function (x) { x.readOnly = false; }); showErr(er.message); shake(wrap);
 					setTimeout(function () { ins.forEach(function (x) { x.value = ''; }); paint(); ins[0].focus(); tried = ''; }, 650);
 					if (er.code === 'tg_expired' || er.code === 'tg_tries') { st.wait = 0; tick(); }
@@ -245,8 +248,8 @@
 			});
 			paint(); tick();
 			// 2026-11-28: the e-mail's «کپی کد ورود» opens /account/#otp-CODE; that page hands the code to this tab
-			var take = function (c) { c = String(c || ''); if (st.step === 'code' && /^\d{4,8}$/.test(c)) { tried = ''; put(c, 0); } };
-			if (window.BroadcastChannel) { otpCh = new BroadcastChannel('tg-otp'); otpCh.onmessage = function (e) { take(e.data && e.data.code); }; }
+			var take = function (c, from) { c = String(c || ''); if (!from && st.via) return; /* the same code also arrives by the storage backup */ if (st.step === 'code' && /^\d{4,8}$/.test(c)) { st.via = from || ''; if (from) otpReply({ ack: true, to: from }); tried = ''; put(c, 0); } };
+			if (window.BroadcastChannel) { otpCh = new BroadcastChannel('tg-otp'); otpCh.onmessage = function (e) { if (e.data && e.data.code) take(e.data.code, e.data.from); }; }
 			window.__tgOtpTake = take;
 		}
 		function signedIn(r) {
@@ -320,33 +323,57 @@
 		api('account/logout').then(function () { location.href = A.account; }, function () { location.href = A.account; });
 	});
 
-	/* ---------- «کپی کد ورود» from the e-mail (2026-11-28) ----------
-	   The code travels in the address after «#», which browsers never send to the server. This page shows it with a copy
-	   button and hands it to any sign-in card waiting for a code in another tab of the same browser. */
+	/* ---------- «کپی کد ورود» from the e-mail (2026-11-28; round 2 the same day, owner: «فقط پیام موفق بودن ورود را ببیند»)
+	   The code travels after «#», which browsers never send to the server. This tab covers the page at once (an inline
+	   head script hides it before paint, inc/account.php), hands the code to the sign-in card waiting in another tab of
+	   this browser and waits for its answer: signed in → only «وارد شدید»; wrong / expired → the message and the code;
+	   no waiting tab → the code with a copy button. */
 	var om = /^#otp-(\d{4,8})$/.exec(location.hash);
 	if (om) {
-		var code = om[1];
+		var code = om[1], me = 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), acked = false, settled = false;
 		history.replaceState(null, '', location.pathname + location.search);
-		try { if (window.BroadcastChannel) { var bc = new BroadcastChannel('tg-otp'); bc.postMessage({ code: code }); setTimeout(function () { bc.close(); }, 1500); } } catch (e) { /* old browser */ }
-		try { localStorage.setItem('tgOtp', JSON.stringify({ code: code, t: Date.now() })); } catch (e) { /* private mode */ }
-		var od = document.createElement('dialog');
-		od.className = 'acc-otp-dlg';
-		od.innerHTML = '<div class="acc-otp-in"><span class="acc-otp-ico">' + svg('mail', 24) + '</span><h2>کد ورود شما</h2>' +
-			'<p class="acc-otp-code" dir="ltr">' + code.split('').map(function (c) { return '<b>' + c + '</b>'; }).join('') + '</p>' +
-			'<button type="button" class="acc-btn" data-otp-copy>' + svg('check', 18) + '<span>کپی کد</span></button>' +
-			'<p class="acc-otp-note">اگر صفحهٔ ورود در زبانهٔ دیگری از همین مرورگر باز است، کد همان‌جا نوشته شد. وگرنه کد را کپی کنید و در صفحهٔ ورود بچسبانید.</p>' +
-			'<button type="button" class="acc-link" data-otp-close>بستن</button></div>';
-		document.body.appendChild(od);
-		var cp = od.querySelector('[data-otp-copy]');
-		var done = function () { cp.classList.add('is-ok'); cp.querySelector('span').textContent = 'کپی شد'; };
-		cp.addEventListener('click', function () {
-			if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(code).then(done, function () { fallbackCopy(); });
-			else fallbackCopy();
-		});
-		var fallbackCopy = function () { var t = document.createElement('textarea'); t.value = code; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0'; od.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { /* select by hand */ } t.remove(); };
-		od.querySelector('[data-otp-close]').addEventListener('click', function () { od.close(); });
-		if (od.showModal) od.showModal(); else od.setAttribute('open', '');
-		if (window.__tgOtpTake) window.__tgOtpTake(code); // this very tab has a card waiting for a code
+		var scr = document.createElement('div');
+		scr.className = 'acc-otp-screen';
+		scr.setAttribute('role', 'status');
+		scr.innerHTML = '<div class="acc-otp-in"><span class="mk-mark acc-otp-logo" aria-hidden="true"></span><div class="acc-otp-body"><span class="acc-otp-spin" aria-hidden="true"></span><h2>در حال ورود…</h2><p class="acc-otp-note">کد را به صفحهٔ ورود می‌دهیم.</p></div></div>';
+		document.body.appendChild(scr);
+		document.documentElement.classList.add('tg-otp-mode');
+		var obody = scr.querySelector('.acc-otp-body');
+		var showOk = function (name) {
+			settled = true;
+			obody.innerHTML = '<span class="mk-stamp acc-otp-stamp" aria-hidden="true">' + svg('check', 40) + '</span><h2>وارد شدید' + (name ? '، ' + esc(name) : '') + '</h2>' +
+				'<p class="acc-otp-note">ورود در زبانهٔ قبلی انجام شد. این زبانه را می‌توانید ببندید.</p>' +
+				'<a class="acc-btn" href="' + esc(A.account) + '">رفتن به حساب من</a>';
+		};
+		var showCode = function (msg) {
+			settled = true;
+			obody.innerHTML = (msg ? '<p class="acc-err">' + esc(msg) + '</p>' : '') + '<h2>کد ورود شما</h2>' +
+				'<p class="acc-otp-code" dir="ltr">' + code.split('').map(function (c) { return '<b>' + c + '</b>'; }).join('') + '</p>' +
+				'<button type="button" class="acc-btn" data-otp-copy><span>کپی کد</span></button>' +
+				'<p class="acc-otp-note">کد را در صفحهٔ ورود بچسبانید.</p>' +
+				'<button type="button" class="acc-link" data-otp-close>بستن</button>';
+			var cp = obody.querySelector('[data-otp-copy]');
+			var done = function () { cp.classList.add('is-ok'); cp.innerHTML = svg('check', 18) + '<span>کپی شد</span>'; };
+			var fallbackCopy = function () { var t = document.createElement('textarea'); t.value = code; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0'; scr.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { /* select by hand */ } t.remove(); };
+			cp.addEventListener('click', function () { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(code).then(done, fallbackCopy); else fallbackCopy(); });
+			obody.querySelector('[data-otp-close]').addEventListener('click', function () { scr.remove(); document.documentElement.classList.remove('tg-otp-mode'); });
+		};
+		var ch = null;
+		try { ch = window.BroadcastChannel ? new BroadcastChannel('tg-otp') : null; } catch (e) { ch = null; }
+		if (ch) {
+			ch.onmessage = function (e) {
+				var d = e.data || {}; if (d.to !== me || settled) return;
+				if (d.ack) { acked = true; return; }
+				if (d.result === 'ok') { showOk(d.name); ch.close(); }
+				else if (d.result === 'bad') { showCode(d.msg); ch.close(); }
+			};
+			ch.postMessage({ code: code, from: me });
+		}
+		else { try { localStorage.setItem('tgOtp', JSON.stringify({ code: code, t: Date.now() })); } catch (e) { /* private mode */ } } // backup only for browsers without BroadcastChannel
+		// nobody answered: no sign-in page is waiting in this browser (or the mail app opened its own browser)
+		setTimeout(function () { if (!acked && !settled) showCode(''); }, 1600);
+		// answered but no result yet (slow connection): keep waiting, then fall back
+		setTimeout(function () { if (!settled) showCode(''); }, 15000);
 	}
 	// a code handed over while this tab was in the background (no BroadcastChannel)
 	addEventListener('storage', function (e) { if (e.key === 'tgOtp' && e.newValue && window.__tgOtpTake) { try { var o = JSON.parse(e.newValue); if (Date.now() - o.t < 600000) window.__tgOtpTake(o.code); } catch (er) { /* ignore */ } } });

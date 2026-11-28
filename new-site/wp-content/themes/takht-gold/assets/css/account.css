@@ -642,3 +642,21 @@
 .acc-otp-in .acc-btn.is-ok svg{display:block}
 .acc-otp-note{margin:0; color:var(--muted); font-size:.86rem; line-height:1.9}
 @media (max-width:400px){ .acc-otp-code b{width:38px; height:50px; font-size:1.5rem} }
+
+/* round 2 (2026-11-28): the e-mail button's page covers the account page completely and shows only the result */
+html.tg-otp-mode body{overflow:hidden}
+html.tg-otp-mode body > *:not(.acc-otp-screen){visibility:hidden}
+.acc-otp-screen{position:fixed; inset:0; z-index:2147483000; display:grid; place-items:center; padding:20px; visibility:visible;
+  background:radial-gradient(60% 45% at 50% 30%, rgba(216,178,74,.16), transparent 70%), url(../img/mail-bg.gif) repeat, #120d08}
+.acc-otp-screen .acc-otp-in{width:min(400px, 100%); animation:acc-fade .35s ease}
+.acc-otp-logo{width:56px; height:56px; border-radius:16px; margin-bottom:2px}
+.acc-otp-body{display:grid; justify-items:center; gap:12px; width:100%}
+.acc-otp-body h2{margin:0; font:400 1.5rem/1.4 var(--font-display); color:var(--parchment)}
+.acc-otp-body .acc-btn{width:100%; display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none}
+.acc-otp-body .acc-err{width:100%; text-align:center}
+.acc-otp-spin{width:38px; height:38px; border-radius:50%; border:3px solid rgba(216,178,74,.2); border-top-color:var(--gold); animation:acc-otp-spin .8s linear infinite}
+@keyframes acc-otp-spin{to{transform:rotate(360deg)}}
+.acc-otp-stamp{display:grid; place-items:center; width:76px; height:76px; border-radius:50%; color:#1a3a1c; background:radial-gradient(circle at 35% 30%, #b8f0b0, #5fcf72); box-shadow:0 0 0 6px rgba(95,207,114,.15), 0 12px 30px -10px rgba(95,207,114,.6); animation:acc-otp-pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes acc-otp-pop{from{transform:scale(.4); opacity:0}}
+@media (prefers-reduced-motion:reduce){ .acc-otp-spin{animation-duration:2.4s} .acc-otp-stamp{animation:none} }
+html.tg-otp-mode body > .acc-otp-screen{visibility:visible}
