@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TAKHT_SHELL_VERSION', '1.0.11' );
+define( 'TAKHT_SHELL_VERSION', '1.0.12' );
 
 function takht_mode( $user_id = 0 ) {
 	$id = $user_id ? $user_id : get_current_user_id();
@@ -109,6 +109,7 @@ function takht_shell_sections() {
 	if ( 'dev' === takht_mode() ) {
 		$dev = array(
 			array( 'اعضا و نقش‌ها', $p . '#team', 'users', 'چه کسی ویرایشگر محتواست و چه کسی توسعه‌دهنده' ),
+			array( 'گزارش رویدادها', $p . '#logs', 'pulse', 'همهٔ رویدادهای سایت: ورودها، خطاها، تغییرات، سفارش‌ها' ),
 			array( 'پشتیبان‌ها', $p . '#backup', 'archive', 'پشتیبان خودکار روزانه و هفتگی، دانلود' ),
 			array( 'سلامت سایت', $a( 'site-health.php' ), 'pulse', 'بررسی خودکار وردپرس' ),
 			array( 'به‌روزرسانی‌ها', $a( 'update-core.php' ), 'refresh', 'وردپرس، افزونه‌ها و پوسته‌ها', 'updates' ),

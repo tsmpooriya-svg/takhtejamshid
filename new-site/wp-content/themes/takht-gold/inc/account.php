@@ -400,11 +400,13 @@ function tg_acc_rest_sms_verify( WP_REST_Request $req ) {
 	}
 	if ( $otp['tries'] >= 5 ) {
 		delete_transient( $key );
+		if ( function_exists( 'takht_audit' ) ) { takht_audit( 'auth', 'code_tries', 'کد ورود چند بار اشتباه وارد شد (پیامک)', array( 'level' => 4, 'user_id' => 0, 'security' => true, 'meta' => array( 'برای' => substr( (string) $m, 0, 4 ) . '•••' . substr( (string) $m, -2 ) ) ) ); } // «گزارش رویدادها»
 		return tg_acc_err( 'tg_tries', 'چند بار کد اشتباه وارد شد. کد تازه بخواهید.', 429 );
 	}
 	if ( ! wp_check_password( $code, $otp['hash'] ) ) {
 		$otp['tries']++;
 		set_transient( $key, $otp, 5 * MINUTE_IN_SECONDS );
+		if ( function_exists( 'takht_audit' ) ) { takht_audit( 'auth', 'code_wrong', 'کد ورود اشتباه (پیامک)', array( 'level' => 3, 'user_id' => 0, 'security' => true, 'meta' => array( 'برای' => substr( (string) $m, 0, 4 ) . '•••' . substr( (string) $m, -2 ) ) ) ); } // «گزارش رویدادها»
 		return tg_acc_err( 'tg_code', 'کد درست نیست. ' . ( 5 - $otp['tries'] > 0 ? tg_fa( 5 - $otp['tries'] ) . ' بار دیگر می‌توانید امتحان کنید.' : '' ), 403 );
 	}
 	delete_transient( $key );
@@ -603,11 +605,13 @@ function tg_acc_rest_email_verify( WP_REST_Request $req ) {
 	}
 	if ( $otp['tries'] >= 5 ) {
 		delete_transient( $key );
+		if ( function_exists( 'takht_audit' ) ) { takht_audit( 'auth', 'code_tries', 'کد ورود چند بار اشتباه وارد شد (ایمیل)', array( 'level' => 4, 'user_id' => 0, 'security' => true, 'meta' => array( 'برای' => takht_audit_mask_email( $email ) ) ) ); } // «گزارش رویدادها»
 		return tg_acc_err( 'tg_tries', 'چند بار کد اشتباه وارد شد. کد تازه بخواهید.', 429 );
 	}
 	if ( ! wp_check_password( $code, $otp['hash'] ) ) {
 		$otp['tries']++;
 		set_transient( $key, $otp, 10 * MINUTE_IN_SECONDS );
+		if ( function_exists( 'takht_audit' ) ) { takht_audit( 'auth', 'code_wrong', 'کد ورود اشتباه (ایمیل)', array( 'level' => 3, 'user_id' => 0, 'security' => true, 'meta' => array( 'برای' => takht_audit_mask_email( $email ) ) ) ); } // «گزارش رویدادها»
 		return tg_acc_err( 'tg_code', 'کد درست نیست. ' . ( 5 - $otp['tries'] > 0 ? tg_fa( 5 - $otp['tries'] ) . ' بار دیگر می‌توانید امتحان کنید.' : '' ), 403 );
 	}
 	delete_transient( $key );
@@ -990,6 +994,9 @@ function tg_acc_google_msg( $c ) {
 }
 
 function tg_acc_google_fail( $c ) {
+	if ( function_exists( 'takht_audit' ) && ! in_array( $c, array( 'cancel', 'off' ), true ) ) {
+		takht_audit( 'auth', 'google_fail', 'ورود با گوگل ناموفق: ' . $c, array( 'level' => 'blocked' === $c ? 3 : 2, 'user_id' => 0, 'security' => true ) );
+	}
 	wp_safe_redirect( add_query_arg( 'tg_g', $c, home_url( '/account/' ) ) );
 	exit;
 }

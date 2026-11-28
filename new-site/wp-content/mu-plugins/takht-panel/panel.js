@@ -1735,7 +1735,7 @@
 	};
 	const HELP = { C, main, api, apiAny, toast, ask, icon, esc, num, fa, busy, loading, empty, fail, jtime, jdate, qs, pager, checkFile, uploadMedia, loadCounts,
 		setCount: (k, v) => { S.counts[k] = v; paintBadges(); } };
-	['orders', 'shop', 'shopset', 'videos', 'tree', 'backup', 'members', 'comments'].forEach((k) => { if (typeof EXT[k] === 'function') VIEWS[k] = (params) => EXT[k](params, HELP); });
+	['orders', 'shop', 'shopset', 'videos', 'tree', 'backup', 'members', 'comments', 'logs'].forEach((k) => { if (typeof EXT[k] === 'function') VIEWS[k] = (params) => EXT[k](params, HELP); });
 	const shopDirty = () => typeof EXT.shopDirty === 'function' && EXT.shopDirty();
 	let here = location.hash, skip = false;
 	window.addEventListener('beforeunload', (e) => { if ((W.dirty && main.querySelector('.tp-editor')) || shopDirty()) { e.preventDefault(); e.returnValue = ''; } });

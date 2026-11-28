@@ -396,6 +396,25 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   Shine Card» (dhileepkumargm): dark glass with backdrop blur, a light running round the edge (`@property --otp-a`
   conic gradient masked to the border), one shine sweep, trophy on top. Designs only: the day's 2 code retrievals were
   used (Notification Center, Sparkles Title).
+- Event log «فنی ← گزارش رویدادها» (2026-11-29, owner: «یک سیستم لاگ کامل و خفن … همه چیز تمام»; live panel 1.17.0,
+  shell 1.0.12). `mu-plugins/takht-panel/audit.php` + `panel-logs.js` (`#logs`, manage_options + dev mode) + CSS
+  «گزارش رویدادها» at the end of panel.css. Table `{prefix}takht_audit` (option takht_audit_db; level 1 info…5 critical,
+  channel, action, object_type/id, user_id, ip, ua, url, title, meta JSON). `takht_audit( channel, action, title, args )`.
+  Records: sign-ins/out, failed sign-ins, password resets, wrong / too many login codes (theme inc/account.php), Google
+  sign-in failures; new members, role changes, account deletions, staff e-mail/password changes; article/page edits
+  (title change, text delta), permanent deletes, categories/tags, media upload/delete; comments and status changes; shop
+  order / receipt / buyer cancel; settings (whitelist; arrays log only the changed field NAMES, secrets never), plugins,
+  theme switch, updates; e-mail sent/failed (recipient masked); PHP fatal errors (shutdown); REST 5xx. tools.php
+  takht_log() fires `takht_log_written` → mirrored (except member/order, which have richer entries); the old activity
+  table was copied in once (option takht_audit_seeded). PRIVACY (owner's choice «فقط رویدادهای امنیتی»): IP + browser
+  only for security events and staff actions; secrets in addresses (key, token, code, tg_pay, nonce, pass) are blanked.
+  Retention: WP-Cron `takht_audit_trim` daily — info/notice 180 days, warning+ 730 days; no delete in the panel.
+  View: 4 numbers (today, errors 24 h, failed sign-ins 24 h, people signed in today; click = filter), 24-hour chart
+  stacked by level, search («/»), level segments, time and person selects, kind chips with counts, list by day with
+  expandable rows (full record, open, copy JSON, «همهٔ رویدادهای این IP»), live mode (every 10 s; «N رویداد تازه» pill
+  when scrolled), load older, export CSV (Excel, BOM) / JSON of the current filter (up to 2000). Designs from 21st.dev
+  searches (Interactive Logs Table, Audit Log Table, Log Viewer, Illos Audit Log Panel); no code retrieved (quota).
+  Locally Playground bypasses the password check, so failed sign-ins were tested only through wp_authenticate.
 - Notifications round 3 (2026-11-29, owner: nicer bell; «وقتی نوتیفیکیشن در لحظه آمد یک پاپ‌آپ به ادمین‌ها نشان بده»;
   live panel 1.16.2, shell 1.0.11): bell = filled gold SVG (gradient ids tkbgRail / tkbgBar) with a separate clapper
   (`.tkb-body` swings, `.tkb-clap` strikes, on hover and on a new notification), in a gold tile; a breathing glow while

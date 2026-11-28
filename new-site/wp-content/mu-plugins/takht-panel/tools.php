@@ -89,7 +89,7 @@ function takht_log( $action, $object_id = 0, $detail = '' ) {
 			'object_id' => (int) $object_id,
 			'detail'    => mb_substr( (string) $detail, 0, 500 ),
 		)
-	); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	); // phpcs:ignore WordPress.DB.DirectDatabaseQuery	do_action( 'takht_log_written', $action, $object_id, $detail ); // 2026-11-29: also into «گزارش رویدادها» (audit.php)
 }
 
 add_action(

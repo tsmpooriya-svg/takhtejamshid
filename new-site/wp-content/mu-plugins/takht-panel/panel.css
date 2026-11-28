@@ -1135,3 +1135,106 @@ html.tk-th-ps #takht-panel :focus-visible{outline-color:#e3c987}
 
 /* 2026-11-28: an order the buyer cancelled from «حساب من» */
 #takht-panel .tp-bybuyer{font-size:12px; color:var(--tp-dim, #a99d84); margin-inline-start:6px}
+
+/* ================================================================
+   «فنی ← گزارش رویدادها» (2026-11-29; panel-logs.js, audit.php)
+   ================================================================ */
+#takht-panel{--lv-info:#8fa3b8; --lv-notice:#d8b24a; --lv-warn:#f0a53a; --lv-error:#e0795a; --lv-crit:#ff4d6d}
+.lg-bar{position:relative}
+.lg-live{display:inline-flex; align-items:center; gap:8px; min-height:36px; padding:0 14px; border-radius:999px; border:1px solid var(--line); background:none; color:var(--muted); font:700 13px var(--body); cursor:pointer}
+.lg-live i{width:9px; height:9px; border-radius:50%; background:var(--muted)}
+.lg-live.on{color:#9fd38f; border-color:rgba(127,207,134,.45); background:rgba(127,207,134,.08)}
+.lg-live.on i{background:#5fcf72; box-shadow:0 0 0 0 rgba(95,207,114,.6); animation:lg-ping 1.6s ease-out infinite}
+@keyframes lg-ping{70%{box-shadow:0 0 0 8px rgba(95,207,114,0)}100%{box-shadow:0 0 0 0 rgba(95,207,114,0)}}
+.lg-exp{position:relative}
+.lg-menu{position:absolute; top:calc(100% + 6px); inset-inline-end:0; z-index:20; display:grid; min-width:170px; padding:6px; border-radius:14px; border:1px solid var(--line); background:var(--surface); box-shadow:0 20px 40px -16px rgba(0,0,0,.8)}
+.lg-menu button{padding:8px 12px; border:0; border-radius:9px; background:none; color:var(--parchment-dim); font:600 13px var(--body); text-align:start; cursor:pointer}
+.lg-menu button:hover{background:rgba(216,178,74,.1); color:var(--gold-bright)}
+
+.lg-tiles{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px; margin:16px 0}
+.lg-tile{display:flex; align-items:center; gap:12px; padding:16px; border-radius:18px; border:1px solid var(--line-soft); background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01)); color:inherit; font-family:var(--body); text-align:start; cursor:pointer; transition:border-color .2s, transform .2s}
+.lg-tile:hover{border-color:var(--gold-deep); transform:translateY(-2px)}
+.lg-tile-i{display:grid; place-items:center; width:42px; height:42px; flex:none; border-radius:13px; color:var(--gold-bright); background:rgba(216,178,74,.13)}
+.lg-tile b{display:block; font:400 1.8rem/1.1 var(--display); color:var(--gold-bright)}
+.lg-tile small{font-size:12.5px; color:var(--muted)}
+.lg-tile.is-bad .lg-tile-i{color:#ffb9a3; background:rgba(224,121,90,.14)} .lg-tile.is-bad b{color:#ffb9a3}
+.lg-tile.is-warn .lg-tile-i{color:#f5c56b; background:rgba(245,197,107,.14)} .lg-tile.is-warn b{color:#f5c56b}
+
+.lg-chart{padding:16px 18px 10px}
+.lg-chart-h{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:8px}
+.lg-chart-h h2{font-size:15px}
+.lg-legend{display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--muted)}
+.lg-legend span{display:inline-flex; align-items:center; gap:5px}
+.lg-legend i{width:10px; height:10px; border-radius:3px; background:currentColor}
+.lg-legend .lv-info{color:var(--lv-info)} .lg-legend .lv-notice{color:var(--lv-notice)} .lg-legend .lv-warn{color:var(--lv-warn)} .lg-legend .lv-error{color:var(--lv-error)} .lg-legend .lv-crit{color:var(--lv-crit)}
+.lg-bars{display:block; width:100%; height:120px} /* time runs left → right like a clock axis; «اکنون» at the right end */
+.lg-bars rect{transition:opacity .2s}
+.lg-bars rect:hover{opacity:.75}
+.lg-bars .lv-info{fill:var(--lv-info); opacity:.55} .lg-bars .lv-notice{fill:var(--lv-notice)} .lg-bars .lv-warn{fill:var(--lv-warn)} .lg-bars .lv-error{fill:var(--lv-error)} .lg-bars .lv-crit{fill:var(--lv-crit)}
+.lg-ticks{display:flex; justify-content:space-between; margin-top:6px; font-size:11px; color:var(--muted)}
+
+.lg-filters{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:16px 0 10px}
+#takht-panel label.lg-find{display:flex; align-items:center; gap:8px; flex:1 1 260px; min-height:42px; padding:0 12px; border-radius:13px; border:1px solid var(--line); background:rgba(0,0,0,.2); color:var(--muted)}
+.lg-find:focus-within{border-color:var(--gold-deep)}
+#takht-panel .lg-find input{flex:1; min-width:0; border:0; background:none; box-shadow:none; color:var(--parchment); font:500 14px var(--body); padding:0; min-height:0}
+.lg-find kbd{font:600 11px var(--body); padding:1px 7px; border-radius:6px; border:1px solid var(--line); color:var(--muted)}
+.lg-seg{display:flex; padding:3px; border-radius:12px; background:rgba(0,0,0,.25); box-shadow:inset 0 0 0 1px var(--line-soft)}
+.lg-seg button{padding:7px 12px; border:0; border-radius:9px; background:none; color:var(--muted); font:700 12.5px var(--body); cursor:pointer}
+.lg-seg button.on{background:linear-gradient(180deg,#3d2e17,#2a1f10); color:var(--gold-bright); box-shadow:inset 0 0 0 1px rgba(216,178,74,.4)}
+#takht-panel .lg-filters select{min-height:42px; border-radius:12px; border:1px solid var(--line); background-color:rgba(0,0,0,.2); color:var(--parchment); font:600 13px var(--body); padding:0 12px 0 30px}
+.lg-chips{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:4px}
+.lg-chips::-webkit-scrollbar{display:none}
+.lg-chips button{flex:none; display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; border:1px solid var(--line-soft); background:rgba(255,255,255,.02); color:var(--parchment-dim); font:600 12.5px var(--body); cursor:pointer}
+.lg-chips button em{font-style:normal; font-size:11px; padding:0 6px; border-radius:999px; background:rgba(216,178,74,.12)}
+.lg-chips button.on{border-color:rgba(216,178,74,.55); background:rgba(216,178,74,.12); color:var(--gold-bright)}
+.lg-count{margin:6px 2px; font-size:12.5px; color:var(--muted)}
+
+.lg-day{position:sticky; top:32px; z-index:2; margin:14px 0 8px; padding:6px 2px; font:700 13px var(--body); color:var(--muted); background:linear-gradient(180deg, var(--ink) 70%, transparent)}
+.lg-ol{list-style:none; margin:0; padding:0; display:grid; gap:6px}
+.lg-row{position:relative; border-radius:14px; border:1px solid var(--line-soft); background:rgba(255,255,255,.02); overflow:hidden; transition:border-color .2s, background .2s}
+.lg-row::before{content:""; position:absolute; inset-block:0; inset-inline-start:0; width:3px; background:var(--lv, var(--lv-info))}
+.lg-row.lv-info{--lv:var(--lv-info)} .lg-row.lv-notice{--lv:var(--lv-notice)} .lg-row.lv-warn{--lv:var(--lv-warn)} .lg-row.lv-error{--lv:var(--lv-error)} .lg-row.lv-crit{--lv:var(--lv-crit)}
+.lg-row.lv-error, .lg-row.lv-crit{background:rgba(224,121,90,.05)}
+.lg-row:hover, .lg-row.is-open{border-color:var(--line)}
+.lg-row.is-new{animation:lg-new 2.4s ease}
+@keyframes lg-new{0%{background:rgba(216,178,74,.22); transform:translateY(-6px)}30%{transform:none}}
+.lg-sum{display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center; gap:12px; width:100%; padding:10px 14px; border:0; background:none; color:inherit; font-family:var(--body); text-align:start; cursor:pointer}
+.lg-ic{display:grid; place-items:center; width:36px; height:36px; border-radius:11px; color:var(--lv); background:color-mix(in srgb, var(--lv) 14%, transparent)}
+.lg-main{display:grid; gap:2px; min-width:0}
+.lg-main b{font-size:14px; font-weight:600; color:var(--parchment); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.lg-sub{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--muted)}
+.lg-who{display:inline-flex; align-items:center; gap:6px}
+.lg-who i{display:grid; place-items:center; width:20px; height:20px; border-radius:50%; font:700 11px var(--body); font-style:normal; color:var(--gold-bright); background:rgba(216,178,74,.16)}
+.lg-who.is-anon i{color:var(--muted); background:rgba(255,255,255,.06)}
+.lg-who em{font-style:normal; font-size:10.5px; padding:0 6px; border-radius:999px; background:rgba(216,178,74,.14); color:var(--gold-bright)}
+.lg-ch{padding:0 8px; border-radius:999px; background:rgba(255,255,255,.05)}
+.lg-sub code, .lg-det code{font:500 11.5px/1.6 ui-monospace,Consolas,monospace; padding:1px 6px; border-radius:6px; background:rgba(0,0,0,.3); color:var(--parchment-dim)}
+.lg-side{display:grid; justify-items:end; gap:2px}
+.lg-lv{font-style:normal; font-size:11px; font-weight:800; padding:1px 8px; border-radius:999px; color:var(--lv); background:color-mix(in srgb, var(--lv) 14%, transparent)}
+.lg-side time{font-size:12px; color:var(--muted); white-space:nowrap}
+.lg-chev{color:var(--muted); transition:transform .25s}
+.lg-row.is-open .lg-chev{transform:rotate(180deg)}
+.lg-det{padding:4px 16px 14px 62px; border-top:1px dashed var(--line-soft); animation:lg-open .25s ease}
+@keyframes lg-open{from{opacity:0; transform:translateY(-4px)}}
+.lg-det dl{display:grid; grid-template-columns:max-content minmax(0,1fr); gap:6px 16px; margin:10px 0}
+.lg-det dt{font-size:12.5px; color:var(--muted)}
+.lg-det dd{margin:0; font-size:13px; color:var(--parchment-dim); overflow-wrap:anywhere}
+.lg-ua{display:inline-block; max-width:100%; white-space:normal}
+.lg-det-a{display:flex; gap:8px; flex-wrap:wrap}
+.lg-skel{display:grid; gap:6px}
+.lg-skel i{height:58px; border-radius:14px; background:linear-gradient(90deg, rgba(255,255,255,.03), rgba(255,255,255,.07), rgba(255,255,255,.03)); background-size:200% 100%; animation:lg-sh 1.2s linear infinite}
+@keyframes lg-sh{to{background-position:-200% 0}}
+.lg-more-w{display:flex; justify-content:center; margin:16px 0}
+.lg-jump{position:fixed; z-index:50; bottom:24px; left:50%; transform:translateX(-50%); display:inline-flex; align-items:center; gap:8px; padding:9px 16px; border-radius:999px; border:1px solid rgba(216,178,74,.5); background:linear-gradient(180deg,#3d2e17,#241a0e); color:var(--gold-bright); font:700 13px var(--body); box-shadow:0 14px 30px -10px rgba(0,0,0,.8); cursor:pointer; animation:lg-new 1s ease}
+html.tk-th-ps #takht-panel .lg-day{background:linear-gradient(180deg, #2b2b2b 70%, transparent)}
+@media (max-width:900px){ .lg-tiles{grid-template-columns:repeat(2, minmax(0,1fr))} }
+@media (max-width:640px){
+  .lg-sum{grid-template-columns:auto minmax(0,1fr) auto; gap:10px; padding:10px}
+  .lg-chev{display:none}
+  .lg-det{padding:4px 12px 12px}
+  .lg-det dl{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){ .lg-live.on i, .lg-row.is-new, .lg-skel i{animation:none} }
+
+#takht-panel .lg-filters select{width:auto !important; flex:0 0 auto; max-width:220px}
+#takht-panel .lg-filters .lg-find{flex:1 1 260px}
