@@ -46,7 +46,12 @@ $tg_rows  = array(
 		<div class="footer-bar">
 			<span class="fb-copy">© <?php bloginfo( 'name' ); ?> · نخستین رسانهٔ تخصصی تاریخ ورزش ایران · تأسیس ۱۳۹۱</span>
 			<?php // 2026-11-30: eNamad trust seal — the owner's code from enamad.ir, unchanged (keep referrerpolicy='origin') ?>
-			<span class="fb-trust" title="نماد اعتماد الکترونیکی"><a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=8988119&Code=Dy53RYZL690FdahetDkv8LkEpqMX5K5f'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=8988119&Code=Dy53RYZL690FdahetDkv8LkEpqMX5K5f' alt='' style='cursor:pointer' code='Dy53RYZL690FdahetDkv8LkEpqMX5K5f'></a></span>
+			<span class="fb-trust" title="نماد اعتماد الکترونیکی"><a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=8988119&Code=Dy53RYZL690FdahetDkv8LkEpqMX5K5f'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=8988119&Code=Dy53RYZL690FdahetDkv8LkEpqMX5K5f' alt='' style='cursor:pointer' code='Dy53RYZL690FdahetDkv8LkEpqMX5K5f'></a><?php
+				// our own box while eNamad's image is not served yet (new seals can take a day); hidden once the real seal loads ?>
+				<a class="fbt-card" referrerpolicy="origin" target="_blank" href="https://trustseal.enamad.ir/?id=8988119&amp;Code=Dy53RYZL690FdahetDkv8LkEpqMX5K5f" aria-label="نماد اعتماد الکترونیکی جام تخت جمشید در اینماد">
+					<span class="fbt-seal" aria-hidden="true"><svg viewBox="0 0 48 48" width="40" height="40" fill="none"><defs><linearGradient id="fbtG" x1="8" y1="4" x2="40" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#f6e3a1"/><stop offset=".55" stop-color="#d8b24a"/><stop offset="1" stop-color="#9a7428"/></linearGradient></defs><path d="M24 4 9 10v11.5c0 9.6 6.3 18.2 15 21 8.7-2.8 15-11.4 15-21V10L24 4Z" fill="url(#fbtG)" opacity=".16" stroke="url(#fbtG)" stroke-width="2" stroke-linejoin="round"/><path d="m17 24.5 5 5 9.5-10" stroke="url(#fbtG)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+					<span class="fbt-txt"><b>نماد اعتماد الکترونیکی</b><small>ثبت‌شده در اینماد · شماره ۸۹۸۸۱۱۹</small><i dir="ltr">enamad.ir</i></span>
+				</a></span>
 			<script>(function(){var t=document.querySelector('.fb-trust'),i=t&&t.querySelector('img');if(!i)return;function on(){if(i.naturalWidth>1)t.classList.add('is-on')}if(i.complete)on();i.addEventListener('load',on)})();</script>
 		</div>
 	</div>

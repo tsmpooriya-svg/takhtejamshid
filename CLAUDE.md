@@ -284,6 +284,11 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   empty white box while it is missing. At 2026-11-30 02:20 trustseal.enamad.ir answered 503 from inside Iran and nothing
   through the VPN — eNamad says a new seal can take 24 h to appear; after that, the owner sends them a ticket. Live
   TG 1.11.8.
+  TG 1.12.0 (owner: «یه باکس قشنگ برای اینماد تا زمانی که نمایش داده بشه»): `.fbt-card` beside eNamad's untouched
+  link — gold shield-with-tick SVG, «نماد اعتماد الکترونیکی», «ثبت‌شده در اینماد · شماره ۸۹۸۸۱۱۹», «enamad.ir», a
+  slow light sweep; it links to the same trustseal page. While the image is missing, eNamad's link stays in the page
+  at 1 px (still loading); once the image loads (`.fb-trust.is-on`) our box hides and the real seal shows on the
+  white tile. Checked desktop + 375 px locally, live box shown.
 - Season card photos (2026-11-29, owner; live TG 1.11.5): `tg_seasons()` takes a fixed photo from `$own` (year → file in
   assets/img/) before the season's first article photo; 1352 = `season-1352.webp` (owner's photo: the team holding up
   the flower basket, 1100×619). Used by the home film strip and /seasons/ (template-parts/seasons.php).

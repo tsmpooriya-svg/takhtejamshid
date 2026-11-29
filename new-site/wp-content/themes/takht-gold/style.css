@@ -593,8 +593,22 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none; displa
 }
 
 /* 2026-11-30: eNamad trust seal in the footer bar (light tile so the seal's own colours read on the dark footer) */
-.fb-trust{display:inline-flex; align-items:center; justify-content:center; padding:0; border-radius:12px; line-height:0}
+.fb-trust{position:relative; display:inline-flex; align-items:center; justify-content:center; padding:0; border-radius:12px; line-height:0}
 .fb-trust.is-on{padding:6px; background:#fff; box-shadow:0 0 0 1px rgba(216,178,74,.35), 0 8px 22px -12px rgba(0,0,0,.8)} /* the light tile only once eNamad's image has loaded */
-.fb-trust a{display:block; line-height:0}
+.fb-trust > a:first-child{display:block; line-height:0}
 .fb-trust img{display:block; width:auto; height:84px; max-width:none}
-@media (max-width:700px){ .footer-bar{flex-direction:column; gap:10px} .fb-trust img{height:72px} }
+/* until eNamad serves the image: their link stays in the page (unchanged, 1 px) and our box shows instead */
+.fb-trust:not(.is-on) > a:first-child{position:absolute; width:1px; height:1px; overflow:hidden; opacity:0; pointer-events:none}
+.fb-trust.is-on .fbt-card{display:none}
+.fbt-card{position:relative; display:flex; align-items:center; gap:12px; min-height:84px; padding:12px 18px 12px 16px; border-radius:16px; overflow:hidden; isolation:isolate; text-decoration:none; line-height:1.5; color:var(--parchment);
+  background:linear-gradient(160deg, rgba(216,178,74,.12), rgba(216,178,74,.03) 55%, rgba(0,0,0,.25)); box-shadow:inset 0 0 0 1px rgba(216,178,74,.35), 0 10px 26px -16px rgba(0,0,0,.9); transition:box-shadow .25s, transform .25s}
+.fbt-card::after{content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(110deg, transparent 30%, rgba(246,227,161,.16) 50%, transparent 70%); transform:translateX(-120%); animation:fbt-sweep 5.5s ease-in-out infinite}
+@keyframes fbt-sweep{0%,62%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.fbt-card:hover{transform:translateY(-2px); box-shadow:inset 0 0 0 1px rgba(216,178,74,.65), 0 14px 30px -16px rgba(0,0,0,.95)}
+.fbt-seal{display:grid; place-items:center; width:52px; height:52px; flex:none; border-radius:50%; background:radial-gradient(circle at 35% 30%, rgba(246,227,161,.22), rgba(216,178,74,.06) 70%); box-shadow:inset 0 0 0 1px rgba(216,178,74,.4)}
+.fbt-txt{display:grid; gap:1px; text-align:start}
+.fbt-txt b{font-size:.9rem; font-weight:700; color:var(--gold-bright, #f0d27a)}
+.fbt-txt small{font-size:.72rem; color:var(--parchment-dim, #d9ccb0)}
+.fbt-txt i{font-style:normal; font-size:.68rem; letter-spacing:.04em; color:var(--muted, #a99d84)}
+@media (prefers-reduced-motion:reduce){ .fbt-card::after{animation:none} .fbt-card:hover{transform:none} }
+@media (max-width:700px){ .footer-bar{flex-direction:column; gap:10px} .fb-trust img{height:72px} .fbt-card{min-height:72px; padding:10px 14px} .fbt-seal{width:44px; height:44px} .fbt-seal svg{width:34px; height:34px} }
