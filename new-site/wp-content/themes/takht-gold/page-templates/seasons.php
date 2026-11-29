@@ -17,7 +17,9 @@ if ( $scorers ) {
 	$norm  = fn( $s ) => preg_replace( '/[\s\x{200c}]+/u', '', str_replace( array( 'ي', 'ك' ), array( 'ی', 'ک' ), (string) $s ) );
 	$table = json_decode( (string) @file_get_contents( get_template_directory() . '/inc/seasons.json' ), true ); // phpcs:ignore
 	$table = is_array( $table ) ? $table : array();
-	$tg_prev = '';
+	// the owner's own placements, by article title (spaces ignored) → season: «عزیز اسپندار (10 گل)» scored 10 in both
+	// 1352 and 1353; this article is the 1353 one (owner, 2026-11-29)
+	$tg_own  = array( $norm( 'عزیز اسپندار (10 گل)' ) => '1353' );
 	foreach ( $scorers as $p ) {
 		$t     = get_the_title( $p );
 		$goals = preg_match( '/\(\s*([0-9۰-۹]+)\s*گل\s*\)/u', $t, $m ) ? (int) strtr( $m[1], array( '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9' ) ) : 0;
@@ -55,17 +57,21 @@ if ( $scorers ) {
 			$best  = max( $cands );
 			$cands = array_keys( array_filter( $cands, fn( $v ) => $v === $best ) );
 		}
-		// the same name and goals in two seasons (عزیز اسپندار, 10 in 1352 and 1353): the articles were posted season by
-		// season, so the season of the article posted just before decides
-		$year = 1 === count( $cands ) ? (string) $cands[0] : ( in_array( $tg_prev, $cands, false ) ? $tg_prev : ( $cands ? (string) $cands[0] : 'x' ) );
-		if ( 'x' !== $year ) {
-			$tg_prev = $year;
+		$year = $tg_own[ $norm( $t ) ] ?? ( 1 === count( $cands ) ? (string) $cands[0] : 'x' );
+		// place inside the season = the row in the owner's table (ties keep the table's order)
+		$pos = 99;
+		foreach ( ( 'x' !== $year && isset( $table[ $year ]['scorers'] ) ? $table[ $year ]['scorers'] : array() ) as $i => $row ) {
+			similar_text( $norm( $row[1] ), $name, $pct );
+			if ( $pct >= 85 ) {
+				$pos = $i;
+				break;
+			}
 		}
-		$tg_by_year[ $year ][] = array( $p, $goals );
+		$tg_by_year[ $year ][] = array( $p, $goals, $pos );
 	}
 	ksort( $tg_by_year, SORT_STRING ); // 1352 … 1357, then 'x'
 	foreach ( $tg_by_year as &$tg_list ) {
-		usort( $tg_list, fn( $a, $b ) => $b[1] <=> $a[1] );
+		usort( $tg_list, fn( $a, $b ) => ( $b[1] <=> $a[1] ) ?: ( $a[2] <=> $b[2] ) );
 	}
 	unset( $tg_list );
 }
