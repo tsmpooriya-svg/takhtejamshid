@@ -247,6 +247,11 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
 - eNamad (2026-11-30, owner; live TG 1.11.6): `<meta name="enamad" content="70235389" />` printed by functions.php
   at wp_head priority 1 on every page (checked live on the home page as a visitor: in <head>, once). The owner presses
   «تایید متاتگ» on the eNamad site. Keep this tag.
+  The first «تایید متاتگ» failed («متاتگ … گذاشته نشده است») although the tag was there for http/https, with and
+  without www (byte 1,099, inside <head>) — probably the checker could not reach the host or ran early. Second proof
+  added the same day: an empty `70235389.txt` in `public_html/takht-new/` (the root .htaccess sends every request
+  to WordPress's folder, so a copy in `public_html/` alone gave 404; that copy is also there, harmless). Checked:
+  https/http/www → 200, text/plain, 0 bytes. Keep both the tag and the file.
 - Season card photos (2026-11-29, owner; live TG 1.11.5): `tg_seasons()` takes a fixed photo from `$own` (year → file in
   assets/img/) before the season's first article photo; 1352 = `season-1352.webp` (owner's photo: the team holding up
   the flower basket, 1100×619). Used by the home film strip and /seasons/ (template-parts/seasons.php).
