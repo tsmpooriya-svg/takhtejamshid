@@ -163,10 +163,15 @@ add_action(
 );
 add_action(
 	'wp_login_failed',
-	function ( $username ) {
+	function ( $username, $error = null ) {
+		if ( $error instanceof WP_Error && $error->get_error_code() === 'takht_locked' ) {
+			return; // a locked address knocking again: the lock itself is logged once (takht-hardening.php)
+		}
 		$u = get_user_by( 'login', $username ) ?: get_user_by( 'email', $username );
 		takht_audit( 'auth', 'login_failed', 'ورود ناموفق' . ( $u ? ' برای ' . $u->display_name : ' با نام کاربری ناشناخته' ), array( 'level' => 3, 'user_id' => 0, 'object_type' => 'user', 'object_id' => $u ? $u->ID : 0, 'security' => true, 'meta' => array( 'نام واردشده' => mb_substr( sanitize_text_field( $username ), 0, 60 ) ) ) );
-	}
+	},
+	10,
+	2
 );
 add_action(
 	'wp_logout',

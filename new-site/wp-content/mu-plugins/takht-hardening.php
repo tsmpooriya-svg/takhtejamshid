@@ -184,3 +184,92 @@ function takht_is_probe( $path ) {
 		$p
 	);
 }
+
+/*
+ * 2026-11-30 (owner's go-ahead): sign-in attacks.
+ * The event log showed a bot (102.22.171.84, 467 tries in six hours, plus 203.177.99.x) guessing passwords for a user
+ * «admin» (there is none) through xmlrpc.php with a fake «Jetpack» name, and 193.37.33.x guessing «جام تخت جمشید» on
+ * wp-login.php. The site uses no XML-RPC client (no Jetpack, no app, pingbacks unused).
+ *
+ * (1) XML-RPC is closed: xmlrpc.php answers 403 before WordPress checks any password; the pingback header and the RSD
+ *     link are gone. One «XML-RPC بسته شد» row per address per hour goes to «گزارش رویدادها».
+ * (2) Login lockout: 5 wrong passwords from one address within 15 minutes → that address cannot try again for 30
+ *     minutes (wp-login.php and the site's «ورود با رمز»; sign-in codes have their own limits). A right password clears
+ *     the count. Logged once per lock («قفل ورود», level 4).
+ */
+function takht_hard_ip() {
+	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : ''; // phpcs:ignore
+	return filter_var( $ip, FILTER_VALIDATE_IP ) ? $ip : '0';
+}
+
+if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
+	add_action(
+		'plugins_loaded',
+		function () {
+			$k = 'tkh_xr_' . md5( takht_hard_ip() );
+			if ( function_exists( 'takht_audit' ) && ! get_transient( $k ) ) {
+				set_transient( $k, 1, HOUR_IN_SECONDS );
+				takht_audit( 'auth', 'xmlrpc_blocked', 'درخواست XML-RPC رد شد (این درگاه بسته است)', array( 'level' => 2, 'user_id' => 0, 'security' => true ) );
+			}
+			status_header( 403 );
+			header( 'Content-Type: text/plain; charset=utf-8' );
+			echo 'XML-RPC is disabled on this site.';
+			exit;
+		},
+		0
+	);
+}
+add_filter( 'xmlrpc_enabled', '__return_false' );
+add_filter( 'xmlrpc_methods', fn() => array() );
+add_filter(
+	'wp_headers',
+	function ( $h ) {
+		unset( $h['X-Pingback'] );
+		return $h;
+	}
+);
+remove_action( 'wp_head', 'rsd_link' );
+
+define( 'TAKHT_LOCK_TRIES', 5 );
+define( 'TAKHT_LOCK_WINDOW', 15 * MINUTE_IN_SECONDS );
+define( 'TAKHT_LOCK_FOR', 30 * MINUTE_IN_SECONDS );
+
+add_filter(
+	'authenticate',
+	function ( $user ) {
+		$until = (int) get_transient( 'tkh_lock_' . md5( takht_hard_ip() ) );
+		if ( $until > time() ) {
+			$min = max( 1, (int) ceil( ( $until - time() ) / 60 ) );
+			return new WP_Error( 'takht_locked', 'به‌خاطر چند رمز اشتباه پشت سر هم، ورود از این اتصال تا ' . strtr( (string) $min, array( '0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴', '5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹' ) ) . ' دقیقهٔ دیگر بسته است.' );
+		}
+		return $user;
+	},
+	99 // after WordPress's own checks, so a right password cannot slip past a lock
+);
+add_action(
+	'wp_login_failed',
+	function ( $username ) {
+		$ip = takht_hard_ip();
+		$k  = 'tkh_fail_' . md5( $ip );
+		$n  = (int) get_transient( $k ) + 1;
+		if ( $n >= TAKHT_LOCK_TRIES ) {
+			delete_transient( $k );
+			if ( (int) get_transient( 'tkh_lock_' . md5( $ip ) ) > time() ) {
+				return; // already locked
+			}
+			set_transient( 'tkh_lock_' . md5( $ip ), time() + TAKHT_LOCK_FOR, TAKHT_LOCK_FOR );
+			if ( function_exists( 'takht_audit' ) ) {
+				takht_audit( 'auth', 'login_locked', 'قفل ورود: ' . TAKHT_LOCK_TRIES . ' رمز اشتباه پشت سر هم، ۳۰ دقیقه بسته شد', array( 'level' => 4, 'user_id' => 0, 'security' => true, 'meta' => array( 'آخرین نام واردشده' => mb_substr( sanitize_text_field( (string) $username ), 0, 60 ) ) ) );
+			}
+			return;
+		}
+		set_transient( $k, $n, TAKHT_LOCK_WINDOW );
+	},
+	20
+);
+add_action(
+	'wp_login',
+	function () {
+		delete_transient( 'tkh_fail_' . md5( takht_hard_ip() ) );
+	}
+);

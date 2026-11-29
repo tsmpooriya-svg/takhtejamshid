@@ -244,6 +244,18 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   podiums / best points, counted up. «فصل به فصل» = `.ss-card` per season (medal, pill, points, W/D/L bar, goals for/against,
   links); champion card has a running conic border. Phone: chart slides sideways (min-width 560), cards slide.
   Never use «·» between Persian numbers: it reads as the digit ۰ (use «؛» / «،» or separate boxes).
+- Sign-in attacks (2026-11-30, owner: «یک آیپی هی داره تلاش میکنه برای لاگین»; owner's go-ahead, live): the event log
+  showed 102.22.171.84 (467 tries in ~6 h) and 203.177.99.x guessing passwords for «admin» (no such user) through
+  xmlrpc.php with a fake «Jetpack» user agent, and 193.37.33.x guessing «جام تخت جمشید» on wp-login.php. None got in.
+  takht-hardening.php: (1) XML-RPC closed — xmlrpc.php answers 403 «XML-RPC is disabled on this site.» at
+  plugins_loaded priority 0 before any password check (`XMLRPC_REQUEST`), xmlrpc_enabled false, no methods, no
+  X-Pingback header, no RSD link; one «درخواست XML-RPC رد شد» row per address per hour in the event log. (2) Lockout:
+  5 wrong passwords from one address within 15 min → `authenticate` (priority 99, after WordPress's own check, so a right
+  password cannot slip past) returns `takht_locked` for 30 min («… تا ۳۰ دقیقهٔ دیگر بسته است»); transients
+  `tkh_fail_<md5 ip>` / `tkh_lock_<md5 ip>`; a right password clears the count; one «قفل ورود» row (level 4) per lock;
+  audit.php skips logging `takht_locked` failures (wp_login_failed now takes 2 args). Members' sign-in codes have their
+  own limits and are not affected. Tested locally (6th try locked, real account also refused while locked); live:
+  xmlrpc 403, home / wp-login / account 200. Locking yourself out = wait 30 min (or delete the tkh_lock transient).
 - eNamad (2026-11-30, owner; live TG 1.11.6): `<meta name="enamad" content="70235389" />` printed by functions.php
   at wp_head priority 1 on every page (checked live on the home page as a visitor: in <head>, once). The owner presses
   «تایید متاتگ» on the eNamad site. Keep this tag.
