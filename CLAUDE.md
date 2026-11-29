@@ -244,6 +244,13 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   podiums / best points, counted up. «فصل به فصل» = `.ss-card` per season (medal, pill, points, W/D/L bar, goals for/against,
   links); champion card has a running conic border. Phone: chart slides sideways (min-width 560), cards slide.
   Never use «·» between Persian numbers: it reads as the digit ۰ (use «؛» / «،» or separate boxes).
+- Categories to ANY depth (2026-11-29, owner: «هر چقدر دلش خواست … در هر دسته‌بندی‌ای»; live TG 1.10.6, panel 1.18.1):
+  CAT_MAX_DEPTH removed from panel.js; «+» (زیرشاخهٔ تازه) on every category except «آرشیو»; the sheet has «دستهٔ اصلی |
+  زیرشاخه» with a parent list of the whole tree (full paths); level label «سطح ۳…» on rows from level 3; nested groups
+  keep stepping in. Site: `tg_cat_tree()` is recursive (one get_categories, cache key `tg_cat_tree3`, empty branches
+  dropped, level 2 by size, deeper by name); `tg_nm_deep()` (mega menu, nested `.nm-sub2.is-deep`) and `tg_mm_deep()`
+  (phone menu, nested `details.mm-sub2`); category chips count every level below (`child_of`). Tested locally with a
+  5-level chain made through the panel's own form (deleted after).
 - Second row of sub-categories (2026-11-27, employer: main › sub › sub-sub, live; TG 1.7.4, panel 1.12.1). WordPress
   always allowed any depth; the limits were ours. Panel (panel.js): `CAT_MAX_DEPTH = 2`, `catDepth()`, `catPath()` = full
   path, `catOptions()` walks every level (writing page / filters), the tree renders a sub with children as its own
@@ -299,6 +306,16 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   and the white edge cropped; `.shop-paycard.is-photo` (only for «پاسارگاد») draws the number and holder name from the
   shop settings on top (`.pcp-num`, `.pcp-name`), so the picture and the copy button always agree. Other banks keep
   the drawn `.is-bank` card.
+- 2026-11-29 (owner; live TG 1.10.6, panel 1.18.1): (1) bot account «francisca7742» (disposable e-mail, Chrome 103,
+  made through WordPress's own wp-login.php?action=register, which was open) — the owner closed WordPress's sign-up
+  themself and asked for the account to be deleted: deleted on the host. (2) «حذف کامل» on member cards: REST DELETE
+  `takht-panel/v1/members/{id}` (manage_options only; never staff or yourself; wp_delete_user; comments stay, orders
+  keep their contact copy); list reply carries `canDelete`. (3) Club «فولاد خوزستان» is now «نیرو اهواز» everywhere
+  visitors see (owner: no «فولاد» on the site for this club): slug `niroo-ahvaz` (/club/foolad/ → 301), seasons.json
+  rows carry the season's own name (1352 نورد اهواز، 1353 آب و برق اهواز، 1354–57 نیرو اهواز; alias field dropped),
+  1355 scorer club «نیرو» → «نیرو اهواز». Eight articles still contain «فولاد» but none is this club in the cup years
+  (Foolad Khuzestan 1371/1379, Foolad Yazd, a Tehran youth club, surname Fooladi) — not edited. (4) Bank Melli club
+  page photo = the owner's team photo `assets/img/club-bank-melli.webp` (override map `$own` in tg_club()).
 - Visitor accounts (2026-11-27/28, owner: «حساب کاربری … همه چیز تمام»; owner chose email+password AND mobile+SMS code,
   saves, reading history, shop orders, comments, and a panel screen). TG 1.9.0, panel 1.14.0, shell 1.0.8.
   Theme `inc/account.php` (REST takht/v1/account/* + takht/v1/comments, /account/ rewrite → template `account.php`,

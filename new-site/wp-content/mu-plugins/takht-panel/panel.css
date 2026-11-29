@@ -1459,3 +1459,11 @@ html.tk-th-ps #takht-panel .lg-term{background:#1e1e1e}
   .lg-kpi footer span + span{display:none}
 }
 @media (prefers-reduced-motion:reduce){ .lg-status i, .lg-hb-ring i, .lg-rec, .lg-trow.is-new{animation:none} .lg-tabs-pill{transition:none} }
+
+/* 2026-11-29: «حذف کامل» on member cards */
+#takht-panel .tp-btn.tp-danger{color:#ffb1a0; border-color:rgba(224,121,90,.35)}
+#takht-panel .tp-btn.tp-danger:hover{background:rgba(224,121,90,.12); border-color:rgba(224,121,90,.6); color:#ffc7b8}
+
+/* 2026-11-29: categories to any depth — nested groups keep stepping in; a small level label from level 3 on */
+.tp-cgroup.is-nested .tp-cgroup.is-nested{margin-inline-start:18px}
+.tp-cn small.tp-clevel{display:inline-block; justify-self:start; width:max-content; margin-inline-end:6px; padding:0 7px; border-radius:999px; font-size:10.5px; color:var(--gold-bright); background:rgba(216,178,74,.1)}

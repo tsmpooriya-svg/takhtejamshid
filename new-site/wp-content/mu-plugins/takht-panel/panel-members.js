@@ -23,7 +23,7 @@
 					<small>عضو از ${H.jdate(u.registered)}${u.last ? ` · آخرین ورود ${H.jtime(u.last)}` : ''} · ${u.via === 'sms' ? 'ثبت‌نام با پیامک' : 'ثبت‌نام با ایمیل'}</small></div>
 				<div class="tp-mem-n"><span><b>${H.num(u.saves)}</b>نشان</span><span><b>${H.num(u.read)}</b>خوانده</span><span><b>${H.num(u.orders)}</b>سفارش</span><span><b>${H.num(u.comments)}</b>نظر</span></div>
 				<div class="tp-mem-a">${u.blocked ? '<em class="tp-pill warn">مسدود</em>' : ''}
-					<button type="button" class="tp-btn ghost sm" data-block="${u.blocked ? 0 : 1}">${H.icon(u.blocked ? 'undo' : 'trash', 15)}<span>${u.blocked ? 'باز کردن' : 'مسدود کردن'}</span></button></div>
+					<button type="button" class="tp-btn ghost sm" data-block="${u.blocked ? 0 : 1}">${H.icon(u.blocked ? 'undo' : 'trash', 15)}<span>${u.blocked ? 'باز کردن' : 'مسدود کردن'}</span></button>${d.canDelete ? `<button type="button" class="tp-btn ghost sm tp-danger" data-del>${H.icon('trash', 15)}<span>حذف کامل</span></button>` : ''}</div>
 			</article>`;
 		H.main.innerHTML = `
 			<div class="tp-listbar" role="toolbar" aria-label="کاربران سایت"><div class="tp-tb-t"><h2>کاربران سایت</h2><small>${H.num(d.members)} عضو · ${H.num(d.week)} عضو تازه در هفتهٔ گذشته</small></div>
@@ -42,6 +42,11 @@
 			const card = b.closest('[data-id]'), on = b.dataset.block === '1', name = card.querySelector('b').textContent;
 			if (on && !(await H.ask('مسدود شود؟', `«${name}» دیگر نمی‌تواند وارد شود و از همهٔ دستگاه‌ها بیرون می‌رود. حساب و نظرهایش پاک نمی‌شود و هر وقت بخواهید باز می‌شود.`, { danger: true, ok: 'مسدود کن' }))) return;
 			H.busy(b, async () => { await H.apiAny({ path: '/takht-panel/v1/members/' + card.dataset.id, method: 'POST', data: { blocked: on } }); H.toast(on ? 'مسدود شد.' : 'باز شد.'); EXT.members({}, H).catch(H.fail); });
+		}));
+		$$('[data-del]').forEach((b) => b.addEventListener('click', async () => {
+			const card = b.closest('[data-id]'), name = card.querySelector('b').textContent;
+			if (!(await H.ask('برای همیشه حذف شود؟', `حساب «${name}» با نشان‌شده‌ها، تاریخچهٔ خواندن و شمارهٔ موبایلش پاک می‌شود و دیگر برنمی‌گردد. نظرهایش زیر مقاله‌ها می‌ماند و سفارش‌ها در «فروشگاه» سر جایشان هستند. اگر فقط نمی‌خواهید وارد شود، «مسدود کردن» کافی است.`, { danger: true, ok: 'حذف کامل' }))) return;
+			H.busy(b, async () => { await H.apiAny({ path: '/takht-panel/v1/members/' + card.dataset.id, method: 'DELETE' }); H.toast('حساب «' + name + '» حذف شد.'); EXT.members({}, H).catch(H.fail); });
 		}));
 		if (d.settings) wireSettings(d.settings);
 	};

@@ -207,15 +207,18 @@
 		return S.tags;
 	}
 	const catById = (id) => S.cats.find((c) => c.id === id);
-	// 2026-11-27 (employer): a second row of sub-categories — main › sub › sub-sub. Paths and lists follow any depth.
-	const CAT_MAX_DEPTH = 2; // 0 = main, 1 = sub, 2 = sub of a sub
-	const catDepth = (c) => { let d = 0, p = c; while (p && p.parent && d < 9) { p = catById(p.parent); d++; } return d; };
-	const catPath = (id) => { const c = catById(id); if (!c) return '—'; const names = []; let p = c, n = 0; while (p && n < 9) { names.unshift(p.name); p = p.parent ? catById(p.parent) : null; n++; } return names.join(' › '); };
+	// 2026-11-27 (employer): a second row of sub-categories. 2026-11-29 (owner): ANY depth — a sub-category can be added
+	// under any category, as many levels as the admin wants (WordPress itself has no limit). 0 = main, 1 = sub, 2 = …
+	const catDepth = (c) => { let d = 0, p = c; while (p && p.parent && d < 60) { p = catById(p.parent); d++; } return d; };
+	const catPath = (id) => { const c = catById(id); if (!c) return '—'; const names = []; let p = c, n = 0; while (p && n < 60) { names.unshift(p.name); p = p.parent ? catById(p.parent) : null; n++; } return names.join(' › '); };
+	const catUnderArchive = (c) => { let p = c; while (p) { if (p.slug === 'archive') return true; p = p.parent ? catById(p.parent) : null; } return false; };
+	const LEVEL = ['اصلی', 'زیردسته', 'سطح ۳', 'سطح ۴', 'سطح ۵', 'سطح ۶', 'سطح ۷', 'سطح ۸', 'سطح ۹'];
+	const levelName = (d) => LEVEL[d] || ('سطح ' + num(d + 1));
 	function catOptions(selected, placeholder) {
 		const mains = S.cats.filter((c) => !c.parent).sort((a, b) => (a.slug === 'archive') - (b.slug === 'archive'));
 		let h = placeholder ? `<option value="">${esc(placeholder)}</option>` : '';
 		const walk = (c, d) => {
-			h += `<option value="${c.id}"${c.id === selected ? ' selected' : ''}>${d ? '&nbsp;&nbsp;&nbsp;'.repeat(d) + (d > 1 ? '↳↳ ' : '↳ ') : ''}${esc(c.name)}</option>`;
+			h += `<option value="${c.id}"${c.id === selected ? ' selected' : ''}>${d ? '&nbsp;&nbsp;&nbsp;'.repeat(d) + '↳ ' : ''}${esc(c.name)}</option>`;
 			S.cats.filter((k) => k.parent === c.id).forEach((k) => walk(k, d + 1));
 		};
 		mains.forEach((m) => walk(m, 0));
@@ -858,14 +861,14 @@
 		const mains = cats.filter((c) => !c.parent).sort((x, y) => (x.slug === 'archive') - (y.slug === 'archive'));
 		const canDel = (c) => C.canTerms && !c.count && c.slug !== 'archive' && !kids(c.id).length;
 		const acts = (c, depth) => `<a class="tp-icon" href="#articles?cat=${c.id}" aria-label="مقاله‌های ${esc(c.name)}" title="مقاله‌های این دسته">${icon('doc')}</a>`
-			+ (C.canTerms && depth < CAT_MAX_DEPTH && c.slug !== 'archive' ? `<button type="button" class="tp-icon" data-addsub="${c.id}" aria-label="${depth ? 'زیردستهٔ دوم' : 'زیردستهٔ'} تازه برای ${esc(c.name)}" title="${depth ? 'زیردستهٔ دوم تازه (یک ردیف پایین‌تر)' : 'زیردستهٔ تازه'}">${icon('plus')}</button>` : '')
+			+ (C.canTerms && c.slug !== 'archive' ? `<button type="button" class="tp-icon" data-addsub="${c.id}" aria-label="زیرشاخهٔ تازه برای ${esc(c.name)}" title="زیرشاخهٔ تازه زیرِ «${esc(c.name)}» (${esc(levelName(depth + 1))})">${icon('plus')}</button>` : '')
 			+ (C.canTerms ? `<button type="button" class="tp-icon" data-edit="${c.id}" aria-label="ویرایش ${esc(c.name)}" title="ویرایش نام و توضیح">${icon('edit')}</button>` : '')
 			+ (canDel(c) ? `<button type="button" class="tp-icon danger" data-delcat="${c.id}" aria-label="حذف دستهٔ خالی ${esc(c.name)}" title="حذف این دستهٔ خالی">${icon('trash')}</button>` : '');
 		const row = (c, depth) => {
 			const n = kids(c.id).length, sub = depth > 0;
-			return `<div class="tp-crow${sub ? ' sub' : ''}${depth > 1 ? ' sub2' : ''}" data-id="${c.id}" data-q="${esc(c.name + ' ' + decodeURIComponent(c.slug))}">
+			return `<div class="tp-crow${sub ? ' sub' : ''}${depth > 1 ? ' sub2' : ''}" data-id="${c.id}" data-depth="${depth}" data-q="${esc(c.name + ' ' + decodeURIComponent(c.slug))}">
 				${n ? `<button type="button" class="tp-cfold" data-fold="${c.id}" aria-expanded="${CAT_OPEN.has(c.id)}" aria-label="زیردسته‌های ${esc(c.name)}">${icon('down', 16)}</button>` : '<span class="tp-cfold-sp" aria-hidden="true"></span>'}
-				<span class="tp-cn"><b>${esc(c.name)}</b>${n ? `<small>${num(n)} زیردسته</small>` : ''}${c.description ? `<small class="tp-cdesc">${esc(c.description)}</small>` : ''}</span>
+				<span class="tp-cn"><b>${esc(c.name)}</b>${depth > 1 ? `<small class="tp-clevel">${esc(levelName(depth))}</small>` : ''}${n ? `<small>${num(n)} زیرشاخه</small>` : ''}${c.description ? `<small class="tp-cdesc">${esc(c.description)}</small>` : ''}</span>
 				<code dir="ltr">${esc(decodeURIComponent(c.slug))}</code><b class="tp-num" title="مقالهٔ منتشرشده">${num(c.count)}</b><span class="tp-cact">${acts(c, depth)}</span></div>`;
 		};
 		// a category with children is its own foldable group; its children sit one step deeper
@@ -934,26 +937,28 @@
 	}
 	function catSheet(o) {
 		const cat = o.cat, editing = !!cat, parent = o.parent || 0;
-		const mains = S.cats.filter((c) => !c.parent && c.slug !== 'archive');
-		const subs = S.cats.filter((c) => catDepth(c) === 1 && (catById(c.parent) || {}).slug !== 'archive');
-		const pDepth = parent && catById(parent) ? catDepth(catById(parent)) : -1; // 0: new sub, 1: new sub of a sub
-		const kind0 = pDepth === 1 ? 'sub2' : (parent ? 'sub' : 'main');
-		const parentOpts = (k) => (k === 'sub2' ? subs.map((c) => `<option value="${c.id}"${c.id === parent ? ' selected' : ''}>زیرِ «${esc(catPath(c.id))}»</option>`) : mains.map((m) => `<option value="${m.id}"${m.id === parent ? ' selected' : ''}>زیرِ «${esc(m.name)}»</option>`)).join('');
+		// any category can be the parent (2026-11-29): the list walks the whole tree, each with its full path
+		const kind0 = parent ? 'sub' : 'main';
+		const parentOpts = () => {
+			const out = [];
+			const walk = (c, d) => { if (catUnderArchive(c)) return; out.push(`<option value="${c.id}"${c.id === parent ? ' selected' : ''}>${'\u00a0\u00a0'.repeat(d)}${d ? '↳ ' : ''}${esc(catPath(c.id))}</option>`); S.cats.filter((k) => k.parent === c.id).sort((a, b) => a.name.localeCompare(b.name, 'fa')).forEach((k) => walk(k, d + 1)); };
+			S.cats.filter((c) => !c.parent).forEach((m) => walk(m, 0));
+			return out.join('');
+		};
 		const SLUG = '^[a-z0-9]+(-[a-z0-9]+)*$';
 		const body = `
 			<label class="tp-field"><span>نام دسته</span><input name="name" required maxlength="120" value="${esc(cat ? cat.name : '')}" placeholder="مثلاً: جام باشگاه‌های آسیا" title="نام دسته را بنویسید"></label>
 			${editing ? `<div class="tp-field"><span>نشانی</span><code dir="ltr" class="tp-slugro">${esc(decodeURIComponent(cat.slug))}</code><small>نشانی ثابت است تا لینک‌های قدیمی و ریدایرکت‌ها خراب نشوند.</small></div>`
 				: `<div class="tp-field"><span>جای دسته</span><div class="tp-seg" role="radiogroup" aria-label="جای دسته">
 							<label><input type="radio" name="kind" value="main"${kind0 === 'main' ? ' checked' : ''}><span>${icon('tree', 16)}دستهٔ اصلی</span></label>
-							<label><input type="radio" name="kind" value="sub"${kind0 === 'sub' ? ' checked' : ''}><span>${icon('layers', 16)}زیردسته</span></label>
-							<label${subs.length ? '' : ' hidden'}><input type="radio" name="kind" value="sub2"${kind0 === 'sub2' ? ' checked' : ''}><span>${icon('layers', 16)}زیردستهٔ دوم</span></label></div>
-						<select name="parent" aria-label="دستهٔ بالاتر"${parent ? '' : ' hidden'}>${parentOpts(kind0)}</select>
+							<label><input type="radio" name="kind" value="sub"${kind0 === 'sub' ? ' checked' : ''}><span>${icon('layers', 16)}زیرشاخه</span></label></div>
+						<select name="parent" aria-label="زیرِ کدام دسته"${parent ? '' : ' hidden'}>${parentOpts()}</select>
 						<small class="tp-kindhint" data-kindhint></small></div>
 				<label class="tp-field"><span>نشانی انگلیسی</span><div class="tp-slugrow"><input name="slug" dir="ltr" required pattern="${SLUG}" title="نشانی: فقط حروف کوچک انگلیسی، عدد و خط تیره" placeholder="for-example" autocapitalize="off" spellcheck="false"><button type="button" class="tp-btn ghost sm" data-suggest title="ساختن نشانی از روی نام">${icon('sparkle', 15)}<span>پیشنهاد</span></button></div>
 					<small>فقط حروف کوچک انگلیسی، عدد و خط تیره. آدرس صفحهٔ دسته: <bdi dir="ltr" class="tp-slugprev" data-preview></bdi></small></label>`}
 			<label class="tp-field"><span>توضیح کوتاه <em>اختیاری</em></span><textarea name="description" rows="3" maxlength="400" placeholder="یک جمله دربارهٔ این دسته؛ در صفحهٔ دسته زیر عنوان نمایش داده می‌شود.">${esc(cat ? cat.description : '')}</textarea></label>`;
 		const sh = sheet({
-			title: editing ? `ویرایش «${cat.name}»` : (parent ? `${pDepth === 1 ? 'زیردستهٔ دوم' : 'زیردستهٔ'} تازه برای «${catPath(parent)}»` : 'دستهٔ تازه'),
+			title: editing ? `ویرایش «${cat.name}»` : (parent ? `زیرشاخهٔ تازه برای «${catPath(parent)}»` : 'دستهٔ تازه'),
 			sub: editing ? `${num(cat.count)} مقالهٔ منتشرشده در این دسته` : 'بعد از ساختن، از «مقاله‌ها» یا صفحهٔ نوشتن می‌توانید مقاله‌ها را در آن بگذارید.',
 			icon: editing ? 'edit' : 'tree', ok: editing ? 'ذخیرهٔ تغییرات' : 'ساختن دسته', body,
 			onSubmit: async (f) => {
@@ -965,7 +970,6 @@
 					if (S.cats.some((c) => c.slug === f.slug.value)) { f.slug.focus(); toast('دسته‌ای با این نشانی از قبل هست؛ نشانی دیگری بنویسید.', true); return false; }
 					data.slug = f.slug.value;
 					data.parent = f.kind.value !== 'main' ? Number(f.parent.value) : 0;
-					if (data.parent && catDepth(catById(data.parent)) >= CAT_MAX_DEPTH) { toast('زیرِ زیردستهٔ دوم، دستهٔ دیگری نمی‌شود ساخت.', true); return false; }
 					await api({ path: '/wp/v2/categories', method: 'POST', data });
 					if (data.parent) { let p = catById(data.parent); while (p) { CAT_OPEN.add(p.id); p = p.parent ? catById(p.parent) : null; } saveOpen(); }
 					toast(data.parent ? 'زیردسته ساخته شد.' : 'دسته ساخته شد.');
@@ -981,12 +985,12 @@
 			const chain = []; let p = par; while (p) { chain.unshift(decodeURIComponent(p.slug)); p = p.parent ? catById(p.parent) : null; }
 			f.querySelector('[data-preview]').textContent = C.home.replace(/^https?:\/\//, '') + 'category/' + (chain.length ? chain.join('/') + '/' : '') + (f.slug.value || '…') + '/';
 			const hint = f.querySelector('[data-kindhint]');
-			if (hint) hint.textContent = f.kind.value === 'sub2' ? 'زیردستهٔ دوم یک ردیف زیرِ یک زیردسته می‌نشیند؛ مثلاً «باشگاه‌ها › تاج › تاج ۱۳۵۲». مقاله‌هایش در صفحهٔ دو دستهٔ بالاتر هم دیده می‌شوند.' : '';
+			if (hint) hint.textContent = par ? `این دسته در «${levelName(catDepth(par) + 1)}» می‌نشیند: ${catPath(par.id)} › ${f.name.value.trim() || '…'}. هر دسته‌ای را می‌شود باز هم زیرشاخه داد؛ مقاله‌هایش در صفحهٔ همهٔ دسته‌های بالاتر هم دیده می‌شوند.` : '';
 		};
-		f.name.addEventListener('input', () => { if (!touched) { f.slug.value = slugify(f.name.value); preview(); } });
+		f.name.addEventListener('input', () => { if (!touched) f.slug.value = slugify(f.name.value); preview(); });
 		f.slug.addEventListener('input', () => { touched = !!f.slug.value; f.slug.value = f.slug.value.toLowerCase().replace(/\s+/g, '-'); preview(); });
 		f.querySelector('[data-suggest]').addEventListener('click', () => { f.slug.value = slugify(f.name.value); touched = false; preview(); f.slug.focus(); });
-		f.querySelectorAll('[name=kind]').forEach((r) => r.addEventListener('change', () => { f.parent.hidden = f.kind.value === 'main'; if (f.kind.value !== 'main') f.parent.innerHTML = parentOpts(f.kind.value); preview(); }));
+		f.querySelectorAll('[name=kind]').forEach((r) => r.addEventListener('change', () => { f.parent.hidden = f.kind.value === 'main'; preview(); }));
 		f.parent.addEventListener('change', preview);
 		preview();
 	}

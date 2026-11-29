@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TG_VERSION', '1.10.5' );
+define( 'TG_VERSION', '1.10.6' );
 
 /* ============================================================
    Setup and assets
@@ -524,7 +524,7 @@ function tg_season_table( $cat ) {
 	$rows  = array();
 	foreach ( $all[ $m[1] ]['rows'] as $r ) {
 		list( $rank, $name, $pid ) = $r;
-		$alias = isset( $r[12] ) ? (string) $r[12] : ''; // the club's name in that season, when it differs (owner: «نیرو اهواز» = «فولاد خوزستان»)
+		$alias = isset( $r[12] ) ? (string) $r[12] : ''; // the club's name in that season, when it differs (e.g. a team listed under another name)
 		$team  = $alias ?: $name;
 		// a title "is" the team when one starts with the other (title without its "( … )" part): «تاج ( استقلال )» = «تاج»,
 		// «پاس» = «پاس تهران»; titles with « و » are match reports, never a team
@@ -764,45 +764,78 @@ function tg_pagination( $query = null ) {
  * Built from the real categories only; «آرشیو» (articles still waiting for a category) comes last.
  */
 function tg_cat_tree() {
-	// v2 (2026-11-27, employer): a second row of sub-categories — each kid carries its own kids; counts add up every level
-	$tree = get_transient( 'tg_cat_tree2' );
+	// v3 (2026-11-29, owner): sub-categories to ANY depth — every kid carries its own kids; a count covers the whole branch
+	$tree = get_transient( 'tg_cat_tree3' );
 	if ( is_array( $tree ) ) {
 		return $tree;
 	}
 	$order = array( 'takht-jamshid-cup', 'national-team', 'competitions', 'clubs', 'people', 'other-sports', 'women', 'world-football', 'news', 'features' );
-	$tree  = array();
-	foreach ( get_categories( array( 'parent' => 0, 'hide_empty' => false ) ) as $c ) {
-		$kids  = array();
-		$total = (int) $c->count;
-		foreach ( get_categories( array( 'parent' => $c->term_id, 'hide_empty' => false, 'orderby' => 'count', 'order' => 'DESC' ) ) as $k ) {
-			$grand = array();
-			$sum   = (int) $k->count;
-			foreach ( get_categories( array( 'parent' => $k->term_id, 'hide_empty' => true, 'orderby' => 'name', 'order' => 'ASC' ) ) as $g ) {
-				$grand[] = array( 'name' => $g->name, 'link' => get_category_link( $g ), 'count' => (int) $g->count, 'slug' => $g->slug );
-				$sum    += (int) $g->count;
+	$by    = array();
+	foreach ( get_categories( array( 'hide_empty' => false ) ) as $c ) {
+		$by[ (int) $c->parent ][] = $c;
+	}
+	// one branch: [ node, total ]; empty branches are dropped; second level by size, deeper levels by name
+	$branch = function ( $c, $depth ) use ( &$branch, $by ) {
+		$kids = array();
+		$sum  = (int) $c->count;
+		foreach ( $by[ (int) $c->term_id ] ?? array() as $k ) {
+			list( $node, $n ) = $branch( $k, $depth + 1 );
+			if ( $n ) {
+				$kids[] = $node;
+				$sum   += $n;
 			}
-			if ( ! $sum ) {
-				continue; // empty sub-category (and no filled sub-sub-category under it)
-			}
-			$kids[] = array( 'name' => $k->name, 'link' => get_category_link( $k ), 'count' => $sum, 'slug' => $k->slug, 'kids' => $grand );
-			$total += $sum;
 		}
-		usort( $kids, fn( $a, $b ) => $b['count'] <=> $a['count'] );
-		if ( ! $total || 'uncategorized' === $c->slug ) {
+		if ( 0 === $depth ) {
+			usort( $kids, fn( $a, $b ) => $b['count'] <=> $a['count'] );
+		} else {
+			usort( $kids, fn( $a, $b ) => strcmp( $a['name'], $b['name'] ) );
+		}
+		return array( array( 'name' => $c->name, 'link' => get_category_link( $c ), 'count' => $sum, 'slug' => $c->slug, 'kids' => $kids ), $sum );
+	};
+	$tree = array();
+	foreach ( $by[0] ?? array() as $c ) {
+		if ( 'uncategorized' === $c->slug ) {
 			continue;
 		}
+		list( $node, $total ) = $branch( $c, 0 );
+		if ( ! $total ) {
+			continue;
+		}
+		$kids = $node['kids'];
 		// The six seasons read better in year order than by size.
 		if ( 'takht-jamshid-cup' === $c->slug ) {
 			usort( $kids, fn( $a, $b ) => strcmp( $a['slug'], $b['slug'] ) );
 		}
 		$pos    = array_search( $c->slug, $order, true );
-		$tree[] = array( 'name' => $c->name, 'link' => get_category_link( $c ), 'total' => $total, 'slug' => $c->slug, 'kids' => $kids, 'pos' => 'archive' === $c->slug ? 999 : ( false === $pos ? 100 : $pos ) );
+		$tree[] = array( 'name' => $c->name, 'link' => $node['link'], 'total' => $total, 'slug' => $c->slug, 'kids' => $kids, 'pos' => 'archive' === $c->slug ? 999 : ( false === $pos ? 100 : $pos ) );
 	}
 	usort( $tree, fn( $a, $b ) => ( $a['pos'] <=> $b['pos'] ) ?: ( $b['total'] <=> $a['total'] ) );
 	if ( $tree ) { // never cache "no categories" (a site that is still being imported)
-		set_transient( 'tg_cat_tree2', $tree, 10 * MINUTE_IN_SECONDS );
+		set_transient( 'tg_cat_tree3', $tree, 10 * MINUTE_IN_SECONDS );
 	}
 	return $tree;
+}
+/** Deeper rows of the «دسته‌ها» mega menu (level 3 and below), nested as far as the categories go. */
+function tg_nm_deep( $kids, $depth = 2 ) {
+	$h = '<div class="nm-sub2' . ( $depth > 2 ? ' is-deep' : '' ) . '">';
+	foreach ( $kids as $g ) {
+		$h .= '<a href="' . esc_url( $g['link'] ) . '"' . ( $g['kids'] ? ' class="has-kids"' : '' ) . '>' . esc_html( $g['name'] ) . '<span>' . esc_html( tg_num( $g['count'] ) ) . '</span></a>';
+		if ( $g['kids'] ) {
+			$h .= tg_nm_deep( $g['kids'], $depth + 1 );
+		}
+	}
+	return $h . '</div>';
+}
+/** The same for the phone menu: a branch with kids is a <details> with «همهٔ …» first. */
+function tg_mm_deep( $kid ) {
+	if ( empty( $kid['kids'] ) ) {
+		return '<a href="' . esc_url( $kid['link'] ) . '">' . esc_html( $kid['name'] ) . ' <span>' . esc_html( tg_num( $kid['count'] ) ) . '</span></a>';
+	}
+	$h = '<details class="mm-sub2"><summary>' . esc_html( $kid['name'] ) . ' <span>' . esc_html( tg_num( $kid['count'] ) ) . '</span></summary><div class="mm-sub2-list"><a href="' . esc_url( $kid['link'] ) . '">همهٔ «' . esc_html( $kid['name'] ) . '»</a>';
+	foreach ( $kid['kids'] as $g ) {
+		$h .= tg_mm_deep( $g );
+	}
+	return $h . '</div></details>';
 }
 /** A photo for a category card on the home page: the newest article in that category (or its children) with a photo. */
 function tg_topic_cover( $slug ) {
@@ -824,6 +857,7 @@ function tg_topic_cover( $slug ) {
 foreach ( array( 'save_post_post', 'created_category', 'edited_category', 'delete_category', 'import_end' ) as $tg_hook ) {
 	add_action( $tg_hook, function () {
 		delete_transient( 'tg_cat_tree2' );
+		delete_transient( 'tg_cat_tree3' );
 		delete_transient( 'tg_topic_covers' );
 	} );
 }

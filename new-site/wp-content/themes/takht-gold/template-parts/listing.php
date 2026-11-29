@@ -138,7 +138,7 @@ while ( $top && $top->parent ) {
 		$kids = array();
 		foreach ( get_categories( array( 'parent' => $cat->term_id, 'hide_empty' => false ) ) as $k ) {
 			$n = (int) $k->count;
-			foreach ( get_categories( array( 'parent' => $k->term_id, 'hide_empty' => false, 'fields' => 'all' ) ) as $g ) {
+			foreach ( get_categories( array( 'child_of' => $k->term_id, 'hide_empty' => false ) ) as $g ) { // every level below (2026-11-29)
 				$n += (int) $g->count;
 			}
 			if ( $n ) {

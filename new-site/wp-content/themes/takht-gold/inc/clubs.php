@@ -5,7 +5,7 @@
  *
  * A club gathers the spellings the tables use for it. Only certain merges: spelling variants of one name (ذوب آهن /
  * ذوب‌آهن, صنعت نفت / صنعت‌نفت, پاس / پاس تهران, ماشین سازی / ماشین‌سازی تبریز, تراکتور / تراکتورسازی) and the Ahvaz
- * club the owner named (نورد اهواز ۱۳۵۲، آب و برق اهواز ۱۳۵۳، نیرو اهواز ۱۳۵۴–۵۷ = فولاد خوزستان).
+ * club the owner named (نورد اهواز ۱۳۵۲، آب و برق اهواز ۱۳۵۳، نیرو اهواز ۱۳۵۴–۵۷; shown as «نیرو اهواز»).
  * Template: club.php. Styles: assets/css/plus.css.
  */
 
@@ -33,7 +33,8 @@ function tg_clubs_list() {
 		'sepahan'      => array( 'سپاهان', array( 'سپاهان' ), '' ),
 		'zobahan'      => array( 'ذوب‌آهن', array( 'ذوب‌آهن', 'ذوب آهن' ), '' ),
 		'sanat-naft'   => array( 'صنعت نفت', array( 'صنعت نفت', 'صنعت‌نفت' ), '' ),
-		'foolad'       => array( 'فولاد خوزستان', array( 'فولاد خوزستان', 'فولاد', 'نورد اهواز', 'آب و برق اهواز', 'نیرو اهواز', 'نیرو' ), 'نورد اهواز (۱۳۵۲)، آب و برق اهواز (۱۳۵۳)، نیرو اهواز (۱۳۵۴ تا ۱۳۵۷)' ),
+		// 2026-11-29 (owner): the club is «نیرو اهواز» on the site; no «فولاد» name anywhere (old address /club/foolad/ → 301)
+		'niroo-ahvaz'  => array( 'نیرو اهواز', array( 'نیرو اهواز', 'نیرو', 'نورد اهواز', 'آب و برق اهواز' ), 'نورد اهواز (۱۳۵۲)، آب و برق اهواز (۱۳۵۳)، نیرو اهواز (۱۳۵۴ تا ۱۳۵۷)' ),
 		'tractor'      => array( 'تراکتورسازی', array( 'تراکتورسازی', 'تراکتور' ), '' ),
 		'mashin-sazi'  => array( 'ماشین‌سازی تبریز', array( 'ماشین‌سازی تبریز', 'ماشین سازی', 'ماشین‌سازی' ), '' ),
 		'rastakhiz'    => array( 'رستاخیز خرمشهر', array( 'رستاخیز خرمشهر' ), '' ),
@@ -117,6 +118,10 @@ function tg_club( $slug ) {
 				$c['scorers'][] = array( 'year' => $y, 'rank' => (int) $s[0], 'name' => (string) $s[1], 'goals' => (int) $s[2] );
 			}
 		}
+	}
+	$own = array( 'bank-melli' => 'club-bank-melli.webp' ); // 2026-11-29: team photo the owner sent
+	if ( isset( $own[ $slug ] ) ) {
+		$c['photo'] = get_template_directory_uri() . '/assets/img/' . $own[ $slug ];
 	}
 	$c['total'] = $tot;
 	usort( $c['scorers'], fn( $a, $b ) => $b['goals'] <=> $a['goals'] ?: $a['year'] <=> $b['year'] );
@@ -309,6 +314,10 @@ add_action( 'pre_get_posts', function ( $q ) {
 	}
 } );
 add_action( 'template_redirect', function () {
+	if ( 'foolad' === (string) get_query_var( 'tg_club' ) ) { // renamed 2026-11-29
+		wp_safe_redirect( home_url( '/club/niroo-ahvaz/' ), 301 );
+		exit;
+	}
 	if ( '404' === tg_club_request() ) {
 		global $wp_query;
 		$wp_query->set_404();

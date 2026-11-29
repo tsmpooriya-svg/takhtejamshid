@@ -16,6 +16,7 @@ add_action( 'rest_api_init', function () {
 	$r     = fn( $path, $method, $cb, $perm ) => register_rest_route( 'takht-panel/v1', $path, array( 'methods' => $method, 'callback' => $cb, 'permission_callback' => $perm ) );
 	$r( '/members', 'GET', 'takht_members_list', $can );
 	$r( '/members/(?P<id>\d+)', 'POST', 'takht_members_do', $can );
+	$r( '/members/(?P<id>\d+)', 'DELETE', 'takht_members_delete', $admin ); // 2026-11-29: permanent delete (site admins only)
 	$r( '/members/settings', 'POST', 'takht_members_settings', $admin );
 	$r( '/members/sms-test', 'POST', 'takht_members_sms_test', $admin );
 	$r( '/comments', 'GET', 'takht_comments_list', $can );
@@ -81,6 +82,7 @@ function takht_members_list( WP_REST_Request $req ) {
 		'total'    => (int) $q->get_total(),
 		'pages'    => max( 1, (int) ceil( $q->get_total() / 30 ) ),
 		'members'  => (int) ( $all['avail_roles']['subscriber'] ?? 0 ),
+		'canDelete' => current_user_can( 'manage_options' ),
 		'week'     => count( get_users( array( 'role' => 'subscriber', 'fields' => 'ID', 'date_query' => array( array( 'after' => '7 days ago' ) ) ) ) ),
 		'settings' => current_user_can( 'manage_options' ) ? takht_members_settings_out() : null,
 		'account'  => function_exists( 'tg_acc_url' ) ? tg_acc_url() : home_url( '/account/' ),
@@ -104,6 +106,29 @@ function takht_members_do( WP_REST_Request $req ) {
 		}
 	}
 	return array( 'ok' => true, 'blocked' => '1' === (string) get_user_meta( $u->ID, 'tg_blocked', true ) );
+}
+
+/**
+ * Delete a member for good (2026-11-29, owner: «یه گزینه هم برای حذف کامل همین کاربرا بزار», after a bot account).
+ * Only ordinary members (never staff), only site admins. WordPress removes the account and its meta (saves, history,
+ * mobile); their comments stay on the articles without the account link; shop orders keep their own contact copy.
+ * Logged by audit.php (delete_user). Cannot be undone.
+ */
+function takht_members_delete( WP_REST_Request $req ) {
+	$u = get_user_by( 'id', (int) $req['id'] );
+	if ( ! $u || user_can( $u, 'edit_posts' ) || (int) $u->ID === get_current_user_id() ) {
+		return new WP_Error( 'takht_member', 'فقط عضو عادی سایت را می‌شود از این‌جا حذف کرد.', array( 'status' => 400 ) );
+	}
+	require_once ABSPATH . 'wp-admin/includes/user.php';
+	$name = $u->display_name;
+	WP_Session_Tokens::get_instance( $u->ID )->destroy_all();
+	if ( ! wp_delete_user( $u->ID ) ) {
+		return new WP_Error( 'takht_member', 'حذف انجام نشد.', array( 'status' => 500 ) );
+	}
+	if ( function_exists( 'takht_log' ) ) {
+		takht_log( 'member', 0, 'عضو برای همیشه حذف شد: ' . $name );
+	}
+	return array( 'ok' => true );
 }
 
 function takht_members_settings( WP_REST_Request $req ) {
