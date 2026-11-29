@@ -244,6 +244,9 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   podiums / best points, counted up. «فصل به فصل» = `.ss-card` per season (medal, pill, points, W/D/L bar, goals for/against,
   links); champion card has a running conic border. Phone: chart slides sideways (min-width 560), cards slide.
   Never use «·» between Persian numbers: it reads as the digit ۰ (use «؛» / «،» or separate boxes).
+- eNamad (2026-11-30, owner; live TG 1.11.6): `<meta name="enamad" content="70235389" />` printed by functions.php
+  at wp_head priority 1 on every page (checked live on the home page as a visitor: in <head>, once). The owner presses
+  «تایید متاتگ» on the eNamad site. Keep this tag.
 - Season card photos (2026-11-29, owner; live TG 1.11.5): `tg_seasons()` takes a fixed photo from `$own` (year → file in
   assets/img/) before the season's first article photo; 1352 = `season-1352.webp` (owner's photo: the team holding up
   the flower basket, 1100×619). Used by the home film strip and /seasons/ (template-parts/seasons.php).

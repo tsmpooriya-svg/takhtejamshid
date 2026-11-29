@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TG_VERSION', '1.11.5' );
+define( 'TG_VERSION', '1.11.6' );
 
 /* ============================================================
    Setup and assets
@@ -154,6 +154,12 @@ function tg_palette_nav() {
 	set_transient( 'tg_palette_nav', $nav, 10 * MINUTE_IN_SECONDS );
 	return $nav;
 }
+
+// 2026-11-30 (owner): eNamad (اینماد) site verification tag, early in <head> on every page (the check reads the home page)
+add_action( 'wp_head', function () {
+	echo '<meta name="enamad" content="70235389" />' . "
+";
+}, 1 );
 
 add_action( 'wp_head', function () {
 	// Intro curtain: on the home page it plays on every load, refresh and Back/Forward return (the owner asked for
