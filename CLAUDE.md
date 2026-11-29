@@ -244,6 +244,9 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   podiums / best points, counted up. «فصل به فصل» = `.ss-card` per season (medal, pill, points, W/D/L bar, goals for/against,
   links); champion card has a running conic border. Phone: chart slides sideways (min-width 560), cards slide.
   Never use «·» between Persian numbers: it reads as the digit ۰ (use «؛» / «،» or separate boxes).
+- Season card photos (2026-11-29, owner; live TG 1.11.3): `tg_seasons()` takes a fixed photo from `$own` (year → file in
+  assets/img/) before the season's first article photo; 1352 = `season-1352.webp` (owner's photo: the team holding up
+  the flower basket, 1100×619). Used by the home film strip and /seasons/ (template-parts/seasons.php).
 - /seasons/ top scorers by year (2026-11-29, owner; live TG 1.11.2): page-templates/seasons.php groups the «آقای گل‌ها»
   articles (category top-scorers, 20 posts; titles «نام (N گل)» carry no year) under «جام ۱۳۵۲ … ۱۳۵۷», most goals first,
   «آقای گل» badge on the season's top goals. Match through inc/seasons.json scorers: same goals + same name (near
