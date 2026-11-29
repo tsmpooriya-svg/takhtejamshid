@@ -211,6 +211,13 @@
 	// under any category, as many levels as the admin wants (WordPress itself has no limit). 0 = main, 1 = sub, 2 = …
 	const catDepth = (c) => { let d = 0, p = c; while (p && p.parent && d < 60) { p = catById(p.parent); d++; } return d; };
 	const catPath = (id) => { const c = catById(id); if (!c) return '—'; const names = []; let p = c, n = 0; while (p && n < 60) { names.unshift(p.name); p = p.parent ? catById(p.parent) : null; n++; } return names.join(' › '); };
+	// 2026-11-29 (owner): an article can sit in more than one category (e.g. its home + «تالار مشاهیر رسانه › … › بیژن رفیعی»).
+	// The FIRST category stays the article's home (cards, breadcrumbs); the others are extra links. «آرشیو» is only kept
+	// when it is the article's single category.
+	const archiveId = () => (S.cats.find((c) => c.slug === 'archive') || {}).id || 0;
+	const homeOf = (p) => (p.takht && p.takht.home && p.categories.includes(p.takht.home) ? p.takht.home : p.categories[0]);
+	const ordered = (p) => { if (p && p.categories && p.categories.length > 1) { const h = homeOf(p); p.categories = [h, ...p.categories.filter((c) => c !== h)]; } return p; };
+	const withHome = (home, cats) => { const a = archiveId(); const out = [...new Set([home, ...(cats || []).slice(1)])].filter((c) => c && (c !== a || c === home)); return out.length ? out : [a]; };
 	const catUnderArchive = (c) => { let p = c; while (p) { if (p.slug === 'archive') return true; p = p.parent ? catById(p.parent) : null; } return false; };
 	const LEVEL = ['اصلی', 'زیردسته', 'سطح ۳', 'سطح ۴', 'سطح ۵', 'سطح ۶', 'سطح ۷', 'سطح ۸', 'سطح ۹'];
 	const levelName = (d) => LEVEL[d] || ('سطح ' + num(d + 1));
@@ -450,7 +457,7 @@
 		const box = main.querySelector('.tp-result'); box.innerHTML = loading(8);
 		const res = await api({ path: '/wp/v2/posts?' + qs({ context: 'edit', per_page: 20, page: A.page, search: A.search, categories: A.cat, status: A.status, orderby: A.orderby, order: A.orderby === 'title' ? 'asc' : 'desc', _fields: 'id,title,status,categories,tags,date,modified,link,sticky,takht' }), parse: false });
 		const total = Number(res.headers.get('X-WP-Total')), pages = Number(res.headers.get('X-WP-TotalPages')), rows = await res.json();
-		A.rows = rows;
+		rows.forEach(ordered); A.rows = rows;
 		if (!rows.length) { box.innerHTML = empty('مقاله‌ای پیدا نشد', 'جست‌وجو یا فیلتر را عوض کنید.'); return; }
 		box.innerHTML = `<p class="tp-count">${num(total)} مقاله · برای کار گروهی تیک بزنید</p>
 			<div class="tp-table sel" role="table" aria-label="مقاله‌ها">
@@ -469,7 +476,7 @@
 		return `<div class="tp-tr${trash ? ' is-trash' : ''}" role="row" data-id="${p.id}" data-title="${t}">
 			<span role="cell" class="tp-sel">${trash ? '' : `<input type="checkbox" data-pick value="${p.id}" aria-label="انتخاب ${t}">`}</span>
 			<span role="cell" class="tp-title" data-label="عنوان">${p.sticky ? `<i class="tp-pin" title="سنجاق‌شده">${icon('pin', 14)}</i>` : ''}${trash ? `<b>${t}</b>` : `<a href="${editUrl(p.id)}">${t}</a>`}</span>
-			<span role="cell" data-label="دسته">${esc(catPath(p.categories[0]))}</span>
+			<span role="cell" data-label="دسته">${esc(catPath(p.categories[0]))}${p.categories.length > 1 ? ` <small class="tp-pill dim" title="${esc(p.categories.slice(1).map(catPath).join('\n'))}">+${num(p.categories.length - 1)} دستهٔ دیگر</small>` : ''}</span>
 			<span role="cell" data-label="وضعیت">${statusPill(p.status)}</span>
 			<span role="cell" data-label="بازدید" class="tp-num">${num(p.takht.hits)}</span>
 			<span role="cell" data-label="تاریخ انتشار" class="tp-dates">${jdate(p.date)}<small title="آخرین ویرایش">ویرایش: ${jdate(p.modified)}</small></span>
@@ -498,7 +505,7 @@
 			for (const id of ids) {
 				const row = (A.rows || []).find((r) => r.id === id);
 				const data = {};
-				if (cat) { data.categories = [cat]; if (!row || row.categories[0] !== cat) data.takht = { reviewed: true }; }
+				if (cat) { data.categories = withHome(cat, row ? row.categories : []); data.takht = { home: data.categories.length > 1 ? cat : 0 }; if (!row || row.categories[0] !== cat) data.takht.reviewed = true; }
 				if (tag) data.tags = [...new Set([...(row ? row.tags : []), tag])];
 				if (status) data.status = status;
 				if (Object.keys(data).length) await apiAny({ path: '/wp/v2/posts/' + id, method: 'POST', data });
@@ -531,8 +538,9 @@
 		el.querySelector('[data-cancel]').addEventListener('click', () => el.remove());
 		el.addEventListener('submit', (e) => {
 			e.preventDefault();
-			const cat = Number(el.cat.value), data = { title: el.title.value, status: el.status.value, sticky: el.sticky.checked, categories: [cat] };
-			if (cat !== p.categories[0]) data.takht = { reviewed: true };
+			const cat = Number(el.cat.value), data = { title: el.title.value, status: el.status.value, sticky: el.sticky.checked, categories: withHome(cat, p.categories) };
+			data.takht = { home: data.categories.length > 1 ? cat : 0 };
+			if (cat !== p.categories[0]) data.takht.reviewed = true;
 			busy(el.querySelector('[type=submit]'), async () => { await api({ path: '/wp/v2/posts/' + p.id, method: 'POST', data }); toast('ذخیره شد.'); loadCats(); articleList(); });
 		});
 	}
@@ -861,6 +869,7 @@
 		const mains = cats.filter((c) => !c.parent).sort((x, y) => (x.slug === 'archive') - (y.slug === 'archive'));
 		const canDel = (c) => C.canTerms && !c.count && c.slug !== 'archive' && !kids(c.id).length;
 		const acts = (c, depth) => `<a class="tp-icon" href="#articles?cat=${c.id}" aria-label="مقاله‌های ${esc(c.name)}" title="مقاله‌های این دسته">${icon('doc')}</a>`
+			+ (c.slug !== 'archive' ? `<button type="button" class="tp-icon" data-linkpost="${c.id}" aria-label="وصل کردن مقاله به ${esc(c.name)}" title="وصل کردن مقاله به این دسته">${icon('link')}</button>` : '')
 			+ (C.canTerms && c.slug !== 'archive' ? `<button type="button" class="tp-icon" data-addsub="${c.id}" aria-label="زیرشاخهٔ تازه برای ${esc(c.name)}" title="زیرشاخهٔ تازه زیرِ «${esc(c.name)}» (${esc(levelName(depth + 1))})">${icon('plus')}</button>` : '')
 			+ (C.canTerms ? `<button type="button" class="tp-icon" data-edit="${c.id}" aria-label="ویرایش ${esc(c.name)}" title="ویرایش نام و توضیح">${icon('edit')}</button>` : '')
 			+ (canDel(c) ? `<button type="button" class="tp-icon danger" data-delcat="${c.id}" aria-label="حذف دستهٔ خالی ${esc(c.name)}" title="حذف این دستهٔ خالی">${icon('trash')}</button>` : '');
@@ -899,6 +908,8 @@
 			const fold = e.target.closest('[data-fold]');
 			if (fold) { const g = fold.closest('.tp-cgroup'); setOpen(g, !g.classList.contains('is-open')); saveOpen(); paintAll(); return; }
 			const add = e.target.closest('[data-addsub]'), ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-delcat]');
+			const lp = e.target.closest('[data-linkpost]');
+			if (lp) { linkSheet(catById(Number(lp.dataset.linkpost))); return; }
 			if (add) catSheet({ parent: Number(add.dataset.addsub) });
 			if (ed) catSheet({ cat: catById(Number(ed.dataset.edit)) });
 			if (del) delCat(del);
@@ -934,6 +945,52 @@
 		if (Number(res.headers.get('X-WP-Total'))) return toast('این دسته هنوز مقالهٔ پیش‌نویس یا بایگانی‌شده دارد؛ اول آن‌ها را جابه‌جا کنید.', true);
 		if (!(await ask(`دستهٔ «${c.name}» حذف شود؟`, 'این دسته خالی است و هیچ مقاله‌ای ندارد. نشانی آن از سایت برداشته می‌شود.', { danger: true, ok: 'حذف دسته' }))) return;
 		busy(b, async () => { await apiAny({ path: '/wp/v2/categories/' + c.id + '?force=true', method: 'DELETE' }); toast('دسته حذف شد.'); loadOverview(); categories(); });
+	}
+	/* «وصل کردن مقاله» (2026-11-29, owner): attach any article to this category without taking it out of its own.
+	   An article that sits only in «آرشیو» moves here (that is its first real category). «جدا کردن» removes only this
+	   category; an article left with none goes back to «آرشیو». Nothing is deleted. */
+	function linkSheet(cat) {
+		const body = `
+			<div class="tp-field"><span>مسیر</span><b class="tp-lk-path">${esc(catPath(cat.id))}</b></div>
+			<label class="tp-field"><span>پیدا کردن مقاله</span><input name="q" type="search" placeholder="بخشی از عنوان مقاله، مثلاً «بیژن رفیعی»" autocomplete="off"></label>
+			<div class="tp-lk-res" data-res aria-live="polite"></div>
+			<div class="tp-field"><span>مقاله‌های وصل‌شده به این دسته</span><div class="tp-lk-in" data-inbox></div></div>`;
+		const sh = sheet({ title: `وصل کردن مقاله به «${cat.name}»`, sub: 'مقاله در دستهٔ خودش هم می‌ماند؛ فقط این‌جا هم دیده می‌شود.', icon: 'link', ok: 'تمام', okIcon: 'ok', body, onSubmit: () => true });
+		const f = sh.form, res = f.querySelector('[data-res]'), inBox = f.querySelector('[data-inbox]');
+		const F = 'id,title,categories,status,link,takht';
+		const line = (p, act) => (ordered(p), 0) ||  `<div class="tp-lk-row" data-pid="${p.id}"><span class="tp-lk-t"><b>${esc(p.title.raw || p.title.rendered || '')}</b><small>${esc(p.categories.map(catPath).join('  •  '))}${p.status !== 'publish' ? ' (' + esc((STATUS[p.status] || [p.status])[0]) + ')' : ''}</small></span>${act}</div>`;
+		const loadIn = async () => {
+			const rows = await api({ path: '/wp/v2/posts?' + qs({ categories: cat.id, context: 'edit', status: 'publish,draft,private,pending,future', per_page: 50, _fields: F }) });
+			inBox.innerHTML = rows.length ? rows.map((p) => line(p, `<button type="button" class="tp-btn ghost sm" data-out="${p.id}">${icon('unlink', 14)}<span>جدا کردن</span></button>`)).join('') : '<p class="tp-fine">هنوز مقاله‌ای وصل نشده.</p>';
+			inBox._rows = rows;
+		};
+		let t = 0, last = [];
+		const find = async () => {
+			const q = f.q.value.trim();
+			if (q.length < 2) { res.innerHTML = ''; return; }
+			last = await api({ path: '/wp/v2/posts?' + qs({ search: q, context: 'edit', status: 'publish,draft,private,pending,future', per_page: 12, _fields: F }) });
+			res.innerHTML = last.length ? last.map((p) => line(p, p.categories.includes(cat.id) ? '<em class="tp-pill ok">وصل است</em>' : `<button type="button" class="tp-btn gold sm" data-in="${p.id}">${icon('link', 14)}<span>وصل کن</span></button>`)).join('') : '<p class="tp-fine">مقاله‌ای با این عنوان پیدا نشد.</p>';
+		};
+		f.q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => find().catch(fail), 300); });
+		f.q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(t); find().catch(fail); } });
+		f.addEventListener('click', async (e) => {
+			const a = e.target.closest('button[data-in]'), o = e.target.closest('[data-out]');
+			if (!a && !o) return;
+			e.preventDefault();
+			const b = a || o, id = Number(b.dataset.in || b.dataset.out);
+			const p = (a ? last : inBox._rows).find((x) => x.id === id); if (!p) return;
+			const arch = archiveId();
+			let cats, home = homeOf(p);
+			if (a) { cats = p.categories.length === 1 && p.categories[0] === arch ? [cat.id] : [...new Set([...p.categories.filter((c) => c !== arch), cat.id])]; if (home === arch) home = cat.id; }
+			else { cats = p.categories.filter((c) => c !== cat.id); if (!cats.length) cats = [arch]; if (!cats.includes(home)) home = cats[0]; }
+			await busy(b, async () => {
+				await api({ path: '/wp/v2/posts/' + id, method: 'POST', data: { categories: cats, takht: { reviewed: true, home: cats.length > 1 ? home : 0 } } });
+				toast(a ? `«${p.title.raw}» به «${cat.name}» وصل شد.` : `«${p.title.raw}» از «${cat.name}» جدا شد.`);
+				await Promise.all([loadIn(), f.q.value.trim().length > 1 ? find() : null]);
+				loadCats().then(() => { if (location.hash.split('?')[0] === '#categories') categories(); }); loadOverview();
+			});
+		});
+		loadIn().catch(fail);
 	}
 	function catSheet(o) {
 		const cat = o.cat, editing = !!cat, parent = o.parent || 0;
@@ -1072,7 +1129,7 @@
 		let p = null;
 		if (W.id) {
 			p = await api({ path: `/wp/v2/posts/${W.id}?context=edit&_fields=id,title,content,excerpt,status,categories,tags,featured_media,slug,date,date_gmt,modified,link,sticky,takht` });
-			W.post = p; W.status = p.status; W.media = p.featured_media || 0;
+			ordered(p); W.post = p; W.status = p.status; W.media = p.featured_media || 0;
 			W.tags = p.tags.map((id) => (S.tags.find((t) => t.id === id) || {}).name).filter(Boolean);
 			if (p.tags.length && W.tags.length < p.tags.length) {
 				const extra = await api({ path: '/wp/v2/tags?' + qs({ include: p.tags.join(','), per_page: 100, _fields: 'id,name' }) });
@@ -1171,7 +1228,9 @@
 							<label class="tp-radio"><input type="radio" name="when" value="later" ${sched ? 'checked' : ''}><span>زمان‌بندی</span></label>
 							<input type="datetime-local" name="date" value="${esc(sched)}" ${sched ? '' : 'hidden'} aria-label="زمان انتشار">
 							<ul class="tp-check-list" data-checks></ul></section>
-						<section class="tp-wcard"><h3>دسته</h3><select name="cat">${catOptions(cat, 'انتخاب دسته…')}</select></section>
+						<section class="tp-wcard"><h3>دسته</h3><select name="cat">${catOptions(cat, 'انتخاب دسته…')}</select>
+							<div class="tp-wextra" data-extra-wrap><small>دسته‌های دیگرِ این مقاله (وصل‌شده):</small><span data-extra></span>
+								<select name="addcat" aria-label="وصل کردن به دستهٔ دیگر">${catOptions(0, '+ وصل کردن به دستهٔ دیگر…')}</select></div></section>
 						<section class="tp-wcard"><h3>برچسب باشگاه</h3><div class="tp-chipbox"><span data-chips></span><input name="tag" list="tp-wtags" placeholder="نام باشگاه + Enter"><datalist id="tp-wtags">${S.tags.map((t) => `<option value="${esc(t.name)}">`).join('')}</datalist></div></section>
 						<section class="tp-wcard"><h3>عکس اصلی</h3>
 							<label class="tp-drop${W.mediaUrl ? ' has' : ''}" data-dropzone>${W.mediaUrl ? `<img src="${esc(W.mediaUrl)}" alt="">` : ''}<span>${icon('upload', 22)}<b>عکس را اینجا بکشید یا بزنید</b><small>JPG یا PNG، تا ۸ مگابایت. در کارت‌ها و بالای مقاله دیده می‌شود.</small></span><input type="file" accept="image/*" hidden data-leadfile></label>
@@ -1553,6 +1612,16 @@
 		const tagIn = $('[name=tag]');
 		tagIn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === '،' || e.key === ',') { e.preventDefault(); addTag(tagIn.value); } });
 		tagIn.addEventListener('change', () => { if (S.tags.some((t) => t.name === tagIn.value.trim())) addTag(tagIn.value); });
+		// extra categories (2026-11-29): chips under the home category; saved after it
+		W.extra = W.post && W.id ? W.post.categories.slice(1) : [];
+		const paintExtra = () => {
+			const box = $('[data-extra]'); if (!box) return;
+			box.innerHTML = W.extra.map((id) => `<span class="tp-chip">${esc(catPath(id))}<button type="button" data-rmcat="${id}" aria-label="جدا کردن از ${esc(catPath(id))}">${icon('x', 12)}</button></span>`).join('') || '<em class="tp-fine">—</em>';
+			box.querySelectorAll('[data-rmcat]').forEach((b) => b.addEventListener('click', () => { W.extra = W.extra.filter((x) => x !== Number(b.dataset.rmcat)); paintExtra(); touch(); }));
+		};
+		const addSel = $('[name=addcat]');
+		if (addSel) addSel.addEventListener('change', () => { const v = Number(addSel.value); addSel.value = ''; if (v && v !== Number($('[name=cat]').value) && v !== archiveId() && !W.extra.includes(v)) { W.extra.push(v); paintExtra(); touch(); } });
+		paintExtra();
 		function addTag(v) { v = v.trim(); if (v && !W.tags.includes(v)) { W.tags.push(v); paintChips(); touch(); } tagIn.value = ''; }
 		function paintChips() {
 			const box = $('[data-chips]');
@@ -1652,10 +1721,10 @@
 				for (const name of W.tags) { const known = S.tags.find((t) => t.name === name); if (known) tagIds.push(known.id); else { const found = (await apiAny({ path: '/wp/v2/tags?' + qs({ search: name, per_page: 20, _fields: 'id,name' }) })).find((t) => t.name === name); const t = found || await apiAny({ path: '/wp/v2/tags', method: 'POST', data: { name } }); S.tags.push(t); tagIds.push(t.id); } }
 				const cat = Number($('[name=cat]').value);
 				const data = { title: ti.value.trim(), content: cleanHtml(), excerpt: le.value.trim(), status, tags: tagIds, featured_media: W.media || 0, sticky: $('[name=sticky]').checked };
-				if (cat) data.categories = [cat];
+				if (cat) { data.categories = withHome(cat, [cat, ...W.extra.filter((x) => x !== cat)]); data.takht = { home: data.categories.length > 1 ? cat : 0 }; }
 				if (status === 'future') data.date = date + ':00';
 				const slug = $('[name=slug]').value.trim(); if (slug) data.slug = slug;
-				if (W.post && cat && W.post.categories[0] !== cat) data.takht = { reviewed: true };
+				if (W.post && cat && W.post.categories[0] !== cat) data.takht = Object.assign(data.takht || {}, { reviewed: true });
 				const r = await apiAny({ path: '/wp/v2/posts' + (W.id ? '/' + W.id : ''), method: 'POST', data });
 				const wasNew = !W.id;
 				W.id = r.id; W.post = r; W.status = r.status; W.dirty = false;

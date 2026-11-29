@@ -244,6 +244,15 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   podiums / best points, counted up. «فصل به فصل» = `.ss-card` per season (medal, pill, points, W/D/L bar, goals for/against,
   links); champion card has a running conic border. Phone: chart slides sideways (min-width 560), cards slide.
   Never use «·» between Persian numbers: it reads as the digit ۰ (use «؛» / «،» or separate boxes).
+- Articles in several categories (2026-11-29, owner: attach an article to a sub-branch, e.g. «تقدیم به بیژن رفیعی عزیز»
+  (709, in «آرشیو») under «تالار مشاهیر رسانه › قلم های زرین ورزش › بیژن رفیعی»; live panel 1.18.2): link icon on every
+  category row (except «آرشیو») opens `linkSheet()`: search any article, «وصل کن» / «جدا کردن». An article only in «آرشیو»
+  moves there; otherwise the category is ADDED and its own category stays; detaching its last category sends it back
+  to «آرشیو». WordPress returns a post's categories sorted by name, so the article's own («home») category is post meta
+  `_tg_home_cat` (REST `takht.home`, set by the panel whenever a post has 2+ categories; 0 clears it); theme filter
+  `get_the_categories` puts it first (cards, breadcrumbs, tg_main_cat) and `tg_trail_term()` follows it. Panel helpers
+  `homeOf()/ordered()/withHome()`; quick edit, bulk move and the writing page keep the extra links (writing page:
+  «دسته‌های دیگرِ این مقاله» chips + «وصل کردن به دستهٔ دیگر» select). No article was linked by Claude on the host.
 - Categories to ANY depth (2026-11-29, owner: «هر چقدر دلش خواست … در هر دسته‌بندی‌ای»; live TG 1.10.6, panel 1.18.1):
   CAT_MAX_DEPTH removed from panel.js; «+» (زیرشاخهٔ تازه) on every category except «آرشیو»; the sheet has «دستهٔ اصلی |
   زیرشاخه» with a parent list of the whole tree (full paths); level label «سطح ۳…» on rows from level 3; nested groups

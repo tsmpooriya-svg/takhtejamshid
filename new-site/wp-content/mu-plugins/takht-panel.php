@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TAKHT_PANEL_VERSION', '1.18.1' );
+define( 'TAKHT_PANEL_VERSION', '1.18.2' );
 define( 'TAKHT_PANEL_CAP', 'edit_others_posts' ); // editors and administrators.
 
 // 2026-11-17: broken links, missing photos, reports, quality, showcase, search & replace, statistics. See the file header.
@@ -116,11 +116,20 @@ add_action(
 						'hits'      => (int) get_post_meta( $post['id'], '_takht_hits', true ),
 						'joomla_id' => (int) get_post_meta( $post['id'], '_joomla_id', true ),
 						'reviewed'  => (string) get_post_meta( $post['id'], '_takht_reviewed', true ),
+						'home'      => (int) get_post_meta( $post['id'], '_tg_home_cat', true ), // 2026-11-29: the article's own category when it sits in several
 					);
 				},
 				'update_callback' => function ( $value, $post ) {
 					if ( is_array( $value ) && ! empty( $value['reviewed'] ) ) {
 						update_post_meta( $post->ID, '_takht_reviewed', gmdate( 'Y-m-d' ) );
+					}
+					if ( is_array( $value ) && isset( $value['home'] ) ) {
+						$h = (int) $value['home'];
+						if ( $h > 0 ) {
+							update_post_meta( $post->ID, '_tg_home_cat', $h );
+						} else {
+							delete_post_meta( $post->ID, '_tg_home_cat' );
+						}
 					}
 					return true;
 				},

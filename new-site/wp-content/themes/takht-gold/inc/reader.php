@@ -115,6 +115,12 @@ function tg_trail_term( $post ) {
 	if ( ! $cats ) {
 		return null;
 	}
+	$home = (int) get_post_meta( $post->ID, '_tg_home_cat', true ); // linked to several categories: follow its own (2026-11-29)
+	foreach ( $cats as $c ) {
+		if ( (int) $c->term_id === $home ) {
+			return $c;
+		}
+	}
 	usort( $cats, fn( $a, $b ) => count( get_ancestors( $b->term_id, 'category' ) ) <=> count( get_ancestors( $a->term_id, 'category' ) ) );
 	return $cats[0];
 }

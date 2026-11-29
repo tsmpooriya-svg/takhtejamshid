@@ -1467,3 +1467,15 @@ html.tk-th-ps #takht-panel .lg-term{background:#1e1e1e}
 /* 2026-11-29: categories to any depth — nested groups keep stepping in; a small level label from level 3 on */
 .tp-cgroup.is-nested .tp-cgroup.is-nested{margin-inline-start:18px}
 .tp-cn small.tp-clevel{display:inline-block; justify-self:start; width:max-content; margin-inline-end:6px; padding:0 7px; border-radius:999px; font-size:10.5px; color:var(--gold-bright); background:rgba(216,178,74,.1)}
+
+/* 2026-11-29: «وصل کردن مقاله» sheet + extra categories on the writing page */
+.tp-lk-path{font-size:14px; color:var(--gold-bright)}
+.tp-lk-res, .tp-lk-in{display:grid; gap:6px}
+.tp-lk-row{display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:12px; border:1px solid var(--line-soft); background:rgba(255,255,255,.02)}
+.tp-lk-t{flex:1; display:grid; gap:2px; min-width:0}
+.tp-lk-t b{font-size:13.5px; color:var(--parchment); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.tp-lk-t small{font-size:11.5px; color:var(--muted); overflow-wrap:anywhere}
+.tp-lk-row > .tp-btn, .tp-lk-row > .tp-pill{flex:none}
+.tp-wextra{display:grid; gap:6px; margin-top:10px}
+.tp-wextra small{font-size:12px; color:var(--muted)}
+.tp-wextra [data-extra]{display:flex; flex-wrap:wrap; gap:6px}

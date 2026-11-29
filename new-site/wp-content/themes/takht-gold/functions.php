@@ -354,6 +354,28 @@ function tg_views( $post = null ) {
 	return (int) get_post_meta( get_post( $post )->ID, '_takht_hits', true );
 }
 
+/**
+ * 2026-11-29: an article can be linked to several categories from the panel («وصل کردن مقاله»). WordPress returns them
+ * sorted by name, so the article's own category (post meta _tg_home_cat, set by the panel) is moved to the front:
+ * cards, breadcrumbs, the category tag and the reading path keep showing it.
+ */
+add_filter(
+	'get_the_categories',
+	function ( $cats, $id = 0 ) {
+		if ( count( $cats ) < 2 ) {
+			return $cats;
+		}
+		$home = (int) get_post_meta( $id ?: get_the_ID(), '_tg_home_cat', true );
+		if ( ! $home ) {
+			return $cats;
+		}
+		usort( $cats, fn( $a, $b ) => ( (int) $b->term_id === $home ) <=> ( (int) $a->term_id === $home ) );
+		return $cats;
+	},
+	10,
+	2
+);
+
 /** Top-level category of a post: [name, slug, css class]. */
 function tg_main_cat( $post = null ) {
 	$cats = get_the_category( get_post( $post )->ID );
