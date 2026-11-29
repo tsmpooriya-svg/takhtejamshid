@@ -244,6 +244,14 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   podiums / best points, counted up. «فصل به فصل» = `.ss-card` per season (medal, pill, points, W/D/L bar, goals for/against,
   links); champion card has a running conic border. Phone: chart slides sideways (min-width 560), cards slide.
   Never use «·» between Persian numbers: it reads as the digit ۰ (use «؛» / «،» or separate boxes).
+- View-transition error (2026-11-30, owner saw «خطای جاوااسکریپت: Transition was aborted because of invalid state.
+  ViewTransition opt-in disabled» in «خطاها و باگ‌ها»; live TG 1.11.9): lux.css `@view-transition{navigation:auto}`
+  page-to-page transitions are skipped by the browser on some navigations (reload, new tab, a page without the
+  opt-in) and their promises reject. lux.js caught `finished`/`ready` only, and only once the deferred script ran
+  (`pagereveal` can fire earlier). Now an inline wp_head script (priority 0, functions.php) catches `finished`, `ready`
+  and `updateCallbackDone` on pageswap/pagereveal from the start, lux.js catches all three too, and audit-ops.php's
+  /audit/js endpoint ignores messages matching «Transition was aborted|ViewTransition|view transition». Harmless to
+  visitors (the page just loads without the animation). The old issue row stays until the owner marks it «حل شد».
 - Sign-in attacks (2026-11-30, owner: «یک آیپی هی داره تلاش میکنه برای لاگین»; owner's go-ahead, live): the event log
   showed 102.22.171.84 (467 tries in ~6 h) and 203.177.99.x guessing passwords for «admin» (no such user) through
   xmlrpc.php with a fake «Jetpack» user agent, and 193.37.33.x guessing «جام تخت جمشید» on wp-login.php. None got in.

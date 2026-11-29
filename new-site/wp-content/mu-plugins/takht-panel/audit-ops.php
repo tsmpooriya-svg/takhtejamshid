@@ -241,7 +241,8 @@ add_action(
 					}
 					$m   = mb_substr( sanitize_text_field( (string) $r['m'] ), 0, 300 );
 					$src = (string) $r['s'];
-					if ( '' === $m || preg_match( '#^(chrome|moz|safari)-extension:#', $src ) || 'Script error.' === $m ) {
+					// browser add-ons, cross-origin noise, and skipped page-to-page view transitions (harmless; 2026-11-30)
+					if ( '' === $m || preg_match( '#^(chrome|moz|safari)-extension:#', $src ) || 'Script error.' === $m || preg_match( '/Transition was aborted|ViewTransition|view transition/i', $m ) ) {
 						return array( 'ok' => false ); // browser add-ons and cross-origin noise
 					}
 					$src = preg_replace( '#^https?://[^/]+#', '', esc_url_raw( $src ) );

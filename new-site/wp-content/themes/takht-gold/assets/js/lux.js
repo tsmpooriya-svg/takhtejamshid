@@ -20,7 +20,7 @@
 	}, true);
 	// a transition the browser gives up on (Back/Forward cache, an interrupted load) is not an error worth reporting
 	['pageswap', 'pagereveal'].forEach(function (ev) {
-		window.addEventListener(ev, function (e) { if (e.viewTransition) { e.viewTransition.finished.catch(function () {}); if (e.viewTransition.ready) e.viewTransition.ready.catch(function () {}); } });
+		window.addEventListener(ev, function (e) { var v = e.viewTransition; if (v) { ['finished', 'ready', 'updateCallbackDone'].forEach(function (k) { if (v[k] && v[k].catch) v[k].catch(function () {}); }); } });
 	});
 	// coming back with the browser's Back button: clear the names so they cannot collide
 	window.addEventListener('pageshow', function () { $$('[data-vt]').forEach(function (el) { el.style.viewTransitionName = ''; el.removeAttribute('data-vt'); }); });
