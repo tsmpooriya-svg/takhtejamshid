@@ -252,6 +252,12 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   added the same day: an empty `70235389.txt` in `public_html/takht-new/` (the root .htaccess sends every request
   to WordPress's folder, so a copy in `public_html/` alone gave 404; that copy is also there, harmless). Checked:
   https/http/www → 200, text/plain, 0 bytes. Keep both the tag and the file.
+  Then all three eNamad checks (meta, file, title) failed again. Diagnosis: DNS fine (A 136.243.80.35, Hetzner DE, no
+  AAAA); the site answers from inside Iran without the local proxy (port 10809 = the owner's VPN; curl uses it unless
+  `--noproxy '*'`) and to any client signature (curl/Go/python/Java/HEAD). cPanel Raw Access log (read in-page, not
+  saved) from 01:30 to 01:42 Tehran shows NO request for 70235389.txt except Claude's own tests (172.236.208.93 = VPN,
+  82.180.242.117 = direct) → eNamad's checker never reaches the web server. Message for the host's support (firewall /
+  reachability from Iranian datacenters, whitelist eNamad): `migration/ENAMAD-SUPPORT-MESSAGE.md`.
 - Season card photos (2026-11-29, owner; live TG 1.11.5): `tg_seasons()` takes a fixed photo from `$own` (year → file in
   assets/img/) before the season's first article photo; 1352 = `season-1352.webp` (owner's photo: the team holding up
   the flower basket, 1100×619). Used by the home film strip and /seasons/ (template-parts/seasons.php).
