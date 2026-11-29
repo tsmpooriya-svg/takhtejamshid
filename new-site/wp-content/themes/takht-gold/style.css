@@ -583,3 +583,12 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none; displa
 .scorer-year{margin-top:28px}
 .scorer-year-h{display:flex; align-items:baseline; gap:10px; margin:0 0 14px; padding-bottom:8px; border-bottom:1px solid rgba(216,178,74,.18); font:400 1.35rem/1.4 var(--display, inherit); color:var(--gold-bright)}
 .scorer-year-h small{font:500 .8rem var(--body, inherit); color:var(--muted)}
+
+/* 2026-11-29: a season card with the owner's own wide photo (1352): the left side while narrow; the whole photo fades in
+   when the card widens (desktop hover/focus); phones keep the left-side crop */
+.season-card.has-full img{object-position:12% 50%}
+.season-card.has-full img.sc-full{object-fit:contain; object-position:50% 38%; opacity:0; background:#0b0806; transition:opacity .5s var(--ease), filter .5s var(--ease)}
+@media (min-width:1101px) and (hover:hover){
+  .seasons-grid .season-card.has-full:hover img.sc-full, .seasons-grid .season-card.has-full:focus-visible img.sc-full{opacity:1; transform:none; transition-delay:.18s}
+  .seasons-grid .season-card.has-full:hover img:not(.sc-full), .seasons-grid .season-card.has-full:focus-visible img:not(.sc-full){opacity:0; transition:opacity .5s var(--ease) .18s, filter .5s var(--ease), transform .9s var(--ease)}
+}
