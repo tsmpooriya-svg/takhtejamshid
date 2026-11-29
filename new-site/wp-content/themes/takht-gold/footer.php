@@ -45,6 +45,9 @@ $tg_rows  = array(
 		</div>
 		<div class="footer-bar">
 			<span class="fb-copy">© <?php bloginfo( 'name' ); ?> · نخستین رسانهٔ تخصصی تاریخ ورزش ایران · تأسیس ۱۳۹۱</span>
+			<?php // 2026-11-30: eNamad trust seal — the owner's code from enamad.ir, unchanged (keep referrerpolicy='origin') ?>
+			<span class="fb-trust" title="نماد اعتماد الکترونیکی"><a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=8988119&Code=Dy53RYZL690FdahetDkv8LkEpqMX5K5f'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=8988119&Code=Dy53RYZL690FdahetDkv8LkEpqMX5K5f' alt='' style='cursor:pointer' code='Dy53RYZL690FdahetDkv8LkEpqMX5K5f'></a></span>
+			<script>(function(){var t=document.querySelector('.fb-trust'),i=t&&t.querySelector('img');if(!i)return;function on(){if(i.naturalWidth>1)t.classList.add('is-on')}if(i.complete)on();i.addEventListener('load',on)})();</script>
 		</div>
 	</div>
 	<div class="lux-wordmark" aria-hidden="true"><?php bloginfo( 'name' ); ?></div>

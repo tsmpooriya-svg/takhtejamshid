@@ -270,6 +270,12 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   saved) from 01:30 to 01:42 Tehran shows NO request for 70235389.txt except Claude's own tests (172.236.208.93 = VPN,
   82.180.242.117 = direct) → eNamad's checker never reaches the web server. Message for the host's support (firewall /
   reachability from Iranian datacenters, whitelist eNamad): `migration/ENAMAD-SUPPORT-MESSAGE.md`.
+  The owner then bought the seal (id 8988119). Trust seal in footer.php `.fb-trust` (footer bar, beside the copyright),
+  the owner's code UNCHANGED: referrerpolicy='origin', target _blank, NO rel attribute (eNamad: «rel="noopener
+  noreferrer"» hides the logo). Light tile only after the image loads (`.fb-trust.is-on`, small inline script), so no
+  empty white box while it is missing. At 2026-11-30 02:20 trustseal.enamad.ir answered 503 from inside Iran and nothing
+  through the VPN — eNamad says a new seal can take 24 h to appear; after that, the owner sends them a ticket. Live
+  TG 1.11.8.
 - Season card photos (2026-11-29, owner; live TG 1.11.5): `tg_seasons()` takes a fixed photo from `$own` (year → file in
   assets/img/) before the season's first article photo; 1352 = `season-1352.webp` (owner's photo: the team holding up
   the flower basket, 1100×619). Used by the home film strip and /seasons/ (template-parts/seasons.php).
