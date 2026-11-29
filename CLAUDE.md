@@ -415,6 +415,28 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   when scrolled), load older, export CSV (Excel, BOM) / JSON of the current filter (up to 2000). Designs from 21st.dev
   searches (Interactive Logs Table, Audit Log Table, Log Viewer, Illos Audit Log Panel); no code retrieved (quota).
   Locally Playground bypasses the password check, so failed sign-ins were tested only through wp_authenticate.
+  Round 2 (2026-11-29, owner: page messy/buggy, more options, errors and bugs listed apart, live log + uptime on a chart,
+  each important figure with its own chart; live panel 1.18.0). Bug cause: round 1 set `.lg-bar{position:relative}`
+  on the sticky .tp-listbar, which kept `top:40px` and pushed the bar 40 px onto the tiles — rule removed.
+  `mu-plugins/takht-panel/audit-ops.php` (required after audit.php): (1) table `{prefix}takht_pulse` (one row per
+  minute: requests, 5xx, 404, slow > 2 s, ms sum/max; written on shutdown; panel polling, cron, admin-ajax not counted;
+  30 days). (2) `{prefix}takht_uptime`: WP-Cron `takht_uptime_check` every 5 min (schedule `takht_five`) asks
+  `/?tg_ping=…` (answered at init priority 0 after a `SELECT 1`; text «ok»), 120 days; down/up transitions logged
+  (channel uptime). WP-Cron runs only on visits and a dead host runs nothing: gaps > 15 min are drawn as «بدون داده».
+  (3) New error sources: PHP warnings (chained set_error_handler), $wpdb->last_error, slow requests > 3 s, failed
+  outgoing HTTP (host only), browser JS errors via a sendBeacon snippet in wp_head/admin_head → public POST
+  `takht-panel/v1/audit/js` (no extensions / «Script error.», 60 rows an hour). Repeats = one row per 10 min
+  (`takht_ops_grouped`). (4) REST (dev only): /audit/kpi?range=24h|14d (each figure's own series + the previous
+  period), /audit/issues GET|POST (level ≥ 3 in channels php, rest, db, js, http, perf, uptime, mail — not theme/plugin
+  changes; grouped by channel+action+title, 14-day line; state in option takht_audit_issues, a resolved issue that
+  happens again shows «دوباره رخ داد»), /audit/live (newest rows, 60 minutes, last check), /audit/uptime GET (90 days +
+  24 h checks) | POST («بررسی همین حالا»). panel-logs.js rewritten with four tabs (hash `#logs?tab=`): نمای کلی (18
+  figure cards in سلامت سایت / امنیت / فعالیت, each with its own chart, hover readout, change vs the period before,
+  link to filtered events; 90-day uptime bar; open issues; IPs with most failed sign-ins), خطاها و باگ‌ها, همهٔ
+  رویدادها (round-1 list; selects dir=rtl; «برچسب: متن» titles shown as tag + text), زنده و آپتایم (status ring,
+  60-minute requests + response-time chart, 24 h checks, live stream every 5 s with pause). Designs from 21st.dev
+  searches «Status Bar» (openstatusHQ), «Uptime Card» (kokonutd), «KPI Tile» (osagi), «Stat Card» (aadixc0de),
+  «Spark Table» (isaiahbjork); no code retrieved (quota). Pulse/uptime start empty on the host on 2026-11-29.
 - Notifications round 3 (2026-11-29, owner: nicer bell; «وقتی نوتیفیکیشن در لحظه آمد یک پاپ‌آپ به ادمین‌ها نشان بده»;
   live panel 1.16.2, shell 1.0.11): bell = filled gold SVG (gradient ids tkbgRail / tkbgBar) with a separate clapper
   (`.tkb-body` swings, `.tkb-clap` strikes, on hover and on a new notification), in a gold tile; a breathing glow while
