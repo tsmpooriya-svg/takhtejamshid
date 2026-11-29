@@ -244,6 +244,13 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   podiums / best points, counted up. «فصل به فصل» = `.ss-card` per season (medal, pill, points, W/D/L bar, goals for/against,
   links); champion card has a running conic border. Phone: chart slides sideways (min-width 560), cards slide.
   Never use «·» between Persian numbers: it reads as the digit ۰ (use «؛» / «،» or separate boxes).
+- /seasons/ top scorers by year (2026-11-29, owner; live TG 1.11.1): page-templates/seasons.php groups the «آقای گل‌ها»
+  articles (category top-scorers, 20 posts; titles «نام (N گل)» carry no year) under «جام ۱۳۵۲ … ۱۳۵۷», most goals first,
+  «آقای گل» badge on the season's top goals. Match through inc/seasons.json scorers: same goals + same name (near
+  spelling allowed: «نظام آزادی» = «نظام‌آبادی»); a name+goals in two seasons (عزیز اسپندار 10: 1352 and 1353) takes the
+  season of the article posted just before (posted season by season); goals that differ from the table (حبیب شریفی 8 vs
+  7) fall back to the name in one season only. Unmatched → «فصل‌های دیگر» (none now). Note: `sed -i` in Git Bash turns
+  CRLF files (functions.php, style.css) into LF — use Python for edits there.
 - «دسته‌های آرشیو» drill-down (2026-11-29, owner: the first tab of «دسته‌ها» should open level by level like the
   historical trees and end with the articles; live TG 1.11.0): `inc/cat-tree.php` → REST `takht/v1/cat-tree` (public,
   same {l,u,k} shape as the archive tree; category = {l, u, n (articles in the branch), k: [sub-categories…, its own

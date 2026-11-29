@@ -4,7 +4,71 @@
  */
 get_header();
 $top = get_term_by( 'slug', 'top-scorers', 'category' );
-$scorers = $top ? get_posts( array( 'category' => $top->term_id, 'numberposts' => 24, 'orderby' => 'date', 'order' => 'ASC' ) ) : array();
+$scorers = $top ? get_posts( array( 'category' => $top->term_id, 'numberposts' => 60, 'orderby' => 'date', 'order' => 'ASC' ) ) : array();
+
+/*
+ * 2026-11-29 (owner): the top scorers by season, first year to last. The articles carry no year (titles are
+ * «نام (N گل)»), so each one is matched to its season through inc/seasons.json: same goals and the same name (spaces /
+ * half-spaces / Arabic letters ignored; a near spelling counts when nothing matches exactly). Inside a season: most
+ * goals first. An article that matches no season stays at the end under «فصل‌های دیگر».
+ */
+$tg_by_year = array();
+if ( $scorers ) {
+	$norm  = fn( $s ) => preg_replace( '/[\s\x{200c}]+/u', '', str_replace( array( 'ي', 'ك' ), array( 'ی', 'ک' ), (string) $s ) );
+	$table = json_decode( (string) @file_get_contents( get_template_directory() . '/inc/seasons.json' ), true ); // phpcs:ignore
+	$table = is_array( $table ) ? $table : array();
+	$tg_prev = '';
+	foreach ( $scorers as $p ) {
+		$t     = get_the_title( $p );
+		$goals = preg_match( '/\(\s*([0-9۰-۹]+)\s*گل\s*\)/u', $t, $m ) ? (int) strtr( $m[1], array( '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9' ) ) : 0;
+		$name  = $norm( trim( preg_replace( '/\(.*$/u', '', $t ) ) );
+		$cands = array(); // year => how sure: 2 = same name, 1 = nearly the same spelling («نظام آزادی» / «نظام‌آبادی»)
+		foreach ( $table as $y => $s ) {
+			if ( ! is_array( $s ) || empty( $s['scorers'] ) ) {
+				continue;
+			}
+			foreach ( $s['scorers'] as $row ) {
+				if ( (int) $row[2] !== $goals ) {
+					continue;
+				}
+				$n = $norm( $row[1] );
+				similar_text( $n, $name, $pct );
+				$sure = $n === $name ? 2 : ( $pct >= 85 ? 1 : 0 );
+				if ( $sure ) {
+					$cands[ $y ] = max( $cands[ $y ] ?? 0, $sure );
+				}
+			}
+		}
+		if ( ! $cands ) { // goals differ from the table (حبیب شریفی: 8 in the article, 7 in the table): the same name in one season only
+			foreach ( $table as $y => $s ) {
+				foreach ( ( is_array( $s ) ? ( $s['scorers'] ?? array() ) : array() ) as $row ) {
+					if ( $norm( $row[1] ) === $name ) {
+						$cands[ $y ] = 1;
+					}
+				}
+			}
+			if ( count( $cands ) > 1 ) {
+				$cands = array();
+			}
+		}
+		if ( $cands ) {
+			$best  = max( $cands );
+			$cands = array_keys( array_filter( $cands, fn( $v ) => $v === $best ) );
+		}
+		// the same name and goals in two seasons (عزیز اسپندار, 10 in 1352 and 1353): the articles were posted season by
+		// season, so the season of the article posted just before decides
+		$year = 1 === count( $cands ) ? (string) $cands[0] : ( in_array( $tg_prev, $cands, false ) ? $tg_prev : ( $cands ? (string) $cands[0] : 'x' ) );
+		if ( 'x' !== $year ) {
+			$tg_prev = $year;
+		}
+		$tg_by_year[ $year ][] = array( $p, $goals );
+	}
+	ksort( $tg_by_year, SORT_STRING ); // 1352 … 1357, then 'x'
+	foreach ( $tg_by_year as &$tg_list ) {
+		usort( $tg_list, fn( $a, $b ) => $b[1] <=> $a[1] );
+	}
+	unset( $tg_list );
+}
 ?>
 <div class="view">
 	<div class="view-head">
@@ -13,10 +77,15 @@ $scorers = $top ? get_posts( array( 'category' => $top->term_id, 'numberposts' =
 		<p class="view-desc">شش فصل لیگ سراسری فوتبال ایران، از ۱۳۵۲ تا ۱۳۵۷. هر فصل شامل گزارش بازی‌ها و جدول آقای گل‌هاست</p>
 	</div>
 	<div class="seasons-grid" style="grid-template-columns:repeat(3,1fr)"><?php get_template_part( 'template-parts/seasons' ); ?></div>
-	<?php if ( $scorers ) : ?>
+	<?php if ( $tg_by_year ) : ?>
 		<div class="section-head" style="margin-top:56px"><div><span class="kicker">گلزنان برتر</span><h2 class="section-title">آقای گل‌های هر فصل</h2></div>
 			<a class="link-more" href="<?php echo esc_url( get_category_link( $top ) ); ?>">همهٔ آقای گل‌ها <?php echo tg_icon( 'arrow' ); // phpcs:ignore ?></a></div>
-		<div class="cards-grid"><?php foreach ( $scorers as $p ) { echo tg_card( $p ); } // phpcs:ignore ?></div>
+		<?php foreach ( $tg_by_year as $y => $list ) : ?>
+			<section class="scorer-year">
+				<h3 class="scorer-year-h"><?php echo 'x' === (string) $y ? 'فصل‌های دیگر' : 'جام ' . esc_html( tg_fa( (string) $y ) ); ?><small><?php echo esc_html( tg_num( count( $list ) ) ); ?> گلزن</small></h3>
+				<div class="cards-grid"><?php foreach ( $list as $row ) { echo tg_card( $row[0], 'x' !== (string) $y && $row[1] && $row[1] === $list[0][1] ? '<b>آقای گل</b>' : '' ); } // phpcs:ignore -- fixed words ?></div>
+			</section>
+		<?php endforeach; ?>
 	<?php endif; ?>
 </div>
 <?php

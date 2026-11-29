@@ -578,3 +578,8 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none; displa
 .nm-sub2.is-deep{margin-bottom:2px}
 .nm-sub2 a.has-kids{color:var(--parchment-dim)}
 .mm-sub2-list .mm-sub2{grid-column:1/-1}
+
+/* 2026-11-29: «آقای گل‌های هر فصل» on /seasons/ grouped by year, first to last */
+.scorer-year{margin-top:28px}
+.scorer-year-h{display:flex; align-items:baseline; gap:10px; margin:0 0 14px; padding-bottom:8px; border-bottom:1px solid rgba(216,178,74,.18); font:400 1.35rem/1.4 var(--display, inherit); color:var(--gold-bright)}
+.scorer-year-h small{font:500 .8rem var(--body, inherit); color:var(--muted)}
