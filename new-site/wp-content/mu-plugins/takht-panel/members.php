@@ -19,6 +19,8 @@ add_action( 'rest_api_init', function () {
 	$r( '/members/(?P<id>\d+)', 'DELETE', 'takht_members_delete', $admin ); // 2026-11-29: permanent delete (site admins only)
 	$r( '/members/settings', 'POST', 'takht_members_settings', $admin );
 	$r( '/members/sms-test', 'POST', 'takht_members_sms_test', $admin );
+	$r( '/members/mail', 'POST', 'takht_members_mail_save', $admin );
+	$r( '/members/mail-test', 'POST', 'takht_members_mail_test', $admin );
 	$r( '/comments', 'GET', 'takht_comments_list', $can );
 	$r( '/comments/(?P<id>\d+)', 'POST', 'takht_comments_do', $can );
 } );
@@ -36,7 +38,76 @@ function takht_members_settings_out() {
 	$s['google_back']   = function_exists( 'tg_acc_google_back' ) ? tg_acc_google_back() : '';
 	$s['google_origin'] = home_url();
 	$s['sms_ready'] = function_exists( 'tg_acc_sms_on' ) && tg_acc_sms_on();
+	$s['mail']      = takht_members_mail_out();
 	return $s;
+}
+
+/* Outgoing mail (theme: tg_mail_settings()). The mailbox password is typed by the owner here and only «••••» goes back. */
+function takht_members_mail_out() {
+	if ( ! function_exists( 'tg_mail_settings' ) ) {
+		return null;
+	}
+	$m = tg_mail_settings();
+	$m['pass']  = '' !== (string) $m['pass'] ? '••••••••' : '';
+	$m['smtp']  = ! empty( $m['smtp'] );
+	$m['ready'] = tg_mail_smtp_on();
+	$me = wp_get_current_user();
+	$m['me'] = $me && $me->exists() ? $me->user_email : '';
+	return $m;
+}
+
+function takht_members_mail_save( WP_REST_Request $req ) {
+	if ( ! function_exists( 'tg_mail_settings' ) ) {
+		return new WP_Error( 'takht_mail', 'پوستهٔ سایت این بخش را ندارد.', array( 'status' => 500 ) );
+	}
+	$in   = (array) $req['mail'];
+	$old  = tg_mail_settings();
+	$from = sanitize_email( (string) ( $in['from'] ?? '' ) );
+	if ( ! is_email( $from ) ) {
+		return new WP_Error( 'takht_mail', 'نشانی فرستنده درست نیست.', array( 'status' => 400 ) );
+	}
+	$pass = (string) ( $in['pass'] ?? '' );
+	$sec  = in_array( $in['secure'] ?? '', array( 'ssl', 'tls', '' ), true ) ? $in['secure'] : 'ssl';
+	$new  = array(
+		'from'   => $from,
+		'name'   => sanitize_text_field( (string) ( $in['name'] ?? '' ) ) ?: get_bloginfo( 'name' ),
+		'smtp'   => ! empty( $in['smtp'] ),
+		'host'   => preg_replace( '/[^A-Za-z0-9.\-]/', '', (string) ( $in['host'] ?? '' ) ),
+		'port'   => max( 1, min( 65535, (int) ( $in['port'] ?? 465 ) ) ),
+		'secure' => $sec,
+		'user'   => sanitize_text_field( (string) ( $in['user'] ?? '' ) ),
+		'pass'   => str_starts_with( $pass, '••••' ) ? (string) $old['pass'] : $pass, // a mailbox password may hold any character
+	);
+	update_option( 'takht_mail', $new, false );
+	if ( function_exists( 'takht_log' ) ) {
+		takht_log( 'member', 0, 'تنظیمات ایمیل خروجی ذخیره شد' );
+	}
+	return array( 'ok' => true, 'mail' => takht_members_mail_out() );
+}
+
+// A test mail through SMTP only (no fallback), so the answer says whether the mailbox login really works.
+function takht_members_mail_test( WP_REST_Request $req ) {
+	$to = sanitize_email( (string) $req['to'] );
+	if ( ! is_email( $to ) ) {
+		return new WP_Error( 'takht_mail', 'نشانی گیرنده درست نیست.', array( 'status' => 400 ) );
+	}
+	$smtp = tg_mail_smtp_on();
+	$err  = '';
+	$grab = function ( $e ) use ( &$err ) {
+		$err = $e->get_error_message();
+	};
+	add_action( 'wp_mail_failed', $grab, 1 );
+	$GLOBALS['tg_mail_no_fallback'] = true;
+	$site = get_bloginfo( 'name' );
+	$how  = $smtp ? 'با ورود به صندوق ایمیل (SMTP)' : 'با روش عادی سرور (SMTP خاموش است)';
+	$html = tg_acc_mail_layout( $to, 'ایمیل آزمایشی', 'ایمیل آزمایشی', 'این ایمیل ' . esc_html( $how ) . ' از ' . esc_html( $site ) . ' فرستاده شد. اگر آن را در صندوق اصلی (نه هرزنامه) می‌بینید، تنظیمات ایمیل خروجی درست است.', '', 'زمان فرستادن: ' . esc_html( wp_date( 'Y/m/d H:i' ) ), 'چون در پنل سایت «فرستادن ایمیل آزمایشی» زده شد.' );
+	$ok   = tg_acc_mail_send( $to, 'ایمیل آزمایشی از ' . $site, $html, "ایمیل آزمایشی از {$site} ({$how})." );
+	$GLOBALS['tg_mail_no_fallback'] = false;
+	remove_action( 'wp_mail_failed', $grab, 1 );
+	if ( ! $ok ) {
+		return new WP_Error( 'takht_mailfail', 'ایمیل فرستاده نشد' . ( $err ? ': ' . $err : '.' ), array( 'status' => 502 ) );
+	}
+	return array( 'ok' => true, 'smtp' => $smtp );
 }
 
 function takht_members_list( WP_REST_Request $req ) {

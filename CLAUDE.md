@@ -264,6 +264,17 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   audit.php skips logging `takht_locked` failures (wp_login_failed now takes 2 args). Members' sign-in codes have their
   own limits and are not affected. Tested locally (6th try locked, real account also refused while locked); live:
   xmlrpc 403, home / wp-login / account 200. Locking yourself out = wait 30 min (or delete the tkh_lock transient).
+- Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
+  1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
+  mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves
+  as info@, and PHPMailer `Sender` (envelope / Return-Path) = the same mailbox so SPF aligns for DMARC. With smtp on and a
+  password saved, `phpmailer_init` (priority 99) sends through the mailbox (authenticated SMTP, 12 s timeout); if SMTP
+  fails, `wp_mail_failed` (priority 5) resends the SAME PHPMailer object with mail() and logs «SMTP جواب نداد…»
+  (channel mail, level 3/4); tg_acc_mail_send() counts that as sent. Panel «کاربران سایت ← ایمیل خروجی» (own form,
+  REST takht-panel/v1/members/mail + /mail-test: test goes through SMTP only, no fallback, and returns PHPMailer's error).
+  The mailbox password is typed by the OWNER (never by Claude), shown back only as ••••••••. mail.takhtejamshidcup.com:465
+  answers with a valid Let's Encrypt certificate (Exim on melon.7ho.st). Local test: wrong host → clear error, fallback ran
+  (Playground cannot send mail at all). Real SMTP not tested until the owner saves the password and sends a test.
 - eNamad (2026-11-30, owner; live TG 1.11.6): `<meta name="enamad" content="70235389" />` printed by functions.php
   at wp_head priority 1 on every page (checked live on the home page as a visitor: in <head>, once). The owner presses
   «تایید متاتگ» on the eNamad site. Keep this tag.

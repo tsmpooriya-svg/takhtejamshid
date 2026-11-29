@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TAKHT_PANEL_VERSION', '1.18.2' );
+define( 'TAKHT_PANEL_VERSION', '1.18.3' );
 define( 'TAKHT_PANEL_CAP', 'edit_others_posts' ); // editors and administrators.
 
 // 2026-11-17: broken links, missing photos, reports, quality, showcase, search & replace, statistics. See the file header.

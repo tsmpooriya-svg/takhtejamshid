@@ -437,15 +437,91 @@ function tg_acc_rest_sms_verify( WP_REST_Request $req ) {
    HTML-only mail scores worse), sent from «جام تخت جمشید <no-reply@domain>» instead of «WordPress <wordpress@…>».
    The domain's SPF and DKIM already pass on the host; DMARC is the owner's to add in cPanel → Email Deliverability. */
 
-function tg_acc_mail_from() {
-	$host = wp_parse_url( home_url(), PHP_URL_HOST );
-	return array( 'no-reply@' . preg_replace( '/^www\./', '', (string) $host ), get_bloginfo( 'name' ) );
+/* 2026-11-30 (owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»): outgoing mail settings, option
+   `takht_mail` (panel «ساختار سایت ← کاربران سایت ← ایمیل خروجی»). The sender is a real mailbox (info@ by default) and
+   is also the envelope sender (Return-Path), so SPF lines up with the From domain for DMARC — with PHP's mail() the
+   envelope was the cPanel account on the host. With `smtp` on, mail goes through the mailbox itself (authenticated SMTP,
+   password typed by the OWNER in the panel, never sent back to the browser). If SMTP fails, the same message is sent at
+   once with the host's normal mail(), so a login code is never lost; the failure stays in «گزارش رویدادها». */
+function tg_mail_settings() {
+	$host = preg_replace( '/^www\./', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+	$s    = get_option( 'takht_mail', array() );
+	$s    = wp_parse_args(
+		is_array( $s ) ? $s : array(),
+		array(
+			'from'   => 'info@' . $host,
+			'name'   => get_bloginfo( 'name' ),
+			'smtp'   => false,
+			'host'   => 'mail.' . $host,
+			'port'   => 465,
+			'secure' => 'ssl',   // ssl (465) | tls (587) | '' (25, no encryption)
+			'user'   => '',      // empty = the sender address
+			'pass'   => '',
+		)
+	);
+	if ( ! is_email( $s['from'] ) ) {
+		$s['from'] = 'info@' . $host;
+	}
+	return $s;
 }
 
-// Every mail WordPress sends with its default sender (password reset, notices) leaves as «جام تخت جمشید <no-reply@…>»
-// too; a sender a plugin or the owner set on purpose is left alone.
+function tg_mail_smtp_on( $s = null ) {
+	$s = $s ?: tg_mail_settings();
+	return ! empty( $s['smtp'] ) && '' !== trim( (string) $s['host'] ) && '' !== (string) $s['pass'];
+}
+
+function tg_acc_mail_from() {
+	$s = tg_mail_settings();
+	return array( $s['from'], $s['name'] ?: get_bloginfo( 'name' ) );
+}
+
+// Every mail WordPress sends with its default sender (password reset, notices, shop orders) leaves as
+// «جام تخت جمشید <info@…>» too (also the old no-reply@ default); a sender a plugin set on purpose is left alone.
 add_filter( 'wp_mail_from', function ( $f ) {
-	return 0 === strpos( (string) $f, 'wordpress@' ) ? tg_acc_mail_from()[0] : $f;
+	return ( 0 === strpos( (string) $f, 'wordpress@' ) || 0 === strpos( (string) $f, 'no-reply@' ) ) ? tg_acc_mail_from()[0] : $f;
+} );
+
+add_action( 'phpmailer_init', function ( $pm ) {
+	$s = tg_mail_settings();
+	if ( 0 === strcasecmp( (string) $pm->From, (string) $s['from'] ) ) {
+		$pm->Sender = $s['from']; // envelope sender = the mailbox (bounces come back to it; SPF aligns)
+	}
+	if ( ! empty( $GLOBALS['tg_mail_plain'] ) || ! tg_mail_smtp_on( $s ) ) {
+		return;
+	}
+	$pm->isSMTP();
+	$pm->Host       = trim( (string) $s['host'] );
+	$pm->Port       = (int) $s['port'] ?: 465;
+	$pm->SMTPSecure = in_array( $s['secure'], array( 'ssl', 'tls' ), true ) ? $s['secure'] : '';
+	$pm->SMTPAutoTLS = 'tls' === $s['secure'];
+	$pm->SMTPAuth   = true;
+	$pm->Username   = trim( (string) $s['user'] ) ?: $s['from'];
+	$pm->Password   = (string) $s['pass'];
+	$pm->Timeout    = 12;
+	$GLOBALS['tg_mail_via_smtp'] = true;
+}, 99 );
+
+// SMTP failed → send the very same message (body, plain-text copy, recipients) with the host's mail().
+add_action( 'wp_mail_failed', function ( $err ) {
+	global $phpmailer;
+	if ( empty( $GLOBALS['tg_mail_via_smtp'] ) || ! empty( $GLOBALS['tg_mail_no_fallback'] ) || ! ( $phpmailer instanceof PHPMailer\PHPMailer\PHPMailer ) ) {
+		return;
+	}
+	$GLOBALS['tg_mail_via_smtp'] = false;
+	try {
+		$phpmailer->smtpClose();
+		$phpmailer->isMail();
+		$ok = $phpmailer->send();
+	} catch ( Exception $e ) {
+		$ok = false;
+	}
+	$GLOBALS['tg_mail_fallback_ok'] = $ok;
+	if ( function_exists( 'takht_audit' ) ) {
+		takht_audit( 'mail', $ok ? 'smtp_fallback' : 'smtp_fallback_failed', $ok ? 'SMTP جواب نداد؛ ایمیل با روش عادی سرور فرستاده شد' : 'SMTP جواب نداد و روش عادی سرور هم ایمیل را نفرستاد', array( 'level' => $ok ? 3 : 4, 'meta' => array( 'خطای SMTP' => mb_substr( $err->get_error_message(), 0, 200 ) ) ) );
+	}
+}, 5 );
+add_action( 'wp_mail_succeeded', function () {
+	$GLOBALS['tg_mail_via_smtp'] = false;
 } );
 add_filter( 'wp_mail_from_name', function ( $n ) {
 	return 'WordPress' === $n ? tg_acc_mail_from()[1] : $n;
@@ -512,9 +588,10 @@ function tg_acc_mail_send( $email, $subject, $html, $text ) {
 		$m->AltBody = $text;
 	};
 	add_action( 'phpmailer_init', $alt );
+	$GLOBALS['tg_mail_fallback_ok'] = false;
 	$ok = wp_mail( $email, $subject, $html, array( 'Content-Type: text/html; charset=UTF-8', 'From: ' . $name . ' <' . $from . '>' ) );
 	remove_action( 'phpmailer_init', $alt );
-	return $ok;
+	return $ok || ! empty( $GLOBALS['tg_mail_fallback_ok'] ); // sent by the mail() fallback after an SMTP failure
 }
 
 function tg_acc_btn( $url, $label ) {

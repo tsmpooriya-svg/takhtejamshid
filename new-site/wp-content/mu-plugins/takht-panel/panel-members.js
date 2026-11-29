@@ -80,9 +80,56 @@
 					<label><span>Client secret</span><input name="google_secret" type="password" dir="ltr" value="${H.esc(s.google_secret || '')}" autocomplete="off" spellcheck="false"></label>
 				</div>
 				<p class="tp-fine">گوگل در ایران فیلتر است؛ بازدیدکننده‌ای که بدون فیلترشکن روی دکمه بزند صفحهٔ گوگل برایش باز نمی‌شود و باید با ایمیل یا پیامک وارد شود.</p></section>
-			<div class="tp-savebar is-stick"><button type="submit" class="tp-btn gold">${H.icon('ok')}<span>ذخیرهٔ تنظیمات</span></button></div></form>`;
+			<div class="tp-savebar is-stick"><button type="submit" class="tp-btn gold">${H.icon('ok')}<span>ذخیرهٔ تنظیمات</span></button></div></form>
+			${s.mail ? mailHtml(s.mail) : ''}`;
+	}
+	// 2026-11-30: outgoing mail (sender + SMTP through the site's own mailbox); its own form and save button
+	function mailState(m) {
+		return m.ready ? 'ایمیل‌ها با ورود به صندوق ' + m.from + ' فرستاده می‌شوند (SMTP).' : (m.smtp ? 'SMTP روشن است ولی رمز صندوق یا سرور نوشته نشده؛ ایمیل‌ها با روش عادی سرور می‌روند.' : 'ایمیل‌ها با روش عادی سرور و با نام فرستندهٔ زیر می‌روند.');
+	}
+	function mailHtml(m) {
+		const sec = [['ssl', 'SSL — پورت ۴۶۵'], ['tls', 'TLS — پورت ۵۸۷'], ['', 'بدون رمزگذاری — پورت ۲۵']];
+		return `<form class="tp-mailset">
+			<section class="tp-card"><h2>${H.icon('mail', 20)} ایمیل خروجی</h2>
+				<div class="tp-switch-row ${m.ready ? '' : 'off'}" data-msw><span>${H.esc(mailState(m))}</span></div>
+				<p class="tp-fine">کد ورود، ایمیل خوش‌آمد، رمز تازه و ایمیل‌های سفارش با این نشانی فرستاده می‌شوند. اگر SMTP روشن باشد، سایت با نام کاربری و رمز همین صندوق (همان رمز وب‌میل) وارد سرور ایمیل می‌شود؛ این مطمئن‌ترین راه برای نرفتن به هرزنامه است. رمز فقط روی سرور می‌ماند و پس از ذخیره دیده نمی‌شود. اگر SMTP روزی جواب ندهد، ایمیل همان لحظه با روش عادی سرور فرستاده می‌شود و خطا در «گزارش رویدادها» ثبت می‌شود.</p>
+				<div class="tp-form-grid">
+					<label><span>نشانی فرستنده</span><input name="from" type="email" dir="ltr" value="${H.esc(m.from)}" autocomplete="off" spellcheck="false"></label>
+					<label><span>نام فرستنده</span><input name="name" value="${H.esc(m.name)}" autocomplete="off"></label>
+				</div>
+				<label class="tp-check"><input type="checkbox" name="smtp" ${m.smtp ? 'checked' : ''}><span>فرستادن با ورود به صندوق ایمیل (SMTP)<small>پیشنهاد می‌شود؛ رمز صندوق را در cPanel ← Email Accounts می‌توانید عوض کنید.</small></span></label>
+				<div class="tp-form-grid" data-smtpf ${m.smtp ? '' : 'hidden'}>
+					<label><span>سرور ایمیل</span><input name="host" dir="ltr" value="${H.esc(m.host)}" autocomplete="off" spellcheck="false"></label>
+					<label><span>رمزگذاری و پورت</span><select name="secure">${sec.map(([k, l]) => `<option value="${k}" ${k === m.secure ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+					<label><span>نام کاربری <small>(خالی = همان نشانی فرستنده)</small></span><input name="user" dir="ltr" value="${H.esc(m.user)}" autocomplete="off" spellcheck="false" placeholder="${H.esc(m.from)}"></label>
+					<label><span>رمز صندوق ایمیل</span><input name="pass" type="password" dir="ltr" value="${H.esc(m.pass)}" autocomplete="new-password" spellcheck="false" placeholder="رمز همان صندوق در وب‌میل"></label>
+				</div>
+				<div class="tp-row-actions tp-smstest"><input name="test_to" type="email" dir="ltr" value="${H.esc(m.me || '')}" placeholder="name@gmail.com" aria-label="نشانی برای ایمیل آزمایشی"><button type="button" class="tp-btn ghost" data-mailtest>${H.icon('mail', 15)}<span>فرستادن ایمیل آزمایشی</span></button></div>
+				<p class="tp-fine">ایمیل آزمایشی را به یک نشانی Gmail بفرستید و ببینید در «Inbox» می‌نشیند یا «Spam». اول ذخیره کنید، بعد آزمایش.</p></section>
+			<div class="tp-savebar is-stick"><button type="submit" class="tp-btn gold">${H.icon('ok')}<span>ذخیرهٔ ایمیل خروجی</span></button></div></form>`;
+	}
+	function wireMail() {
+		const f = $('.tp-mailset');
+		if (!f) return;
+		const PORT = { ssl: 465, tls: 587, '': 25 };
+		f.smtp.addEventListener('change', () => { $('[data-smtpf]').hidden = !f.smtp.checked; });
+		f.addEventListener('submit', (e) => {
+			e.preventDefault();
+			H.busy(f.querySelector('[type=submit]'), async () => {
+				const out = { from: f.from.value.trim(), name: f.name.value.trim(), smtp: f.smtp.checked, host: f.host.value.trim(), secure: f.secure.value, port: PORT[f.secure.value], user: f.user.value.trim(), pass: f.pass.value };
+				const r = await H.apiAny({ path: '/takht-panel/v1/members/mail', method: 'POST', data: { mail: out } });
+				f.pass.value = r.mail.pass;
+				const sw = f.querySelector('[data-msw]'); sw.classList.toggle('off', !r.mail.ready); sw.querySelector('span').textContent = mailState(r.mail);
+				H.toast('ایمیل خروجی ذخیره شد.');
+			});
+		});
+		f.querySelector('[data-mailtest]').addEventListener('click', (e) => H.busy(e.currentTarget, async () => {
+			const r = await H.apiAny({ path: '/takht-panel/v1/members/mail-test', method: 'POST', data: { to: f.test_to.value.trim() } });
+			H.toast(r.smtp ? 'ایمیل آزمایشی با SMTP فرستاده شد. صندوق ' + f.test_to.value.trim() + ' را ببینید.' : 'ایمیل آزمایشی با روش عادی سرور فرستاده شد.');
+		}));
 	}
 	function wireSettings(s) {
+		wireMail();
 		const f = $('.tp-memset');
 		f.sms_provider.addEventListener('change', () => { $('[data-param]').hidden = f.sms_provider.value !== 'smsir'; });
 		f.addEventListener('submit', (e) => {
