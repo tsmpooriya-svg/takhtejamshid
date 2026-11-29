@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TG_VERSION', '1.11.4' );
+define( 'TG_VERSION', '1.11.5' );
 
 /* ============================================================
    Setup and assets
@@ -509,15 +509,19 @@ function tg_seasons() {
 			continue;
 		}
 		// the owner's own card photos (2026-11-29: 1352 = the team with the flower basket); otherwise the season's first photo
-		$own   = array( 1352 => 'season-1352.webp' ); // shown from its left side; the whole photo fades in when the card widens
-		$thumb = isset( $own[ $y ] ) ? get_template_directory_uri() . '/assets/img/' . $own[ $y ] : '';
+		// file, horizontal focus while the card is narrow, focus when it widens (desktop hover) — the photo always fills the card
+		$own   = array(
+			1352 => array( 'season-1352.webp', '12%', '28%' ), // the flower basket, then basket + players
+			1353 => array( 'season-1353.webp', '60%', '55%' ), // the trophy in the middle
+		);
+		$thumb = isset( $own[ $y ] ) ? get_template_directory_uri() . '/assets/img/' . $own[ $y ][0] : '';
 		foreach ( $thumb ? array() : get_posts( array( 'category' => $t->term_id, 'numberposts' => 6, 'orderby' => 'date', 'order' => 'ASC' ) ) as $p ) {
 			$thumb = tg_image( $p );
 			if ( $thumb ) {
 				break;
 			}
 		}
-		$out[] = array( 'year' => $y, 'count' => (int) $t->count, 'link' => get_category_link( $t ), 'thumb' => $thumb, 'own' => isset( $own[ $y ] ) );
+		$out[] = array( 'year' => $y, 'count' => (int) $t->count, 'link' => get_category_link( $t ), 'thumb' => $thumb, 'own' => $own[ $y ] ?? null );
 	}
 	return $out;
 }

@@ -244,12 +244,13 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   podiums / best points, counted up. «فصل به فصل» = `.ss-card` per season (medal, pill, points, W/D/L bar, goals for/against,
   links); champion card has a running conic border. Phone: chart slides sideways (min-width 560), cards slide.
   Never use «·» between Persian numbers: it reads as the digit ۰ (use «؛» / «،» or separate boxes).
-- Season card photos (2026-11-29, owner; live TG 1.11.4): `tg_seasons()` takes a fixed photo from `$own` (year → file in
+- Season card photos (2026-11-29, owner; live TG 1.11.5): `tg_seasons()` takes a fixed photo from `$own` (year → file in
   assets/img/) before the season's first article photo; 1352 = `season-1352.webp` (owner's photo: the team holding up
   the flower basket, 1100×619). Used by the home film strip and /seasons/ (template-parts/seasons.php).
-  TG 1.11.4 (owner: left side first, whole photo when the card widens): own photos get `.season-card.has-full` — the
-  cover image sits at object-position 12% (basket), and a second `img.sc-full` (object-fit:contain) cross-fades in on
-  desktop hover/focus (ui21 expanding cards, ≥1101px); phones keep the left-side crop.
+  TG 1.11.5 (owner: the contain fade-in left the widened card half empty — always fill the card like the others):
+  `$own` = year → [file, focus while narrow, focus when widened]; `.season-card.has-own` with inline `--sc-x/--sc-xh`,
+  object-position slides between them on desktop hover/focus (≥1101px). 1352 = 12% → 28% (basket, then basket +
+  players); 1353 = `season-1353.webp` (owner's Taj team photo with the trophy, 1100×680), 60% → 55%.
 - /seasons/ top scorers by year (2026-11-29, owner; live TG 1.11.2): page-templates/seasons.php groups the «آقای گل‌ها»
   articles (category top-scorers, 20 posts; titles «نام (N گل)» carry no year) under «جام ۱۳۵۲ … ۱۳۵۷», most goals first,
   «آقای گل» badge on the season's top goals. Match through inc/seasons.json scorers: same goals + same name (near
