@@ -244,6 +244,17 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   podiums / best points, counted up. «فصل به فصل» = `.ss-card` per season (medal, pill, points, W/D/L bar, goals for/against,
   links); champion card has a running conic border. Phone: chart slides sideways (min-width 560), cards slide.
   Never use «·» between Persian numbers: it reads as the digit ۰ (use «؛» / «،» or separate boxes).
+- «دسته‌های آرشیو» drill-down (2026-11-29, owner: the first tab of «دسته‌ها» should open level by level like the
+  historical trees and end with the articles; live TG 1.11.0): `inc/cat-tree.php` → REST `takht/v1/cat-tree` (public,
+  same {l,u,k} shape as the archive tree; category = {l, u, n (articles in the branch), k: [sub-categories…, its own
+  articles…]}, article = {l, u, a:1}; links site-relative and rawurldecoded; one SQL query for all post↔category pairs;
+  transient `tg_ctree`, stamp option `tg_ctree_stamp` in the data URL (`TG_ATREE.cats`), refreshed on save_post_post,
+  deleted_post, set_object_terms (category), category create/edit/delete). ~206 KB raw / ~20 KB gzip for 1,076 articles.
+  tree-menu.js: `Source` objects (HIST = archive tree, CATS = categories), `Tree(box, src)`; root `cats:1` changes the
+  side panel (دسته / مقاله counts), rows show «N زیرشاخه» + article count, article rows (`.is-post`) have a page icon.
+  Desktop: `[data-ctree]` in #navMega opens when the panel opens (cats tab), the old `.nav-mega-cols` stay in the HTML
+  for no-JS and are hidden (`.nav-mega.has-ctree`). Phones: `[data-ctree]` inside `.mm-cats` replaces the folding
+  `<details>` lists (hidden by JS), opens on the first menu tap. Position remembered per tab (sessionStorage `tgCtree`).
 - Articles in several categories (2026-11-29, owner: attach an article to a sub-branch, e.g. «تقدیم به بیژن رفیعی عزیز»
   (709, in «آرشیو») under «تالار مشاهیر رسانه › قلم های زرین ورزش › بیژن رفیعی»; live panel 1.18.2): link icon on every
   category row (except «آرشیو») opens `linkSheet()`: search any article, «وصل کن» / «جدا کردن». An article only in «آرشیو»

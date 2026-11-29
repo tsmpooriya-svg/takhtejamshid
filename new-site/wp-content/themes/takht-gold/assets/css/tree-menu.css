@@ -110,3 +110,15 @@
 .nm-tabs.is-overflow{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%); mask-image:linear-gradient(90deg,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%)}
 .mm-tree-tabs{display:grid; grid-template-columns:1fr 1fr}
 .mm-tree-tabs button{min-width:0}
+
+/* 2026-11-29: «دسته‌های آرشیو» as a drill-down (data-ctree): category rows open like the historical trees; articles at the end */
+.nav-mega.has-ctree .nav-mega-cols{display:none}
+.at-row.is-post{gap:10px; padding-inline-start:10px}
+.at-row.is-post::before{display:none}
+.at-row.is-post:hover > svg:first-child{transform:none}
+.at-row.is-post > svg:first-child{flex:none; color:var(--gold); opacity:.75}
+.at-row.is-post .at-l{font-weight:500}
+.at-row .at-l small{display:block; margin-top:1px; font-size:.72rem; color:var(--muted-2, var(--muted)); font-weight:400}
+.at-legend-c span{display:inline-flex; align-items:center; gap:5px}
+.at-legend-c svg{color:var(--gold)}
+.mm-cats.has-ctree .ctree{margin-top:6px}

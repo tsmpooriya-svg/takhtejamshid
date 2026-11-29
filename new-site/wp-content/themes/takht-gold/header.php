@@ -79,6 +79,7 @@ $tg_cup = '<svg viewBox="0 0 32 32" width="%1$d" height="%1$d"><path d="M10 7h12
 			</div>
 			<div class="atree" data-atree hidden></div>
 			<?php endif; ?>
+			<div class="atree ctree" data-ctree hidden></div>
 			<div class="nav-mega-cols">
 				<?php foreach ( $tg_tree as $c ) : ?>
 					<div class="nm-group">
@@ -146,6 +147,7 @@ $tg_cup = '<svg viewBox="0 0 32 32" width="%1$d" height="%1$d"><path d="M10 7h12
 	<?php if ( $tg_tree ) : ?>
 	<div class="mm-cats">
 		<span class="mm-cats-title">دسته‌های آرشیو</span>
+		<div class="atree atree-m ctree" data-ctree hidden></div>
 		<?php foreach ( $tg_tree as $c ) : ?>
 			<?php if ( $c['kids'] ) : ?>
 				<details>

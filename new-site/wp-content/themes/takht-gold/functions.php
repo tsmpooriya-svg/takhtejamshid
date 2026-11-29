@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TG_VERSION', '1.10.6' );
+define( 'TG_VERSION', '1.11.0' );
 
 /* ============================================================
    Setup and assets
@@ -59,7 +59,7 @@ add_action( 'wp_enqueue_scripts', function () {
 	if ( is_front_page() || ( function_exists( 'tg_is_timeline' ) && tg_is_timeline() ) || ( function_exists( 'tg_club_request' ) && '' !== tg_club_request() ) ) {
 		wp_enqueue_script( 'tg-plus', $uri . '/assets/js/plus.js', array(), TG_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 	}
-	wp_localize_script( 'tg-atree', 'TG_ATREE', array( 'url' => esc_url_raw( add_query_arg( 'v', function_exists( 'tg_tree_version' ) ? tg_tree_version() : TG_VERSION, rest_url( 'takht/v1/tree' ) ) ), 'search' => home_url( '/?s=' ) ) );
+	wp_localize_script( 'tg-atree', 'TG_ATREE', array( 'url' => esc_url_raw( add_query_arg( 'v', function_exists( 'tg_tree_version' ) ? tg_tree_version() : TG_VERSION, rest_url( 'takht/v1/tree' ) ) ), 'cats' => function_exists( 'tg_ctree_stamp' ) ? esc_url_raw( add_query_arg( 'v', tg_ctree_stamp(), rest_url( 'takht/v1/cat-tree' ) ) ) : '', 'search' => home_url( '/?s=' ) ) );
 	wp_localize_script( 'tg-app', 'TG', array(
 		'search'   => esc_url_raw( rest_url( 'takht/v1/search' ) ),
 		'gallery'  => esc_url_raw( rest_url( 'takht/v1/gallery' ) ),
@@ -203,6 +203,7 @@ require get_template_directory() . '/inc/video.php';
 
 // Archive tree (the owner's «تیم ملی / مسابقات / ورزش بانوان» trees) for the «دسته‌ها» menu. Removing this line unloads it.
 require get_template_directory() . '/inc/archive-tree.php';
+require_once get_template_directory() . '/inc/cat-tree.php'; // 2026-11-29: «دسته‌های آرشیو» drill-down data
 
 // 2026-11-27 (owner: «همشون عالیه انجامشون بده»): club pages /clubs/ /club/<slug>/ and player pages /players/ /player/<name>/,
 // built from inc/seasons.json. Styles in assets/css/plus.css. Removing a line unloads that feature.
