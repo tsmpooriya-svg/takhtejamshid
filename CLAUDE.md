@@ -300,6 +300,9 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   slow light sweep; it links to the same trustseal page. While the image is missing, eNamad's link stays in the page
   at 1 px (still loading); once the image loads (`.fb-trust.is-on`) our box hides and the real seal shows on the
   white tile. Checked desktop + 375 px locally, live box shown.
+  2026-12-01: the seal image now answers from inside Iran (direct: 200, 125x136 PNG, grey eNamad logo + 5 stars) but
+  NOT through a foreign IP / VPN (eNamad blocks those) - so a visitor on a VPN sees our box, others see the real seal.
+  Owner asked to drop the line «ثبت‌شده در اینماد · شماره …» from the box (TG 1.12.2).
 - Season card photos (2026-11-29, owner; live TG 1.11.5): `tg_seasons()` takes a fixed photo from `$own` (year → file in
   assets/img/) before the season's first article photo; 1352 = `season-1352.webp` (owner's photo: the team holding up
   the flower basket, 1100×619). Used by the home film strip and /seasons/ (template-parts/seasons.php).
