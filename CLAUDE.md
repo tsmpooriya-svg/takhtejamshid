@@ -487,6 +487,7 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   delete only after choosing who receives their articles (wp_delete_user reassign; articles never deleted). Never
   yourself; always one active developer. `tg_last_login` now also saved for staff on wp_login. Live list (viewed only):
   4 members; an account «ادمین» with a member-style login m_okbtvgyekn holds the author level — the owner should check it.
+  TG 1.17.2 (owner): the hero «تازه» ribbon is hidden on phones (phone.css end; grid without the ribbon row). Checked at 375 px.
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves

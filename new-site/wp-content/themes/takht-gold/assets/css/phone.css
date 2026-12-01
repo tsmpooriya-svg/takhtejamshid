@@ -192,3 +192,9 @@ body.home .fresh + .section#archive-preview{padding-top:34px}
   #hero .hero-title{font-size:min(18.5vw,78px)}
   .lux-marquee{display:none !important}
 }
+
+/* 2026-12-01 (owner): the «تازه» ribbon in the hero is not shown on phones at all */
+@media (max-width:700px){
+  #hero .hero-copy > .shop-ribbon{display:none !important}
+  #hero .hero-inner{grid-template-areas:"eyebrow eyebrow" "title art" "lead lead" "cta cta" "stats stats"}
+}
