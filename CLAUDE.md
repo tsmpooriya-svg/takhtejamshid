@@ -348,6 +348,13 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   tables / captions / tags / quote rule in paper tones, writer colours (tg-ink) darkened with filter brightness(.5) and
   tg-hl backgrounds lifted (brightness 2.4) on paper/light; the part after the text (.article-foot) stays a dark band
   closing the sheet. Checked at phone width in the owner's (narrow) Chrome window.
+  Round 3 (owner; live TG 1.13.1): focus mode pauses by itself at the end of the article (end of the text on screen or
+  page bottom reached → html.rt-focus removed, S.focus kept) and returns when the end of the text is again > 160px below
+  the screen (gap against flicker) — only when the reader turned it on. While on, a pill at the top «حالت تمرکز — خروج ✕»
+  (.rt-focus-pill; body.admin-bar moves it down) turns it off in one tap. Page colours change with a circular reveal from
+  the pressed swatch: same-document View Transition scoped by html.rt-vt (`::view-transition-new(root)` clip-path
+  animation, 720ms), every promise caught; without the API a .6s colour fade (html.rt-fade). Checked live: on → end
+  paused (footer shown) → back up on → pill off; theme change no errors.
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves

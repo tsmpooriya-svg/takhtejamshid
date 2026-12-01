@@ -16,11 +16,25 @@
 		[['lh', 'rtLh'], ['w', 'rtW'], ['font', 'rtFont'], ['al', 'rtAl'], ['th', 'rtTh']].forEach(function (p) {
 			if (S[p[0]]) H.dataset[p[1]] = S[p[0]]; else delete H.dataset[p[1]];
 		});
-		H.classList.toggle('rt-focus', !!S.focus);
+		syncFocus();
 		H.classList.add('rt-on');
 		save('tgRead', S);
 		paint();
 	}
+
+	/* ---------- focus mode (round 2, owner): it pauses by itself once the reader reaches the end of the article (so the
+	   next article, comments and the footer show) and comes back when they scroll up into the text again — only when the
+	   reader turned it on. A pill at the top turns it off with one tap. ---------- */
+	var focusPaused = false;
+	function syncFocus() {
+		var on = !!S.focus && !focusPaused;
+		H.classList.toggle('rt-focus', on);
+		if (typeof pill !== 'undefined' && pill) pill.classList.toggle('is-on', !!S.focus && !focusPaused);
+	}
+	// end of the text on screen, or the bottom of the page reached (in focus mode nothing follows the text)
+	function atEnd() { var r = body.getBoundingClientRect(); return r.bottom < innerHeight - 24 || scrollY + innerHeight >= document.documentElement.scrollHeight - 6; }
+	// back into the text: the end of the text is well below the screen again (a gap, so it does not flicker)
+	function backIn() { return body.getBoundingClientRect().bottom > innerHeight + 160; }
 
 	/* ---------- the button ---------- */
 	var fab = document.createElement('div');
@@ -28,6 +42,12 @@
 	fab.innerHTML = '<span class="rt-left" aria-live="polite"></span><button type="button" class="rt-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="rtPanel" title="تنظیمات خواندن">آ<small>آ</small></button>';
 	document.body.appendChild(fab);
 	var btn = fab.querySelector('.rt-btn'), left = fab.querySelector('.rt-left');
+	var pill = document.createElement('button');
+	pill.type = 'button'; pill.className = 'rt-focus-pill';
+	pill.innerHTML = '<i aria-hidden="true"></i><span>حالت تمرکز</span><b>خروج ✕</b>';
+	pill.setAttribute('aria-label', 'خاموش کردن حالت تمرکز');
+	document.body.appendChild(pill);
+	pill.addEventListener('click', function () { delete S.focus; focusPaused = false; apply(); });
 
 	/* ---------- the panel ---------- */
 	var heads = Array.prototype.slice.call(body.querySelectorAll('h2,h3')).filter(function (h) { return h.textContent.trim().length > 1; });
@@ -81,9 +101,31 @@
 	q('[data-fsr]').addEventListener('input', function (e) { setFs(Number(e.target.value)); });
 	panel.querySelectorAll('[data-fs]').forEach(function (b) { b.addEventListener('click', function () { setFs((Number(S.fs) || 1) + (b.dataset.fs === '+' ? 0.05 : -0.05)); }); });
 	panel.querySelectorAll('.rt-seg button').forEach(function (b) { b.addEventListener('click', function () { var k = b.parentNode.dataset.key; if (b.dataset.v) S[k] = b.dataset.v; else delete S[k]; apply(); }); });
-	panel.querySelectorAll('[data-th]').forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.th) S.th = b.dataset.th; else delete S.th; apply(); }); });
-	q('[data-focus]').addEventListener('change', function (e) { if (e.target.checked) S.focus = 1; else delete S.focus; apply(); });
-	q('[data-reset]').addEventListener('click', function () { S = {}; apply(); });
+	/* page colours change with a reveal: the new colour opens as a circle from the swatch that was pressed (round 2,
+	   owner: «ترنزیشن قشنگ»). Same-document View Transition, scoped by html.rt-vt so the site's page-to-page transitions
+	   are untouched; every promise is caught (a skipped transition rejects them). Without the API: a soft cross-fade. */
+	panel.querySelectorAll('[data-th]').forEach(function (b) {
+		b.addEventListener('click', function () {
+			var v = b.dataset.th || '';
+			if ((S.th || '') === v) return;
+			var go = function () { if (v) S.th = v; else delete S.th; apply(); };
+			if (reduce || !document.startViewTransition) { H.classList.add('rt-fade'); go(); setTimeout(function () { H.classList.remove('rt-fade'); }, 700); return; }
+			var r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+			var R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+			H.classList.add('rt-vt');
+			var t;
+			try { t = document.startViewTransition(go); } catch (e) { H.classList.remove('rt-vt'); go(); return; }
+			var done = function () { H.classList.remove('rt-vt'); };
+			t.ready.then(function () {
+				H.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + R + 'px at ' + x + 'px ' + y + 'px)'] },
+					{ duration: 720, easing: 'cubic-bezier(.22,.8,.2,1)', pseudoElement: '::view-transition-new(root)' });
+			}).catch(done);
+			t.finished.then(done, done);
+			t.updateCallbackDone.catch(function () {});
+		});
+	});
+	q('[data-focus]').addEventListener('change', function (e) { if (e.target.checked) { S.focus = 1; focusPaused = atEnd(); } else { delete S.focus; focusPaused = false; } apply(); });
+	q('[data-reset]').addEventListener('click', function () { S = {}; focusPaused = false; apply(); });
 
 	/* table of contents: smooth jump below the fixed menu, current section marked */
 	var navH = function () { var n = document.getElementById('nav'); return n && getComputedStyle(n).display !== 'none' ? n.offsetHeight : 0; };
@@ -104,6 +146,7 @@
 		if (tick) return;
 		tick = requestAnimationFrame(function () {
 			tick = 0;
+			if (S.focus) { if (!focusPaused && atEnd()) { focusPaused = true; syncFocus(); } else if (focusPaused && backIn()) { focusPaused = false; syncFocus(); } }
 			var p = pct(), mins = Math.ceil(words * (1 - p) / perMin);
 			if (p > 0.04 && p < 0.97 && words > 250) { left.textContent = mins <= 1 ? 'کمتر از یک دقیقه مانده' : fa(mins) + ' دقیقه مانده'; left.classList.add('is-on'); } else left.classList.remove('is-on');
 			var toc = panel.querySelectorAll('.rt-toc a'), here = -1;
@@ -164,6 +207,7 @@
 		addEventListener('pagehide', function () { synth.cancel(); });
 	}
 
+	syncFocus();
 	paint();
 	onScroll();
 })();
