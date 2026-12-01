@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TG_VERSION', '1.12.7' );
+define( 'TG_VERSION', '1.12.8' );
 
 /* ============================================================
    Setup and assets
@@ -200,6 +200,7 @@ add_filter( 'language_attributes', function ( $out ) {
 
 // Reader layer: share card, random article, reading path, visitor reports. Removing this line unloads it.
 require get_template_directory() . '/inc/reader.php';
+require get_template_directory() . '/inc/read-tools.php'; // reading tools on articles (2026-12-01); removing this line unloads them
 
 // Login layer: wp-login.php in the site's dark-and-gold look (adapted from 21st.dev "Sign In Card"). Removing this line unloads it.
 require get_template_directory() . '/inc/login.php';

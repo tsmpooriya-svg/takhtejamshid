@@ -329,6 +329,18 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   and style.css (end) `.article-body span.tg-ink :is(b,strong,em,i,u,span,mark,small,big,sub,sup){color:inherit
   !important}` (an inner span with its own kept colour still wins: inline !important). Checked live on post 2894: the
   bold gold line computes rgb(216,178,74).
+- Reading tools on articles (2026-12-01, owner: tools so readers can personalise the reading page; live TG 1.12.8):
+  `inc/read-tools.php` (one require in functions.php; enqueues only on is_singular('post'); head script at wp_head 2 applies
+  saved choices before paint) + `assets/css/read-tools.css` + `assets/js/read-tools.js`. Gold «آآ» button bottom-left
+  (inline-end; .to-top is bottom-right) opens a side sheet (bottom sheet ≤700px): text size 80–160% (slider + steps,
+  --rt-fs on .article-body), page colour dark / paper / light / black (the .article becomes a sheet, --rt-* colours),
+  line spacing, text width (640 / 820 / 1040), typeface site / Tahoma, alignment auto / justify / start, focus mode
+  (hides .nav, .footer, .article-foot, .to-top), table of contents from h2/h3 (2+), listening via speechSynthesis (section
+  shown only if the browser has a fa-* voice; Chrome on Windows has none, Edge has), reset. «N دقیقه مانده» chip (200
+  words/min, articles > 250 words). Visitors (not members, who have account resume) get «دفعهٔ قبل تا N٪ خوانده بودید»
+  (localStorage tgReadAt, 60 articles). All choices per browser: localStorage tgRead. Designs after 21st.dev «Settings
+  Panel» (aadixc0de) / «Theme Tabs» (designali-in), searched only. Checked live: panel, paper + focus, time chip; the
+  owner's Chrome prefs were cleared after the test. Phone width not checked in a browser.
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves
