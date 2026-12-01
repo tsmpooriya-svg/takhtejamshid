@@ -10,19 +10,64 @@ html[data-rt-font="plain"] .article-body,html[data-rt-font="plain"] .article-bod
 html[data-rt-al="start"] .article-body p{text-align:start}
 html[data-rt-al="justify"] .article-body p{text-align:justify}
 
-/* page colours: the article becomes a sheet of that colour (the rest of the site keeps its look) */
-html[data-rt-th="paper"] .article,html[data-rt-th="light"] .article,html[data-rt-th="black"] .article{padding:28px clamp(16px,4vw,44px) 36px; border-radius:22px; transition:background .3s, color .3s}
-html[data-rt-th="paper"] .article{background:#f3ead6; --rt-ink:#3a2e1f; --rt-head:#7a5418; --rt-link:#8a5a12; --rt-strong:#241a0d; --rt-soft:#6d5c42; --rt-line:rgba(90,66,30,.22); box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
-html[data-rt-th="light"] .article{background:#fbfaf7; --rt-ink:#26221c; --rt-head:#6b4a12; --rt-link:#8a5a12; --rt-strong:#000; --rt-soft:#5f574b; --rt-line:rgba(0,0,0,.12); box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+/* page colours — round 2 (owner: paper should be better; switching colours shifted and "zoomed out" the page).
+   The sheet now grows OUTWARD: content-box padding with the same negative margins, so the text column keeps exactly its
+   width and place in every colour. Dark (the site's own look) has no sheet at all. */
+html[data-rt-th="paper"],html[data-rt-th="light"],html[data-rt-th="black"]{--rt-pad:40px; --rt-padt:34px}
+html[data-rt-th="paper"] .article,html[data-rt-th="light"] .article,html[data-rt-th="black"] .article{box-sizing:content-box; padding:var(--rt-padt) var(--rt-pad) 0; margin-top:calc(-1 * var(--rt-padt)); border-radius:24px; position:relative; isolation:isolate; transition:background-color .35s, color .35s, box-shadow .35s}
+@media (max-width:960px){
+  html[data-rt-th="paper"],html[data-rt-th="light"],html[data-rt-th="black"]{--rt-pad:16px; --rt-padt:22px}
+  html[data-rt-th="paper"] .article,html[data-rt-th="light"] .article,html[data-rt-th="black"] .article{margin-inline:calc(-1 * var(--rt-pad)); border-radius:18px}
+  html:is([data-rt-th="paper"],[data-rt-th="light"],[data-rt-th="black"]) .article .article-foot{border-radius:0 0 18px 18px}
+}
+
+/* paper: warm cream sheet, fine paper grain, deckled inner edge, soft lamp shadow */
+html[data-rt-th="paper"] .article{
+  --rt-ink:#2f2618; --rt-head:#6a4510; --rt-link:#8b4f0f; --rt-strong:#1d150a; --rt-soft:#6b5a40; --rt-line:rgba(110,80,35,.22); --rt-tint:rgba(150,105,40,.08);
+  background-color:#f2e8d2;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .15 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 70% at 50% 0%, rgba(255,250,235,.9), rgba(242,232,210,0) 60%),
+    linear-gradient(180deg, #f5ecd8, #eee2c6);
+  box-shadow:inset 0 0 0 1px rgba(120,90,40,.18), inset 0 0 60px rgba(140,100,40,.12), 0 40px 80px -40px rgba(0,0,0,.95), 0 0 0 1px rgba(0,0,0,.4);
+  color-scheme:light}
+html[data-rt-th="paper"] body{background-color:#0d0a06}
+/* light: clean white page */
+html[data-rt-th="light"] .article{--rt-ink:#24211c; --rt-head:#5f420f; --rt-link:#8b4f0f; --rt-strong:#000; --rt-soft:#5c554a; --rt-line:rgba(0,0,0,.12); --rt-tint:rgba(0,0,0,.035);
+  background:#fcfbf8; box-shadow:0 40px 80px -40px rgba(0,0,0,.95), 0 0 0 1px rgba(0,0,0,.4); color-scheme:light}
+/* black: true black for night reading on OLED phones */
 html[data-rt-th="black"] body{background:#000}
-html[data-rt-th="black"] .article{background:#000; --rt-ink:#d9d0bd; --rt-head:#e9c96d; --rt-link:#e9c96d; --rt-strong:#fff; --rt-soft:#a99d84; --rt-line:rgba(255,255,255,.12)}
-html[data-rt-th] .article :is(.article-body,.article-meta,.breadcrumb,.article-body li,.article-body p){color:var(--rt-ink)}
-html[data-rt-th] .article :is(.article-title,.article-body h1,.article-body h2,.article-body h3,.article-body h4){color:var(--rt-head); -webkit-text-fill-color:var(--rt-head); background:none}
+html[data-rt-th="black"] .article{--rt-ink:#d6cdb9; --rt-head:#e6c46a; --rt-link:#e6c46a; --rt-strong:#fff; --rt-soft:#a39782; --rt-line:rgba(255,255,255,.12); --rt-tint:rgba(255,255,255,.04); background:#000}
+
+/* text, headings, links, quotes, captions */
+html[data-rt-th] .article :is(.article-body,.article-body p,.article-body li,.article-body td,.breadcrumb,.article-meta){color:var(--rt-ink)}
+html[data-rt-th] .article :is(.article-title,.article-body h1,.article-body h2,.article-body h3,.article-body h4){color:var(--rt-head); -webkit-text-fill-color:var(--rt-head); background:none; text-shadow:none}
 html[data-rt-th] .article :is(.article-body strong,.article-body b){color:var(--rt-strong)}
 html[data-rt-th] .article :is(.article-body a,.breadcrumb a){color:var(--rt-link); border-color:var(--rt-line)}
-html[data-rt-th] .article :is(.article-body blockquote,.article-body figcaption,.article-meta span){color:var(--rt-soft)}
-html[data-rt-th] .article .article-body :is(hr,table,td,th){border-color:var(--rt-line)}
-html[data-rt-th="dark"] .article{background:none; padding:0}
+html[data-rt-th] .article :is(.article-body blockquote,.article-meta span,.breadcrumb .sep){color:var(--rt-soft)}
+html[data-rt-th] .article .article-body blockquote{border-inline-start-color:var(--rt-head)}
+html[data-rt-th] .article .article-body :is(figcaption,.wp-caption-text){color:var(--rt-soft); border-color:var(--rt-line)}
+html[data-rt-th] .article .article-body hr{opacity:.55}
+html[data-rt-th] .article .article-meta .tag{background:var(--rt-tint); color:var(--rt-head); border-color:var(--rt-line)}
+/* photos sit on the page like prints */
+html[data-rt-th="paper"] .article :is(.article-body img,.article-hero){border-color:rgba(110,80,35,.3); box-shadow:0 10px 24px -14px rgba(60,40,10,.55)}
+html[data-rt-th="light"] .article :is(.article-body img,.article-hero){border-color:rgba(0,0,0,.12); box-shadow:0 10px 24px -14px rgba(0,0,0,.35)}
+/* tables */
+html[data-rt-th] .article .article-body :is(hr,table,td,th,.tg-table-wrap){border-color:var(--rt-line)}
+html[data-rt-th] .article .article-body .tg-table{background:transparent}
+html[data-rt-th] .article .article-body .tg-table thead th{background:var(--rt-tint); color:var(--rt-head); border-bottom-color:var(--rt-head)}
+html[data-rt-th] .article .article-body .tg-table tbody tr:nth-child(even) > *{background:var(--rt-tint)}
+html[data-rt-th] .article .article-body .tg-table tbody tr:hover > *{background:rgba(150,105,40,.12)}
+html[data-rt-th] .article .article-body :is(.tg-spec tbody th,.tg-table .num,.tg-table td[data-num]){color:var(--rt-head)}
+html[data-rt-th] .article .article-body .tg-table caption{color:var(--rt-soft)}
+/* colours writers picked for the dark page (light gold, cream…): darkened so they stay readable on a light page;
+   picked backgrounds (dark tones) are lifted to soft highlighter shades */
+html:is([data-rt-th="paper"],[data-rt-th="light"]) .article .article-body span.tg-ink{filter:brightness(.5) saturate(1.4)}
+html:is([data-rt-th="paper"],[data-rt-th="light"]) .article .article-body span.tg-hl{filter:brightness(2.4) saturate(.8)}
+/* the part after the text (share, next article, comments, related) stays in the site's own dark look, as a band that
+   closes the sheet */
+html:is([data-rt-th="paper"],[data-rt-th="light"],[data-rt-th="black"]) .article .article-foot{margin:44px calc(-1 * var(--rt-pad)) 0; padding:28px var(--rt-pad) 4px; background:var(--ink); border-top:1px solid var(--line); border-radius:0 0 24px 24px}
+html[data-rt-th="black"] .article .article-foot{background:#000}
+html:is([data-rt-th="paper"],[data-rt-th="light"]) .article > :last-child:not(.article-foot){margin-bottom:0; padding-bottom:36px}
 
 /* focus mode: only the article */
 html.rt-focus .nav,html.rt-focus .footer,html.rt-focus .article-foot,html.rt-focus .to-top,html.rt-focus .lux-marquee,html.rt-focus .read-progress ~ .nav{display:none !important}
@@ -97,7 +142,6 @@ html.rt-focus .rt-panel{top:12px}
   .rt-panel{top:auto; bottom:0; inset-inline:0; width:auto; max-width:none; max-height:82vh; border-radius:22px 22px 0 0; transform:translateY(105%)}
   [dir="rtl"] .rt-panel{transform:translateY(105%)}
   .rt-panel.is-on{transform:none}
-  html[data-rt-th="paper"] .article,html[data-rt-th="light"] .article,html[data-rt-th="black"] .article{border-radius:16px; padding:20px 16px 26px}
   .rt-resume{bottom:78px; inset-inline-start:16px; inset-inline-end:16px; transform:none; justify-content:space-between}
 }
 @media (prefers-reduced-motion:reduce){ .rt-panel,.rt-scrim,.rt-left{transition:none} }

@@ -341,6 +341,13 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   (localStorage tgReadAt, 60 articles). All choices per browser: localStorage tgRead. Designs after 21st.dev «Settings
   Panel» (aadixc0de) / «Theme Tabs» (designali-in), searched only. Checked live: panel, paper + focus, time chip; the
   owner's Chrome prefs were cleared after the test. Phone width not checked in a browser.
+  Round 2 (owner: paper should be better; switching colours shifted the page and felt «zoomed out»; live TG 1.12.9): the
+  sheet grows OUTWARD — .article box-sizing:content-box + padding with the same negative margins (≤960px: negative
+  margin-inline, pad 16px) — measured live: text column left / width, title top and font size identical in all 4 colours.
+  Paper: cream gradient + SVG fractal-noise grain + inner edge shadow, deeper brown ink/headings, photos as prints,
+  tables / captions / tags / quote rule in paper tones, writer colours (tg-ink) darkened with filter brightness(.5) and
+  tg-hl backgrounds lifted (brightness 2.4) on paper/light; the part after the text (.article-foot) stays a dark band
+  closing the sheet. Checked at phone width in the owner's (narrow) Chrome window.
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves
