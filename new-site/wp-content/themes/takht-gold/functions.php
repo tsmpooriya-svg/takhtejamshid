@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TG_VERSION', '1.16.1' );
+define( 'TG_VERSION', '1.17.1' );
 
 /* ============================================================
    Setup and assets

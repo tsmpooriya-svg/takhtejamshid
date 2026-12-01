@@ -207,3 +207,63 @@ body.login .dashicons,body.login .dashicons-before::before{font-family:dashicons
   .lg-b{display:none}
   .login form{transform:none !important}
 }
+
+/* ---------- round 2 (2026-12-01, owner: «صفحه لاگین ادمین خیلی قشنگ‌تر و مرتب‌تر … جام اصلی سایت … انیمیشن تایید ورود و
+   ترنزیشن به پنل») ---------- */
+/* the site's own trophy instead of the drawn cup: standing on a lit floor, floating softly */
+.login h1{margin:0 0 6px; position:relative}
+.login h1::after{content:""; position:absolute; left:50%; bottom:2px; width:150px; height:26px; transform:translateX(-50%); border-radius:50%;
+  background:radial-gradient(closest-side, rgba(241,210,122,.45), rgba(216,178,74,.12) 60%, transparent); filter:blur(2px); pointer-events:none}
+.login h1 a{width:96px; height:176px; border:0; border-radius:0; box-shadow:none; position:relative; z-index:1;
+  background:url("../img/trophy-sm.webp") center bottom/contain no-repeat;
+  filter:drop-shadow(0 14px 18px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(216,178,74,.3));
+  animation:lg-pop .8s var(--ease) both, lg-float 5s 1s ease-in-out infinite}
+.login h1 a:hover{transform:translateY(-3px); box-shadow:none; filter:drop-shadow(0 18px 22px rgba(0,0,0,.55)) drop-shadow(0 0 30px rgba(241,210,122,.5))}
+.login h1 a:focus{box-shadow:none; outline:2px solid var(--gold); outline-offset:6px; border-radius:12px}
+@keyframes lg-float{0%,100%{translate:0 0} 50%{translate:0 -6px}}
+/* calmer background: no centre line, no circle */
+.lg-pitch{display:none}
+/* the card */
+.login form.lg-card{padding:28px 28px 24px; border-radius:22px}
+.lg-head{margin:-4px 0 22px}
+.lg-head b{font-size:2.5rem; line-height:1.9}
+.lg-head span{font-size:.86rem; color:var(--parchment-dim); opacity:.75}
+.login .forgetmenot{margin:4px 0 20px}
+/* links in one row under the card; the language box is not needed (the site is Persian only) */
+.login .language-switcher{display:none}
+.login #nav,.login #backtoblog{display:inline-block; margin:18px 10px 0; vertical-align:top}
+#login{text-align:center}
+#login form,#login .message,#login #login_error,#login .notice{text-align:start}
+
+/* ---------- success: tick on the card, the trophy lights up, then a gold iris opens into the panel ---------- */
+.lg-card.is-ok > *:not(.lg-beams):not(.lg-ok){opacity:0; transform:translateY(-6px) scale(.98); transition:opacity .35s var(--ease), transform .35s var(--ease); pointer-events:none}
+.lg-ok{position:absolute; inset:0; z-index:4; display:grid; place-content:center; justify-items:center; gap:14px; text-align:center; opacity:0; pointer-events:none}
+.lg-card.is-ok .lg-ok{opacity:1; transition:opacity .3s .15s var(--ease)}
+.lg-ok svg{width:86px; height:86px}
+.lg-ok circle{fill:none; stroke:var(--gold); stroke-width:3; stroke-dasharray:252; stroke-dashoffset:252; transform:rotate(-90deg); transform-origin:50% 50%}
+.lg-ok path{fill:none; stroke:var(--gold-bright); stroke-width:4.5; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:60; stroke-dashoffset:60}
+.lg-card.is-ok .lg-ok circle{animation:lg-draw .6s .2s var(--ease) forwards}
+.lg-card.is-ok .lg-ok path{animation:lg-draw .4s .7s var(--ease) forwards}
+.lg-ok b{font-family:var(--font-script, var(--font-display)); font-weight:400; font-size:2.1rem; line-height:1.7; color:var(--gold-bright)}
+.lg-ok span{color:var(--parchment-dim); font-size:.9rem}
+.lg-ok .lg-ok-bar{width:160px; height:3px; border-radius:3px; background:rgba(216,178,74,.18); overflow:hidden}
+.lg-ok .lg-ok-bar i{display:block; height:100%; width:0; background:linear-gradient(90deg, var(--gold-deep), var(--gold-bright)); animation:lg-bar 1.1s .5s var(--ease) forwards}
+@keyframes lg-draw{to{stroke-dashoffset:0}}
+@keyframes lg-bar{to{width:100%}}
+.lg-ok i.lg-ring{position:absolute; left:50%; top:50%; width:86px; height:86px; margin:-70px 0 0 -43px; border-radius:50%; border:2px solid var(--gold); opacity:0}
+.lg-card.is-ok .lg-ok i.lg-ring{animation:lg-ripple 1s .85s ease-out}
+@keyframes lg-ripple{0%{opacity:.7; transform:scale(1)} 100%{opacity:0; transform:scale(2.2)}}
+body.lg-done h1 a{animation:lg-glow 1s var(--ease) forwards}
+@keyframes lg-glow{to{filter:drop-shadow(0 0 30px rgba(241,210,122,.9)) drop-shadow(0 0 60px rgba(216,178,74,.6)); transform:translateY(-8px) scale(1.06)}}
+/* the iris: a dark-gold circle grows from the trophy and covers the page before the panel opens */
+.lg-iris{position:fixed; inset:0; z-index:99; pointer-events:none; background:radial-gradient(circle at var(--ix,50%) var(--iy,20%), #1b150e 0, #14100b 60%);
+  clip-path:circle(0 at var(--ix,50%) var(--iy,20%))}
+.lg-iris::after{content:""; position:absolute; inset:0; background:radial-gradient(circle at var(--ix,50%) var(--iy,20%), rgba(241,210,122,.35), transparent 30%); opacity:0}
+body.lg-go .lg-iris{clip-path:circle(150% at var(--ix,50%) var(--iy,20%)); transition:clip-path .9s cubic-bezier(.65,0,.35,1)}
+body.lg-go .lg-iris::after{opacity:1; transition:opacity .4s}
+@media (prefers-reduced-motion: reduce){
+  .login h1 a{animation:none}
+  .lg-card.is-ok .lg-ok circle,.lg-card.is-ok .lg-ok path{animation:none; stroke-dashoffset:0}
+  body.lg-go .lg-iris{transition:none}
+}
+@media (max-width:480px){ .login form.lg-card{padding:24px 18px 20px} .login h1 a{width:80px; height:146px} }

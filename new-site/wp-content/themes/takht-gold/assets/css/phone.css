@@ -182,3 +182,13 @@ body.home .fresh + .section#archive-preview{padding-top:34px}
   #hero .hero-cta .btn{font-size:.74rem; padding-inline:4px}
   #hero .hero-cta .btn svg{display:none}
 }
+
+/* 2026-12-01 (owner): the site name fills its column beside the trophy (vw-based, so the visitor's font setting does not
+   leave it small), the «تازه» ribbon sits under the name, and the club-name ticker is gone on phones.
+   Measured at 375 px: «تخت جمشید» 200 px of the 205 px column; title 198 px tall beside the 210 px picture. */
+@media (max-width:700px){
+  #hero .hero-inner{grid-template-areas:"eyebrow eyebrow" "title art" "ribbon ribbon" "lead lead" "cta cta" "stats stats"}
+  #hero .hero-copy > .shop-ribbon{margin:12px 0 2px; justify-self:center}
+  #hero .hero-title{font-size:min(18.5vw,78px)}
+  .lux-marquee{display:none !important}
+}

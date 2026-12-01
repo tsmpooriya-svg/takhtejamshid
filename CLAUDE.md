@@ -463,6 +463,30 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   place; results fade in (`.sk-fresh`). Checked live: 4 rows, results at ~500 ms. (3) «دسته‌ها» tree (tree-menu.js):
   `.at-wait.is-sk` rows shaped like the tree (dot, bar, count), shown after 120 ms; checked live: 6 → 12 real rows.
   The account page is rendered by the server (nothing to wait for), so it has no skeleton.
+- Owner's batch 2026-12-01 evening (live TG 1.17.1, panel 1.21.0):
+  (1) Phone hero (phone.css end): areas eyebrow / title+art / ribbon / lead / cta / stats (the «تازه» ribbon under the
+  name), `.hero-title{font-size:min(18.5vw,78px)}` (vw so the visitor's font setting does not shrink it; «تخت جمشید» 200 of
+  205 px at 375), `.lux-marquee` hidden on phones. (2) «در تاریخ ورزش ایران» (plus.css end + inc/today.php): tear-off
+  calendar (red band with the month, two binder rings, big day, page edges), event card 190 px photo, title 1.85rem, the
+  event's year as a large outlined watermark `.today-year` in the empty half. (3) Shop banner `.shop-featured.is-v2`
+  (page-templates/shop.php + shop.css end): «ویترین» in 3 columns — the piece in a tilted gold frame under a light beam
+  (whole picture), specs as chips (4) + 2 points + «و N ویژگی دیگر در جزئیات», and «در ویترین هم ببینید» = 3 more available
+  pieces (`.sf-mini[data-code][data-shop-open]` opens their details); 387 px tall at 1920. (4) Staff sign-in (login.css
+  «round 2» + login.js): the site's trophy (trophy-sm.webp) floating on a lit floor instead of the drawn cup, no centre
+  line, no language box, links in one row. Sign-in form is sent with fetch (redirect:'manual'): a redirect = success →
+  drawn tick «خوش آمدید» + bar, trophy glows, a dark-gold iris (`.lg-iris`, clip-path circle from the trophy) covers the
+  page, then location = redirect_to (~2.3 s). Any other answer = WordPress's page written in as it came (password never
+  sent twice); fetch error → normal submit. Success animation checked live without signing in (DOM simulated); a real
+  sign-in was not done by Claude. (5) Dashboard: «N مقاله منتظر دسته‌بندی» and «N نشانی شکسته…» moved from the top row
+  into «وضعیت فنی» (`.tp-devtodo`, counted in its pill) for developers; editors still see them on top.
+  (6) «اعضا و نقش‌ها» round 2: `takht-panel/staff.php` (REST GET/POST /staff, POST/DELETE /staff/{id}; developers only)
+  + `panel-staff.js` (EXT.team replaces panel.js team()). Levels = real roles: dev (administrator + mode dev), admin
+  (administrator, no «فنی»), editor, author, contributor. Add member: name + e-mail + level → random 32-char password never
+  shown + WordPress's own «set your password» mail (wp_new_user_notification). Level select, password-reset mail
+  (retrieve_password), block (tg_blocked + all sessions destroyed; the theme's authenticate filter refuses sign-in),
+  delete only after choosing who receives their articles (wp_delete_user reassign; articles never deleted). Never
+  yourself; always one active developer. `tg_last_login` now also saved for staff on wp_login. Live list (viewed only):
+  4 members; an account «ادمین» with a member-style login m_okbtvgyekn holds the author level — the owner should check it.
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves

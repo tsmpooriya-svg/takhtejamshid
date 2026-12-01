@@ -118,7 +118,7 @@ function tg_today_section() {
 			<div class="today-stage">
 				<ol class="today-list">
 					<?php foreach ( $t['items'] as $i => $x ) : list( $word, $date, $ago ) = tg_today_line( $x ); $img = tg_image( $x['post'] ); ?>
-						<li class="<?php echo 0 === $i ? 'is-on' : ''; ?>" data-d="<?php echo esc_attr( tg_fa( $x['d'] ) ); ?>" data-m="<?php echo esc_attr( tg_month( $x['m'] ) ); ?>"><a href="<?php echo esc_url( get_permalink( $x['post'] ) ); ?>">
+						<li class="<?php echo 0 === $i ? 'is-on' : ''; ?>" data-d="<?php echo esc_attr( tg_fa( $x['d'] ) ); ?>" data-m="<?php echo esc_attr( tg_month( $x['m'] ) ); ?>"><a href="<?php echo esc_url( get_permalink( $x['post'] ) ); ?>"><span class="today-year" aria-hidden="true"><?php echo esc_html( tg_fa( $x['y'] ) ); ?></span>
 							<span class="today-img"><?php if ( $img ) : ?><img src="<?php echo esc_url( function_exists( 'tg_img' ) ? tg_img( $img, 480 ) : $img ); ?>" alt="" loading="lazy" decoding="async"><?php else : ?><?php echo tg_icon( 'cup', 30 ); // phpcs:ignore ?><?php endif; ?></span>
 							<span class="today-txt"><small class="is-<?php echo esc_attr( $x['kind'] ); ?>"><?php echo esc_html( $word ); ?>؛ <?php echo esc_html( $ago ); ?></small><b><?php echo esc_html( get_the_title( $x['post'] ) ); ?></b><em><?php echo esc_html( $date ); ?></em><span class="today-go">خواندن مطلب ←</span></span>
 						</a></li>

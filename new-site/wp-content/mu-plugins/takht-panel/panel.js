@@ -310,11 +310,16 @@
 		const [o, st] = await Promise.all([loadOverview(), api({ path: '/takht-panel/v1/stats' }).catch(() => null)]);
 		const total = o.waiting + o.reviewed, pct = total ? Math.round((o.reviewed / total) * 100) : 100;
 		const list = (rows, meta) => rows.length ? '<ol class="tp-list">' + rows.map((r) => `<li><a href="${editUrl(r.id)}">${esc(r.title)}</a><span>${meta(r)}</span></li>`).join('') + '</ol>' : empty('چیزی برای نمایش نیست');
-		const bad = o.checks.filter((c) => !c.ok).length;
+		// 2026-12-01 (owner): «منتظر دسته‌بندی» and «نشانی شکسته» moved from the top row into «وضعیت فنی» (developer view)
+		const devTodo = [
+			o.waiting ? [`${num(o.waiting)} مقاله منتظر دسته‌بندی`, '#review', 'sort', 'در «بازبینی دسته‌ها» دستهٔ هر کدام را تعیین کنید.'] : null,
+			S.counts.links ? [`${num(S.counts.links)} نشانی شکسته که بیش از یک بار دیده شده`, '#links', 'unlink', 'در «نشانی‌های شکسته» به صفحهٔ درست بفرستیدشان.'] : null,
+		].filter(Boolean);
+		const bad = o.checks.filter((c) => !c.ok).length + (C.mode === 'dev' ? devTodo.length : 0);
 		const todo = [
-			o.waiting ? [`${num(o.waiting)} مقاله منتظر دسته‌بندی`, '#review', 'sort'] : null,
+			C.mode === 'dev' ? null : devTodo[0] || null,
 			S.counts.reports ? [`${num(S.counts.reports)} گزارش تازهٔ بازدیدکننده`, '#reports', 'flag'] : null,
-			S.counts.links ? [`${num(S.counts.links)} نشانی شکسته که بیش از یک بار دیده شده`, '#links', 'unlink'] : null,
+			C.mode === 'dev' ? null : devTodo[1] || null,
 		].filter(Boolean);
 		const h = new Date().getHours(), greet = h < 12 ? 'صبح بخیر' : h < 17 ? 'روز بخیر' : 'عصر بخیر';
 		let today = ''; try { today = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()); } catch (e) { /* old browser */ }
@@ -350,6 +355,7 @@
 				<section class="tp-card"><h2>آخرین ویرایش‌ها</h2>${list(o.recent, (r) => jdate(r.date))}</section>
 			</div>
 			${C.mode === 'dev' ? `<details class="tp-card tp-fold tp-devcard"><summary><h2>${icon('code', 18)} وضعیت فنی ${bad ? `<small class="tp-pill warn">${num(bad)} مورد نیاز به توجه</small>` : '<small class="tp-pill ok">همه‌چیز درست است</small>'}</h2><span class="tp-fold-hint">${icon('down', 18)}<span>نمایش</span></span></summary>
+				${devTodo.length ? `<ul class="tp-checks tp-devtodo">${devTodo.map(([t, h, i, hint]) => `<li class="warn">${icon(i)}<span><a href="${h}">${t}</a><small>${hint}</small></span></li>`).join('')}</ul>` : ''}
 				<ul class="tp-checks">${o.checks.map((c) => `<li class="${c.ok ? 'ok' : 'warn'}">${icon(c.ok ? 'ok' : 'warn')}<span>${esc(c.label)}${c.ok ? '' : `<small>${esc(c.hint)}</small>`}</span></li>`).join('')}</ul>
 				<p class="tp-fine">وردپرس ${fa(o.versions.wp)} · PHP ${fa(o.versions.php)}</p>
 			</details>
@@ -1977,7 +1983,7 @@
 	};
 	const HELP = { C, main, api, apiAny, toast, ask, icon, esc, num, fa, busy, loading, empty, fail, jtime, jdate, qs, pager, checkFile, uploadMedia, loadCounts,
 		setCount: (k, v) => { S.counts[k] = v; paintBadges(); } };
-	['orders', 'shop', 'shopset', 'videos', 'tree', 'backup', 'members', 'comments', 'logs', 'showcase'].forEach((k) => { if (typeof EXT[k] === 'function') VIEWS[k] = (params) => EXT[k](params, HELP); });
+	['orders', 'shop', 'shopset', 'videos', 'tree', 'backup', 'members', 'comments', 'logs', 'showcase', 'team'].forEach((k) => { if (typeof EXT[k] === 'function') VIEWS[k] = (params) => EXT[k](params, HELP); });
 	const shopDirty = () => (typeof EXT.shopDirty === 'function' && EXT.shopDirty()) || (typeof EXT.showcaseDirty === 'function' && EXT.showcaseDirty());
 	let here = location.hash, skip = false;
 	window.addEventListener('beforeunload', (e) => { if ((W.dirty && main.querySelector('.tp-editor')) || shopDirty()) { e.preventDefault(); e.returnValue = ''; } });

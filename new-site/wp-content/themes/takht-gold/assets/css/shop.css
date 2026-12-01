@@ -438,3 +438,52 @@
   font:500 6cqw/1 'Vazirmatn',Arial,sans-serif; letter-spacing:.09em; color:#f2c641;
   background:linear-gradient(180deg,#ffe48a,#f0bf35 55%,#c9962a); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; filter:drop-shadow(0 1px 0 rgba(0,0,0,.7))}
 .pcp-name{position:absolute; right:14.6%; top:69.5%; direction:rtl; font:700 3.7cqw/1.2 'Vazirmatn',sans-serif; color:#e9bd45; text-shadow:0 1px 2px rgba(0,0,0,.8)}
+
+/* «ویترین» banner (2026-12-01, owner: the shop's top banner was too big and looked empty). Compact (≈300 px): the piece
+   in a lit gold frame (whole picture, no crop), specs as chips, three more pieces beside it (each opens its details). */
+.shop-featured.is-v2{grid-template-columns:minmax(0,.95fr) minmax(0,1.35fr) minmax(220px,.7fr); align-items:stretch; margin:8px 0 34px;
+  background:radial-gradient(60% 120% at 82% 0%, rgba(216,178,74,.16), transparent 60%), radial-gradient(40% 80% at 0% 100%, rgba(198,95,63,.08), transparent 70%), linear-gradient(180deg,#1d160e,#130e09)}
+.is-v2 .shop-featured-art{min-height:0; height:100%; display:grid; place-items:center; padding:22px; background:radial-gradient(70% 70% at 50% 40%, rgba(241,210,122,.14), transparent 70%), #0c0906; cursor:zoom-in}
+.is-v2 .shop-featured-art::after{display:none}
+.is-v2 .sf-beam{position:absolute; inset:-20% 20% auto; height:80%; background:conic-gradient(from 180deg at 50% 0%, transparent 160deg, rgba(255,232,170,.16) 180deg, transparent 200deg); pointer-events:none; filter:blur(6px)}
+.is-v2 .sf-frame{position:relative; display:block; width:100%; max-width:340px; aspect-ratio:4/3; border-radius:12px; overflow:hidden; padding:6px;
+  background:linear-gradient(135deg,#f6dd94,#a9822c 45%,#f1d27a 60%,#7d5e1f); box-shadow:0 22px 40px -18px #000, 0 0 0 1px rgba(0,0,0,.4);
+  transform:rotate(-2deg); transition:transform .6s var(--ease)}
+.is-v2 .sf-frame img{position:static; display:block; width:100%; height:100%; object-fit:cover; border-radius:8px; filter:sepia(.1) contrast(1.04); transition:transform 1s var(--ease)}
+.is-v2:hover .sf-frame{transform:rotate(0) translateY(-3px)}
+.is-v2:hover .sf-frame img{transform:scale(1.04)}
+.is-v2 .sf-zoom{position:absolute; inset-block-end:14px; inset-inline-start:14px; display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:rgba(14,10,6,.7); color:var(--gold-bright); border:1px solid rgba(216,178,74,.4)}
+.is-v2 .shop-featured-copy{padding:26px 26px 22px; gap:12px}
+.is-v2 h2{font-size:clamp(1.4rem,2.3vw,1.9rem)}
+.sf-chips{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px}
+.sf-chips li{display:inline-flex; align-items:baseline; gap:6px; padding:6px 12px; border-radius:10px; border:1px solid rgba(216,178,74,.28); background:rgba(14,10,6,.45); color:var(--parchment); font-size:.92rem; line-height:1.5}
+.sf-chips li span{color:var(--gold); font-size:.8rem; font-weight:700}
+.is-v2 .shop-points{gap:4px}
+.sf-more{align-self:flex-start; padding:0; border:0; background:none; color:var(--gold-bright); font:600 .9rem/1.6 var(--font-body, inherit); cursor:pointer}
+.sf-more:hover{color:var(--parchment)}
+.is-v2 .shop-featured-foot{padding-top:4px}
+.sf-side{display:flex; flex-direction:column; gap:8px; padding:20px 18px; border-inline-start:1px solid rgba(216,178,74,.18); background:rgba(10,7,4,.35)}
+.sf-side-t{font-size:.85rem; color:var(--gold); font-weight:700; margin-bottom:2px}
+.sf-mini{display:grid; grid-template-columns:56px minmax(0,1fr); gap:10px; align-items:center; padding:7px; border-radius:12px; border:1px solid var(--line-soft); background:rgba(28,21,13,.6); color:inherit; text-align:start; cursor:pointer; font:inherit; transition:border-color .2s, transform .25s var(--ease)}
+.sf-mini:hover{border-color:var(--gold-deep); transform:translateX(-3px)}
+.sf-mini-img{width:56px; height:56px; border-radius:9px; overflow:hidden; background:var(--ink)}
+.sf-mini-img img{width:100%; height:100%; object-fit:cover}
+.sf-mini-t{display:grid; gap:2px; min-width:0}
+.sf-mini-t b{font-size:.86rem; line-height:1.55; color:var(--parchment); font-weight:600; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.sf-mini-t small{font-size:.78rem; color:var(--gold)}
+@media (max-width:1100px){
+  .shop-featured.is-v2{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+  .sf-side{grid-column:1 / -1; flex-direction:row; flex-wrap:wrap; border-inline-start:0; border-top:1px solid rgba(216,178,74,.18)}
+  .sf-side-t{flex-basis:100%}
+  .sf-mini{flex:1 1 200px}
+}
+@media (max-width:700px){
+  .shop-featured.is-v2{grid-template-columns:1fr}
+  .is-v2 .shop-featured-art{padding:18px 18px 8px}
+  .is-v2 .sf-frame{max-width:300px}
+  .is-v2 .shop-featured-copy{padding:16px 18px 18px}
+  .sf-side{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding:14px 16px}
+  .sf-side-t{display:none}
+  .sf-mini{flex:0 0 76%}
+}
+@media (prefers-reduced-motion:reduce){ .is-v2 .sf-frame, .is-v2 .sf-frame img, .sf-mini{transition:none} }

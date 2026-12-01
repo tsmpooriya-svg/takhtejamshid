@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TAKHT_PANEL_VERSION', '1.20.0' );
+define( 'TAKHT_PANEL_VERSION', '1.21.0' );
 define( 'TAKHT_PANEL_CAP', 'edit_others_posts' ); // editors and administrators.
 
 // 2026-11-17: broken links, missing photos, reports, quality, showcase, search & replace, statistics. See the file header.
@@ -20,7 +20,8 @@ require __DIR__ . '/takht-panel/members.php'; // 2026-11-27: «کاربران س
 require __DIR__ . '/takht-panel/backup.php'; // 2026-11-20: daily database / weekly files backups, «فنی ← پشتیبان‌ها»
 require __DIR__ . '/takht-panel/audit.php'; require __DIR__ . '/takht-panel/audit-ops.php'; // 2026-11-29: pulse, uptime, more error sources, issues // 2026-11-29: «فنی ← گزارش رویدادها» (full event log)
 require __DIR__ . '/takht-panel/notes.php'; // 2026-11-28: the bell in the top bar: new orders, receipts, comments, members, reports
-require __DIR__ . '/takht-panel/shell.php'; // 2026-11-19: one sidebar for all of wp-admin, editor/developer modes, Ctrl+K
+require __DIR__ . '/takht-panel/shell.php';
+require __DIR__ . '/takht-panel/staff.php'; // 2026-12-01: «اعضا و نقش‌ها» — add, five levels, block, delete // 2026-11-19: one sidebar for all of wp-admin, editor/developer modes, Ctrl+K
 
 /* ------------------------------------------------------------
    Screen
@@ -77,9 +78,10 @@ add_action(
 		wp_enqueue_script( 'takht-panel-tree', $base . 'panel-tree.js', array(), TAKHT_PANEL_VERSION, true ); // «فهرست تاریخی» (2026-11-20)
 		wp_enqueue_script( 'takht-panel-backup', $base . 'panel-backup.js', array(), TAKHT_PANEL_VERSION, true );
 		wp_enqueue_script( 'takht-panel-logs', $base . 'panel-logs.js', array(), TAKHT_PANEL_VERSION, true ); // «گزارش رویدادها» (2026-11-29) // «پشتیبان‌ها» (2026-11-20)
+		wp_enqueue_script( 'takht-panel-staff', $base . 'panel-staff.js', array(), TAKHT_PANEL_VERSION, true ); // «اعضا و نقش‌ها» (2026-12-01)
 		wp_enqueue_script( 'takht-panel-showcase', $base . 'panel-showcase.js', array(), TAKHT_PANEL_VERSION, true ); // «ویترین صفحهٔ اول» (2026-12-01)
 		wp_enqueue_script( 'takht-panel-members', $base . 'panel-members.js', array(), TAKHT_PANEL_VERSION, true ); // «کاربران سایت» + «نظرها» (2026-11-27)
-		wp_enqueue_script( 'takht-panel', $base . 'panel.js', array( 'wp-api-fetch', 'takht-panel-shop', 'takht-panel-video', 'takht-panel-tree', 'takht-panel-backup', 'takht-panel-members', 'takht-panel-logs', 'takht-panel-showcase' ), TAKHT_PANEL_VERSION, true );
+		wp_enqueue_script( 'takht-panel', $base . 'panel.js', array( 'wp-api-fetch', 'takht-panel-shop', 'takht-panel-video', 'takht-panel-tree', 'takht-panel-backup', 'takht-panel-members', 'takht-panel-logs', 'takht-panel-showcase', 'takht-panel-staff' ), TAKHT_PANEL_VERSION, true );
 		wp_localize_script(
 			'takht-panel',
 			'TAKHT_PANEL',

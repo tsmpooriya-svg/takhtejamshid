@@ -422,3 +422,62 @@
   .rk-facts dd{font-size:1.6rem}
 }
 .club-facts .club-trio span{font-size:inherit; color:inherit; font-weight:400}
+
+/* «در تاریخ ورزش ایران» round 2 (2026-12-01, owner: calendar untidy, text too small for the box).
+   Tear-off calendar: red band with the month, two binder rings, the day large on the paper, a page edge below.
+   The event card fills the box: bigger photo, title, labels and buttons. */
+.today-box{grid-template-columns:minmax(250px,.85fr) minmax(0,2.15fr); gap:28px; padding:24px 26px}
+.today-head{gap:20px}
+.today-cal{width:96px; height:108px; border-radius:16px; display:grid; grid-template-rows:34px 1fr; place-items:stretch; overflow:visible;
+  background:linear-gradient(180deg,#fbf3df,#efe2c2); box-shadow:0 1px 0 rgba(255,255,255,.6) inset, 0 3px 0 -1px #d9c89f, 0 6px 0 -2px #c8b68a, 0 18px 32px -14px #000}
+.today-cal::before{content:""; position:absolute; inset:0 0 auto; height:34px; border-radius:16px 16px 0 0; background:linear-gradient(180deg,#d4694a,#a8452b); box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.today-cal::after{content:""; position:absolute; top:-7px; left:22px; right:22px; height:16px;
+  background:radial-gradient(circle at 7px 8px, #2a1d10 3px, #cfb27a 3.5px 6px, transparent 6.5px) left/14px 16px no-repeat, radial-gradient(circle at 7px 8px, #2a1d10 3px, #cfb27a 3.5px 6px, transparent 6.5px) right/14px 16px no-repeat}
+.today-cal small{grid-row:1; position:relative; z-index:1; display:grid; place-items:center; margin:0; padding-top:4px; color:#fff6e6; font:700 .92rem/1 var(--font-body, inherit); letter-spacing:0}
+.today-cal b{grid-row:2; display:grid; place-items:center; margin:0; color:#2a1e08; font:400 2.7rem/1 var(--font-display); padding-bottom:4px}
+.today-head .kicker{font-size:.95rem}
+.today-title{font-size:2.3rem; line-height:1.5}
+.today-sub{font-size:1.02rem}
+.today-list.is-one a{grid-template-columns:190px minmax(0,1fr); gap:24px; padding:14px; min-height:170px; border-radius:20px}
+.today-list.is-one .today-img{width:190px; height:142px; border-radius:16px}
+.today-list.is-one .today-txt{gap:8px}
+.today-list.is-one .today-txt small{font-size:1rem}
+.today-list.is-one .today-txt b{font-size:1.5rem; line-height:1.6}
+.today-list.is-one .today-txt em{font-size:1.02rem}
+.today-go{font-size:1rem; margin-top:4px}
+.today-count{font-size:1.02rem}
+.today-count b{font-size:1.25rem}
+.today-btn{min-height:48px; font-size:1rem; padding:0 20px}
+@media (max-width:900px){ .today-box{grid-template-columns:1fr; gap:18px} }
+@media (max-width:700px){
+  .today-box{padding:16px; gap:14px}
+  .today-head{gap:14px}
+  .today-cal{width:70px; height:80px; border-radius:13px; grid-template-rows:26px 1fr}
+  .today-cal::before{height:26px; border-radius:13px 13px 0 0}
+  .today-cal::after{top:-6px; left:14px; right:14px}
+  .today-cal small{font-size:.78rem}
+  .today-cal b{font-size:2rem}
+  .today-title{font-size:1.75rem}
+  .today-list.is-one a{grid-template-columns:104px minmax(0,1fr); gap:14px; padding:10px; min-height:0}
+  .today-list.is-one .today-img{width:104px; height:104px}
+  .today-list.is-one .today-txt small{font-size:.86rem}
+  .today-list.is-one .today-txt b{font-size:1.12rem}
+  .today-list.is-one .today-txt em{font-size:.9rem}
+  .today-btn{min-height:44px; padding:0 16px}
+}
+/* the empty half of the event card carries the event's year, large and faint; text one step larger (2026-12-01) */
+.today-list.is-one a{position:relative; overflow:hidden; isolation:isolate}
+.today-year{display:none}
+.today-list.is-one .today-year{display:block; position:absolute; z-index:-1; inset-inline-end:28px; top:50%; translate:0 -50%; pointer-events:none;
+  font:400 clamp(4.5rem,9vw,8rem)/1 var(--font-display); letter-spacing:0; color:transparent; -webkit-text-stroke:1px rgba(216,178,74,.28);
+  background:linear-gradient(180deg, rgba(241,210,122,.16), rgba(216,178,74,.02)); -webkit-background-clip:text; background-clip:text}
+.today-list.is-one .today-txt b{font-size:1.85rem; line-height:1.55}
+.today-list.is-one .today-txt small{font-size:1.08rem}
+.today-list.is-one .today-txt em{font-size:1.1rem}
+.today-go{font-size:1.06rem}
+@media (max-width:700px){
+  .today-list.is-one .today-year{font-size:3.4rem; inset-inline-end:10px; top:auto; bottom:6px; translate:none}
+  .today-list.is-one .today-txt b{font-size:1.15rem}
+  .today-list.is-one .today-txt small{font-size:.88rem}
+  .today-list.is-one .today-txt em{font-size:.92rem}
+}

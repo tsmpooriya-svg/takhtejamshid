@@ -1682,3 +1682,60 @@ html.tk-th-ps #takht-panel .lg-term{background:#1e1e1e}
   #takht-panel .tp-svar-n input{width:110px}
   #takht-panel .tp-svar select, #takht-panel .tp-svar [data-vt]{flex:1 1 160px; min-width:0}
 }
+
+/* ---------- dashboard: the two content alerts inside «وضعیت فنی» (2026-12-01) ---------- */
+#takht-panel .tp-devtodo{margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--line-soft)}
+#takht-panel .tp-devtodo a{color:var(--parchment); font-weight:600}
+#takht-panel .tp-devtodo small{display:block; color:var(--muted); font-size:12.5px}
+
+/* ---------- «اعضا و نقش‌ها» round 2 (2026-12-01, panel-staff.js) ---------- */
+#takht-panel .st-levels{display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 14px}
+#takht-panel .st-levels button{display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:6px 14px; border-radius:12px; border:1px solid var(--line); background:var(--ink-2); color:var(--parchment-dim); cursor:pointer; font:500 14px var(--body); transition:.2s var(--ease)}
+#takht-panel .st-levels button b{font:400 20px/1 var(--display); color:var(--gold-bright)}
+#takht-panel .st-levels button i{display:grid; place-items:center; color:var(--lv, var(--gold))}
+#takht-panel .st-levels button.on{border-color:var(--lv, var(--gold)); background:color-mix(in srgb, var(--lv, #d8b24a) 14%, transparent); color:var(--parchment)}
+#takht-panel .lv-dev{--lv:var(--tk-dev, #bdb5a3)}
+#takht-panel .lv-admin{--lv:#f1d27a}
+#takht-panel .lv-editor{--lv:#8fb884}
+#takht-panel .lv-author{--lv:#9db3c9}
+#takht-panel .lv-contributor{--lv:#c9a8d9}
+#takht-panel .lv-blocked{--lv:#e0795a}
+#takht-panel .st-desc{display:flex; align-items:center; gap:8px; margin:0 0 12px; color:var(--parchment-dim); font-size:14px}
+#takht-panel .st-list{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+#takht-panel .st-row{display:grid; grid-template-columns:48px minmax(0,1fr) 210px auto; gap:14px; align-items:center; margin:0; padding:12px 14px; border-radius:var(--r); border:1px solid var(--line); background:var(--surface); transition:border-color .2s}
+#takht-panel .st-row:hover{border-color:var(--gold-deep)}
+#takht-panel .st-row.is-blocked{opacity:.7; border-style:dashed}
+#takht-panel .st-ava{width:48px; height:48px; border-radius:50%; object-fit:cover; border:2px solid var(--line)}
+#takht-panel .st-n{display:grid; gap:2px; min-width:0}
+#takht-panel .st-n b{font-weight:600; color:var(--parchment); display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+#takht-panel .st-n small{color:var(--muted); font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#takht-panel label.st-lv{position:relative; display:flex; align-items:center; gap:0; margin:0}
+#takht-panel .st-lv .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+#takht-panel .st-lv i{position:absolute; inset-inline-start:12px; display:grid; place-items:center; color:var(--lv); pointer-events:none}
+#takht-panel .st-lv select{width:100%; padding-inline-start:38px; border-color:color-mix(in srgb, var(--lv) 45%, transparent); color:var(--parchment); font-weight:600}
+#takht-panel .st-row .tp-actions{display:flex; align-items:center; gap:4px}
+#takht-panel .st-add{margin:0 0 14px}
+#takht-panel .st-add-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin:12px 0}
+#takht-panel .st-add-grid label{display:grid; gap:6px}
+#takht-panel .st-pick{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:8px; margin:0 0 12px}
+#takht-panel .st-pick label{position:relative; display:grid; gap:4px; padding:12px 14px; border-radius:var(--r-sm); border:1px solid var(--line); background:var(--ink-2); cursor:pointer; transition:.2s var(--ease)}
+#takht-panel .st-pick input{position:absolute; opacity:0}
+#takht-panel .st-pick i{color:var(--lv)}
+#takht-panel .st-pick b{font-weight:600; color:var(--parchment)}
+#takht-panel .st-pick small{color:var(--muted); font-size:12px; line-height:1.7}
+#takht-panel .st-pick label:has(input:checked){border-color:var(--lv); background:color-mix(in srgb, var(--lv) 12%, var(--ink-2)); box-shadow:0 0 0 3px color-mix(in srgb, var(--lv) 18%, transparent)}
+#takht-panel .st-pick label:has(input:focus-visible){outline:2px solid var(--gold-bright); outline-offset:2px}
+#takht-panel .st-help{margin-top:16px}
+#takht-panel .st-help summary{display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--gold-bright); font-weight:600}
+#takht-panel .st-help ul{list-style:none; margin:12px 0 0; padding:0; display:grid; gap:8px}
+#takht-panel .st-help li{display:grid; grid-template-columns:160px minmax(0,1fr); gap:12px; margin:0; font-size:14px; color:var(--parchment-dim)}
+#takht-panel .st-help li b{display:flex; align-items:center; gap:6px; color:var(--lv)}
+.st-del{text-align:start}
+.st-del p{text-align:start}
+.st-del label.st-del-to{display:grid; gap:6px; width:100%}
+.st-del .tp-check{align-self:start}
+@media (max-width:760px){
+  #takht-panel .st-row{grid-template-columns:44px minmax(0,1fr); gap:10px}
+  #takht-panel .st-row label.st-lv, #takht-panel .st-row .tp-actions{grid-column:1 / -1}
+  #takht-panel .st-help li{grid-template-columns:1fr; gap:2px}
+}

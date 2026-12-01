@@ -32,20 +32,26 @@ $contacts = tg_shop_contacts( $s );
 		<div class="shop-closed" role="status"><?php echo tg_shop_bag( 22 ); // phpcs:ignore ?><p><?php echo esc_html( $s['closed_msg'] ); ?></p></div>
 	<?php endif; ?>
 
-	<?php if ( $featured ) : ?>
-	<section class="shop-featured reveal" data-code="<?php echo esc_attr( $featured['code'] ); ?>" aria-label="آیتم ویژه">
+	<?php if ( $featured ) :
+		// 2026-12-01 (owner: the banner was too big and looked empty): a compact «ویترین» — the piece in a lit frame, its
+		// specs as chips (the full list stays in «جزئیات»), and three more available pieces beside it.
+		$f_specs  = array_slice( $featured['specs'], 0, 4 );
+		$f_points = array_slice( $featured['points'], 0, 2 );
+		$f_more   = count( $featured['specs'] ) + count( $featured['points'] ) - count( $f_specs ) - count( $f_points );
+		$f_others = array_slice( array_values( array_filter( $items, fn( $x ) => ! $x['sold'] && $x['code'] !== $featured['code'] ) ), 0, 3 );
+		?>
+	<section class="shop-featured is-v2 reveal" data-code="<?php echo esc_attr( $featured['code'] ); ?>" aria-label="آیتم ویژه">
 		<button type="button" class="shop-featured-art" data-shop-open aria-label="<?php echo esc_attr( 'جزئیات ' . $featured['title'] ); ?>">
-			<img src="<?php echo esc_url( $featured['img'] ); ?>" alt="<?php echo esc_attr( $featured['title'] ); ?>" decoding="async">
+			<span class="sf-beam" aria-hidden="true"></span>
+			<span class="sf-frame"><img src="<?php echo esc_url( function_exists( 'tg_img' ) ? tg_img( $featured['img'], 800 ) : $featured['img'] ); ?>" alt="<?php echo esc_attr( $featured['title'] ); ?>" decoding="async"></span>
+			<span class="sf-zoom" aria-hidden="true"><?php echo tg_icon( 'maximize', 16 ); // phpcs:ignore ?></span>
 		</button>
 		<div class="shop-featured-copy">
-			<span class="shop-flag">آیتم ویژه · آیتم <?php echo esc_html( tg_fa( $featured['code'] ) ); ?></span>
+			<span class="shop-flag">ویترین این هفته · آیتم <?php echo esc_html( tg_fa( $featured['code'] ) ); ?></span>
 			<h2><?php echo esc_html( $featured['title'] ); ?></h2>
-			<ul class="shop-points">
-				<?php foreach ( array_merge( array_map( fn( $x ) => $x[0] . ': ' . $x[1], $featured['specs'] ), $featured['points'] ) as $pt ) : ?>
-					<li><?php echo esc_html( $pt ); ?></li>
-				<?php endforeach; ?>
-			</ul>
-			<?php if ( '' !== $featured['note'] ) : ?><p class="shop-featured-note"><?php echo esc_html( $featured['note'] ); ?></p><?php endif; ?>
+			<?php if ( $f_specs ) : ?><ul class="sf-chips"><?php foreach ( $f_specs as $x ) : ?><li><span><?php echo esc_html( $x[0] ); ?></span><?php echo esc_html( $x[1] ); ?></li><?php endforeach; ?></ul><?php endif; ?>
+			<?php if ( $f_points ) : ?><ul class="shop-points"><?php foreach ( $f_points as $pt ) : ?><li><?php echo esc_html( $pt ); ?></li><?php endforeach; ?></ul><?php endif; ?>
+			<?php if ( $f_more > 0 ) : ?><button type="button" class="sf-more" data-shop-open>و <?php echo esc_html( tg_num( $f_more ) ); ?> ویژگی دیگر در جزئیات ←</button><?php endif; ?>
 			<div class="shop-featured-foot">
 				<?php if ( null === $featured['price'] ) : ?>
 					<b class="shop-price is-ask">قیمت با استعلام</b>
@@ -63,6 +69,17 @@ $contacts = tg_shop_contacts( $s );
 				<button type="button" class="btn btn-ghost" data-shop-open>جزئیات</button>
 			</div>
 		</div>
+		<?php if ( $f_others ) : ?>
+		<aside class="sf-side" aria-label="در ویترین هم ببینید">
+			<b class="sf-side-t">در ویترین هم ببینید</b>
+			<?php foreach ( $f_others as $o ) : ?>
+				<button type="button" class="sf-mini" data-code="<?php echo esc_attr( $o['code'] ); ?>" data-shop-open>
+					<span class="sf-mini-img"><img src="<?php echo esc_url( function_exists( 'tg_img' ) ? tg_img( $o['img'], 240 ) : $o['img'] ); ?>" alt="" loading="lazy" decoding="async"></span>
+					<span class="sf-mini-t"><b><?php echo esc_html( $o['title'] ); ?></b><small><?php echo null === $o['price'] ? 'قیمت با استعلام' : esc_html( tg_shop_money( $o['price'] ) ) . ' تومان'; ?></small></span>
+				</button>
+			<?php endforeach; ?>
+		</aside>
+		<?php endif; ?>
 	</section>
 	<?php endif; ?>
 
