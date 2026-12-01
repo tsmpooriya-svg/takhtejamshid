@@ -502,6 +502,9 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   built-in browser on a copy of the live page (positions, four state colours). LIVE 2026-12-02 (owner gave cpsess8825490643):
   live at 1440x860 card mid 430, trophy top 10, no scroll, Nastaliq loaded; title ink 204–282 inside the gold paint box
   183–320 (dots of «پنل» not cut).
+  TG 1.17.5 (owner: the yellow «checking» was not noticeable): vivid yellow wait state (#ffd60a/#ffc300, screen glow
+  inset 140px at .75 + a 3px yellow frame pulsing .8 s, thicker edge, yellow card shadow, bright button, glowing trophy)
+  and login.js holds «wait» at least 1.4 s before success / WordPress's answer. Checked live (state set by hand).
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves

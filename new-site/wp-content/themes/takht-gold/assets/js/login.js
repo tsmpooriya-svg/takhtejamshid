@@ -66,10 +66,12 @@
 			if (e.defaultPrevented) return;
 			e.preventDefault();
 			var go = (form.querySelector('[name=redirect_to]') || {}).value || '';
+			// the yellow «checking» state stays at least 1.4 s, so it is seen even when the server answers at once (2026-12-02)
+			var t0 = Date.now(), hold = function (fn) { setTimeout(fn, Math.max(0, 1400 - (Date.now() - t0))); };
 			fetch(form.action, { method: 'POST', body: new FormData(form), credentials: 'same-origin', redirect: 'manual' })
 				.then(function (r) {
-					if (r.type === 'opaqueredirect' || (r.status >= 300 && r.status < 400)) return success(go || '/wp-admin/');
-					return r.text().then(function (html) { d.open(); d.write(html); d.close(); });
+					if (r.type === 'opaqueredirect' || (r.status >= 300 && r.status < 400)) return hold(function () { success(go || '/wp-admin/'); });
+					return r.text().then(function (html) { hold(function () { d.open(); d.write(html); d.close(); }); });
 				})
 				.catch(function () { form.classList.remove('is-loading'); HTMLFormElement.prototype.submit.call(form); });
 		});

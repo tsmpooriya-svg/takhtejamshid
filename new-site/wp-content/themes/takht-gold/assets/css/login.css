@@ -363,3 +363,13 @@ body.login{box-sizing:border-box; min-height:100vh; padding:176px 0 135px}
 @media (max-height:780px){ body.login{padding:140px 0 60px} .login form,.login form.lg-card{padding-top:26px; padding-bottom:22px} .lg-head{margin-bottom:14px} }
 /* the gold «ورود به پنل» is painted only inside its padding box: same room as the hero title (.85em above, .6em below) */
 .lg-head b{padding:.85em .25em .6em; margin:-.85em -.25em -.45em}
+/* «checking» in a vivid yellow (2026-12-02, owner: the yellow was not noticeable): bright edge, strong screen glow that
+   pulses, yellow card shadow and button light; held at least 1.4 s by login.js */
+body.login[data-st="wait"]{--e1:rgba(255,214,10,.35); --e2:#ffd60a; --e3:#fff7b0; --e4:#ffc300; --halo:rgba(255,204,0,.75)}
+body.login[data-st="wait"] .lg-halo{box-shadow:inset 0 0 140px 26px var(--halo), inset 0 0 0 3px rgba(255,214,10,.85); animation:lg-wait-pulse .8s ease-in-out infinite alternate}
+@keyframes lg-wait-pulse{from{opacity:.6} to{opacity:1}}
+body.login[data-st="wait"] .lg-edge{padding:3px; animation-duration:.8s}
+body.login[data-st="wait"] .login form,body.login[data-st="wait"] .login form.lg-card{box-shadow:0 40px 90px -30px rgba(0,0,0,.95), 0 0 90px -10px rgba(255,204,0,.6), inset 0 1px 0 rgba(255,240,200,.07)}
+body.login[data-st="wait"] .lg-badge{box-shadow:0 0 0 3px #1a140d, 0 0 0 5px #ffd60a, 0 0 22px 2px rgba(255,204,0,.8)}
+body.login[data-st="wait"] .button-primary{background-image:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent), linear-gradient(180deg, #fff27a, #ffd60a 60%, #f0b800) !important}
+body.login[data-st="wait"] .login h1 a{filter:drop-shadow(0 14px 18px rgba(0,0,0,.55)) drop-shadow(0 0 26px rgba(255,214,10,.7))}
