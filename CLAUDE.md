@@ -381,6 +381,12 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   494–903 with focus on). (2) The reading bar (ui21.css .read-progress, under the menu, right to left) is now vertical:
   4px (3px on phones) along the right edge (inset-inline-start) from under the menu to the bottom, filling top → bottom
   (scaleY, gold glow); top:0 in focus mode, admin-bar offsets kept. ui21.js unchanged (same --p).
+- Comments first (2026-12-01, owner; live TG 1.13.7): single.php prints tg_acc_comments() as the FIRST thing in
+  .article-foot (then share actions, reading path / prev-next, related). account.css (end): `.article-foot >
+  .cm-box:first-child{margin-top:0}` and a ≤700px block that tightens the box (padding 14, smaller title / avatars / text,
+  textarea 70px, slim full-width sign-in button). read-tools.js: a thread with more than 3 top comments shows 3 + «نمایش
+  همهٔ N نظر» (.cm-list.is-clip, phones only; opened by a #cm- link). Checked live: order comments → rd-actions → trail →
+  related; box 270px at 375px for a visitor with no comments yet.
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves

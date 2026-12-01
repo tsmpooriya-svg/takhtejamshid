@@ -69,6 +69,8 @@ while ( have_posts() ) :
 			<?php echo function_exists( 'tg_video_article_card' ) ? tg_video_article_card( get_the_ID() ) : ''; // phpcs:ignore ?>
 			<div class="article-foot">
 				<?php
+				// 2026-12-01 (owner): the comments come right after the article, then share / reading path / related
+				echo function_exists( 'tg_acc_comments' ) ? tg_acc_comments( get_the_ID() ) : ''; // phpcs:ignore
 				if ( function_exists( 'tg_reader_actions' ) ) {
 					echo tg_reader_actions(); // phpcs:ignore
 				}
@@ -82,7 +84,6 @@ while ( have_posts() ) :
 					<?php if ( $next ) : ?><a href="<?php echo esc_url( get_permalink( $next ) ); ?>" class="next"><small>مقالهٔ بعدی ←</small><b><?php echo esc_html( get_the_title( $next ) ); ?></b></a><?php else : ?><span></span><?php endif; ?>
 				</div>
 				<?php endif; ?>
-				<?php echo function_exists( 'tg_acc_comments' ) ? tg_acc_comments( get_the_ID() ) : ''; // phpcs:ignore ?>
 				<?php if ( $related ) : ?>
 					<h3 class="related-title">مرتبط</h3>
 					<div class="cards-grid"><?php foreach ( $related as $r ) { echo tg_card( $r ); } // phpcs:ignore ?></div>

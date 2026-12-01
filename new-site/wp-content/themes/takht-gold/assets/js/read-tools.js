@@ -259,6 +259,19 @@
 		addEventListener('pagehide', function () { synth.cancel(); });
 	}
 
+	/* comments on phones: a long thread shows the first three, then one button for the rest (2026-12-01) */
+	(function () {
+		var list = document.querySelector('#comments .cm-list');
+		if (!list || list.children.length <= 3) return;
+		list.classList.add('is-clip');
+		var more = document.createElement('button');
+		more.type = 'button'; more.className = 'cm-more';
+		more.textContent = 'نمایش همهٔ ' + fa(list.children.length) + ' نظر';
+		more.addEventListener('click', function () { list.classList.remove('is-clip'); more.remove(); });
+		list.after(more);
+		if (location.hash && /^#cm-/.test(location.hash)) { list.classList.remove('is-clip'); more.remove(); }
+	})();
+
 	syncFocus();
 	paint();
 	onScroll();
