@@ -1487,3 +1487,17 @@ html.tk-th-ps #takht-panel .lg-term{background:#1e1e1e}
 .tp-imgx[hidden]{display:none}
 #takht-panel .tp-toolbar select[data-fsize]{min-width:78px}
 .tp-editor .tg-fs{line-height:1.5}
+/* 2026-12-01 round 2: size box (stays open) + state of the selected text */
+#takht-panel .tp-toolbar [data-fsbtn]{min-width:74px; gap:6px; padding-inline:10px; display:inline-flex; align-items:center; justify-content:center}
+.tp-fsnow{font:700 13px/1 var(--body); color:var(--parchment-dim)}
+#takht-panel .tp-toolbar [data-fsbtn].has-val .tp-fsnow{color:var(--gold-bright)}
+.tp-fspop{width:236px}
+.tp-fsstep{display:grid; grid-template-columns:40px 1fr 40px; align-items:center; gap:6px; padding:3px; border-radius:11px; background:var(--ink)}
+#takht-panel .tp-fsstep button{min-width:0; height:32px; border-radius:8px}
+#takht-panel .tp-fsstep button b{font:700 18px/1 var(--body)}
+.tp-fsstep output{text-align:center; font:700 15px/1 var(--body); color:var(--gold-bright)}
+.tp-fsgrid{display:grid; grid-template-columns:repeat(4,1fr); gap:6px}
+#takht-panel .tp-fsgrid button{min-width:0; height:38px; padding:0; border-radius:9px; font:600 var(--fs, 14px)/1 var(--body); color:var(--parchment)}
+#takht-panel .tp-fspop [data-fs].is-on,#takht-panel .tp-colgrid .tp-sw.is-on{border-color:var(--gold-bright); box-shadow:0 0 0 2px rgba(241,210,122,.55); background:rgba(216,178,74,.16)}
+#takht-panel .tp-colgrid .tp-sw.back.is-on{background:var(--c)}
+#takht-panel .tp-toolbar [data-colors].has-val{border-color:rgba(216,178,74,.45)}

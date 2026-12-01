@@ -311,6 +311,12 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   <font size=7> become <span class="tg-fs" style="font-size:Npx"> (nested tg-fs inside are flattened); «عادی» strips
   tg-fs from selected spans. tg_keep_ink() also adds !important to font-size on tg-fs spans (base.css forces span
   font-size:inherit !important for the old Joomla text).
+  Round 2 (owner; live panel 1.18.8, uploaded untested): the size control is a popover button `[data-fsbtn]` /
+  `.tp-fspop` (− / + steps through FSIZES, 13 sizes, «عادی»), the new text stays selected after a size; the colour and
+  size boxes stay OPEN after a choice (close by click outside or Esc; opening one closes the other); the swatch / size
+  of the selected text is outlined (.is-on). syncToolbar() now reads the selected text itself (computed weight ≥600 =
+  bold, italic, underline, ul/ol, block text-align, h2/h3/blockquote, tg-fs size shown on the button, text colour shown
+  in the colour button's bar).
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves

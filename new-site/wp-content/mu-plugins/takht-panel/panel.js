@@ -1169,7 +1169,14 @@
 							<button type="button" data-cmd="insertUnorderedList" title="فهرست نقطه‌ای" aria-label="فهرست نقطه‌ای">${icon('sort', 17)}</button>
 							<button type="button" data-cmd="insertOrderedList" title="فهرست شماره‌دار" aria-label="فهرست شماره‌دار"><b>۱.</b></button>
 							<span class="tp-tsep"></span>
-							<select data-fsize aria-label="اندازهٔ نوشتهٔ انتخاب‌شده" title="اندازهٔ نوشتهٔ انتخاب‌شده"><option value="">اندازه</option><option value="10">۱۰</option><option value="12">۱۲</option><option value="14">۱۴</option><option value="16">۱۶</option><option value="18">۱۸</option><option value="20">۲۰</option><option value="22">۲۲</option><option value="24">۲۴</option><option value="28">۲۸</option><option value="32">۳۲</option><option value="36">۳۶</option><option value="40">۴۰</option><option value="48">۴۸</option><option value="0">عادی</option></select>
+							<span class="tp-colwrap tp-fswrap">
+								<button type="button" data-fsbtn title="اندازهٔ نوشتهٔ انتخاب‌شده" aria-label="اندازهٔ نوشتهٔ انتخاب‌شده" aria-haspopup="dialog" aria-expanded="false"><b class="tp-fsnow" data-fsnow>عادی</b>${icon('down', 13)}</button>
+								<div class="tp-colpop tp-fspop" role="dialog" aria-label="اندازهٔ نوشته" hidden>
+									<div class="tp-fsstep"><button type="button" data-fsstep="-1" title="یک پله کوچک‌تر" aria-label="یک پله کوچک‌تر"><b>−</b></button><output data-fsval>عادی</output><button type="button" data-fsstep="1" title="یک پله بزرگ‌تر" aria-label="یک پله بزرگ‌تر"><b>+</b></button></div>
+									<div class="tp-fsgrid" data-fsgrid></div>
+									<div class="tp-colfoot"><span class="tp-fine">اندازه به پیکسل؛ تا وقتی خودتان ببندید باز می‌ماند.</span><button type="button" class="tp-colnone" data-fs="0">${icon('x', 13)}<span>عادی</span></button></div>
+								</div>
+							</span>
 							<button type="button" data-cmd="justifyRight" title="راست‌چین" aria-label="راست‌چین">${icon('alr', 17)}</button>
 							<button type="button" data-cmd="justifyCenter" title="وسط‌چین" aria-label="وسط‌چین">${icon('alc', 17)}</button>
 							<button type="button" data-cmd="justifyLeft" title="چپ‌چین" aria-label="چپ‌چین">${icon('all', 17)}</button>
@@ -1355,12 +1362,35 @@
 				s.removeAllRanges(); s.addRange(r);
 			}
 		}
+		/* toolbar shows the state of the selected text (2026-12-01, owner: «روی هر متن سلکت شد باید نوار بالا وضعیتشو نشون بده»):
+		   bold / italic / underline / lists / alignment from the text itself (computed style, so old <strong>, <b> and
+		   font-weight spans count), block kind, size (tg-fs), and the colour swatch shows the text's own colour. */
 		function syncToolbar() {
 			if (!ed.isConnected) { document.removeEventListener('selectionchange', syncToolbar); return; }
 			const s = getSelection(); if (!s.rangeCount || !ed.contains(s.anchorNode)) return;
-			['bold', 'italic', 'underline', 'insertUnorderedList', 'insertOrderedList', 'justifyRight', 'justifyCenter', 'justifyLeft'].forEach((c) => { const b = main.querySelector(`[data-cmd="${c}"]`); if (b) b.classList.toggle('on', document.queryCommandState(c)); });
-			const v = (document.queryCommandValue('formatBlock') || 'p').toLowerCase().replace(/[<>]/g, '');
+			const el = elAt(s.getRangeAt(0)) || ed, cs = getComputedStyle(el);
+			const blk = el.closest('p,h1,h2,h3,h4,blockquote,li,div,figure,td,th') || ed, ba = getComputedStyle(blk).textAlign;
+			const st = {
+				bold: parseInt(cs.fontWeight, 10) >= 600,
+				italic: cs.fontStyle === 'italic',
+				underline: !!el.closest('u') || /underline/.test(cs.textDecorationLine) || document.queryCommandState('underline'),
+				insertUnorderedList: !!el.closest('ul'),
+				insertOrderedList: !!el.closest('ol'),
+				justifyCenter: ba === 'center',
+				justifyLeft: ba === 'left' || ba === 'end',
+				justifyRight: ba === 'right' || (ba === 'start' && !!blk.getAttribute('style') && /text-align/.test(blk.getAttribute('style'))),
+			};
+			Object.keys(st).forEach((c) => { const b = main.querySelector(`[data-cmd="${c}"]`); if (b) b.classList.toggle('on', st[c]); });
+			const v = (el.closest('h2,h3,blockquote') || { nodeName: 'p' }).nodeName.toLowerCase();
 			$('[data-block]').value = ['h2', 'h3', 'blockquote'].includes(v) ? v : 'p';
+			const n = sizeOf(el), fn = $('[data-fsnow]'), fsb = $('[data-fsbtn]'), cp = $('.tp-clrpop'), fp = $('.tp-fspop');
+			if (fn) { fn.textContent = n ? fa(n) : 'عادی'; fsb.classList.toggle('has-val', !!n); }
+			if (fp && !fp.hidden) paintSize();
+			const ink = el.closest('[style*="color"]'), now = $('[data-colnow]');
+			const fg = ink && ed.contains(ink) && ink.style.color && !/inherit|initial/.test(ink.style.color) ? ink.style.color : '';
+			if (now) now.style.background = fg || '';
+			$('[data-colors]').classList.toggle('has-val', !!fg);
+			if (cp && !cp.hidden) markSwatch();
 		}
 		main.querySelectorAll('[data-cmd]').forEach((b) => b.addEventListener('mousedown', (e) => {
 			e.preventDefault(); restore();
@@ -1370,25 +1400,52 @@
 			keep(); touch(); syncToolbar();
 		}));
 		$('[data-block]').addEventListener('change', (e) => { restore(); document.execCommand('formatBlock', false, e.target.value); touch(); });
-		/* 2026-12-01 (owner: «دکمه برای تغییر سایز یک متن خاص سلکت شده»): font size of the selected text. The browser's own
-		   fontSize command only knows 7 steps, so it marks the selection with <font size="7"> and those (only the ones made
-		   now) become <span class="tg-fs" style="font-size:Npx">; the site keeps tg-fs sizes (theme tg_keep_ink). «عادی»
-		   takes the size off the selected text. */
-		$('[data-fsize]').addEventListener('change', (e) => {
-			const v = e.target.value; e.target.value = '';
+		/* 2026-12-01 (owner: «دکمه برای تغییر سایز یک متن خاص سلکت شده»; round 2: show the size of the selected text, and the
+		   box must stay open until the writer closes it). Font size of the selected text: the browser's own fontSize command
+		   only knows 7 steps, so it marks the selection with <font size="7"> and those (only the ones made now) become
+		   <span class="tg-fs" style="font-size:Npx">; the site keeps tg-fs sizes (theme tg_keep_ink). The new text stays
+		   selected, so another size or a step can follow. «عادی» takes the size off the selected text. */
+		const FSIZES = [10, 12, 14, 16, 18, 20, 22, 24, 28, 32, 36, 40, 48];
+		const fsw = $('.tp-fswrap'), fsbtn = $('[data-fsbtn]'), fspop = $('.tp-fspop'), fsgrid = $('[data-fsgrid]');
+		fsgrid.innerHTML = FSIZES.map((n) => `<button type="button" data-fs="${n}" style="--fs:${Math.min(n, 26)}px" aria-label="اندازهٔ ${fa(n)}">${fa(n)}</button>`).join('');
+		const elAt = (r) => { if (!r) return null; const n = r.startContainer; const el = n.nodeType === 3 ? n.parentNode : (n.childNodes[r.startOffset] && n.childNodes[r.startOffset].nodeType === 1 ? n.childNodes[r.startOffset] : n); return el && ed.contains(el) ? el : null; };
+		const sizeOf = (el) => { const s = el && el.closest && el.closest('span.tg-fs'); return s && ed.contains(s) ? parseInt(s.style.fontSize, 10) || 0 : 0; };
+		function paintSize() {
+			const cur = sizeOf(elAt(range));
+			$('[data-fsval]').textContent = cur ? fa(cur) : 'عادی';
+			fspop.querySelectorAll('[data-fs]').forEach((x) => x.classList.toggle('is-on', Number(x.dataset.fs) === cur));
+		}
+		function openSize(open) {
+			if (open) { keep(); openColors(false); }
+			fspop.hidden = !open; fsbtn.setAttribute('aria-expanded', String(open)); fsbtn.classList.toggle('on', open);
+			if (open) paintSize();
+		}
+		fsbtn.addEventListener('mousedown', (e) => { e.preventDefault(); openSize(fspop.hidden); });
+		document.addEventListener('mousedown', function off(e) { if (!fsw.isConnected) { document.removeEventListener('mousedown', off); return; } if (!fspop.hidden && !fsw.contains(e.target)) openSize(false); });
+		fspop.addEventListener('mousedown', (e) => {
+			const b = e.target.closest('[data-fs],[data-fsstep]'); if (!b) return;
+			e.preventDefault();
+			if (b.dataset.fsstep) {
+				const cur = sizeOf(elAt(range)) || 18, up = b.dataset.fsstep === '1';
+				const next = up ? FSIZES.find((n) => n > cur) : FSIZES.slice().reverse().find((n) => n < cur);
+				if (next) applySize(next);
+			} else applySize(Number(b.dataset.fs));
+		});
+		function applySize(v) {
 			if (!range || range.collapsed || !ed.contains(range.commonAncestorContainer)) { toast('اول بخشی از متن را انتخاب کنید، بعد اندازه را بزنید.', true); return; }
 			restore();
-			if (v === '0') {
+			if (!v) {
+				const r0 = range;
 				ed.querySelectorAll('span.tg-fs').forEach((n) => {
-					if (!range.intersectsNode(n)) return;
+					if (!r0.intersectsNode(n)) return;
 					n.style.removeProperty('font-size'); n.classList.remove('tg-fs');
 					if (!n.classList.length) n.removeAttribute('class');
 					if (!n.getAttribute('style') || !n.getAttribute('style').trim()) n.removeAttribute('style');
 					if (!n.attributes.length) n.replaceWith(...n.childNodes);
 				});
-				ed.normalize(); keep(); touch(); toast('اندازهٔ نوشته به حالت عادی برگشت.'); return;
+				keep(); touch(); paintSize(); syncToolbar(); return;
 			}
-			const before = new Set(ed.querySelectorAll('font[size="7"]'));
+			const before = new Set(ed.querySelectorAll('font[size="7"]')), made = [];
 			document.execCommand('styleWithCSS', false, false);
 			document.execCommand('fontSize', false, '7');
 			ed.querySelectorAll('font[size="7"]').forEach((f) => {
@@ -1398,9 +1455,15 @@
 				if (f.getAttribute('color')) s.style.color = f.getAttribute('color');
 				s.append(...f.childNodes); f.replaceWith(s);
 				s.querySelectorAll('span.tg-fs').forEach((inner) => { inner.style.removeProperty('font-size'); inner.classList.remove('tg-fs'); if (!inner.classList.length) inner.removeAttribute('class'); if (!inner.getAttribute('style')) inner.removeAttribute('style'); if (!inner.attributes.length) inner.replaceWith(...inner.childNodes); });
+				made.push(s);
 			});
-			keep(); touch();
-		});
+			if (made.length) { // keep the same text selected for the next choice
+				const r = document.createRange(), last = made[made.length - 1];
+				r.setStart(made[0], 0); r.setEnd(last, last.childNodes.length);
+				const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+			}
+			keep(); touch(); paintSize(); syncToolbar();
+		}
 		/* 2026-12-01 (owner: «یه ضربدری کنار هر عکسی که توی نوشتار مقاله میزاریم»): a × appears on the photo under the pointer
 		   (or the photo tapped on a phone) and takes that photo out of the text with its caption. It is done as an edit
 		   (execCommand delete), so Ctrl+Z and «برگرداندن» bring it back; the file stays in the media library. The button
@@ -1503,9 +1566,17 @@
 			cgrid.innerHTML = COLORS[cmode].map(([c, n]) => `<button type="button" class="tp-sw ${cmode}" data-col="${c}" title="${n}" aria-label="${n}" style="--c:${c}"><b>آ</b></button>`).join('');
 			cpop.querySelectorAll('[data-coltab]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.coltab === cmode)));
 			cgrid.querySelectorAll('[data-col]').forEach((b) => b.addEventListener('mousedown', (e) => { e.preventDefault(); applyColor(b.dataset.col); }));
+			markSwatch();
+		}
+		function markSwatch() { // the swatch of the selected text's own colour is outlined
+			const el = elAt(range), prop = cmode === 'fore' ? 'color' : 'backgroundColor';
+			const owner = el && el.closest(cmode === 'fore' ? '[style*="color"]' : '[style*="background"]');
+			const cur = owner && ed.contains(owner) ? owner.style[prop] : '';
+			const probe = document.createElement('span');
+			cgrid.querySelectorAll('[data-col]').forEach((x) => { probe.style[prop] = x.dataset.col; x.classList.toggle('is-on', !!cur && probe.style[prop] === cur); });
 		}
 		function openColors(open) {
-			if (open) keep();
+			if (open) { keep(); if (typeof openSize === 'function' && !fspop.hidden) openSize(false); }
 			cpop.hidden = !open; cbtn.setAttribute('aria-expanded', String(open)); cbtn.classList.toggle('on', open);
 			if (open) paintColors();
 		}
@@ -1513,11 +1584,12 @@
 		cpop.querySelectorAll('[data-coltab]').forEach((t) => t.addEventListener('mousedown', (e) => { e.preventDefault(); cmode = t.dataset.coltab; paintColors(); }));
 		document.addEventListener('mousedown', function off(e) { if (!cw.isConnected) { document.removeEventListener('mousedown', off); return; } if (!cpop.hidden && !cw.contains(e.target)) openColors(false); });
 		cpop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openColors(false); restore(); } });
+		document.addEventListener('keydown', function esc(e) { if (!cw.isConnected) { document.removeEventListener('keydown', esc); return; } if (e.key === 'Escape') { if (!cpop.hidden) openColors(false); if (!fspop.hidden) openSize(false); } });
 		$('[data-colpick]').addEventListener('change', (e) => applyColor(e.target.value));
 		$('[data-colnone]').addEventListener('mousedown', (e) => { e.preventDefault(); clearColor(); });
 		const hasText = () => range && !range.collapsed && ed.contains(range.commonAncestorContainer);
 		function applyColor(c) {
-			if (!hasText()) { openColors(false); toast('اول بخشی از متن را انتخاب کنید، بعد رنگ را بزنید.', true); return; }
+			if (!hasText()) { toast('اول بخشی از متن را انتخاب کنید، بعد رنگ را بزنید.', true); return; }
 			restore();
 			document.execCommand('styleWithCSS', false, true);
 			document.execCommand(cmode === 'fore' ? 'foreColor' : 'hiliteColor', false, c);
@@ -1531,10 +1603,10 @@
 				if (now && now.intersectsNode(s) && s.style[prop] === probe.style[prop]) s.classList.add(cmode === 'fore' ? 'tg-ink' : 'tg-hl');
 			});
 			if (cmode === 'fore') { $('[data-colnow]').style.background = c; try { localStorage.setItem('tpLastCol', c); } catch (e) { /* private mode */ } }
-			keep(); touch(); openColors(false);
+			keep(); touch(); markSwatch(); syncToolbar(); // the box stays open (owner, 2026-12-01): close it with a click outside or Esc
 		}
 		function clearColor() {
-			if (!hasText()) { openColors(false); toast('اول بخشی از متن را انتخاب کنید.', true); return; }
+			if (!hasText()) { toast('اول بخشی از متن را انتخاب کنید.', true); return; }
 			const prop = cmode === 'fore' ? 'color' : 'background-color';
 			ed.querySelectorAll('[style], font[color]').forEach((n) => {
 				if (!range.intersectsNode(n)) return;
@@ -1542,7 +1614,7 @@
 				if (n.hasAttribute('style') && !n.getAttribute('style').trim()) n.removeAttribute('style');
 				if ((n.nodeName === 'SPAN' || n.nodeName === 'FONT') && !n.attributes.length) n.replaceWith(...n.childNodes);
 			});
-			ed.normalize(); range = null; ed.focus(); touch(); openColors(false);
+			ed.focus(); keep(); touch(); markSwatch(); syncToolbar();
 			toast(cmode === 'fore' ? 'رنگ نوشته برداشته شد.' : 'رنگ زمینه برداشته شد.');
 		}
 
