@@ -363,6 +363,11 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   .4s, then hidden); syncFocus(soft). (4) Colour change slower and softer: 1250ms cubic-bezier(.65,0,.35,1) circle with
   the new view fading .35→1 and the old .55. Checked live: panel open after 5 switches with page clicks, hero name
   "none" during rt-vt, reveal/hide classes and animations, no errors; the owner's saved prefs restored after tests.
+  Round 5 (owner: a nice transition when focus mode is turned on; live TG 1.13.3): `.rt-dim` overlay (z 150, under the
+  panel) plays once — a vignette closes around the text and lifts (1.7s) while a thin gold line runs across the top —
+  the page around fades out (rt-hiding → rt-focus), the text settles (brightness .88 → 1), the exit pill drops in with a
+  small bounce (.25s delay). The switch no longer calls apply(); it saves, paints and syncFocus(true). Reduced motion =
+  none of it. Checked live at phone width: focus on, pill on, overlay cleared.
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves

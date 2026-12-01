@@ -186,3 +186,18 @@ html.rt-reveal .to-top{animation:rt-in-fade .8s ease both}
 html.rt-hiding :is(.nav,.article-foot,.footer,.to-top){opacity:0; transition:opacity .4s ease}
 html.rt-hiding .nav{transform:translateY(-30%); transition:opacity .4s ease, transform .4s ease}
 @media (prefers-reduced-motion:reduce){ html.rt-reveal :is(.nav,.article-foot,.footer,.to-top){animation:none} }
+
+/* ---------- focus mode: the moment it turns on ---------- */
+.rt-dim{position:fixed; inset:0; z-index:150; pointer-events:none; opacity:0;
+  background:radial-gradient(ellipse 58% 72% at 50% 55%, rgba(0,0,0,0) 38%, rgba(0,0,0,.55) 78%, rgba(0,0,0,.82) 100%)}
+.rt-dim i{position:absolute; top:0; inset-inline:0; height:2px; background:linear-gradient(90deg, transparent, #f1d27a 45%, #fff6d8 50%, #f1d27a 55%, transparent); transform:scaleX(0); opacity:0}
+.rt-dim.go{animation:rt-dim 1.7s cubic-bezier(.4,0,.2,1) both}
+.rt-dim.go i{animation:rt-line 1.2s cubic-bezier(.65,0,.35,1) .15s both}
+@keyframes rt-dim{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+@keyframes rt-line{0%{transform:scaleX(0); opacity:0}30%{opacity:1}100%{transform:scaleX(1); opacity:0}}
+/* the text itself settles into place */
+html.rt-focus .article-body{animation:rt-settle .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rt-settle{from{filter:brightness(.88)}to{filter:none}}
+/* the exit pill drops in with a small bounce */
+.rt-focus-pill.is-on{transition:transform .55s cubic-bezier(.34,1.56,.64,1) .25s, opacity .35s .25s}
+@media (prefers-reduced-motion:reduce){ .rt-dim{display:none} html.rt-focus .article-body{animation:none} .rt-focus-pill.is-on{transition:none} }

@@ -143,7 +143,21 @@
 			t.updateCallbackDone.catch(function () {});
 		});
 	});
-	q('[data-focus]').addEventListener('change', function (e) { if (e.target.checked) { S.focus = 1; focusPaused = atEnd(); } else { delete S.focus; focusPaused = false; } apply(); });
+	/* turning focus on has its own moment (owner, 2026-12-01): the room "dims" — a vignette closes in around the text and
+	   lifts again — the menu and the rest fade away, a thin gold line runs across the top and the exit pill drops in.
+	   Turning it off brings the page back softly (rt-reveal). */
+	var dim = document.createElement('div'); dim.className = 'rt-dim'; dim.setAttribute('aria-hidden', 'true'); dim.innerHTML = '<i></i>';
+	document.body.appendChild(dim);
+	function focusMoment() {
+		if (reduce) return;
+		dim.classList.remove('go'); void dim.offsetWidth; dim.classList.add('go');
+		setTimeout(function () { dim.classList.remove('go'); }, 1800);
+	}
+	q('[data-focus]').addEventListener('change', function (e) {
+		if (e.target.checked) { S.focus = 1; focusPaused = atEnd(); if (!focusPaused) focusMoment(); }
+		else { delete S.focus; focusPaused = false; }
+		save('tgRead', S); paint(); syncFocus(true);
+	});
 	q('[data-reset]').addEventListener('click', function () { S = {}; focusPaused = false; apply(); });
 
 	/* table of contents: smooth jump below the fixed menu, current section marked */
