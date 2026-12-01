@@ -127,8 +127,9 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
 - Git (2026-11-20, owner's go-ahead): all work since the initial import committed on branch `site-live-2026-11`
   (commit 1cf4b8d, then later commits). The root `.gitignore` is a whitelist (the folder is also a cPanel backup with
   password hashes, SSL keys and the DB dump): only README/CLAUDE/.21st/.claude/launch.json/migration/new-site/design-reference.
-  Remote `origin` = github.com/tsmpooriya-svg/takhtejamshid; NOT pushed (visibility unknown, `gh` not installed; the fonts
-  IranNastaliq/Titr are not open-licensed, so the repo must stay private if pushed).
+  Remote `origin` = github.com/tsmpooriya-svg/takhtejamshid (SSH). The repo is PRIVATE (public API answers 404, SSH lists
+  it) and must stay private: the fonts IranNastaliq/Titr are not open-licensed. Branch `site-live-2026-11` pushed on the
+  owner's request 2026-12-02 (11b0296..a505a91, fast-forward); `main` untouched; `gh` not installed.
 - Backups (2026-11-20, live, TAKHT_PANEL_VERSION 1.9.0): `mu-plugins/takht-panel/backup.php` + `panel-backup.js`
   («فنی ← پشتیبان‌ها», developers only). WP-Cron `takht_bk_daily` (~03:30 site time) dumps the `wp_` tables to
   `db-*.sql.gz` (chunks of 300 rows; esc_sql's % placeholder removed), `takht_bk_weekly` zips wp-content (no cache) to
