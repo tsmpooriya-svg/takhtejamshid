@@ -44,6 +44,7 @@
 		check: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
 		star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/>',
 		swap: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+		alr: '<path d="M4 6h16M9 10h11M4 14h16M11 18h9"/>', alc: '<path d="M4 6h16M7 10h10M4 14h16M8 18h8"/>', all: '<path d="M4 6h16M4 10h11M4 14h16M4 18h9"/>',
 		up: '<path d="m6 15 6-6 6 6"/>', down: '<path d="m6 9 6 6 6-6"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
 		upload: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>', refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
 		search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
@@ -1167,6 +1168,11 @@
 							<span class="tp-tsep"></span>
 							<button type="button" data-cmd="insertUnorderedList" title="فهرست نقطه‌ای" aria-label="فهرست نقطه‌ای">${icon('sort', 17)}</button>
 							<button type="button" data-cmd="insertOrderedList" title="فهرست شماره‌دار" aria-label="فهرست شماره‌دار"><b>۱.</b></button>
+							<span class="tp-tsep"></span>
+							<button type="button" data-cmd="justifyRight" title="راست‌چین" aria-label="راست‌چین">${icon('alr', 17)}</button>
+							<button type="button" data-cmd="justifyCenter" title="وسط‌چین" aria-label="وسط‌چین">${icon('alc', 17)}</button>
+							<button type="button" data-cmd="justifyLeft" title="چپ‌چین" aria-label="چپ‌چین">${icon('all', 17)}</button>
+							<span class="tp-tsep"></span>
 							<button type="button" data-link title="پیوند (Ctrl+K)" aria-label="پیوند">${icon('link', 17)}</button>
 							<button type="button" data-img title="افزودن عکس به متن" aria-label="افزودن عکس">${icon('photo', 17)}</button>
 							<span class="tp-colwrap tp-tblwrap">
@@ -1351,7 +1357,7 @@
 		function syncToolbar() {
 			if (!ed.isConnected) { document.removeEventListener('selectionchange', syncToolbar); return; }
 			const s = getSelection(); if (!s.rangeCount || !ed.contains(s.anchorNode)) return;
-			['bold', 'italic', 'underline', 'insertUnorderedList', 'insertOrderedList'].forEach((c) => { const b = main.querySelector(`[data-cmd="${c}"]`); if (b) b.classList.toggle('on', document.queryCommandState(c)); });
+			['bold', 'italic', 'underline', 'insertUnorderedList', 'insertOrderedList', 'justifyRight', 'justifyCenter', 'justifyLeft'].forEach((c) => { const b = main.querySelector(`[data-cmd="${c}"]`); if (b) b.classList.toggle('on', document.queryCommandState(c)); });
 			const v = (document.queryCommandValue('formatBlock') || 'p').toLowerCase().replace(/[<>]/g, '');
 			$('[data-block]').value = ['h2', 'h3', 'blockquote'].includes(v) ? v : 'p';
 		}
@@ -1363,6 +1369,43 @@
 			keep(); touch(); syncToolbar();
 		}));
 		$('[data-block]').addEventListener('change', (e) => { restore(); document.execCommand('formatBlock', false, e.target.value); touch(); });
+		/* 2026-12-01 (owner: «یه ضربدری کنار هر عکسی که توی نوشتار مقاله میزاریم»): a × appears on the photo under the pointer
+		   (or the photo tapped on a phone) and takes that photo out of the text with its caption. It is done as an edit
+		   (execCommand delete), so Ctrl+Z and «برگرداندن» bring it back; the file stays in the media library. The button
+		   lives outside the text, so it is never saved into the article. */
+		const imx = document.createElement('button');
+		imx.type = 'button'; imx.className = 'tp-imgx'; imx.hidden = true;
+		imx.title = 'حذف این عکس از متن'; imx.setAttribute('aria-label', 'حذف این عکس از متن');
+		imx.innerHTML = icon('x', 18);
+		document.body.appendChild(imx);
+		let imxFor = null, imxHide = 0;
+		const imxPlace = () => {
+			if (!imxFor || !imxFor.isConnected || !ed.isConnected) { imx.hidden = true; imxFor = null; return; }
+			const r = imxFor.getBoundingClientRect();
+			if (r.bottom < 0 || r.top > innerHeight) { imx.hidden = true; return; }
+			imx.style.top = Math.max(6, r.top + 10) + 'px'; imx.style.left = (r.left + 10) + 'px'; imx.hidden = false;
+		};
+		const imxShow = (img) => { clearTimeout(imxHide); imxFor = img; imxPlace(); };
+		ed.addEventListener('mouseover', (e) => { const img = e.target.closest && e.target.closest('img'); if (img && ed.contains(img) && !img.closest('.tp-uploading')) imxShow(img); });
+		ed.addEventListener('mouseout', (e) => { if (e.target.closest && e.target.closest('img') && e.relatedTarget !== imx) imxHide = setTimeout(() => { imx.hidden = true; }, 350); });
+		ed.addEventListener('click', (e) => { const img = e.target.closest && e.target.closest('img'); if (img && ed.contains(img)) imxShow(img); });
+		imx.addEventListener('mouseenter', () => clearTimeout(imxHide));
+		imx.addEventListener('mouseleave', () => { imxHide = setTimeout(() => { imx.hidden = true; }, 350); });
+		addEventListener('scroll', imxPlace, true); addEventListener('resize', imxPlace);
+		imx.addEventListener('mousedown', (e) => e.preventDefault());
+		imx.addEventListener('click', () => {
+			const img = imxFor; if (!img || !ed.contains(img)) return;
+			const fig = img.closest('figure'), node = fig && ed.contains(fig) ? fig : (img.parentNode && img.parentNode.nodeName === 'A' ? img.parentNode : img);
+			ed.focus();
+			const r = document.createRange(); r.selectNode(node);
+			const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+			document.execCommand('delete', false, null);
+			if (node.isConnected) node.remove(); // the browser refused: take it out directly
+			imx.hidden = true; imxFor = null; range = null; touch();
+			toast('عکس از متن برداشته شد.', false, { label: 'برگرداندن', fn: () => { ed.focus(); document.execCommand('undo', false, null); touch(); } });
+		});
+		const imxGone = new MutationObserver(() => { if (!ed.isConnected) { imx.remove(); imxGone.disconnect(); } });
+		imxGone.observe(document.body, { childList: true, subtree: true });
 		$('[data-zwnj]').addEventListener('mousedown', (e) => { e.preventDefault(); restore(); document.execCommand('insertText', false, ZWNJ); });
 		/* «ی‌ک» (fixed 2026-11-27, owner: it said «چیزی برای یکسان‌سازی نبود» and did nothing). Before, it knew only ي / ك and
 		   Latin digits: Arabic-keyboard text (ى at word ends, ٠١٢…٩ digits, ڪ) was left as it was, a change in the title or

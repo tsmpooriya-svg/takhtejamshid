@@ -1479,3 +1479,9 @@ html.tk-th-ps #takht-panel .lg-term{background:#1e1e1e}
 .tp-wextra{display:grid; gap:6px; margin-top:10px}
 .tp-wextra small{font-size:12px; color:var(--muted)}
 .tp-wextra [data-extra]{display:flex; flex-wrap:wrap; gap:6px}
+
+/* 2026-12-01: × on photos in the writing page's text (panel.js .tp-imgx; fixed, outside the editor) */
+.tp-imgx{position:fixed; z-index:99990; display:grid; place-items:center; width:34px; height:34px; padding:0; border:0; border-radius:50%; cursor:pointer;
+  background:rgba(20,14,8,.82); color:#fff; box-shadow:0 0 0 2px rgba(255,255,255,.85), 0 6px 16px -4px rgba(0,0,0,.6); transition:background .15s, transform .15s}
+.tp-imgx:hover,.tp-imgx:focus-visible{background:#c0392b; transform:scale(1.08); outline:none}
+.tp-imgx[hidden]{display:none}

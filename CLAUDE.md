@@ -299,6 +299,13 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   spans whose value is one of the writing page's own 12+12 palette colours (hex or rgb; for articles coloured before the
   marks). inherit / transparent / rgba(0,0,0,0) and every other old colour untouched. Checked live: post 2894's span
   computes rgb(183,155,240). A custom-picker colour set before 2026-12-01 has no mark: re-apply it once.
+- Writing page: alignment + photo remove (2026-12-01, owner; live panel 1.18.6, uploaded UNTESTED at the owner's request
+  «آپلود کن تست نمیخواد»): toolbar buttons justifyRight / justifyCenter / justifyLeft (icons alr / alc / all, state in
+  syncToolbar) → Chrome writes style="text-align:…" on the block; inline beats the site's `.article-body p{text-align:
+  justify}` (no !important). Photo ×: `.tp-imgx` (fixed button in document.body, never inside the text) shows on the
+  photo under the pointer / tapped; click selects the figure (or link / img) and execCommand('delete') (direct remove as
+  fallback), toast «عکس از متن برداشته شد» with «برگرداندن» = execCommand('undo'); file stays in the media library;
+  removed with the editor (MutationObserver). CSS at the end of panel.css.
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves
