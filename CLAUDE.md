@@ -287,6 +287,8 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   wp-login.php address for the slug (query kept), so form action, lost password, log out and reset mails use it.
   wp-login.php = 404 for everyone incl. signed-in staff, except action rp / resetpass / postpass. Live: slug 200 with
   form action = slug; a POST with an unknown user returned WordPress's normal error (login processing works).
+  Round 4 (owner): instead of the 404 page, takht_gate_404() now 302-redirects to the home page (wp-login.php in any
+  spelling and /wp-admin/ for visitors → https://takhtejamshidcup.com/). /login is the theme's ordinary 404.
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves

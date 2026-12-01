@@ -291,14 +291,9 @@ function takht_login_slug() {
 	return '' !== $s ? $s : 'darvazeh-4de688';
 }
 function takht_gate_404() {
-	status_header( 404 );
+	// 2026-12-01 (owner): send them to the home page instead of a 404 page (302, so nothing is remembered as permanent)
 	nocache_headers();
-	header( 'Content-Type: text/html; charset=utf-8' );
-	$home = esc_url( home_url( '/' ) );
-	$name = esc_html( get_bloginfo( 'name' ) );
-	echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>صفحه پیدا نشد — ' . $name . '</title></head>'
-		. '<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0f0b07;color:#e9dcc0;font-family:Vazirmatn,Tahoma,sans-serif;text-align:center">'
-		. '<div><div style="font-size:64px;color:#d8b24a;font-weight:800">۴۰۴</div><p>صفحه‌ای که دنبالش هستید پیدا نشد.</p><p><a href="' . $home . '" style="color:#f0d27a">بازگشت به ' . $name . '</a></p></div></body></html>';
+	wp_safe_redirect( home_url( '/' ), 302 );
 	exit;
 }
 function takht_gate_path() {
