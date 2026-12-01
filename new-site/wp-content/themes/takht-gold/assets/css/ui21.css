@@ -142,12 +142,12 @@ html:not(.no-js) .photo-wall figure.in.settled{transition-delay:0ms}
 .read-progress i{position:absolute; inset-inline:0; top:0; display:block; height:calc(var(--p, 0) * 100%); min-height:6px; border-radius:999px;
   background:linear-gradient(180deg, rgba(154,116,40,.55), #d8b24a 55%, #f6e3a1); box-shadow:0 0 12px rgba(241,210,122,.35)}
 .read-progress i::after{content:""; position:absolute; inset-inline-start:50%; bottom:-5px; width:12px; height:12px; margin-inline-start:-6px; border-radius:50%;
-  background:radial-gradient(circle at 40% 35%, #fff6d8, #f1d27a 45%, #b8892e); box-shadow:0 0 0 3px rgba(241,210,122,.18), 0 0 14px 2px rgba(241,210,122,.55)}
+  background:radial-gradient(circle at 40% 35%, #e9cd7e, #c9a24a 55%, #8f6a26); box-shadow:0 0 0 2px rgba(216,178,74,.14), 0 0 6px rgba(216,178,74,.28)}
 body.admin-bar .read-progress{top:calc(var(--nav-h) + 46px)}
 html.rt-focus .read-progress{top:18px}
 html.rt-focus body.admin-bar .read-progress{top:50px}
 @media (max-width:782px){ body.admin-bar .read-progress{top:calc(var(--nav-h) + 60px)} html.rt-focus body.admin-bar .read-progress{top:64px} }
-@media (max-width:700px){ .read-progress{inset-inline-end:4px; width:4px; bottom:20px} .read-progress i::after{width:9px; height:9px; margin-inline-start:-4.5px; bottom:-4px} }
+@media (max-width:700px){ .read-progress{inset-inline-end:3px; width:3px; bottom:16px; background:rgba(216,178,74,.07); box-shadow:none} .read-progress i{min-height:0; box-shadow:none; background:linear-gradient(180deg, rgba(216,178,74,.5), #d8b24a)} .read-progress i::after{display:none} }
 
 @media (prefers-reduced-motion:reduce){
   .search-panel,.photo-wall figure,.hero-title .line.reveal,.card,.legend-name,.nav-pill,.seasons-grid .season-card,.plate,.sp-card{transition:none !important; animation:none !important}
