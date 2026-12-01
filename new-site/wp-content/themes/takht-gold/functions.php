@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TG_VERSION', '1.12.6' );
+define( 'TG_VERSION', '1.12.7' );
 
 /* ============================================================
    Setup and assets
@@ -966,7 +966,15 @@ function tg_keep_ink( $html ) {
 				},
 				$sm[2]
 			);
-			return $style === $sm[2] ? $m[0] : str_replace( $sm[0], 'style=' . $sm[1] . $style . $sm[1], $m[0] );
+			if ( $style === $sm[2] ) {
+				return $m[0];
+			}
+			$out = str_replace( $sm[0], 'style=' . $sm[1] . $style . $sm[1], $m[0] );
+			// a kept text colour also marks the span tg-ink, so bold / italic text inside it takes the same colour (style.css)
+			if ( preg_match( '/(^|;)\s*color\s*:[^;]*!important/i', $style ) && false === strpos( $cls, ' tg-ink ' ) ) {
+				$out = '' !== $cls ? preg_replace( '/\bclass\s*=\s*(["\'])/i', 'class=$1tg-ink ', $out, 1 ) : preg_replace( '/^<span\b/i', '<span class="tg-ink"', $out );
+			}
+			return $out;
 		},
 		$html
 	);

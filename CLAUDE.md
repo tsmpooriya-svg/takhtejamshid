@@ -323,6 +323,12 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   `data-fs="N"` + font-size in em relative to that block (N / base), so it scales like the rest of the text everywhere,
   editor included. The button and the box always show a number («۱۷ (عادی)» when none is chosen); sizes 10…48 incl. 17
   and 26. Spans saved in px earlier are turned into rem (N/16) by tg_keep_ink().
+- Colour lost after bold (2026-12-01, owner; live TG 1.12.7): base.css gives `.article-body strong, b` their own colour
+  (parchment), so text coloured and THEN made bold (<span color><b>…</b></span>) showed parchment, and recolouring did
+  not help (Chrome changes the outer span). Fix: tg_keep_ink() also adds class tg-ink to any span whose colour it keeps,
+  and style.css (end) `.article-body span.tg-ink :is(b,strong,em,i,u,span,mark,small,big,sub,sup){color:inherit
+  !important}` (an inner span with its own kept colour still wins: inline !important). Checked live on post 2894: the
+  bold gold line computes rgb(216,178,74).
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves

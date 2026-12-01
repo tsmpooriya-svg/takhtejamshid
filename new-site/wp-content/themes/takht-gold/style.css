@@ -612,3 +612,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none; displa
 .fbt-txt i{font-style:normal; font-size:.68rem; letter-spacing:.04em; color:var(--muted, #a99d84)}
 @media (prefers-reduced-motion:reduce){ .fbt-card::after{animation:none} .fbt-card:hover{transform:none} }
 @media (max-width:700px){ .footer-bar{flex-direction:column; gap:10px} .fb-trust img{height:72px} .fbt-card{min-height:72px; padding:10px 14px} .fbt-seal{width:44px; height:44px} .fbt-seal svg{width:34px; height:34px} }
+/* 2026-12-01: bold / italic / underline inside a colour chosen on the writing page take that colour (base.css gives
+   b / strong their own parchment colour, which hid the chosen colour once the text was made bold). A span inside with
+   its own chosen colour keeps it (inline !important wins). */
+.article-body span.tg-ink :is(b,strong,em,i,u,span,mark,small,big,sub,sup){color:inherit !important}
