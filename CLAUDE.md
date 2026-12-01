@@ -306,6 +306,11 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   photo under the pointer / tapped; click selects the figure (or link / img) and execCommand('delete') (direct remove as
   fallback), toast «عکس از متن برداشته شد» with «برگرداندن» = execCommand('undo'); file stays in the media library;
   removed with the editor (MutationObserver). CSS at the end of panel.css.
+- Writing page: font size of selected text (2026-12-01, owner; live TG 1.12.5, panel 1.18.7, uploaded untested): select
+  `[data-fsize]` in the toolbar («اندازه», 10…48 px, «عادی»). execCommand fontSize 7 marks the selection, the new
+  <font size=7> become <span class="tg-fs" style="font-size:Npx"> (nested tg-fs inside are flattened); «عادی» strips
+  tg-fs from selected spans. tg_keep_ink() also adds !important to font-size on tg-fs spans (base.css forces span
+  font-size:inherit !important for the old Joomla text).
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves

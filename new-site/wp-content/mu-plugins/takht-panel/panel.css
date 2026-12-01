@@ -1485,3 +1485,5 @@ html.tk-th-ps #takht-panel .lg-term{background:#1e1e1e}
   background:rgba(20,14,8,.82); color:#fff; box-shadow:0 0 0 2px rgba(255,255,255,.85), 0 6px 16px -4px rgba(0,0,0,.6); transition:background .15s, transform .15s}
 .tp-imgx:hover,.tp-imgx:focus-visible{background:#c0392b; transform:scale(1.08); outline:none}
 .tp-imgx[hidden]{display:none}
+#takht-panel .tp-toolbar select[data-fsize]{min-width:78px}
+.tp-editor .tg-fs{line-height:1.5}

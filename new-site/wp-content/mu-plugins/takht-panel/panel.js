@@ -1169,6 +1169,7 @@
 							<button type="button" data-cmd="insertUnorderedList" title="فهرست نقطه‌ای" aria-label="فهرست نقطه‌ای">${icon('sort', 17)}</button>
 							<button type="button" data-cmd="insertOrderedList" title="فهرست شماره‌دار" aria-label="فهرست شماره‌دار"><b>۱.</b></button>
 							<span class="tp-tsep"></span>
+							<select data-fsize aria-label="اندازهٔ نوشتهٔ انتخاب‌شده" title="اندازهٔ نوشتهٔ انتخاب‌شده"><option value="">اندازه</option><option value="10">۱۰</option><option value="12">۱۲</option><option value="14">۱۴</option><option value="16">۱۶</option><option value="18">۱۸</option><option value="20">۲۰</option><option value="22">۲۲</option><option value="24">۲۴</option><option value="28">۲۸</option><option value="32">۳۲</option><option value="36">۳۶</option><option value="40">۴۰</option><option value="48">۴۸</option><option value="0">عادی</option></select>
 							<button type="button" data-cmd="justifyRight" title="راست‌چین" aria-label="راست‌چین">${icon('alr', 17)}</button>
 							<button type="button" data-cmd="justifyCenter" title="وسط‌چین" aria-label="وسط‌چین">${icon('alc', 17)}</button>
 							<button type="button" data-cmd="justifyLeft" title="چپ‌چین" aria-label="چپ‌چین">${icon('all', 17)}</button>
@@ -1369,6 +1370,37 @@
 			keep(); touch(); syncToolbar();
 		}));
 		$('[data-block]').addEventListener('change', (e) => { restore(); document.execCommand('formatBlock', false, e.target.value); touch(); });
+		/* 2026-12-01 (owner: «دکمه برای تغییر سایز یک متن خاص سلکت شده»): font size of the selected text. The browser's own
+		   fontSize command only knows 7 steps, so it marks the selection with <font size="7"> and those (only the ones made
+		   now) become <span class="tg-fs" style="font-size:Npx">; the site keeps tg-fs sizes (theme tg_keep_ink). «عادی»
+		   takes the size off the selected text. */
+		$('[data-fsize]').addEventListener('change', (e) => {
+			const v = e.target.value; e.target.value = '';
+			if (!range || range.collapsed || !ed.contains(range.commonAncestorContainer)) { toast('اول بخشی از متن را انتخاب کنید، بعد اندازه را بزنید.', true); return; }
+			restore();
+			if (v === '0') {
+				ed.querySelectorAll('span.tg-fs').forEach((n) => {
+					if (!range.intersectsNode(n)) return;
+					n.style.removeProperty('font-size'); n.classList.remove('tg-fs');
+					if (!n.classList.length) n.removeAttribute('class');
+					if (!n.getAttribute('style') || !n.getAttribute('style').trim()) n.removeAttribute('style');
+					if (!n.attributes.length) n.replaceWith(...n.childNodes);
+				});
+				ed.normalize(); keep(); touch(); toast('اندازهٔ نوشته به حالت عادی برگشت.'); return;
+			}
+			const before = new Set(ed.querySelectorAll('font[size="7"]'));
+			document.execCommand('styleWithCSS', false, false);
+			document.execCommand('fontSize', false, '7');
+			ed.querySelectorAll('font[size="7"]').forEach((f) => {
+				if (before.has(f)) return;
+				const s = document.createElement('span');
+				s.className = 'tg-fs'; s.style.fontSize = v + 'px';
+				if (f.getAttribute('color')) s.style.color = f.getAttribute('color');
+				s.append(...f.childNodes); f.replaceWith(s);
+				s.querySelectorAll('span.tg-fs').forEach((inner) => { inner.style.removeProperty('font-size'); inner.classList.remove('tg-fs'); if (!inner.classList.length) inner.removeAttribute('class'); if (!inner.getAttribute('style')) inner.removeAttribute('style'); if (!inner.attributes.length) inner.replaceWith(...inner.childNodes); });
+			});
+			keep(); touch();
+		});
 		/* 2026-12-01 (owner: «یه ضربدری کنار هر عکسی که توی نوشتار مقاله میزاریم»): a × appears on the photo under the pointer
 		   (or the photo tapped on a phone) and takes that photo out of the text with its caption. It is done as an edit
 		   (execCommand delete), so Ctrl+Z and «برگرداندن» bring it back; the file stays in the media library. The button

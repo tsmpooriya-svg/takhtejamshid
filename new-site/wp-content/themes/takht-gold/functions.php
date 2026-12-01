@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TG_VERSION', '1.12.4' );
+define( 'TG_VERSION', '1.12.5' );
 
 /* ============================================================
    Setup and assets
@@ -924,7 +924,7 @@ function tg_keep_ink( $html ) {
 	if ( false === stripos( $html, '<span' ) || false === stripos( $html, 'style=' ) ) {
 		return $html;
 	}
-	static $pal = null;
+	static $pal = null; // writing-page colours (colour / background); font-size is kept only with the tg-fs mark
 	if ( null === $pal ) {
 		$pal = array( 'color' => array(), 'background-color' => array() );
 		$sets = array(
@@ -946,16 +946,17 @@ function tg_keep_ink( $html ) {
 				return $m[0];
 			}
 			$cls   = preg_match( '/\bclass\s*=\s*(["\'])(.*?)\1/is', $attrs, $cm ) ? ' ' . $cm[2] . ' ' : '';
-			$marks = array( 'color' => false !== strpos( $cls, ' tg-ink ' ), 'background-color' => false !== strpos( $cls, ' tg-hl ' ) );
+			// font-size: sizes chosen on the writing page (tg-fs, 2026-12-01) win over base.css's font-size:inherit !important
+			$marks = array( 'color' => false !== strpos( $cls, ' tg-ink ' ), 'background-color' => false !== strpos( $cls, ' tg-hl ' ), 'font-size' => false !== strpos( $cls, ' tg-fs ' ) );
 			$style = preg_replace_callback(
-				'/(^|;)\s*(color|background-color)\s*:\s*([^;!]+?)\s*(?=;|$)/i',
+				'/(^|;)\s*(color|background-color|font-size)\s*:\s*([^;!]+?)\s*(?=;|$)/i',
 				function ( $d ) use ( $marks, $pal ) {
 					$prop = strtolower( $d[2] );
 					$val  = strtolower( preg_replace( '/\s+/', '', $d[3] ) );
 					if ( 'inherit' === $val || 'transparent' === $val || 0 === strpos( $val, 'rgba(0,0,0,0' ) ) {
 						return $d[0];
 					}
-					if ( $marks[ $prop ] || in_array( $val, $pal[ $prop ], true ) ) {
+					if ( $marks[ $prop ] || in_array( $val, $pal[ $prop ] ?? array(), true ) ) {
 						return $d[1] . ' ' . $prop . ': ' . trim( $d[3] ) . ' !important';
 					}
 					return $d[0];
