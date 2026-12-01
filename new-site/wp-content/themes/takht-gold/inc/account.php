@@ -225,7 +225,11 @@ function tg_acc_sms_send( $mobile, $code ) {
 		$url = 'https://api.kavenegar.com/v1/' . rawurlencode( trim( $s['sms_key'] ) ) . '/verify/lookup.json?' . http_build_query( array( 'receptor' => $mobile, 'token' => $code, 'template' => trim( $s['sms_template'] ) ) );
 		$r   = wp_remote_get( $url, array( 'timeout' => 15 ) );
 		$j   = is_wp_error( $r ) ? null : json_decode( wp_remote_retrieve_body( $r ), true );
-		return isset( $j['return']['status'] ) && 200 === (int) $j['return']['status'];
+		$ok  = isset( $j['return']['status'] ) && 200 === (int) $j['return']['status'];
+		if ( ! $ok ) {
+			tg_acc_sms_fail( 'کاوه‌نگار', $r, $j['return']['status'] ?? '', $j['return']['message'] ?? '' );
+		}
+		return $ok;
 	}
 	if ( 'smsir' === $s['sms_provider'] ) {
 		$r = wp_remote_post(
@@ -236,10 +240,29 @@ function tg_acc_sms_send( $mobile, $code ) {
 				'body'    => wp_json_encode( array( 'mobile' => $mobile, 'templateId' => (int) $s['sms_template'], 'parameters' => array( array( 'name' => trim( $s['sms_param'] ) ?: 'CODE', 'value' => $code ) ) ) ),
 			)
 		);
-		$j = is_wp_error( $r ) ? null : json_decode( wp_remote_retrieve_body( $r ), true );
-		return isset( $j['status'] ) && 1 === (int) $j['status'];
+		$j  = is_wp_error( $r ) ? null : json_decode( wp_remote_retrieve_body( $r ), true );
+		$ok = isset( $j['status'] ) && 1 === (int) $j['status'];
+		if ( ! $ok ) {
+			tg_acc_sms_fail( 'sms.ir', $r, $j['status'] ?? '', $j['message'] ?? '' );
+		}
+		return $ok;
 	}
 	return false;
+}
+
+/* 2026-12-01 (owner: «کد پیامکی نیومد»): the gateway's own answer was thrown away, so a refusal (template not approved,
+   wrong parameter name, no credit, key limited to other IPs…) only showed «فرستادن پیامک ممکن نشد». Now the answer is
+   kept for the panel's test button ($GLOBALS['tg_sms_err']) and written to «گزارش رویدادها» (channel http, level 3). */
+function tg_acc_sms_fail( $who, $r, $status, $msg ) {
+	if ( is_wp_error( $r ) ) {
+		$why = 'سرور سایت به ' . $who . ' وصل نشد: ' . $r->get_error_message();
+	} else {
+		$why = $who . ' پیامک را نپذیرفت (کد HTTP ' . wp_remote_retrieve_response_code( $r ) . ( '' !== (string) $status ? '، وضعیت ' . $status : '' ) . ')' . ( $msg ? ': ' . $msg : '' );
+	}
+	$GLOBALS['tg_sms_err'] = $why;
+	if ( function_exists( 'takht_audit' ) ) {
+		takht_audit( 'http', 'sms_failed', 'پیامک کد ورود فرستاده نشد', array( 'level' => 3, 'meta' => array( 'پاسخ سرویس پیامک' => mb_substr( $why, 0, 300 ) ) ) );
+	}
 }
 
 function tg_acc_otp_key( $mobile ) {

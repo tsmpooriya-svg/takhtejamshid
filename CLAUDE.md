@@ -275,6 +275,13 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   The mailbox password is typed by the OWNER (never by Claude), shown back only as ••••••••. mail.takhtejamshidcup.com:465
   answers with a valid Let's Encrypt certificate (Exim on melon.7ho.st). Local test: wrong host → clear error, fallback ran
   (Playground cannot send mail at all). Owner confirmed 2026-11-30: the test mail arrived in the Gmail inbox, not spam.
+- SMS failure details (2026-12-01, owner: sms.ir login code never arrived; live TG 1.12.3, panel 1.18.4): settings were
+  smsir / template 198940 / param OTP (template text uses #OTP#), ready=true; the event log had 4 REST 502s on
+  account/sms/send = sms.ir answered something other than status 1, but the answer was thrown away. Now
+  `tg_acc_sms_fail()` (inc/account.php) keeps it in $GLOBALS['tg_sms_err'] and logs channel http / sms_failed / level 3
+  with the gateway's HTTP code, status and message; the panel's «فرستادن پیامک آزمایشی» shows that text. api.sms.ir is
+  reachable from Iran and from abroad (answers 401 «کلید وب سرویس نامعتبر است» to a fake key). Cause still unknown until
+  the owner presses the test button (likely: template not yet approved, key limited to other IPs, or no credit).
 - eNamad (2026-11-30, owner; live TG 1.11.6): `<meta name="enamad" content="70235389" />` printed by functions.php
   at wp_head priority 1 on every page (checked live on the home page as a visitor: in <head>, once). The owner presses
   «تایید متاتگ» on the eNamad site. Keep this tag.

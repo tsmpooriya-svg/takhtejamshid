@@ -232,7 +232,8 @@ function takht_members_sms_test( WP_REST_Request $req ) {
 	if ( ! tg_acc_sms_on() ) {
 		return new WP_Error( 'takht_nosms', 'اول سرویس پیامک، کلید و قالب را ذخیره کنید.', array( 'status' => 400 ) );
 	}
-	return tg_acc_sms_send( $m, '12345' ) ? array( 'ok' => true ) : new WP_Error( 'takht_smsfail', 'سرویس پیامک پیام را نپذیرفت. کلید، نام یا شمارهٔ قالب و اعتبار حساب پیامک را بررسی کنید.', array( 'status' => 502 ) );
+	$GLOBALS['tg_sms_err'] = '';
+	return tg_acc_sms_send( $m, '12345' ) ? array( 'ok' => true ) : new WP_Error( 'takht_smsfail', ( $GLOBALS['tg_sms_err'] ?: 'سرویس پیامک پیام را نپذیرفت.' ) . ' — کلید، شمارهٔ قالب، نام متغیر قالب و اعتبار حساب پیامک را بررسی کنید.', array( 'status' => 502 ) );
 }
 
 /* ---------- comments ---------- */
