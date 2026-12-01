@@ -329,13 +329,15 @@ if ( ! defined( 'TAKHT_LOGIN_GATE' ) || TAKHT_LOGIN_GATE ) {
 				}
 				exit;
 			}
-			if ( is_user_logged_in() || takht_gate_open() ) {
+			// 2026-12-01 (owner: «این لینک برای هیچکس باز نشه»): the form is closed even for signed-in staff; only the
+			// secret address's cookie opens it (signed-in users may still log out)
+			if ( takht_gate_open() ) {
 				return;
 			}
 			$page = $GLOBALS['pagenow'] ?? '';
 			if ( 'wp-login.php' === $page || 'wp-login.php' === basename( (string) ( $_SERVER['SCRIPT_FILENAME'] ?? '' ) ) ) { // phpcs:ignore
 				$act = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : ''; // phpcs:ignore
-				if ( in_array( $act, array( 'rp', 'resetpass', 'postpass', 'confirmaction' ), true ) ) {
+				if ( in_array( $act, array( 'rp', 'resetpass', 'postpass', 'confirmaction' ), true ) || ( 'logout' === $act && is_user_logged_in() ) ) {
 					return;
 				}
 				if ( function_exists( 'takht_audit' ) ) {
@@ -349,7 +351,7 @@ if ( ! defined( 'TAKHT_LOGIN_GATE' ) || TAKHT_LOGIN_GATE ) {
 			}
 			// only a real /wp-admin/ page (the file PHP runs), not a script that merely defines WP_ADMIN
 			$file = str_replace( '\\', '/', (string) ( $_SERVER['SCRIPT_FILENAME'] ?? '' ) ); // phpcs:ignore
-			if ( false !== strpos( $file, '/wp-admin/' ) && ! wp_doing_ajax() && ! in_array( $page, array( 'admin-post.php', 'admin-ajax.php' ), true ) ) {
+			if ( ! is_user_logged_in() && false !== strpos( $file, '/wp-admin/' ) && ! wp_doing_ajax() && ! in_array( $page, array( 'admin-post.php', 'admin-ajax.php' ), true ) ) {
 				takht_gate_404();
 			}
 		},

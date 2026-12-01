@@ -276,6 +276,10 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   define('TAKHT_LOGIN_GATE', false) in wp-config.php. Live check: all variants 404, slug 302 → form 200 with the
   cookie, account/home 200, panel opens for a signed-in admin. Local Playground would not start (SQLite lock), so it
   was tested live only.
+  Round 2 (same day, owner saw the form at /wp-login.php in their own browser): signed-in users no longer pass the gate
+  on wp-login.php (only the tkh_gate cookie does; `logout` still allowed when signed in); /wp-admin/ still open to
+  signed-in users. The owner's Chrome holds the gate cookie, so it shows the form there; from outside (direct and
+  VPN) every variant is 404.
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves
