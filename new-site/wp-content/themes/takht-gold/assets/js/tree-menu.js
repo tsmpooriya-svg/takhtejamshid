@@ -59,7 +59,8 @@
 		if (topic !== this.topic) { this.topic = topic; this.trail = []; this.q = ''; }
 		this.box.hidden = false;
 		if (!this.src.data) {
-			this.box.innerHTML = '<div class="at-wait"><i></i><i></i><i></i><i></i><i></i></div>';
+			// skeleton rows shaped like the tree's rows, shown only if loading takes > 120 ms (assets/css/skel.css; 2026-12-01)
+			this.box.innerHTML = '<div class="at-wait is-sk" aria-busy="true" aria-label="در حال بارگذاری فهرست">' + [82, 64, 74, 58, 90, 68].map(function (w) { return '<span class="at-sk"><i class="sk sk-dot"></i><i class="sk sk-l" style="max-width:' + w + '%"></i><i class="sk sk-n"></i></span>'; }).join('') + '</div>';
 			this.src.load().then(function () { if (self.src === CATS) self.restore(); self.render(0, true); }).catch(function () { self.box.innerHTML = '<p class="at-fail">فهرست بارگذاری نشد. دوباره امتحان کنید.</p>'; });
 		} else this.render(0, true);
 	};

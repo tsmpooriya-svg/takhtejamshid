@@ -453,6 +453,16 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   `tgIntroDay` = time of the last showing; without localStorage: once per session). Desktop unchanged (home every load,
   other pages once per session). Checked live in a 375 px frame: first load plays, second load and /shop/ skip, a key
   older than 24 h plays again; the test key was removed.
+- Skeleton loading (2026-12-01, owner: «Yes, build it»; live TG 1.16.1): `assets/css/skel.css` + `assets/js/skel.js`
+  (enqueued as `tg-skel` after tg-plus; dropping the two lines removes it). Behaviour after the 21st.dev «Skeleton Swap»
+  (ddoemonn, id 23557, code retrieved 2026-12-01): skeleton only when the wait is > 120 ms, kept ≥ 380 ms, crossfade with a
+  little blur. (1) Photos: skel.js gives every not-yet-loaded <img> `.sk-wait` (shimmering frame) and `.sk-in` when it
+  arrives after > 120 ms; skips .article-body, the curtain, logo, hero trophy, avatars, eNamad, and the gallery wall
+  (own shimmer); a MutationObserver covers pictures added later. (2) Search window (app.js): result-shaped `.sk-row`s
+  while the article search is on its way; the old query's articles are cleared (postsQ) so the skeleton takes their
+  place; results fade in (`.sk-fresh`). Checked live: 4 rows, results at ~500 ms. (3) «دسته‌ها» tree (tree-menu.js):
+  `.at-wait.is-sk` rows shaped like the tree (dot, bar, count), shown after 120 ms; checked live: 6 → 12 real rows.
+  The account page is rendered by the server (nothing to wait for), so it has no skeleton.
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves

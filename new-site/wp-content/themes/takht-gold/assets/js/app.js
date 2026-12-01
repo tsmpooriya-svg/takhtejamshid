@@ -142,6 +142,7 @@
 					'<div><b>' + r.html + '</b><small>' + esc(r.sub || '') + '</small></div></a>';
 			}).join('') + '</div>';
 		}).join('') + (q && postsTotal > posts.length ? '<a class="search-all" href="' + esc(TG.searchUrl) + '?s=' + encodeURIComponent(q) + '">همهٔ ' + faNum(postsTotal) + ' نتیجه ←</a>' : '');
+		if (skOn) sBox.insertAdjacentHTML('beforeend', skRows());
 		paintSel(false);
 	}
 	function paintSel(scroll) {
@@ -151,24 +152,43 @@
 		if (sPrev) sPrev.innerHTML = r ? '<div class="sp-card">' + (r.thumb ? '<img src="' + esc(r.thumb) + '" alt="">' : '<div class="sp-noimg">' + cup + '</div>') + '<span class="sp-kind">' + esc(r.group) + '</span><b>' + esc(r.title) + '</b><small>' + esc(r.sub || '') + '</small><span class="sp-hint">Enter برای باز کردن</span></div>' : '';
 	}
 	function setSel(i, scroll) { if (!rows.length) return; sel = (i + rows.length) % rows.length; paintSel(scroll); }
+	/* skeleton (2026-12-01, assets/css/skel.css): result-shaped rows when the search takes more than 120 ms, kept at
+	   least 380 ms, then the results fade in */
+	var skOn = false, skAt = 0, skT = 0, pending = false, postsQ = '';
+	var SKW = [[78, 46], [64, 38], [86, 52], [70, 30]];
+	function skRows() {
+		return '<div class="search-group sk-group" aria-hidden="true"><div class="search-group-name">مقاله‌ها</div>' + SKW.map(function (w) {
+			return '<div class="search-item sk-row"><i class="sk sk-th"></i><div><i class="sk" style="width:' + w[0] + '%"></i><i class="sk sk-s" style="width:' + w[1] + '%"></i></div></div>';
+		}).join('') + '</div>';
+	}
+	function skStop() { clearTimeout(skT); pending = false; skOn = false; }
 	var fetchPosts = debounce(function (q) {
 		var mine = ++req;
 		fetch(TG.search + (TG.search.indexOf('?') < 0 ? '?' : '&') + 'q=' + encodeURIComponent(q))
 			.then(function (r) { return r.json(); })
 			.then(function (d) {
 				if (mine !== req) return;
-				// titles arrive with HTML entities («&#8211;»): decode once, they are escaped again when drawn (2026-11-26)
-				var dec = document.createElement('textarea');
-				var un = function (s) { dec.innerHTML = s || ''; return dec.value; };
-				posts = (d.items || []).map(function (it) { return Object.assign({}, it, { title: un(it.title), cat: un(it.cat) }); });
-				postsTotal = d.total || 0; renderPalette();
-				sMeta.textContent = rows.length ? faNum(postsTotal) + ' مقاله برای «' + q + '»' : 'نتیجه‌ای برای «' + q + '» یافت نشد';
+				var rest = skOn ? Math.max(0, 380 - (performance.now() - skAt)) : 0, was = skOn;
+				setTimeout(function () {
+					if (mine !== req) return;
+					skStop();
+					// titles arrive with HTML entities («&#8211;»): decode once, they are escaped again when drawn (2026-11-26)
+					var dec = document.createElement('textarea');
+					var un = function (s) { dec.innerHTML = s || ''; return dec.value; };
+					posts = (d.items || []).map(function (it) { return Object.assign({}, it, { title: un(it.title), cat: un(it.cat) }); });
+					postsTotal = d.total || 0; postsQ = q; renderPalette();
+					if (was) { sBox.classList.add('sk-fresh'); setTimeout(function () { sBox.classList.remove('sk-fresh'); }, 450); }
+					sMeta.textContent = rows.length ? faNum(postsTotal) + ' مقاله برای «' + q + '»' : 'نتیجه‌ای برای «' + q + '» یافت نشد';
+				}, rest);
 			})
-			.catch(function () { if (mine === req) sMeta.textContent = 'جستجو ممکن نشد؛ Enter را بزنید تا صفحهٔ نتایج باز شود'; });
+			.catch(function () { if (mine === req) { skStop(); renderPalette(); sMeta.textContent = 'جستجو ممکن نشد؛ Enter را بزنید تا صفحهٔ نتایج باز شود'; } });
 	}, 180);
 	function runSearch(q) {
 		lastQ = q = q.trim(); so.classList.toggle('has-q', !!q); sel = 0;
-		if (!q) { req++; posts = []; postsTotal = 0; renderPalette(); sMeta.textContent = 'نام بازیکن، تیم یا سال را تایپ کنید'; return; }
+		if (!q) { req++; skStop(); posts = []; postsTotal = 0; renderPalette(); sMeta.textContent = 'نام بازیکن، تیم یا سال را تایپ کنید'; return; }
+		pending = true;
+		if (q !== postsQ) { posts = []; postsTotal = 0; } // the old query's articles leave; the skeleton takes their place
+		if (!skOn) { clearTimeout(skT); skT = setTimeout(function () { if (pending) { skOn = true; skAt = performance.now(); renderPalette(); } }, 120); }
 		renderPalette(); sMeta.textContent = 'در حال جستجو…'; fetchPosts(q);
 	}
 	function openSearch() { if (so.classList.contains('open')) return; so.inert = false; so.classList.add('open'); so.setAttribute('aria-hidden', 'false'); si.setAttribute('aria-expanded', 'true'); lockScroll(true); if (!rows.length) runSearch(si.value); si.focus(); setTimeout(function () { si.focus(); }, 60); }

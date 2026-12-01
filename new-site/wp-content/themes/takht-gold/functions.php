@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TG_VERSION', '1.15.1' );
+define( 'TG_VERSION', '1.16.1' );
 
 /* ============================================================
    Setup and assets
@@ -56,6 +56,9 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_script( 'tg-atree', $uri . '/assets/js/tree-menu.js', array(), TG_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 	// clubs, players, «امروز در تاریخ», quiz, timeline (2026-11-27)
 	wp_enqueue_style( 'tg-plus', $uri . '/assets/css/plus.css', array( 'tg-atree' ), TG_VERSION );
+	// skeleton loading (2026-12-01): photos, search window, «دسته‌ها» tree; dropping these two lines removes it
+	wp_enqueue_style( 'tg-skel', $uri . '/assets/css/skel.css', array( 'tg-plus' ), TG_VERSION );
+	wp_enqueue_script( 'tg-skel', $uri . '/assets/js/skel.js', array(), TG_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 	if ( is_front_page() || ( function_exists( 'tg_is_timeline' ) && tg_is_timeline() ) || ( function_exists( 'tg_club_request' ) && '' !== tg_club_request() ) ) {
 		wp_enqueue_script( 'tg-plus', $uri . '/assets/js/plus.js', array(), TG_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 	}
