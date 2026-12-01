@@ -499,8 +499,9 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   badge share the --e1..--e4 / --halo variables. Centring: body border-box, padding top = trophy room, bottom 41 px less
   (the links row) → card mid = 430 of 860, 370 of 700 (short screens shift it down so the trophy fits). Title 3rem with
   padding .85em/.6em cancelled by margins (gold background-clip text paints only its padding box). Checked locally in the
-  built-in browser on a copy of the live page (positions, four state colours); NOT yet uploaded when written: the cPanel
-  session had expired.
+  built-in browser on a copy of the live page (positions, four state colours). LIVE 2026-12-02 (owner gave cpsess8825490643):
+  live at 1440x860 card mid 430, trophy top 10, no scroll, Nastaliq loaded; title ink 204–282 inside the gold paint box
+  183–320 (dots of «پنل» not cut).
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves
