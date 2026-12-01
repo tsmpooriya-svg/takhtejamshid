@@ -53,7 +53,7 @@
 	var btn = fab.querySelector('.rt-btn'), left = fab.querySelector('.rt-left');
 	var pill = document.createElement('button');
 	pill.type = 'button'; pill.className = 'rt-focus-pill';
-	pill.innerHTML = '<i aria-hidden="true"></i><span>حالت تمرکز</span><b>خروج ✕</b>';
+	pill.innerHTML = '<span class="rt-fp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></svg></span><span class="rt-fp-t">حالت تمرکز</span><span class="rt-fp-x"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>خروج<span class="rt-fp-m"> از تمرکز</span></span>';
 	pill.setAttribute('aria-label', 'خاموش کردن حالت تمرکز');
 	document.body.appendChild(pill);
 	pill.addEventListener('click', function () { delete S.focus; focusPaused = false; save('tgRead', S); syncFocus(true); paint(); });

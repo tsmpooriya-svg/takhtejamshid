@@ -148,27 +148,14 @@ html.rt-focus .rt-fab{opacity:.55} html.rt-focus .rt-fab:hover{opacity:1}
 @media print{ .rt-fab,.rt-panel,.rt-scrim,.rt-resume{display:none !important} }
 
 /* ---------- round 2: focus pill, page-colour transition ---------- */
-.rt-focus-pill{position:fixed; z-index:140; top:14px; inset-inline-start:50%; transform:translate(50%,-140%); display:inline-flex; align-items:center; gap:10px; padding:6px 6px 6px 14px;
   border-radius:999px; border:1px solid rgba(216,178,74,.45); background:rgba(19,14,9,.92); color:#e9dcc0; font:500 13px/1 var(--font-body, Vazirmatn), sans-serif; cursor:pointer;
   box-shadow:0 12px 28px -14px rgba(0,0,0,.9); backdrop-filter:blur(8px); opacity:0; pointer-events:none; transition:transform .4s cubic-bezier(.2,.8,.2,1), opacity .3s}
-[dir="ltr"] .rt-focus-pill{transform:translate(-50%,-140%)}
-.rt-focus-pill.is-on{transform:translate(50%,0); opacity:1; pointer-events:auto}
-[dir="ltr"] .rt-focus-pill.is-on{transform:translate(-50%,0)}
-.rt-focus-pill i{width:8px; height:8px; border-radius:50%; background:#d8b24a; box-shadow:0 0 0 0 rgba(216,178,74,.6); animation:rt-pulse 2.4s ease-out infinite}
-.rt-focus-pill b{padding:7px 12px; border-radius:999px; background:rgba(216,178,74,.16); color:#f1d27a; font-weight:700; transition:background .2s}
-.rt-focus-pill:hover b,.rt-focus-pill:focus-visible b{background:#d8b24a; color:#1b1408}
-.rt-focus-pill:focus-visible{outline:2px solid #f1d27a; outline-offset:3px}
-@keyframes rt-pulse{0%{box-shadow:0 0 0 0 rgba(216,178,74,.55)}70%{box-shadow:0 0 0 8px rgba(216,178,74,0)}100%{box-shadow:0 0 0 0 rgba(216,178,74,0)}}
-body.admin-bar .rt-focus-pill{top:46px}
 /* page colour reveal (View Transition, only while html.rt-vt) */
 html.rt-vt::view-transition-old(root),html.rt-vt::view-transition-new(root){animation:none; mix-blend-mode:normal}
 html.rt-vt::view-transition-old(root){z-index:1}
 html.rt-vt::view-transition-new(root){z-index:2}
 /* browsers without View Transitions: a soft fade of the sheet colours */
 html.rt-fade .article,html.rt-fade .article *,html.rt-fade body{transition:background-color .6s ease, color .6s ease, border-color .6s ease, box-shadow .6s ease !important}
-@media (prefers-reduced-motion:reduce){ .rt-focus-pill{transition:none} .rt-focus-pill i{animation:none} }
-@media (max-width:700px){ .rt-focus-pill{top:10px; font-size:12.5px} body.admin-bar .rt-focus-pill{top:56px} }
-@media print{ .rt-focus-pill{display:none !important} }
 
 /* ---------- round 4 ---------- */
 /* a colour change is one picture of the whole page: the site's named page-to-page pieces (lead photo, title, menu —
@@ -199,8 +186,7 @@ html.rt-hiding .nav{transform:translateY(-30%); transition:opacity .4s ease, tra
 html.rt-focus .article-body{animation:rt-settle .9s cubic-bezier(.2,.8,.2,1) both}
 @keyframes rt-settle{from{filter:brightness(.88)}to{filter:none}}
 /* the exit pill drops in with a small bounce */
-.rt-focus-pill.is-on{transition:transform .55s cubic-bezier(.34,1.56,.64,1) .25s, opacity .35s .25s}
-@media (prefers-reduced-motion:reduce){ .rt-dim{display:none} html.rt-focus .article-body{animation:none} .rt-focus-pill.is-on{transition:none} }
+@media (prefers-reduced-motion:reduce){ .rt-dim{display:none} html.rt-focus .article-body{animation:none} }
 
 /* ---------- round 6: button ring + the phone layout (owner: the tools filled the phone screen) ---------- */
 .rt-btn{position:relative}
@@ -248,6 +234,39 @@ html.rt-focus .article-body{animation:rt-settle .9s cubic-bezier(.2,.8,.2,1) bot
   .rt-seg button{min-height:36px; font-size:12.5px}
   .rt-toc{max-height:32vh; overflow-y:auto}
   .rt-resume{bottom:72px}
-  .rt-focus-pill{padding:4px 4px 4px 12px; font-size:12px}
-  .rt-focus-pill b{padding:6px 10px}
 }
+
+/* ---------- focus bar, round 2 (owner: no dot, tidier, a different look on phones) ----------
+   desktop: a glass capsule at the top centre — icon, label, a hairline, «خروج»;
+   phones: a compact chip at the bottom centre, where the thumb is */
+.rt-focus-pill{position:fixed; z-index:140; top:16px; inset-inline-start:50%; transform:translate(50%,-160%); display:inline-flex; align-items:center; gap:0;
+  padding:5px; border-radius:999px; border:1px solid rgba(216,178,74,.32); cursor:pointer;
+  background:linear-gradient(180deg, rgba(34,26,17,.92), rgba(18,13,8,.94)); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  box-shadow:0 14px 34px -16px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.06);
+  color:#e9dcc0; font:500 13px/1 var(--font-body, Vazirmatn), sans-serif; opacity:0; pointer-events:none;
+  transition:transform .5s cubic-bezier(.34,1.4,.64,1), opacity .3s}
+[dir="ltr"] .rt-focus-pill{transform:translate(-50%,-160%)}
+.rt-focus-pill.is-on{transform:translate(50%,0); opacity:1; pointer-events:auto; transition-delay:.2s}
+[dir="ltr"] .rt-focus-pill.is-on{transform:translate(-50%,0)}
+.rt-fp-ico{display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:rgba(216,178,74,.14); color:#f1d27a}
+.rt-fp-t{padding:0 12px 0 10px; color:#e9dcc0; letter-spacing:0}
+.rt-fp-x{display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 14px; border-radius:999px; border-inline-start:1px solid rgba(216,178,74,.22);
+  background:rgba(216,178,74,.12); color:#f1d27a; font-weight:700; transition:background .2s, color .2s}
+.rt-fp-x svg{opacity:.9}
+.rt-fp-m{display:none}
+.rt-focus-pill:hover .rt-fp-x,.rt-focus-pill:focus-visible .rt-fp-x{background:#d8b24a; color:#1b1408}
+.rt-focus-pill:focus-visible{outline:2px solid #f1d27a; outline-offset:3px}
+body.admin-bar .rt-focus-pill{top:48px}
+@media (max-width:700px){
+  .rt-focus-pill{top:auto; bottom:calc(16px + env(safe-area-inset-bottom)); transform:translate(50%,180%); padding:4px; border-radius:16px; font-size:12.5px}
+  [dir="ltr"] .rt-focus-pill{transform:translate(-50%,180%)}
+  .rt-focus-pill.is-on{transform:translate(50%,0)}
+  [dir="ltr"] .rt-focus-pill.is-on{transform:translate(-50%,0)}
+  body.admin-bar .rt-focus-pill{top:auto}
+  .rt-fp-ico{width:34px; height:34px; border-radius:12px}
+  .rt-fp-t{display:none}
+  .rt-fp-m{display:inline}
+  .rt-fp-x{height:34px; padding:0 14px; border-radius:12px; border:0; margin-inline-start:4px; background:#d8b24a; color:#1b1408}
+}
+@media (prefers-reduced-motion:reduce){ .rt-focus-pill{transition:none} }
+@media print{ .rt-focus-pill{display:none !important} }

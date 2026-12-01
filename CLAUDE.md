@@ -387,6 +387,13 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   textarea 70px, slim full-width sign-in button). read-tools.js: a thread with more than 3 top comments shows 3 + «نمایش
   همهٔ N نظر» (.cm-list.is-clip, phones only; opened by a #cm- link). Checked live: order comments → rd-actions → trail →
   related; box 270px at 375px for a visitor with no comments yet.
+- Reading bar round 2 + focus bar round 2 (2026-12-01, owner; live TG 1.13.8): ui21.css .read-progress is now on the
+  LEFT edge (inset-inline-end:10px; phones 4px), a rounded 6px track (4px on phones) from under the menu to 96px above
+  the bottom (20px on phones), the fill grows by height (not scale) and carries a glowing round head (i::after). The
+  focus pill lost its pulsing dot: desktop = glass capsule at the top centre (focus icon in a circle, «حالت تمرکز», a
+  hairline, «✕ خروج»); phones = a compact chip at the bottom centre (icon + gold «✕ خروج از تمرکز», no label).
+  Checked live at 415px: bar left 4px, top 18 in focus; pill 165×44 at the bottom centre, no dot. Desktop not
+  re-checked (the owner's Chrome window was phone-sized).
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves
