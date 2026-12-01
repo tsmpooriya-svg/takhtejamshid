@@ -373,3 +373,7 @@ body.login[data-st="wait"] .login form,body.login[data-st="wait"] .login form.lg
 body.login[data-st="wait"] .lg-badge{box-shadow:0 0 0 3px #1a140d, 0 0 0 5px #ffd60a, 0 0 22px 2px rgba(255,204,0,.8)}
 body.login[data-st="wait"] .button-primary{background-image:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent), linear-gradient(180deg, #fff27a, #ffd60a 60%, #f0b800) !important}
 body.login[data-st="wait"] .login h1 a{filter:drop-shadow(0 14px 18px rgba(0,0,0,.55)) drop-shadow(0 0 26px rgba(255,214,10,.7))}
+/* 2026-12-02 (owner: the screen glow must not be loud): while checking, the glow round the screen stays soft — a calm
+   yellow like the other states, no frame line, slow breathing. The card keeps its vivid yellow. */
+body.login[data-st="wait"]{--halo:rgba(255,204,0,.3)}
+body.login[data-st="wait"] .lg-halo{box-shadow:inset 0 0 90px 10px var(--halo), inset 0 0 2px 1px var(--halo); animation:lg-halo-breathe 2.4s ease-in-out infinite alternate}

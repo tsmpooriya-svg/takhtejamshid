@@ -505,6 +505,8 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   TG 1.17.5 (owner: the yellow «checking» was not noticeable): vivid yellow wait state (#ffd60a/#ffc300, screen glow
   inset 140px at .75 + a 3px yellow frame pulsing .8 s, thicker edge, yellow card shadow, bright button, glowing trophy)
   and login.js holds «wait» at least 1.4 s before success / WordPress's answer. Checked live (state set by hand).
+  TG 1.17.6 (owner: the screen glow must not be loud): in «wait» only the CARD is vivid yellow; the screen glow is a calm
+  yellow (rgba(255,204,0,.3), 90px, no frame line, slow breathing 2.4 s). Checked live.
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves
