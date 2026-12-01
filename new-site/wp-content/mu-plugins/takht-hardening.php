@@ -275,24 +275,20 @@ add_action(
 );
 
 /*
- * 2026-12-01 (owner: «دوباره دارن سعی میکنن ورود کنن … بخش ادمین رو از طریق این url مخفی کن»): hidden staff sign-in.
- * wp-login.php and /wp-admin/ answer «404» to anyone who is not signed in, unless the browser first opened the secret
- * address home_url( TAKHT_LOGIN_SLUG ) — that sets an httponly cookie (30 days) and goes on to the normal sign-in form.
- * Still open without the cookie: signed-in users (log out, interim login), admin-ajax.php / admin-post.php, and the
- * actions that already need a secret key or nonce (rp / resetpass from a reset mail, postpass, confirmaction).
- * WordPress's /login, /admin, /dashboard shortcuts no longer redirect to the form. Application passwords (REST Basic
- * auth) are switched off. Members sign in on /account/ as before. Turn the gate off: define TAKHT_LOGIN_GATE false in
- * wp-config.php. The address can be changed with option `takht_login_slug`.
+ * 2026-12-01 (owner: «دوباره دارن سعی میکنن ورود کنن … بخش ادمین رو از طریق این url مخفی کن», then «میخوام کلا این
+ * لینک wp-login.php برای هیچکس باز نشه»): hidden staff sign-in.
+ * The sign-in form lives ONLY at home_url( TAKHT_LOGIN_SLUG ) (the same wp-login.php code, loaded there on wp_loaded,
+ * like the known «hide login» plugins). Every address WordPress builds for wp-login.php (form action, lost password,
+ * log out, reset links in mails) is rewritten to that address. wp-login.php itself answers 404 to everyone — signed in
+ * or not, any spelling (//, ///, %77p-login, WP-LOGIN.PHP: checked by $pagenow AND the file PHP runs) — except reset
+ * links mailed before this change (action rp / resetpass, which need a secret key) and postpass. A real /wp-admin/ file
+ * answers 404 to anyone not signed in (admin-ajax.php / admin-post.php stay open), so it never redirects to the form.
+ * /login, /admin, /dashboard shortcuts removed; application passwords off. Kill switch: define('TAKHT_LOGIN_GATE',
+ * false) in wp-config.php. The address can be changed with option `takht_login_slug`.
  */
 function takht_login_slug() {
 	$s = sanitize_title( (string) get_option( 'takht_login_slug', '' ) );
 	return '' !== $s ? $s : 'darvazeh-4de688';
-}
-function takht_gate_token() {
-	return hash_hmac( 'sha256', 'takht-gate|' . takht_login_slug(), wp_salt( 'auth' ) );
-}
-function takht_gate_open() {
-	return isset( $_COOKIE['tkh_gate'] ) && hash_equals( takht_gate_token(), (string) $_COOKIE['tkh_gate'] ); // phpcs:ignore
 }
 function takht_gate_404() {
 	status_header( 404 );
@@ -305,39 +301,46 @@ function takht_gate_404() {
 		. '<div><div style="font-size:64px;color:#d8b24a;font-weight:800">۴۰۴</div><p>صفحه‌ای که دنبالش هستید پیدا نشد.</p><p><a href="' . $home . '" style="color:#f0d27a">بازگشت به ' . $name . '</a></p></div></body></html>';
 	exit;
 }
+function takht_gate_path() {
+	$path = trim( (string) wp_parse_url( (string) ( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH ), '/' ); // phpcs:ignore
+	$base = trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' );
+	if ( '' !== $base && 0 === strpos( $path, $base . '/' ) ) {
+		$path = substr( $path, strlen( $base ) + 1 );
+	}
+	return $path;
+}
 
 if ( ! defined( 'TAKHT_LOGIN_GATE' ) || TAKHT_LOGIN_GATE ) {
 	add_filter( 'wp_is_application_passwords_available', '__return_false' );
 	remove_action( 'template_redirect', 'wp_redirect_admin_locations', 1000 );
 
+	// every wp-login.php address WordPress builds → the secret address (query string kept)
+	$tkh_swap = function ( $url ) {
+		if ( false === strpos( (string) $url, 'wp-login.php' ) ) {
+			return $url;
+		}
+		$q = (string) wp_parse_url( $url, PHP_URL_QUERY );
+		return home_url( '/' . takht_login_slug() . '/' ) . ( '' !== $q ? '?' . $q : '' );
+	};
+	add_filter( 'site_url', $tkh_swap, 100 );
+	add_filter( 'network_site_url', $tkh_swap, 100 );
+	add_filter( 'wp_redirect', $tkh_swap, 100 );
+	add_filter( 'login_url', $tkh_swap, 100 );
+	add_filter( 'logout_url', $tkh_swap, 100 );
+	add_filter( 'lostpassword_url', $tkh_swap, 100 );
+	add_filter( 'register_url', $tkh_swap, 100 );
+
 	add_action(
 		'init',
 		function () {
-			$path = trim( (string) wp_parse_url( (string) ( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH ), '/' ); // phpcs:ignore
-			$base = trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' );
-			if ( '' !== $base && 0 === strpos( $path, $base . '/' ) ) {
-				$path = substr( $path, strlen( $base ) + 1 );
-			}
-			// the secret door: remember this browser, then the normal form
-			if ( takht_login_slug() === $path ) {
-				setcookie( 'tkh_gate', takht_gate_token(), array( 'expires' => time() + 30 * DAY_IN_SECONDS, 'path' => COOKIEPATH ?: '/', 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Lax' ) );
-				$_COOKIE['tkh_gate'] = takht_gate_token();
-				if ( is_user_logged_in() ) {
-					wp_safe_redirect( admin_url() );
-				} else {
-					wp_safe_redirect( wp_login_url( isset( $_GET['to'] ) ? esc_url_raw( wp_unslash( $_GET['to'] ) ) : '' ) ); // phpcs:ignore
-				}
-				exit;
-			}
-			// 2026-12-01 (owner: «این لینک برای هیچکس باز نشه»): the form is closed even for signed-in staff; only the
-			// secret address's cookie opens it (signed-in users may still log out)
-			if ( takht_gate_open() ) {
-				return;
+			if ( takht_login_slug() === takht_gate_path() ) {
+				$GLOBALS['takht_gate_form'] = true;
+				return; // the form is loaded on wp_loaded
 			}
 			$page = $GLOBALS['pagenow'] ?? '';
-			if ( 'wp-login.php' === $page || 'wp-login.php' === basename( (string) ( $_SERVER['SCRIPT_FILENAME'] ?? '' ) ) ) { // phpcs:ignore
+			if ( 'wp-login.php' === $page || 'wp-login.php' === strtolower( basename( (string) ( $_SERVER['SCRIPT_FILENAME'] ?? '' ) ) ) ) { // phpcs:ignore
 				$act = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : ''; // phpcs:ignore
-				if ( in_array( $act, array( 'rp', 'resetpass', 'postpass', 'confirmaction' ), true ) || ( 'logout' === $act && is_user_logged_in() ) ) {
+				if ( in_array( $act, array( 'rp', 'resetpass', 'postpass' ), true ) ) {
 					return;
 				}
 				if ( function_exists( 'takht_audit' ) ) {
@@ -356,5 +359,20 @@ if ( ! defined( 'TAKHT_LOGIN_GATE' ) || TAKHT_LOGIN_GATE ) {
 			}
 		},
 		0
+	);
+
+	add_action(
+		'wp_loaded',
+		function () {
+			if ( empty( $GLOBALS['takht_gate_form'] ) ) {
+				return;
+			}
+			global $pagenow, $error, $interim_login, $action, $user_login; // wp-login.php expects to run at file scope
+			$pagenow = 'wp-login.php'; // phpcs:ignore
+			nocache_headers();
+			require ABSPATH . 'wp-login.php';
+			exit;
+		},
+		1
 	);
 }

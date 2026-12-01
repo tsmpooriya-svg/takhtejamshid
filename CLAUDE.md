@@ -280,6 +280,13 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   on wp-login.php (only the tkh_gate cookie does; `logout` still allowed when signed in); /wp-admin/ still open to
   signed-in users. The owner's Chrome holds the gate cookie, so it shows the form there; from outside (direct and
   VPN) every variant is 404.
+  Round 3 (same day, owner: still opens in their browser; «کلا این لینک … برای هیچکس باز نشه»): the cookie is GONE.
+  The form is served only at https://takhtejamshidcup.com/darvazeh-4de688/ (init flags it, wp_loaded requires
+  ABSPATH.'wp-login.php' with $pagenow set and globals $error/$interim_login/$action/$user_login, like «WPS Hide Login»);
+  filters site_url / network_site_url / wp_redirect / login_url / logout_url / lostpassword_url / register_url swap any
+  wp-login.php address for the slug (query kept), so form action, lost password, log out and reset mails use it.
+  wp-login.php = 404 for everyone incl. signed-in staff, except action rp / resetpass / postpass. Live: slug 200 with
+  form action = slug; a POST with an unknown user returned WordPress's normal error (login processing works).
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves
