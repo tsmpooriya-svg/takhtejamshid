@@ -58,3 +58,8 @@
 	.eyebrow{gap:8px; white-space:nowrap; font-size:clamp(.72rem,3.5vw,.84rem)}
 	.eyebrow::before{width:18px}
 }
+
+/* 2026-12-01 (performance, CLS): the title lines and the curtain name keep the same height while the Nastaliq face
+   loads (fallback glyphs made the line boxes taller, which moved the whole hero) */
+.hero-title .line{height:1.3em; box-sizing:content-box}
+.lux-curtain .lc-name{height:1.7em; box-sizing:content-box}

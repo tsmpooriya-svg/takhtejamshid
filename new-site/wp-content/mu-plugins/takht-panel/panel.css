@@ -1501,3 +1501,150 @@ html.tk-th-ps #takht-panel .lg-term{background:#1e1e1e}
 #takht-panel .tp-fspop [data-fs].is-on,#takht-panel .tp-colgrid .tp-sw.is-on{border-color:var(--gold-bright); box-shadow:0 0 0 2px rgba(241,210,122,.55); background:rgba(216,178,74,.16)}
 #takht-panel .tp-colgrid .tp-sw.back.is-on{background:var(--c)}
 #takht-panel .tp-toolbar [data-colors].has-val{border-color:rgba(216,178,74,.45)}
+
+/* ---------- «ویترین صفحهٔ اول» (rebuilt 2026-12-01, panel-showcase.js) ---------- */
+#takht-panel .sc-head{position:static; margin-bottom:14px}
+#takht-panel .sc-help{margin:0 0 18px; border:1px solid var(--line); border-radius:var(--r); background:var(--ink-2); padding:0 18px}
+#takht-panel .sc-help summary{display:flex; align-items:center; gap:10px; min-height:52px; cursor:pointer; color:var(--gold-bright); font-weight:600; list-style:none}
+#takht-panel .sc-help summary::-webkit-details-marker{display:none}
+#takht-panel .sc-help summary::after{content:'+'; margin-inline-start:auto; font-size:20px; color:var(--muted)}
+#takht-panel .sc-help[open] summary::after{content:'−'}
+#takht-panel .sc-help ol{margin:0 0 16px; padding-inline-start:22px; display:grid; gap:8px; color:var(--parchment-dim); font-size:14.5px}
+#takht-panel .sc-help b{color:var(--parchment)}
+#takht-panel .sc-tabs{top:calc(var(--wp-admin--admin-bar--height, 32px) + 6px)}
+#takht-panel .sc-cols{display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,380px); gap:22px; align-items:start}
+#takht-panel .sc-main{display:grid; gap:18px; min-width:0}
+#takht-panel .sc-side{position:sticky; top:calc(var(--wp-admin--admin-bar--height, 32px) + 84px); min-width:0}
+#takht-panel .sc-main > .tp-card, #takht-panel .sc-side > .tp-card{margin:0}
+#takht-panel .sc-h{display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; margin-bottom:14px}
+#takht-panel .sc-h h3{display:flex; align-items:center; gap:8px; font:600 17px/1.5 var(--body); color:var(--parchment); margin:0}
+#takht-panel .sc-h h3 small{font-weight:400; font-size:13px; color:var(--muted)}
+#takht-panel .sc-h > small{font-size:13px; color:var(--muted)}
+#takht-panel .sc-empty{color:var(--muted); font-size:14px; padding:14px 16px; border:1px dashed var(--line); border-radius:var(--r-sm); text-align:center}
+#takht-panel .sc-warn{display:flex; align-items:center; gap:8px; margin:0 0 12px; padding:10px 14px; border-radius:var(--r-sm); background:rgba(224,121,90,.1); border:1px solid rgba(224,121,90,.4); color:#f0b39f; font-size:14px}
+#takht-panel .sc-note{display:flex; align-items:center; gap:8px; margin:14px 0 0; color:var(--muted); font-size:13.5px}
+/* count */
+#takht-panel .sc-seg{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+#takht-panel .sc-seg button{display:grid; justify-items:center; gap:2px; padding:12px 8px; border-radius:var(--r-sm); border:1px solid var(--line); background:var(--ink-2); color:var(--parchment-dim); cursor:pointer; font-family:var(--body); transition:.2s var(--ease)}
+#takht-panel .sc-seg button b{font:400 28px/1.1 var(--display); color:var(--gold-bright)}
+#takht-panel .sc-seg button small{font-size:12.5px}
+#takht-panel .sc-seg button:hover{border-color:var(--gold-deep)}
+#takht-panel .sc-seg button.on{border-color:var(--gold); background:linear-gradient(180deg,rgba(216,178,74,.16),rgba(216,178,74,.04)); color:var(--parchment); box-shadow:0 0 0 3px rgba(216,178,74,.1)}
+/* featured */
+#takht-panel .sc-featbox{display:grid; grid-template-columns:120px minmax(0,1fr) auto; gap:14px; align-items:center; padding:12px; border-radius:var(--r); border:1px solid var(--gold); background:radial-gradient(400px 160px at 80% 0%,rgba(216,178,74,.16),transparent 70%),var(--ink-2)}
+#takht-panel .sc-featbox a{font-weight:600; font-size:15.5px; line-height:1.6; color:var(--parchment)}
+#takht-panel .sc-fth{width:120px; height:80px; border-radius:var(--r-sm); object-fit:cover; display:grid; place-items:center; background:var(--surface-2); color:var(--muted)}
+#takht-panel label.sc-until{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:12px; font-size:14px; color:var(--parchment-dim)}
+#takht-panel label.sc-until select{width:auto; min-width:150px}
+#takht-panel label.sc-until small{flex-basis:100%; color:var(--muted); font-size:12.5px}
+/* rows (picks + finder) */
+#takht-panel .sc-picks, #takht-panel .sc-hits{list-style:none; margin:0; padding:0; display:grid; gap:6px}
+#takht-panel .sc-picks{margin-bottom:12px}
+#takht-panel .sc-picks li, #takht-panel .sc-hits li{display:grid; grid-template-columns:auto auto 56px minmax(0,1fr) auto; gap:10px; align-items:center; margin:0; padding:6px 8px; border-radius:var(--r-sm); border:1px solid var(--line-soft); background:var(--ink-2); transition:border-color .2s, opacity .2s, transform .2s var(--ease)}
+#takht-panel .sc-hits li{grid-template-columns:56px minmax(0,1fr) auto}
+#takht-panel .sc-picks li:hover, #takht-panel .sc-hits li:hover{border-color:var(--line)}
+#takht-panel .sc-picks li.is-drag{opacity:.45}
+#takht-panel .sc-picks li.is-over{border-color:var(--gold); transform:translateY(2px)}
+#takht-panel .sc-picks li.is-out{opacity:.55; border-style:dashed}
+#takht-panel .sc-grip{cursor:grab; color:var(--muted); letter-spacing:-3px; font-size:14px; user-select:none; padding:0 2px}
+#takht-panel .sc-n{min-width:24px; text-align:center; font:400 18px/1 var(--display); color:var(--gold)}
+#takht-panel .sc-th{width:56px; height:40px; border-radius:8px; object-fit:cover; display:grid; place-items:center; background:var(--surface-2); color:var(--muted)}
+#takht-panel .sc-t{min-width:0; display:grid}
+#takht-panel .sc-t a{color:var(--parchment); font-weight:500; font-size:14.5px; line-height:1.6; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#takht-panel .sc-t a:hover{color:var(--gold-bright)}
+#takht-panel .sc-meta{display:flex; flex-wrap:wrap; gap:2px 12px; color:var(--muted); font-size:12.5px}
+#takht-panel .sc-meta span{display:inline-flex; align-items:center; gap:4px}
+#takht-panel .sc-acts{display:flex; align-items:center; gap:2px; flex-wrap:nowrap}
+#takht-panel .sc-acts .tp-icon{width:36px; height:36px}
+#takht-panel .sc-acts .tp-btn + .tp-btn{margin-inline-start:6px}
+#takht-panel .sc-hits{max-height:460px; overflow:auto; padding-inline-end:2px}
+#takht-panel .sc-none{display:block !important; text-align:center; color:var(--muted); padding:16px !important}
+#takht-panel label.sc-find{display:flex; max-width:none; flex:none; margin-bottom:10px}
+#takht-panel .sc-sug{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px}
+#takht-panel .sc-sug button{min-height:36px; padding:4px 14px; border-radius:999px; border:1px solid var(--line); background:none; color:var(--parchment-dim); cursor:pointer; font:500 13.5px var(--body)}
+#takht-panel .sc-sug button.on{border-color:var(--gold); color:var(--gold-bright); background:rgba(216,178,74,.1)}
+/* fill rules */
+#takht-panel .sc-fills{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px}
+#takht-panel label.sc-fill{position:relative; display:grid; gap:4px; align-content:start; padding:14px 16px; padding-inline-start:44px; border-radius:var(--r-sm); border:1px solid var(--line); background:var(--ink-2); cursor:pointer; transition:.2s var(--ease)}
+#takht-panel label.sc-fill:hover{border-color:var(--gold-deep)}
+#takht-panel label.sc-fill.on{border-color:var(--gold); background:linear-gradient(180deg,rgba(216,178,74,.12),rgba(216,178,74,.03))}
+#takht-panel label.sc-fill input{position:absolute; inset-inline-start:16px; top:18px; margin:0; accent-color:var(--gold)}
+#takht-panel label.sc-fill b{font-weight:600; color:var(--parchment); font-size:14.5px}
+#takht-panel label.sc-fill small{color:var(--muted); font-size:12.5px; line-height:1.7}
+#takht-panel label.sc-fill select{margin-top:6px; width:100%}
+/* switches */
+#takht-panel label.sc-sw{display:flex; align-items:center; gap:12px; margin-top:16px; cursor:pointer}
+#takht-panel label.sc-sw input{position:absolute; opacity:0; width:1px; height:1px}
+#takht-panel .sc-knob{flex:none; position:relative; width:46px; height:26px; border-radius:999px; background:var(--surface-2); border:1px solid var(--line); transition:.25s var(--ease)}
+#takht-panel .sc-knob::after{content:''; position:absolute; top:3px; inset-inline-start:3px; width:18px; height:18px; border-radius:50%; background:var(--muted); transition:.25s var(--ease)}
+#takht-panel label.sc-sw input:checked + .sc-knob{background:rgba(216,178,74,.3); border-color:var(--gold)}
+#takht-panel label.sc-sw input:checked + .sc-knob::after{inset-inline-start:23px; background:var(--gold-bright)}
+#takht-panel label.sc-sw input:focus-visible + .sc-knob{outline:2px solid var(--gold-bright); outline-offset:2px}
+#takht-panel label.sc-sw > span:last-child{display:grid}
+#takht-panel label.sc-sw b{font-weight:600; color:var(--parchment); font-size:14.5px}
+#takht-panel label.sc-sw small{color:var(--muted); font-size:12.5px}
+#takht-panel .sc-ex{display:grid; gap:2px; margin-top:18px}
+#takht-panel .sc-ex b{font-weight:600; font-size:14.5px}
+#takht-panel .sc-ex > small{color:var(--muted); font-size:12.5px}
+#takht-panel .sc-chips{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px}
+#takht-panel .sc-chip{display:inline-flex; align-items:center; gap:4px; padding:2px 6px 2px 4px; padding-inline-start:12px; border-radius:999px; border:1px solid var(--line); background:var(--surface-2); font-size:13px}
+#takht-panel .sc-chip button{display:grid; place-items:center; width:24px; height:24px; border-radius:50%; border:0; background:none; color:var(--muted); cursor:pointer}
+#takht-panel .sc-chip button:hover{color:var(--brick)}
+#takht-panel .sc-chips select{width:auto; min-height:34px; border-radius:999px}
+/* preview */
+#takht-panel .sc-preview .sc-pv{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; transition:opacity .25s}
+#takht-panel .sc-preview.is-busy .sc-pv{opacity:.45}
+#takht-panel .sc-pc{position:relative; display:block; aspect-ratio:1/1; border-radius:10px; overflow:hidden; background:var(--surface-2); border:1px solid var(--line-soft)}
+#takht-panel .sc-pc.is-big{grid-column:1 / -1; aspect-ratio:16/8}
+#takht-panel .sc-pc.is-featured{border-color:var(--gold)}
+#takht-panel .sc-pimg{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:grid; place-items:center; color:var(--muted)}
+#takht-panel .sc-pt{position:absolute; inset-inline:0; bottom:0; padding:16px 6px 5px; font-size:10.5px; line-height:1.55; color:#f3e8d0; background:linear-gradient(transparent,rgba(10,7,4,.92)); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+#takht-panel .sc-pc.is-big .sc-pt{font-size:13.5px; font-weight:600}
+#takht-panel .sc-dot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-inline-end:6px; vertical-align:middle; background:var(--muted); flex:none}
+#takht-panel .sc-dot.is-featured{background:var(--gold-bright); box-shadow:0 0 0 2px rgba(241,210,122,.3)}
+#takht-panel .sc-dot.is-pick{background:var(--pitch)}
+#takht-panel .sc-dot.is-sticky{background:#9db3c9}
+#takht-panel .sc-legend{list-style:none; margin:12px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:4px 14px; color:var(--muted); font-size:12.5px}
+#takht-panel .sc-legend li{margin:0}
+/* «تازه‌ترین مطلب» */
+#takht-panel .sc-fcard{display:grid; gap:8px; color:var(--parchment)}
+#takht-panel .sc-fimg{width:100%; aspect-ratio:16/9; border-radius:var(--r-sm); object-fit:cover; display:grid; place-items:center; background:var(--surface-2); color:var(--muted)}
+#takht-panel .sc-fcard b{font-weight:600; font-size:15.5px; line-height:1.6}
+/* sections */
+#takht-panel .sc-secs{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:8px}
+#takht-panel .sc-secs li{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0; padding:4px 12px 12px; border-radius:var(--r-sm); border:1px solid var(--line-soft); background:var(--ink-2); transition:opacity .2s}
+#takht-panel .sc-secs li.is-off{opacity:.6}
+#takht-panel .sc-secs label.sc-sw{margin-top:8px}
+#takht-panel .sc-row{margin-top:14px}
+/* history */
+#takht-panel .sc-hist{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+#takht-panel .sc-hist li{display:flex; align-items:center; justify-content:space-between; gap:14px; margin:0; padding:12px 14px; border-radius:var(--r-sm); border:1px solid var(--line-soft); background:var(--ink-2)}
+#takht-panel .sc-hist b{font-weight:600}
+#takht-panel .sc-hist small{margin-inline-start:10px; color:var(--muted); font-size:12.5px}
+#takht-panel .sc-hist p{color:var(--parchment-dim); font-size:13.5px; margin-top:2px}
+#takht-panel .sc-saved{color:var(--pitch) !important}
+#takht-panel .sc-body{container-type:inline-size}
+#takht-panel .sc-bar-ok{display:flex; justify-content:flex-end; margin-top:16px; font-size:13.5px}
+#takht-panel .sc-bar-ok span{display:flex; align-items:center; gap:6px}
+/* narrow content area (the panel's rail takes room): preview on top as one compact strip */
+@container (max-width:900px){
+  #takht-panel .sc-cols{grid-template-columns:1fr}
+  #takht-panel .sc-side{position:static; order:-1}
+  #takht-panel .sc-preview .sc-pv{grid-template-columns:repeat(5,1fr)}
+  #takht-panel .sc-pc.is-big{grid-column:span 2; grid-row:span 2; aspect-ratio:auto}
+  #takht-panel .sc-pt{font-size:10.5px}
+}
+@container (max-width:560px){
+  #takht-panel .sc-preview .sc-pv{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:640px){
+  #takht-panel .sc-featbox{grid-template-columns:84px minmax(0,1fr)}
+  #takht-panel .sc-featbox .tp-btn{grid-column:1 / -1; justify-self:start}
+  #takht-panel .sc-fth{width:84px; height:60px}
+  #takht-panel .sc-picks li{grid-template-columns:auto 48px minmax(0,1fr); padding:8px}
+  #takht-panel .sc-picks .sc-grip{display:none}
+  #takht-panel .sc-picks .sc-acts, #takht-panel .sc-hits .sc-acts{grid-column:1 / -1; justify-content:flex-end}
+  #takht-panel .sc-hits li{grid-template-columns:48px minmax(0,1fr)}
+  #takht-panel .sc-th{width:48px; height:36px}
+  #takht-panel .sc-hist li{flex-direction:column; align-items:flex-start}
+}

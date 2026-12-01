@@ -1977,8 +1977,8 @@
 	};
 	const HELP = { C, main, api, apiAny, toast, ask, icon, esc, num, fa, busy, loading, empty, fail, jtime, jdate, qs, pager, checkFile, uploadMedia, loadCounts,
 		setCount: (k, v) => { S.counts[k] = v; paintBadges(); } };
-	['orders', 'shop', 'shopset', 'videos', 'tree', 'backup', 'members', 'comments', 'logs'].forEach((k) => { if (typeof EXT[k] === 'function') VIEWS[k] = (params) => EXT[k](params, HELP); });
-	const shopDirty = () => typeof EXT.shopDirty === 'function' && EXT.shopDirty();
+	['orders', 'shop', 'shopset', 'videos', 'tree', 'backup', 'members', 'comments', 'logs', 'showcase'].forEach((k) => { if (typeof EXT[k] === 'function') VIEWS[k] = (params) => EXT[k](params, HELP); });
+	const shopDirty = () => (typeof EXT.shopDirty === 'function' && EXT.shopDirty()) || (typeof EXT.showcaseDirty === 'function' && EXT.showcaseDirty());
 	let here = location.hash, skip = false;
 	window.addEventListener('beforeunload', (e) => { if ((W.dirty && main.querySelector('.tp-editor')) || shopDirty()) { e.preventDefault(); e.returnValue = ''; } });
 	async function route() {
@@ -1994,6 +1994,12 @@
 			skip = true; history.replaceState(null, '', here); skip = false;
 			if (!(await ask('تغییرات فروشگاه ذخیره نشده‌اند', 'تغییرات فهرست محصولات هنوز روی سایت نرفته است. بدون ذخیره بیرون بروید؟', { icon: 'warn', ok: 'بیرون برو' }))) return;
 			history.replaceState(null, '', target);
+		}
+		if (typeof EXT.showcaseDirty === 'function' && here.split('?')[0] === '#showcase' && location.hash.split('?')[0] !== '#showcase' && EXT.showcaseDirty.call(null, true)) {
+			const target = location.hash;
+			skip = true; history.replaceState(null, '', here); skip = false;
+			if (!(await ask('تغییرات ویترین ذخیره نشده‌اند', 'چیدمان تازهٔ صفحهٔ اول هنوز روی سایت نرفته است. بدون ذخیره بیرون بروید؟', { icon: 'warn', ok: 'بیرون برو' }))) return;
+			EXT.showcaseDiscard(); history.replaceState(null, '', target);
 		}
 		here = location.hash;
 		document.body.classList.remove('tp-focus');

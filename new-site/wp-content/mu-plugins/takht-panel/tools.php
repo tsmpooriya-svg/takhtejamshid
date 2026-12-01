@@ -319,6 +319,8 @@ add_action(
 		$route( '/quality', 'GET', 'takht_tools_quality' );
 		$route( '/showcase', 'GET', 'takht_tools_showcase_get' );
 		$route( '/showcase', 'POST', 'takht_tools_showcase_set' );
+		$route( '/showcase/preview', 'POST', 'takht_tools_showcase_preview' );
+		$route( '/showcase/restore', 'POST', 'takht_tools_showcase_restore' );
 		$route( '/replace/preview', 'POST', 'takht_tools_replace_preview' );
 		$route( '/replace/apply', 'POST', 'takht_tools_replace_apply' );
 		$route( '/counts', 'GET', 'takht_tools_counts' );
@@ -755,32 +757,223 @@ function takht_tools_quality( WP_REST_Request $req ) {
 	return $out;
 }
 
-/* ---------- home showcase ---------- */
+/* ---------- home showcase (rebuilt 2026-12-01, owner: «کل صفحه باگه و خیلی کم آپشنه»): number of cards, how empty places
+   fill, featured expiry, «تازه‌ترین مطلب» newest / pinned / off, home sections on/off, last 10 versions. The theme reads the
+   option through tg_showcase_opts() / tg_home_latest() / tg_fresh_post(). ---------- */
 function takht_showcase() {
+	if ( function_exists( 'tg_showcase_opts' ) ) {
+		return tg_showcase_opts();
+	}
 	$s = get_option( 'takht_showcase', array() );
-	return array(
-		'featured' => (int) ( $s['featured'] ?? 0 ),
-		'picks'    => array_values( array_filter( array_map( 'intval', (array) ( $s['picks'] ?? array() ) ) ) ),
+	$s = is_array( $s ) ? $s : array();
+	return array_merge(
+		$s,
+		array(
+			'featured' => (int) ( $s['featured'] ?? 0 ),
+			'picks'    => array_values( array_filter( array_map( 'intval', (array) ( $s['picks'] ?? array() ) ) ) ),
+			'count'    => 9,
+		)
 	);
+}
+
+function takht_sc_ok( $id ) {
+	return $id && 'post' === get_post_type( $id ) && 'publish' === get_post_status( $id );
+}
+
+/** A row for the panel: title, link, views, photo (small copy), category, publish date, and where it came from. */
+function takht_sc_row( $id, $src = '' ) {
+	$r    = takht_tools_row( $id );
+	$img  = function_exists( 'tg_image' ) ? tg_image( $id ) : '';
+	$cats = get_the_category( $id );
+	$r['thumb'] = $img && function_exists( 'tg_img' ) ? tg_img( $img, 240 ) : $img;
+	$r['cat']   = $cats ? html_entity_decode( $cats[0]->name, ENT_QUOTES, 'UTF-8' ) : '';
+	$r['pub']   = get_post_time( 'c', true, $id );
+	if ( $src ) {
+		$r['src'] = $src;
+	}
+	return $r;
+}
+
+/** What the home page shows with these settings: «تازه‌ترین مطلب» + the «تازه‌های آرشیو» cards (same rules as front-page.php). */
+function takht_sc_resolve( $draft = null ) {
+	if ( null !== $draft ) {
+		$f = fn() => $draft;
+		add_filter( 'pre_option_takht_showcase', $f );
+	}
+	$o     = takht_showcase();
+	$fresh = function_exists( 'tg_fresh_post' ) ? tg_fresh_post() : null;
+	$rows  = array();
+	if ( function_exists( 'tg_home_latest' ) ) {
+		$src = tg_home_latest( $o['count'] + 1, true );
+		if ( $fresh ) {
+			unset( $src[ $fresh->ID ] );
+		}
+		foreach ( array_slice( $src, 0, $o['count'], true ) as $id => $s ) {
+			$rows[] = takht_sc_row( $id, $s );
+		}
+	}
+	if ( null !== $draft ) {
+		remove_filter( 'pre_option_takht_showcase', $f );
+	}
+	return array( 'preview' => $rows, 'freshNow' => $fresh ? takht_sc_row( $fresh->ID ) : null );
+}
+
+/** Settings sent by the panel, checked, on top of the saved ones (keys not sent stay as they are). */
+function takht_sc_clean( $in, $base ) {
+	$o = is_array( $base ) ? $base : array();
+	if ( array_key_exists( 'count', $in ) ) {
+		$o['count'] = in_array( (int) $in['count'], array( 5, 9, 13 ), true ) ? (int) $in['count'] : 9;
+	}
+	$count = in_array( (int) ( $o['count'] ?? 9 ), array( 5, 9, 13 ), true ) ? (int) $o['count'] : 9;
+	if ( array_key_exists( 'featured', $in ) ) {
+		$f             = absint( $in['featured'] );
+		$o['featured'] = takht_sc_ok( $f ) ? $f : 0;
+	}
+	if ( array_key_exists( 'featured_until', $in ) ) {
+		$t                   = (int) $in['featured_until'];
+		$o['featured_until'] = $t > time() ? $t : 0;
+	}
+	if ( empty( $o['featured'] ) ) {
+		$o['featured_until'] = 0;
+	}
+	if ( array_key_exists( 'picks', $in ) || array_key_exists( 'count', $in ) || array_key_exists( 'featured', $in ) ) {
+		$picks      = array_key_exists( 'picks', $in ) ? (array) $in['picks'] : (array) ( $o['picks'] ?? array() );
+		$picks      = array_values( array_unique( array_filter( array_map( 'absint', $picks ), 'takht_sc_ok' ) ) );
+		$o['picks'] = array_slice( array_values( array_diff( $picks, array( (int) ( $o['featured'] ?? 0 ) ) ) ), 0, max( 12, $count - 1 ) );
+	}
+	if ( array_key_exists( 'fill', $in ) ) {
+		$o['fill'] = in_array( $in['fill'], array( 'newest', 'popular', 'random', 'cat' ), true ) ? $in['fill'] : 'newest';
+	}
+	if ( array_key_exists( 'fill_cat', $in ) ) {
+		$c             = absint( $in['fill_cat'] );
+		$o['fill_cat'] = $c && term_exists( $c, 'category' ) ? $c : 0;
+	}
+	if ( 'cat' === ( $o['fill'] ?? '' ) && empty( $o['fill_cat'] ) ) {
+		$o['fill'] = 'newest';
+	}
+	if ( array_key_exists( 'photo_only', $in ) ) {
+		$o['photo_only'] = (bool) $in['photo_only'];
+	}
+	if ( array_key_exists( 'exclude_cats', $in ) ) {
+		$o['exclude_cats'] = array_values( array_filter( array_map( 'absint', (array) $in['exclude_cats'] ), fn( $c ) => $c && term_exists( $c, 'category' ) ) );
+	}
+	if ( array_key_exists( 'fresh_mode', $in ) ) {
+		$o['fresh_mode'] = in_array( $in['fresh_mode'], array( 'newest', 'pin', 'off' ), true ) ? $in['fresh_mode'] : 'newest';
+	}
+	if ( array_key_exists( 'fresh_pin', $in ) ) {
+		$f              = absint( $in['fresh_pin'] );
+		$o['fresh_pin'] = takht_sc_ok( $f ) ? $f : 0;
+	}
+	if ( 'pin' === ( $o['fresh_mode'] ?? '' ) && empty( $o['fresh_pin'] ) ) {
+		$o['fresh_mode'] = 'newest';
+	}
+	if ( array_key_exists( 'hide', $in ) ) {
+		$keys      = function_exists( 'tg_home_sections' ) ? array_keys( tg_home_sections() ) : array();
+		$o['hide'] = array_values( array_intersect( array_map( 'sanitize_key', (array) $in['hide'] ), $keys ) );
+	}
+	return $o;
+}
+
+/** One line about a saved version, for the history list. */
+function takht_sc_summary( $o ) {
+	$o     = is_array( $o ) ? $o : array();
+	$bits  = array();
+	$fills = array( 'newest' => 'پر کردن با تازه‌ترین‌ها', 'popular' => 'پر کردن با پربازدیدها', 'random' => 'پر کردن تصادفی', 'cat' => 'پر کردن از یک دسته' );
+	$bits[] = ! empty( $o['featured'] ) ? 'ویژه: «' . html_entity_decode( get_the_title( (int) $o['featured'] ), ENT_QUOTES, 'UTF-8' ) . '»' : 'بدون مقالهٔ ویژه';
+	$bits[] = count( (array) ( $o['picks'] ?? array() ) ) . ' برگزیده';
+	$bits[] = (int) ( $o['count'] ?? 9 ) . ' کارت';
+	$bits[] = $fills[ $o['fill'] ?? 'newest' ] ?? '';
+	if ( ! empty( $o['hide'] ) ) {
+		$bits[] = count( (array) $o['hide'] ) . ' بخش خاموش';
+	}
+	return implode( '، ', array_filter( $bits ) );
 }
 
 function takht_tools_showcase_get() {
-	$s = takht_showcase();
-	$ok = fn( $id ) => $id && 'publish' === get_post_status( $id );
+	$o   = takht_showcase();
+	$res = takht_sc_resolve();
+	global $wpdb;
+	$in   = array_merge( array( (int) $o['featured'] ), $o['picks'] );
+	$rows = fn( $ids ) => array_values( array_map( 'takht_sc_row', array_slice( array_values( array_filter( array_map( 'intval', (array) $ids ), 'takht_sc_ok' ) ), 0, 10 ) ) );
+	$t    = $wpdb->prefix . 'takht_views';
+	$pop  = $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$t} WHERE day >= %s GROUP BY post_id ORDER BY SUM(n) DESC LIMIT 20", gmdate( 'Y-m-d', time() - 30 * DAY_IN_SECONDS ) ) ); // phpcs:ignore
+	$cats = array();
+	foreach ( get_categories( array( 'hide_empty' => true ) ) as $c ) {
+		$cats[] = array( 'id' => (int) $c->term_id, 'name' => html_entity_decode( $c->name, ENT_QUOTES, 'UTF-8' ), 'n' => (int) $c->count, 'parent' => (int) $c->parent );
+	}
+	$secs = array();
+	foreach ( ( function_exists( 'tg_home_sections' ) ? tg_home_sections() : array() ) as $k => $label ) {
+		$secs[] = array( 'id' => $k, 'label' => $label );
+	}
+	$hist = array();
+	foreach ( (array) get_option( 'takht_showcase_hist', array() ) as $h ) {
+		$u      = get_userdata( (int) ( $h['by'] ?? 0 ) );
+		$hist[] = array( 'at' => (int) $h['at'], 'by' => $u ? $u->display_name : '', 'text' => takht_sc_summary( $h['o'] ?? array() ) );
+	}
 	return array(
-		'featured' => $ok( $s['featured'] ) ? takht_tools_row( $s['featured'] ) : null,
-		'picks'    => array_values( array_map( 'takht_tools_row', array_filter( $s['picks'], $ok ) ) ),
+		'opts'     => array(
+			'count'          => (int) $o['count'],
+			'fill'           => $o['fill'] ?? 'newest',
+			'fill_cat'       => (int) ( $o['fill_cat'] ?? 0 ),
+			'photo_only'     => ! empty( $o['photo_only'] ),
+			'exclude_cats'   => array_values( array_map( 'intval', (array) ( $o['exclude_cats'] ?? array() ) ) ),
+			'fresh_mode'     => $o['fresh_mode'] ?? 'newest',
+			'hide'           => array_values( (array) ( $o['hide'] ?? array() ) ),
+			'featured_until' => (int) ( $o['featured_until'] ?? 0 ),
+		),
+		'featured' => takht_sc_ok( $o['featured'] ) ? takht_sc_row( $o['featured'] ) : null,
+		'picks'    => array_values( array_map( 'takht_sc_row', array_filter( $o['picks'], 'takht_sc_ok' ) ) ),
+		'freshPin' => takht_sc_ok( (int) ( $o['fresh_pin'] ?? 0 ) ) ? takht_sc_row( (int) $o['fresh_pin'] ) : null,
+		'freshNow' => $res['freshNow'],
+		'preview'  => $res['preview'],
+		'suggest'  => array(
+			'popular' => $rows( array_diff( array_map( 'intval', (array) $pop ), $in ) ),
+			'alltime' => $rows( array_diff( get_posts( array( 'numberposts' => 20, 'fields' => 'ids', 'meta_key' => '_takht_hits', 'orderby' => 'meta_value_num', 'order' => 'DESC', 'ignore_sticky_posts' => true ) ), $in ) ),
+			'newest'  => $rows( array_diff( get_posts( array( 'numberposts' => 20, 'fields' => 'ids', 'ignore_sticky_posts' => true ) ), $in ) ),
+		),
+		'sticky'   => count( array_filter( array_map( 'intval', (array) get_option( 'sticky_posts', array() ) ), 'takht_sc_ok' ) ),
+		'cats'     => $cats,
+		'sections' => $secs,
+		'hist'     => $hist,
 	);
 }
 
-function takht_tools_showcase_set( WP_REST_Request $req ) {
-	$ok       = fn( $id ) => $id && 'post' === get_post_type( $id ) && 'publish' === get_post_status( $id );
-	$featured = absint( $req['featured'] );
-	$picks    = array_values( array_unique( array_filter( array_map( 'absint', (array) $req['picks'] ), $ok ) ) );
-	$picks    = array_slice( array_values( array_diff( $picks, array( $featured ) ) ), 0, 8 );
-	update_option( 'takht_showcase', array( 'featured' => $ok( $featured ) ? $featured : 0, 'picks' => $picks ), false );
-	takht_log( 'showcase', $featured, count( $picks ) . ' مقالهٔ برگزیده' );
+/** Preview of unsaved settings (nothing is stored). */
+function takht_tools_showcase_preview( WP_REST_Request $req ) {
+	$draft = takht_sc_clean( (array) $req->get_json_params(), get_option( 'takht_showcase', array() ) );
+	return takht_sc_resolve( $draft );
+}
+
+function takht_sc_store( $new, $what ) {
+	$old = get_option( 'takht_showcase', array() );
+	if ( $old !== $new ) {
+		$hist = (array) get_option( 'takht_showcase_hist', array() );
+		array_unshift( $hist, array( 'at' => time(), 'by' => get_current_user_id(), 'o' => is_array( $old ) ? $old : array() ) );
+		update_option( 'takht_showcase_hist', array_slice( $hist, 0, 10 ), false );
+		update_option( 'takht_showcase', $new, false );
+		delete_transient( 'tg_sc_pop30' );
+		takht_log( 'showcase', (int) ( $new['featured'] ?? 0 ), $what );
+	}
 	return takht_tools_showcase_get();
+}
+
+function takht_tools_showcase_set( WP_REST_Request $req ) {
+	$in  = (array) $req->get_json_params();
+	if ( ! $in ) {
+		$in = $req->get_params();
+	}
+	$new = takht_sc_clean( $in, get_option( 'takht_showcase', array() ) );
+	return takht_sc_store( $new, takht_sc_summary( $new ) );
+}
+
+/** Bring back one of the saved versions (the current one goes into the history, so this can be undone too). */
+function takht_tools_showcase_restore( WP_REST_Request $req ) {
+	foreach ( (array) get_option( 'takht_showcase_hist', array() ) as $h ) {
+		if ( (int) $h['at'] === (int) $req['at'] ) {
+			return takht_sc_store( (array) ( $h['o'] ?? array() ), 'نسخهٔ قبلی برگشت: ' . takht_sc_summary( $h['o'] ?? array() ) );
+		}
+	}
+	return new WP_Error( 'takht_sc', 'این نسخه پیدا نشد.', array( 'status' => 404 ) );
 }
 
 /* ---------- search & replace ---------- */

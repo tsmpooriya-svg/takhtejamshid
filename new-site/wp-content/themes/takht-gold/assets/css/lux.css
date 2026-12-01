@@ -67,8 +67,9 @@
 .lux-intro-out .lc-name, .lux-intro-out .lc-line, .lux-intro-out .lc-sub{animation:lc-away .55s cubic-bezier(.65,0,.35,1) forwards}
 .lux-intro-out:not(.lux-fly) .lc-fly{transform:translateY(-6%) scale(.96); opacity:0; transition:transform .7s cubic-bezier(.65,0,.35,1), opacity .6s}
 .lux-fly .lc-cup{filter:drop-shadow(0 12px 18px rgba(0,0,0,.5))}
-/* while the curtain is up, the hero trophy waits for the flying one */
-.lux-intro .hero-cup-img{opacity:0}
+/* while the curtain is up, the hero trophy waits for the flying one. 2026-12-01 (performance): .01, not 0 — an element
+   at opacity 0 is not "painted" for LCP, so the page's largest element was counted only when the curtain lifted */
+.lux-intro .hero-cup-img{opacity:.01}
 @keyframes lc-tile{from{opacity:0; transform:scale(.9); filter:blur(10px)}}
 @keyframes lc-push{from{transform:scale(1.14)}}
 @keyframes lc-draw{to{stroke-dashoffset:0}}

@@ -35,7 +35,7 @@
 		var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), motes = [], running = false, last = 0;
 		var size = function () {
 			var r = hero.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-			var want = Math.round(Math.min(110, W * H / 14000));
+			var want = Math.round(Math.min(W < 700 ? 40 : 90, W * H / 16000));
 			while (motes.length < want) motes.push(mote(true));
 			motes.length = want;
 		};
@@ -43,6 +43,8 @@
 			var depth = Math.random();
 			return { x: Math.random() * W, y: anywhere ? Math.random() * H : H + 10, r: 0.5 + depth * 1.9, vy: -(4 + depth * 16), vx: (Math.random() - 0.5) * 6, ph: Math.random() * 6.28, tw: 0.6 + Math.random() * 1.6, a: 0.18 + depth * 0.55 };
 		};
+		var sprite = document.createElement('canvas'); sprite.width = sprite.height = 32;
+		(function () { var sc = sprite.getContext('2d'), sg = sc.createRadialGradient(16, 16, 0, 16, 16, 16); sg.addColorStop(0, 'rgba(255,232,160,1)'); sg.addColorStop(1, 'rgba(216,178,74,0)'); sc.fillStyle = sg; sc.fillRect(0, 0, 32, 32); })();
 		var frame = function (now) {
 			if (!running) return;
 			var dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
@@ -51,11 +53,11 @@
 				var m = motes[i];
 				m.y += m.vy * dt; m.x += (m.vx + Math.sin(now / 1400 + m.ph) * 5) * dt;
 				if (m.y < -12 || m.x < -12 || m.x > W + 12) { motes[i] = m = mote(false); }
-				var alpha = m.a * (0.55 + 0.45 * Math.sin(now / 1000 * m.tw + m.ph));
-				var g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r * 3.2);
-				g.addColorStop(0, 'rgba(255,232,160,' + alpha.toFixed(3) + ')'); g.addColorStop(1, 'rgba(216,178,74,0)');
-				ctx.fillStyle = g; ctx.beginPath(); ctx.arc(m.x, m.y, m.r * 3.2, 0, 6.2832); ctx.fill();
+				var alpha = m.a * (0.55 + 0.45 * Math.sin(now / 1000 * m.tw + m.ph)), rr = m.r * 3.2;
+				// 2026-12-01 (performance): the glow is one pre-drawn sprite, stamped with its alpha
+				ctx.globalAlpha = alpha; ctx.drawImage(sprite, m.x - rr, m.y - rr, rr * 2, rr * 2);
 			}
+			ctx.globalAlpha = 1;
 			requestAnimationFrame(frame);
 		};
 		var play = function (on) { if (on && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); } else if (!on) running = false; };

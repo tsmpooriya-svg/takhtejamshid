@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TG_VERSION', '1.14.0' );
+define( 'TG_VERSION', '1.14.2' );
 
 /* ============================================================
    Setup and assets
@@ -77,15 +77,119 @@ add_action( 'wp_enqueue_scripts', function () {
  * «تازه‌های آرشیو» on the home page: the showcase chosen in the panel (featured article, then the owner's picks),
  * then pinned (sticky) articles, then the newest — no article twice. With nothing chosen it is simply the newest.
  */
-function tg_home_latest( $n = 9 ) {
-	$s   = get_option( 'takht_showcase', array() );
-	$ids = array_merge( array( (int) ( $s['featured'] ?? 0 ) ), array_map( 'intval', (array) ( $s['picks'] ?? array() ) ), array_map( 'intval', (array) get_option( 'sticky_posts', array() ) ) );
-	$ids = array_values( array_unique( array_filter( $ids, fn( $id ) => $id && 'post' === get_post_type( $id ) && 'publish' === get_post_status( $id ) ) ) );
-	$out = array_map( 'get_post', array_slice( $ids, 0, $n ) );
-	if ( count( $out ) < $n ) {
-		$out = array_merge( $out, get_posts( array( 'numberposts' => $n - count( $out ), 'post__not_in' => $ids, 'ignore_sticky_posts' => true ) ) );
+/* «ویترین صفحهٔ اول» settings (2026-12-01, owner: the showcase page had too few options). Option `takht_showcase`,
+   edited in «پنل ← محتوا ← ویترین صفحهٔ اول» (mu-plugin takht-panel/tools.php). */
+function tg_showcase_opts() {
+	$s = get_option( 'takht_showcase', array() );
+	$s = is_array( $s ) ? $s : array();
+	$o = wp_parse_args(
+		$s,
+		array(
+			'featured'       => 0,
+			'featured_until' => 0,          // timestamp; 0 = no end
+			'picks'          => array(),
+			'count'          => 9,          // cards in «تازه‌های آرشیو»: 5 | 9 | 13 (one big + 4 / 8 / 12)
+			'fill'           => 'newest',   // empty places: newest | popular (30 days) | random (changes daily) | cat
+			'fill_cat'       => 0,
+			'photo_only'     => false,      // fill only with articles that have a photo
+			'exclude_cats'   => array(),    // never fill from these categories
+			'fresh_mode'     => 'newest',   // «تازه‌ترین مطلب»: newest | pin | off
+			'fresh_pin'      => 0,
+			'hide'           => array(),    // home sections switched off (section ids)
+		)
+	);
+	$o['count']        = in_array( (int) $o['count'], array( 5, 9, 13 ), true ) ? (int) $o['count'] : 9;
+	$o['picks']        = array_values( array_filter( array_map( 'intval', (array) $o['picks'] ) ) );
+	$o['exclude_cats'] = array_values( array_filter( array_map( 'intval', (array) $o['exclude_cats'] ) ) );
+	$o['hide']         = array_values( array_filter( array_map( 'sanitize_key', (array) $o['hide'] ) ) );
+	return $o;
+}
+
+/** Home section ids the showcase can switch off (id => label). */
+function tg_home_sections() {
+	return array(
+		'marquee'         => 'نوار نام باشگاه‌ها',
+		'fresh'           => 'تازه‌ترین مطلب',
+		'today'           => 'امروز در تاریخ ورزش ایران',
+		'archive-preview' => 'تازه‌های آرشیو',
+		'shop-preview'    => 'فروشگاه',
+		'seasons'         => 'فصل‌های مسابقات',
+		'topics'          => 'همهٔ دسته‌های آرشیو',
+		'legends'         => 'چهره‌ها',
+		'quiz'            => 'این کیست؟',
+		'video-preview'   => 'سینمای تخت جمشید',
+		'gallery-preview' => 'گالری عکس',
+		'about-teaser'    => 'دربارهٔ جام',
+	);
+}
+
+/** Articles for the automatic places, in the chosen order (ids), not counting $skip. */
+function tg_showcase_fill_ids( $o, $want, $skip ) {
+	$base = array( 'post_type' => 'post', 'post_status' => 'publish', 'fields' => 'ids', 'ignore_sticky_posts' => true, 'no_found_rows' => true );
+	if ( $o['exclude_cats'] ) {
+		$base['category__not_in'] = $o['exclude_cats'];
+	}
+	if ( 'cat' === $o['fill'] && $o['fill_cat'] ) {
+		$base['cat'] = (int) $o['fill_cat'];
+	}
+	$pool = $want * ( $o['photo_only'] ? 6 : 2 ) + count( $skip );
+	if ( 'popular' === $o['fill'] ) {
+		global $wpdb;
+		$key = 'tg_sc_pop30';
+		$ids = get_transient( $key );
+		if ( false === $ids ) {
+			$t   = $wpdb->prefix . 'takht_views';
+			$ids = $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$t} WHERE day >= %s GROUP BY post_id ORDER BY SUM(n) DESC LIMIT 300", gmdate( 'Y-m-d', time() - 30 * DAY_IN_SECONDS ) ) ); // phpcs:ignore
+			$ids = array_map( 'intval', (array) $ids );
+			set_transient( $key, $ids, HOUR_IN_SECONDS );
+		}
+		$ids = $ids ? get_posts( $base + array( 'post__in' => $ids, 'orderby' => 'post__in', 'numberposts' => 300 ) ) : array();
+	} elseif ( 'random' === $o['fill'] ) {
+		$all = get_posts( $base + array( 'numberposts' => 1500, 'orderby' => 'date', 'order' => 'DESC' ) );
+		mt_srand( (int) wp_date( 'Ymd' ) ); // the same choice all day
+		shuffle( $all );
+		mt_srand();
+		$ids = $all;
+	} else {
+		$ids = get_posts( $base + array( 'numberposts' => $pool, 'orderby' => 'date', 'order' => 'DESC' ) );
+	}
+	$out = array();
+	foreach ( $ids as $id ) {
+		if ( in_array( (int) $id, $skip, true ) ) {
+			continue;
+		}
+		if ( $o['photo_only'] && ! tg_image( $id ) ) {
+			continue;
+		}
+		$out[] = (int) $id;
+		if ( count( $out ) >= $want ) {
+			break;
+		}
 	}
 	return $out;
+}
+
+/** The «تازه‌های آرشیو» list: featured → picks → sticky → automatic fill. With $explain, rows say where each came from. */
+function tg_home_latest( $n = 9, $explain = false ) {
+	$o    = tg_showcase_opts();
+	$ok   = fn( $id ) => $id && 'post' === get_post_type( $id ) && 'publish' === get_post_status( $id );
+	$feat = $o['featured'] && ( ! $o['featured_until'] || $o['featured_until'] > time() ) ? (int) $o['featured'] : 0;
+	$src  = array();
+	foreach ( array_merge( array( $feat ), $o['picks'], array_map( 'intval', (array) get_option( 'sticky_posts', array() ) ) ) as $i => $id ) {
+		if ( $ok( $id ) && ! isset( $src[ $id ] ) ) {
+			$src[ $id ] = $id === $feat ? 'featured' : ( in_array( $id, $o['picks'], true ) ? 'pick' : 'sticky' );
+		}
+	}
+	$src = array_slice( $src, 0, $n, true );
+	if ( count( $src ) < $n ) {
+		foreach ( tg_showcase_fill_ids( $o, $n - count( $src ), array_keys( $src ) ) as $id ) {
+			$src[ $id ] = 'auto';
+		}
+	}
+	if ( $explain ) {
+		return $src;
+	}
+	return array_values( array_filter( array_map( 'get_post', array_keys( $src ) ) ) );
 }
 
 /**
@@ -94,9 +198,30 @@ function tg_home_latest( $n = 9 ) {
  * whatever the showcase says; the showcase keeps deciding the «تازه‌های آرشیو» grid below it.
  */
 function tg_fresh_post() {
+	// 2026-12-01: the showcase can pin another article here or switch the spotlight off
+	$o = function_exists( 'tg_showcase_opts' ) ? tg_showcase_opts() : array( 'fresh_mode' => 'newest' );
+	if ( 'off' === $o['fresh_mode'] ) {
+		return null;
+	}
+	if ( 'pin' === $o['fresh_mode'] && $o['fresh_pin'] && 'publish' === get_post_status( $o['fresh_pin'] ) && 'post' === get_post_type( $o['fresh_pin'] ) ) {
+		return get_post( $o['fresh_pin'] );
+	}
 	$p = get_posts( array( 'numberposts' => 1, 'ignore_sticky_posts' => true, 'orderby' => 'date', 'order' => 'DESC', 'post_status' => 'publish' ) );
 	return $p ? $p[0] : null;
 }
+
+// home sections switched off in the showcase: hidden by id (their content is still built, so links keep working)
+add_action( 'wp_head', function () {
+	if ( ! is_front_page() || ! function_exists( 'tg_showcase_opts' ) ) {
+		return;
+	}
+	$hide = array_intersect( tg_showcase_opts()['hide'], array_keys( tg_home_sections() ) );
+	if ( ! $hide ) {
+		return;
+	}
+	$sel = array_map( fn( $id ) => 'marquee' === $id ? '#home .lux-marquee' : '#' . $id, $hide );
+	echo '<style id="tg-home-hide">' . esc_html( implode( ',', $sel ) ) . '{display:none !important}</style>' . "\n";
+}, 20 );
 
 /** «امروز» / «دیروز» / «۵ روز پیش» / … for a post's publication date; older than two months → the plain date. */
 function tg_ago( $post = null ) {
@@ -188,6 +313,10 @@ add_action( 'wp_head', function () {
 		echo '<link rel="icon" type="image/png" href="' . esc_url( $img . 'favicon-32.png' ) . '" sizes="32x32">' . "\n";
 		echo '<link rel="icon" type="image/png" href="' . esc_url( $img . 'icon-192.png' ) . '" sizes="192x192">' . "\n";
 		echo '<link rel="apple-touch-icon" href="' . esc_url( $img . 'apple-touch-icon.png' ) . '">' . "\n";
+	}
+	if ( is_front_page() ) { // 2026-12-01 (performance): the hero trophy (LCP) and the Nastaliq title face arrive first
+		echo '<link rel="preload" as="image" href="' . esc_url( get_template_directory_uri() . '/assets/img/trophy-sm.webp' ) . '" fetchpriority="high">' . "\n";
+		printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( get_template_directory_uri() . '/assets/fonts/irannastaliq.woff2' ) );
 	}
 	foreach ( array( 'f0', 'f4' ) as $f ) { // Lalezar + Vazirmatn (Arabic script)
 		printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( get_template_directory_uri() . "/assets/fonts/$f.woff2" ) );

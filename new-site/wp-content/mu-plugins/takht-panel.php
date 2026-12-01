@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TAKHT_PANEL_VERSION', '1.18.9' );
+define( 'TAKHT_PANEL_VERSION', '1.19.1' );
 define( 'TAKHT_PANEL_CAP', 'edit_others_posts' ); // editors and administrators.
 
 // 2026-11-17: broken links, missing photos, reports, quality, showcase, search & replace, statistics. See the file header.
@@ -77,8 +77,9 @@ add_action(
 		wp_enqueue_script( 'takht-panel-tree', $base . 'panel-tree.js', array(), TAKHT_PANEL_VERSION, true ); // «فهرست تاریخی» (2026-11-20)
 		wp_enqueue_script( 'takht-panel-backup', $base . 'panel-backup.js', array(), TAKHT_PANEL_VERSION, true );
 		wp_enqueue_script( 'takht-panel-logs', $base . 'panel-logs.js', array(), TAKHT_PANEL_VERSION, true ); // «گزارش رویدادها» (2026-11-29) // «پشتیبان‌ها» (2026-11-20)
+		wp_enqueue_script( 'takht-panel-showcase', $base . 'panel-showcase.js', array(), TAKHT_PANEL_VERSION, true ); // «ویترین صفحهٔ اول» (2026-12-01)
 		wp_enqueue_script( 'takht-panel-members', $base . 'panel-members.js', array(), TAKHT_PANEL_VERSION, true ); // «کاربران سایت» + «نظرها» (2026-11-27)
-		wp_enqueue_script( 'takht-panel', $base . 'panel.js', array( 'wp-api-fetch', 'takht-panel-shop', 'takht-panel-video', 'takht-panel-tree', 'takht-panel-backup', 'takht-panel-members', 'takht-panel-logs' ), TAKHT_PANEL_VERSION, true );
+		wp_enqueue_script( 'takht-panel', $base . 'panel.js', array( 'wp-api-fetch', 'takht-panel-shop', 'takht-panel-video', 'takht-panel-tree', 'takht-panel-backup', 'takht-panel-members', 'takht-panel-logs', 'takht-panel-showcase' ), TAKHT_PANEL_VERSION, true );
 		wp_localize_script(
 			'takht-panel',
 			'TAKHT_PANEL',

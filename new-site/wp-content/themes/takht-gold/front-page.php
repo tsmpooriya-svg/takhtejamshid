@@ -8,7 +8,8 @@ $stats   = tg_stats();
 $seasons = tg_seasons();
 $legends = array_slice( tg_legends(), 0, 6 );
 $fresh   = tg_fresh_post(); // the newest article, shown big right under the hero
-$latest  = array_slice( array_values( array_filter( tg_home_latest( 10 ), fn( $p ) => ! $fresh || $p->ID !== $fresh->ID ) ), 0, 9 ); // 9 = one featured card (2x2) + 8, see ui21.css; order set in «پنل ← ویترین صفحهٔ اول»
+$sc_n    = function_exists( 'tg_showcase_opts' ) ? tg_showcase_opts()['count'] : 9; // 5 | 9 | 13, set in the showcase
+$latest  = array_slice( array_values( array_filter( tg_home_latest( $sc_n + 1 ), fn( $p ) => ! $fresh || $p->ID !== $fresh->ID ) ), 0, $sc_n ); // 9 = one featured card (2x2) + 8, see ui21.css; order set in «پنل ← ویترین صفحهٔ اول»
 $fresh_new = $fresh && ( time() - get_post_timestamp( $fresh ) ) < 30 * DAY_IN_SECONDS; // «تازه» ribbon and badge only for a really new one
 // shop band right under the hero (inc/shop.php; on/off and count in «پنل ← فروشگاه ← تنظیمات»)
 $shop_s     = function_exists( 'tg_shop_settings' ) ? tg_shop_settings() : null;
@@ -86,7 +87,7 @@ foreach ( $latest as $p ) {
 					<span class="hero-cup-floor"></span>
 				</div>
 				<?php foreach ( $plates as $i => $src ) : ?>
-					<figure class="plate plate-<?php echo (int) $i + 1; ?>"><img src="<?php echo esc_url( function_exists( 'tg_img' ) ? tg_img( $src, 800 ) : $src ); ?>" alt="" fetchpriority="<?php echo 0 === $i ? 'high' : 'auto'; ?>"></figure>
+					<figure class="plate plate-<?php echo (int) $i + 1; ?>"><img <?php echo function_exists( 'tg_img_attrs' ) ? tg_img_attrs( $src, 0 === $i ? '(max-width:700px) 34vw, 340px' : '(max-width:700px) 28vw, 220px', array( 240, 480, 800 ) ) : 'src="' . esc_url( $src ) . '"'; // phpcs:ignore ?> alt="" fetchpriority="<?php echo 0 === $i ? 'high' : 'auto'; ?>"<?php echo 0 === $i ? '' : ' loading="lazy"'; ?> decoding="async"></figure>
 				<?php endforeach; ?>
 			</div>
 		</div>
@@ -247,7 +248,7 @@ foreach ( $latest as $p ) {
 		?>
 	<section class="section vid-home" id="video-preview">
 		<div class="section-head reveal">
-			<div><span class="kicker">کانال یوتیوب جام تخت جمشید</span><h2 class="section-title">ویدیوها</h2></div>
+			<div><span class="kicker">کانال یوتیوب جام تخت جمشید</span><h2 class="section-title">سینمای تخت جمشید</h2></div>
 			<div class="vid-arrows"><button type="button" data-dir="prev" aria-label="ویدیوهای قبلی" style="transform:scaleX(-1)"><?php echo tg_icon( 'arrow', 18 ); // phpcs:ignore ?></button><button type="button" data-dir="next" aria-label="ویدیوهای بعدی"><?php echo tg_icon( 'arrow', 18 ); // phpcs:ignore ?></button></div>
 		</div>
 		<?php foreach ( array_filter( tg_videos(), fn( $x ) => 'none' !== $x['live'] ) as $l ) : ?>

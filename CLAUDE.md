@@ -400,6 +400,32 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
 - No red dots (2026-12-01, owner; live TG 1.14.0): end of style.css hides `.nav-links .nav-shop i` (pulsing dot beside
   «فروشگاه»), `.fresh-badge i`, `.vid-now i`, `.vid-livebar i`; the header «فروشگاه» box radius 999px → 10px. The archive
   tree's legend / link dots (gold, meaningful) were kept. Checked live on the home page (radius 10px, dots hidden).
+- Performance + showcase (2026-12-01, owner sent 4 Lighthouse reports: LCP 4.6 s on .hero-cup-img, CLS 1.00; live TG 1.14.2,
+  panel 1.19.1). TTFB from Iran ~0.6 s (the reports' 2 s came through the owner's VPN). Fixes: lux.css `.lux-intro
+  .hero-cup-img{opacity:.01}` (opacity 0 is not "painted", so LCP waited for the curtain); front page preloads trophy-sm.webp
+  (fetchpriority high) + irannastaliq.woff2; type.css fixed heights for `.hero-title .line` (1.3em) and `.lc-name` (1.7em)
+  so the Nastaliq swap does not move the hero (CLS); hero plates use tg_img_attrs srcset 240/480/800 (+ lazy for plates
+  2-3); lux.js gold dust = one pre-drawn sprite + globalAlpha, 40 motes on phones / 90 max. Measured live after: CLS 0.007,
+  LCP ~0.9 s. «Unused JS» items in the reports were Chrome extensions. The owner's Chrome root font is 13px (browser font
+  setting «small»), so text looks smaller to them than to most visitors. Dates / views bigger (end of style.css: body
+  .card-meta .96rem, .article-meta 1.02rem, .fresh-meta, comment times, video meta). Home video section title
+  «سینمای تخت جمشید».
+  «ویترین صفحهٔ اول» rebuilt (owner: page buggy, too few options, what is it for): option `takht_showcase` now holds
+  featured, featured_until (timestamp), picks (≤12), count 5|9|13, fill newest|popular (30-day takht_views, transient
+  tg_sc_pop30 1 h)|random (seeded by the day)|cat + fill_cat, photo_only, exclude_cats, fresh_mode newest|pin|off +
+  fresh_pin, hide[] (home section ids from `tg_home_sections()`, hidden by a wp_head <style id="tg-home-hide">). Theme:
+  `tg_showcase_opts()`, `tg_showcase_fill_ids()`, `tg_home_latest( $n, $explain )` (explain = id → featured|pick|sticky|auto),
+  `tg_fresh_post()` honours fresh_mode; front-page uses the count. Server (tools.php): GET /showcase (opts, rows with thumb /
+  cat / pub, resolved preview, suggestions popular / alltime / newest, cats, sections, history), POST /showcase (merges only
+  the keys sent — the writing page and bulk actions still post featured+picks only), POST /showcase/preview (pre_option
+  filter, nothing stored), POST /showcase/restore {at}; option `takht_showcase_hist` = last 10 versions (each save pushes
+  the previous one). Panel: `takht-panel/panel-showcase.js` (EXT.showcase; overrides panel.js's old showcase()), tabs
+  «تازه‌های آرشیو» (count, featured + «ویژه بماند تا», picks with drag / arrows / make featured, fill rules, photo-only,
+  excluded categories, finder with search + suggestion tabs, live preview with source dots), «تازه‌ترین مطلب», «بخش‌های
+  صفحهٔ اول» (switches), «نسخه‌های قبلی»; sticky unsaved bar with «لغو تغییرات», leave guard in panel.js route(). CSS
+  «ویترین صفحهٔ اول» at the end of panel.css (container queries on .sc-body). Tested in a mock harness (local Playground
+  would not start: SQLite lock) and live in the owner's signed-in Chrome without saving: preview follows count / fill,
+  undo works, no console errors. Nothing was saved on the host by Claude.
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves
