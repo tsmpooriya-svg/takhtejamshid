@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TG_VERSION', '1.15.0' );
+define( 'TG_VERSION', '1.15.1' );
 
 /* ============================================================
    Setup and assets
@@ -298,12 +298,13 @@ add_action( 'wp_head', function () {
 add_action( 'wp_head', function () {
 	// Intro curtain: on the home page it plays on every load, refresh and Back/Forward return (the owner asked for
 	// that, 2026-11-17); on other pages only once per browser session, as before.
+	// 2026-12-01 (owner): on phones (≤700px) once a day per visitor on any page (localStorage tgIntroDay, 24 h), desktop unchanged.
 	$home = is_front_page() ? '1' : '0';
 	// 2026-11-19: longer, staged intro (tile + frame draw, trophy rises, name, exit). A click or key skips it; on the
 	// home page the trophy flies into the hero trophy (.hero-cup-img) before the curtain lifts.
 	$cup = get_template_directory_uri() . '/assets/img/trophy.webp';
 	echo '<link rel="preload" as="image" href="' . esc_url( $cup ) . '" fetchpriority="high">' . "\n";
-	echo "<script>document.documentElement.classList.remove('no-js');(function(d,home){var t=[],on=0;function q(s){return document.querySelector(s)}function end(){t.forEach(clearTimeout);d.classList.remove('lux-intro','lux-intro-out','lux-fly');on=0;removeEventListener('pointerdown',out,true);removeEventListener('keydown',out,true)}function fly(){var c=q('.lc-fly'),h=q('.hero-cup-img');if(!c||!h)return;var a=c.getBoundingClientRect(),b=h.getBoundingClientRect();if(!b.width||b.bottom<0||b.top>innerHeight)return;c.style.transform='translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale('+(b.height/a.height)+')';d.classList.add('lux-fly')}function out(){if(on!==1)return;on=2;t.forEach(clearTimeout);d.classList.add('lux-intro-out');if(home)fly();t=[setTimeout(end,d.classList.contains('lux-fly')?900:1200)]}function play(){end();var c=q('.lc-fly');if(c)c.style.transform='';d.classList.remove('lux-fly');void d.offsetWidth;d.classList.add('lux-intro');on=1;t=[setTimeout(out,2900),setTimeout(end,4200)];addEventListener('pointerdown',out,true);addEventListener('keydown',out,true)}try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(home){play();addEventListener('pageshow',function(e){if(e.persisted)play()});return}if(sessionStorage.getItem('tgIntro'))return;sessionStorage.setItem('tgIntro','1');play()}catch(e){}})(document.documentElement,{$home})</script>\n";
+	echo "<script>document.documentElement.classList.remove('no-js');(function(d,home){var t=[],on=0;function q(s){return document.querySelector(s)}function end(){t.forEach(clearTimeout);d.classList.remove('lux-intro','lux-intro-out','lux-fly');on=0;removeEventListener('pointerdown',out,true);removeEventListener('keydown',out,true)}function fly(){var c=q('.lc-fly'),h=q('.hero-cup-img');if(!c||!h)return;var a=c.getBoundingClientRect(),b=h.getBoundingClientRect();if(!b.width||b.bottom<0||b.top>innerHeight)return;c.style.transform='translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale('+(b.height/a.height)+')';d.classList.add('lux-fly')}function out(){if(on!==1)return;on=2;t.forEach(clearTimeout);d.classList.add('lux-intro-out');if(home)fly();t=[setTimeout(end,d.classList.contains('lux-fly')?900:1200)]}function play(){end();var c=q('.lc-fly');if(c)c.style.transform='';d.classList.remove('lux-fly');void d.offsetWidth;d.classList.add('lux-intro');on=1;t=[setTimeout(out,2900),setTimeout(end,4200)];addEventListener('pointerdown',out,true);addEventListener('keydown',out,true)}try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(matchMedia('(max-width:700px)').matches){var k='tgIntroDay',n=Date.now(),l=0;try{l=+localStorage.getItem(k)||0}catch(x){}if(n-l<864e5&&n>=l)return;try{localStorage.setItem(k,String(n))}catch(x){if(sessionStorage.getItem('tgIntro'))return;sessionStorage.setItem('tgIntro','1')}play();return}if(home){play();addEventListener('pageshow',function(e){if(e.persisted)play()});return}if(sessionStorage.getItem('tgIntro'))return;sessionStorage.setItem('tgIntro','1');play()}catch(e){}})(document.documentElement,{$home})</script>\n";
 	echo '<meta name="theme-color" content="#14100b">' . "\n";
 	$icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314100b'/%3E%3Cpath d='M10 7h12v3a6 6 0 0 1-12 0V7Z' fill='none' stroke='%23d8b24a' stroke-width='1.6'/%3E%3Cpath d='M10 8H7v2a3 3 0 0 0 3 3M22 8h3v2a3 3 0 0 1-3 3M16 16v4M12 24h8l-1-3h-6l-1 3Z' fill='none' stroke='%23d8b24a' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E";
 	if ( ! has_site_icon() ) {

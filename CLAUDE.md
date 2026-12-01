@@ -448,6 +448,11 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   (panel-members.js smsTplHtml / wireSmsTpl / smsTplOut; datalist of sms.ir names, name typed → value guessed), test per
   template via POST members/sms-test {event} with sample values. Not sent for real: the owner creates the templates in
   sms.ir and tests. Checked live (viewing only): login row read 198940 / OTP, 6 rows, shop switches present, no errors.
+- Curtain on phones (2026-12-01, owner: «هر روز روی گوشی به هر کاربر فقط یک بار»; live TG 1.15.1): the inline intro script
+  in functions.php (wp_head) plays the curtain on ≤700px screens once per 24 h per browser on ANY page (localStorage
+  `tgIntroDay` = time of the last showing; without localStorage: once per session). Desktop unchanged (home every load,
+  other pages once per session). Checked live in a 375 px frame: first load plays, second load and /shop/ skip, a key
+  older than 24 h plays again; the test key was removed.
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves
