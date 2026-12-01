@@ -288,7 +288,7 @@ add_action(
  */
 function takht_login_slug() {
 	$s = sanitize_title( (string) get_option( 'takht_login_slug', '' ) );
-	return '' !== $s ? $s : 'darvazeh-4de688';
+	return '' !== $s ? $s : 'modiriat'; // owner's choice 2026-12-01 (was darvazeh-4de688)
 }
 function takht_gate_404() {
 	// 2026-12-01 (owner): send them to the home page instead of a 404 page (302, so nothing is remembered as permanent)

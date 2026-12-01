@@ -289,6 +289,8 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   form action = slug; a POST with an unknown user returned WordPress's normal error (login processing works).
   Round 4 (owner): instead of the 404 page, takht_gate_404() now 302-redirects to the home page (wp-login.php in any
   spelling and /wp-admin/ for visitors → https://takhtejamshidcup.com/). /login is the theme's ordinary 404.
+  Round 5 (owner): the address is now https://takhtejamshidcup.com/modiriat (default in takht_login_slug(); the old
+  darvazeh-4de688 is an ordinary 404). Live: /modiriat and /modiriat/ show the form, action = /modiriat/.
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves
