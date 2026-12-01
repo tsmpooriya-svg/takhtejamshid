@@ -1447,6 +1447,14 @@
 			document.execCommand('styleWithCSS', false, true);
 			document.execCommand(cmode === 'fore' ? 'foreColor' : 'hiliteColor', false, c);
 			document.execCommand('styleWithCSS', false, false);
+			// 2026-12-01 (owner: colours did not show on the site): the theme neutralises span colours that came from the old
+			// Joomla articles, so the colours set here are marked (tg-ink = text, tg-hl = background) and the site keeps them
+			const probe = document.createElement('span'), prop = cmode === 'fore' ? 'color' : 'backgroundColor';
+			probe.style[prop] = c;
+			const sel = window.getSelection(), now = sel && sel.rangeCount ? sel.getRangeAt(0) : null;
+			ed.querySelectorAll('span[style]').forEach((s) => {
+				if (now && now.intersectsNode(s) && s.style[prop] === probe.style[prop]) s.classList.add(cmode === 'fore' ? 'tg-ink' : 'tg-hl');
+			});
 			if (cmode === 'fore') { $('[data-colnow]').style.background = c; try { localStorage.setItem('tpLastCol', c); } catch (e) { /* private mode */ } }
 			keep(); touch(); openColors(false);
 		}
@@ -1455,7 +1463,7 @@
 			const prop = cmode === 'fore' ? 'color' : 'background-color';
 			ed.querySelectorAll('[style], font[color]').forEach((n) => {
 				if (!range.intersectsNode(n)) return;
-				if (n.nodeName === 'FONT') { if (cmode === 'fore') n.removeAttribute('color'); } else n.style.removeProperty(prop);
+				if (n.nodeName === 'FONT') { if (cmode === 'fore') n.removeAttribute('color'); } else { n.style.removeProperty(prop); n.classList.remove(cmode === 'fore' ? 'tg-ink' : 'tg-hl'); if (!n.classList.length) n.removeAttribute('class'); }
 				if (n.hasAttribute('style') && !n.getAttribute('style').trim()) n.removeAttribute('style');
 				if ((n.nodeName === 'SPAN' || n.nodeName === 'FONT') && !n.attributes.length) n.replaceWith(...n.childNodes);
 			});

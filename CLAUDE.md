@@ -291,6 +291,14 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   spelling and /wp-admin/ for visitors → https://takhtejamshidcup.com/). /login is the theme's ordinary 404.
   Round 5 (owner): the address is now https://takhtejamshidcup.com/modiriat (default in takht_login_slug(); the old
   darvazeh-4de688 is an ordinary 404). Live: /modiriat and /modiriat/ show the form, action = /modiriat/.
+- Writing-page colours on the site (2026-12-01, owner: text / background colours showed in the editor but not on the
+  site; live TG 1.12.4, panel 1.18.5): cause = base.css `.article-body span{color:inherit !important}` (keeps the old
+  Joomla copied colours neutral). Colours WERE saved (e.g. post 2894 rgb(183,155,240)). Now panel.js applyColor() marks
+  the spans it colours `tg-ink` (text) / `tg-hl` (background) (clearColor removes the mark), and functions.php
+  `tg_keep_ink()` (the_content, priority 30) adds `!important` inline to colour / background-color on marked spans and on
+  spans whose value is one of the writing page's own 12+12 palette colours (hex or rgb; for articles coloured before the
+  marks). inherit / transparent / rgba(0,0,0,0) and every other old colour untouched. Checked live: post 2894's span
+  computes rgb(183,155,240). A custom-picker colour set before 2026-12-01 has no mark: re-apply it once.
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves

@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TG_VERSION', '1.12.3' );
+define( 'TG_VERSION', '1.12.4' );
 
 /* ============================================================
    Setup and assets
@@ -914,3 +914,57 @@ function tg_filter_cats() {
 	usort( $cats, fn( $a, $b ) => ( ( 'archive' === $a->slug ) <=> ( 'archive' === $b->slug ) ) ?: $b->count <=> $a->count );
 	return $cats;
 }
+
+/* 2026-12-01 (owner: «رنگ متن یا پس زمینه … توی سایت اصلی دیده نمیشه»): base.css has `.article-body span{color:inherit
+   !important}` so the old Joomla articles' copied colours (dark text on the dark page) stay neutral. Colours chosen on the
+   writing page are kept: spans marked tg-ink / tg-hl by the panel, and — for articles coloured before the marks — spans
+   whose colour is one of the writing page's own palette colours. Their declaration gets !important inline, which beats
+   the stylesheet's !important. Everything else (old Joomla colours) is left as it was. */
+function tg_keep_ink( $html ) {
+	if ( false === stripos( $html, '<span' ) || false === stripos( $html, 'style=' ) ) {
+		return $html;
+	}
+	static $pal = null;
+	if ( null === $pal ) {
+		$pal = array( 'color' => array(), 'background-color' => array() );
+		$sets = array(
+			'color'            => array( 'f1d27a', 'd8b24a', 'f3e9d2', 'ffffff', 'e8734f', 'e05252', 'ff9bb3', '7fcf86', '5fc4b8', '7fb2e8', 'b79bf0', 'a8a090' ),
+			'background-color' => array( '5a4614', '6b3a1c', '6a2323', '5b2340', '24472c', '1d4a47', '1f3b5c', '3b2c5c', '3a3a3a', '8a6d1f', '2f5d34', '7a2e48' ),
+		);
+		foreach ( $sets as $k => $hexes ) {
+			foreach ( $hexes as $h ) {
+				$pal[ $k ][] = '#' . $h;
+				$pal[ $k ][] = 'rgb(' . hexdec( substr( $h, 0, 2 ) ) . ',' . hexdec( substr( $h, 2, 2 ) ) . ',' . hexdec( substr( $h, 4, 2 ) ) . ')';
+			}
+		}
+	}
+	return preg_replace_callback(
+		'/<span\b([^>]*)>/i',
+		function ( $m ) use ( $pal ) {
+			$attrs = $m[1];
+			if ( ! preg_match( '/\bstyle\s*=\s*(["\'])(.*?)\1/is', $attrs, $sm ) ) {
+				return $m[0];
+			}
+			$cls   = preg_match( '/\bclass\s*=\s*(["\'])(.*?)\1/is', $attrs, $cm ) ? ' ' . $cm[2] . ' ' : '';
+			$marks = array( 'color' => false !== strpos( $cls, ' tg-ink ' ), 'background-color' => false !== strpos( $cls, ' tg-hl ' ) );
+			$style = preg_replace_callback(
+				'/(^|;)\s*(color|background-color)\s*:\s*([^;!]+?)\s*(?=;|$)/i',
+				function ( $d ) use ( $marks, $pal ) {
+					$prop = strtolower( $d[2] );
+					$val  = strtolower( preg_replace( '/\s+/', '', $d[3] ) );
+					if ( 'inherit' === $val || 'transparent' === $val || 0 === strpos( $val, 'rgba(0,0,0,0' ) ) {
+						return $d[0];
+					}
+					if ( $marks[ $prop ] || in_array( $val, $pal[ $prop ], true ) ) {
+						return $d[1] . ' ' . $prop . ': ' . trim( $d[3] ) . ' !important';
+					}
+					return $d[0];
+				},
+				$sm[2]
+			);
+			return $style === $sm[2] ? $m[0] : str_replace( $sm[0], 'style=' . $sm[1] . $style . $sm[1], $m[0] );
+		},
+		$html
+	);
+}
+add_filter( 'the_content', 'tg_keep_ink', 30 );
