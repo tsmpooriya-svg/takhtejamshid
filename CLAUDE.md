@@ -264,6 +264,18 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   audit.php skips logging `takht_locked` failures (wp_login_failed now takes 2 args). Members' sign-in codes have their
   own limits and are not affected. Tested locally (6th try locked, real account also refused while locked); live:
   xmlrpc 403, home / wp-login / account 200. Locking yourself out = wait 30 min (or delete the tkh_lock transient).
+- Hidden staff sign-in (2026-12-01, owner: «کلا میخوام این wp-login.php برای عموم اصلا باز نشه», also //wp-login.php etc.;
+  live): end of takht-hardening.php. Secret address https://takhtejamshidcup.com/darvazeh-4de688 (option
+  `takht_login_slug` overrides it) sets httponly cookie `tkh_gate` (HMAC of the slug with wp_salt('auth'), 30 days) and
+  302s to wp-login.php (or wp-admin if signed in). Without the cookie and not signed in: wp-login.php (checked by
+  $pagenow AND basename(SCRIPT_FILENAME), so //, ///, %77p-login, WP-LOGIN.PHP, /./ all hit it) and any real /wp-admin/
+  file (SCRIPT_FILENAME contains /wp-admin/; a script that only defines WP_ADMIN is not caught: Playground's
+  activateTheme step does that) answer a plain 404 page; one «درخواست صفحهٔ ورود مدیران بدون نشانی مخفی» row per IP
+  per hour (level 2). Still open: signed-in users, admin-ajax.php, admin-post.php, wp-login actions rp / resetpass /
+  postpass / confirmaction. /login /admin /dashboard shortcuts removed; application passwords off. Kill switch:
+  define('TAKHT_LOGIN_GATE', false) in wp-config.php. Live check: all variants 404, slug 302 → form 200 with the
+  cookie, account/home 200, panel opens for a signed-in admin. Local Playground would not start (SQLite lock), so it
+  was tested live only.
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves
