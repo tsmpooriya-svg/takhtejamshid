@@ -48,7 +48,7 @@
 	/* ---------- the button ---------- */
 	var fab = document.createElement('div');
 	fab.className = 'rt-fab';
-	fab.innerHTML = '<span class="rt-left" aria-live="polite"></span><button type="button" class="rt-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="rtPanel" title="تنظیمات خواندن">آ<small>آ</small></button>';
+	fab.innerHTML = '<span class="rt-left" aria-live="polite"></span><button type="button" class="rt-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="rtPanel" title="تنظیمات خواندن"><svg class="rt-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20.5" pathLength="100"/></svg><span class="rt-aa">آ<small>آ</small></span></button>';
 	document.body.appendChild(fab);
 	var btn = fab.querySelector('.rt-btn'), left = fab.querySelector('.rt-left');
 	var pill = document.createElement('button');
@@ -69,31 +69,46 @@
 	panel.className = 'rt-panel'; panel.id = 'rtPanel';
 	panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'false'); panel.setAttribute('aria-label', 'تنظیمات خواندن');
 	panel.innerHTML =
-		'<div class="rt-head"><h2>تنظیمات خواندن</h2><button type="button" class="rt-x" aria-label="بستن">✕</button></div>' +
+		'<span class="rt-grab" aria-hidden="true"></span><div class="rt-head"><h2>تنظیمات خواندن</h2><button type="button" class="rt-x" aria-label="بستن">✕</button></div>' +
 		'<div class="rt-body">' +
 		'<div class="rt-sec"><div class="rt-lbl">اندازهٔ نوشته <output data-fsout>۱۰۰٪</output></div>' +
 		'<div class="rt-size"><button type="button" data-fs="-" aria-label="کوچک‌تر">آ−</button><input type="range" min="0.8" max="1.6" step="0.05" data-fsr aria-label="اندازهٔ نوشته"><button type="button" data-fs="+" aria-label="بزرگ‌تر">آ+</button></div></div>' +
 		'<div class="rt-sec"><div class="rt-lbl">رنگ صفحه</div><div class="rt-themes" role="group">' + themes.map(function (t) { return '<button type="button" data-th="' + t[0] + '"><i style="background:' + t[2] + ';color:' + t[3] + '">آ</i>' + t[1] + '</button>'; }).join('') + '</div></div>' +
+		'<div class="rt-sec"><label class="rt-sw"><span>حالت تمرکز<small>منو، پانویس و بخش‌های پایین صفحه پنهان می‌شوند</small></span><input type="checkbox" data-focus></label></div>' +
+		'<button type="button" class="rt-more" aria-expanded="false"><span>تنظیمات بیشتر</span><small>فاصلهٔ سطرها، قلم، چینش، فهرست، صدا</small><b aria-hidden="true">▾</b></button>' +
+		'<div class="rt-adv">' +
 		'<div class="rt-sec"><div class="rt-lbl">فاصلهٔ سطرها</div>' + seg('lh', [['tight', 'کم'], ['', 'معمولی'], ['loose', 'زیاد']]) + '</div>' +
-		'<div class="rt-sec"><div class="rt-lbl">پهنای متن</div>' + seg('w', [['narrow', 'باریک'], ['', 'معمولی'], ['wide', 'پهن']]) + '</div>' +
+		'<div class="rt-sec rt-wide-only"><div class="rt-lbl">پهنای متن</div>' + seg('w', [['narrow', 'باریک'], ['', 'معمولی'], ['wide', 'پهن']]) + '</div>' +
 		'<div class="rt-sec"><div class="rt-lbl">قلم</div>' + seg('font', [['', 'قلم سایت'], ['plain', 'ساده (تاهوما)']]) + '</div>' +
 		'<div class="rt-sec"><div class="rt-lbl">چینش بندها</div>' + seg('al', [['', 'خودکار'], ['justify', 'هم‌تراز'], ['start', 'راست‌چین']]) + '</div>' +
-		'<div class="rt-sec"><label class="rt-sw"><span>حالت تمرکز<small>منو، پانویس و بخش‌های پایین صفحه پنهان می‌شوند</small></span><input type="checkbox" data-focus></label></div>' +
 		'<div class="rt-sec" data-saysec hidden><div class="rt-lbl">خواندن با صدا <small>با صدای خود مرورگر</small></div><div class="rt-say"><button type="button" data-say="play">▶ شنیدن</button><button type="button" data-say="pause" hidden>❚❚ مکث</button><button type="button" data-say="stop" hidden>■ توقف</button></div></div>' +
 		(heads.length >= 2 ? '<div class="rt-sec"><div class="rt-lbl">فهرست مطالب <small>' + fa(heads.length) + ' بخش</small></div><ul class="rt-toc">' + heads.map(function (h) { return '<li><a href="#' + h.id + '" class="' + h.nodeName.toLowerCase() + '">' + h.textContent.trim().replace(/[<>&]/g, '') + '</a></li>'; }).join('') + '</ul></div>' : '') +
 		'<div class="rt-sec"><button type="button" class="rt-reset" data-reset>برگرداندن همهٔ تنظیمات به حالت اول</button></div>' +
-		'</div>';
+		'</div></div>';
 	var scrim = document.createElement('div'); scrim.className = 'rt-scrim';
 	document.body.appendChild(scrim); document.body.appendChild(panel);
 	var q = function (s) { return panel.querySelector(s); };
 
+	var phone = function () { return innerWidth <= 700; };
 	function open(on) {
-		panel.classList.toggle('is-on', on); scrim.classList.toggle('is-on', on && innerWidth <= 700);
+		if (on && phone()) { panel.classList.remove('is-more'); q('.rt-more').setAttribute('aria-expanded', 'false'); }
+		panel.style.transform = '';
+		panel.classList.toggle('is-on', on); scrim.classList.toggle('is-on', on && phone());
+		fab.classList.toggle('is-open', on);
 		btn.setAttribute('aria-expanded', String(on));
 		if (on) { paint(); setTimeout(function () { q('.rt-x').focus(); }, 60); } else btn.focus({ preventScroll: true });
 	}
 	btn.addEventListener('click', function () { open(!panel.classList.contains('is-on')); });
 	q('.rt-x').addEventListener('click', function () { open(false); });
+	q('.rt-more').addEventListener('click', function () { var m = !panel.classList.contains('is-more'); panel.classList.toggle('is-more', m); this.setAttribute('aria-expanded', String(m)); });
+	/* phone (2026-12-01, owner: the tools filled the screen): a compact sheet; drag it down by its top to close */
+	(function () {
+		var y0 = null, dy = 0, grip = panel.querySelector('.rt-head'), handle = panel.querySelector('.rt-grab');
+		var start = function (e) { if (!phone()) return; y0 = e.touches[0].clientY; dy = 0; panel.style.transition = 'none'; };
+		var move = function (e) { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); panel.style.transform = 'translateY(' + dy + 'px)'; };
+		var end = function () { if (y0 === null) return; panel.style.transition = ''; if (dy > 70) open(false); else panel.style.transform = ''; y0 = null; };
+		[grip, handle].forEach(function (el) { el.addEventListener('touchstart', start, { passive: true }); el.addEventListener('touchmove', move, { passive: true }); el.addEventListener('touchend', end); });
+	})();
 	scrim.addEventListener('click', function () { open(false); });
 	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel.classList.contains('is-on')) open(false); });
 	// round 4 (owner: the panel closed after switching colours a couple of times): during a colour change the page is a
@@ -174,11 +189,15 @@
 	/* ---------- time left + place in the article ---------- */
 	var words = (body.textContent.trim().match(/\S+/g) || []).length, perMin = 200;
 	var pct = function () { var r = body.getBoundingClientRect(), h = body.offsetHeight || 1; return Math.max(0, Math.min(1, (innerHeight * 0.85 - r.top) / h)); };
-	var key = 'p' + (RT.post || location.pathname), places = load('tgReadAt', {}), tick = 0;
+	var key = 'p' + (RT.post || location.pathname), places = load('tgReadAt', {}), tick = 0, lastY = scrollY;
 	function onScroll() {
 		if (tick) return;
 		tick = requestAnimationFrame(function () {
 			tick = 0;
+			var yNow = scrollY;
+			if (phone() && !panel.classList.contains('is-on')) { if (yNow > lastY + 6 && yNow > 300) fab.classList.add('is-away'); else if (yNow < lastY - 6 || atEnd()) fab.classList.remove('is-away'); }
+			lastY = yNow;
+			btn.style.setProperty('--rt-p', Math.round(pct() * 100));
 			if (S.focus) { if (!focusPaused && atEnd()) { focusPaused = true; syncFocus(true); } else if (focusPaused && backIn()) { focusPaused = false; syncFocus(true); } }
 			var p = pct(), mins = Math.ceil(words * (1 - p) / perMin);
 			if (p > 0.04 && p < 0.97 && words > 250) { left.textContent = mins <= 1 ? 'کمتر از یک دقیقه مانده' : fa(mins) + ' دقیقه مانده'; left.classList.add('is-on'); } else left.classList.remove('is-on');

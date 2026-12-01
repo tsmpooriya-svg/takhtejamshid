@@ -368,6 +368,14 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   the page around fades out (rt-hiding → rt-focus), the text settles (brightness .88 → 1), the exit pill drops in with a
   small bounce (.25s delay). The switch no longer calls apply(); it saves, paints and syncFocus(true). Reduced motion =
   none of it. Checked live at phone width: focus on, pill on, overlay cleared.
+  Round 6 (owner: on phones the button and its menu filled the screen; live TG 1.13.4): ≤700px the button is a 44px
+  round glass button with a progress ring (SVG circle, pathLength 100, stroke-dasharray var(--rt-p)) instead of the
+  «N دقیقه مانده» chip; it slips away while reading down (after 300px) and returns on the way up / at the end, and hides
+  while the sheet is open. The sheet is compact (grab handle, drag the head down > 70px to close, light scrim): text size,
+  page colour as four 44px circles, focus switch, then «تنظیمات بیشتر» (.rt-more) unfolds .rt-adv (spacing, typeface,
+  alignment, listening, contents, reset; text width hidden on phones — .rt-wide-only); folds back each time it opens.
+  Desktop unchanged. Checked in a 375×812 same-origin iframe on the live article: sheet 409px of 812 (634 with «بیشتر»),
+  button hides on the way down and returns on the way up, ring 21%.
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves
