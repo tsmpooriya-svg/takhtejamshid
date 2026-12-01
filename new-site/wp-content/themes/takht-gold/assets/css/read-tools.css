@@ -92,7 +92,7 @@ html.rt-focus .rt-fab{opacity:.55} html.rt-focus .rt-fab:hover{opacity:1}
   transform:translateX(calc(-100% - 24px)); opacity:0; visibility:hidden; transition:transform .32s cubic-bezier(.2,.8,.2,1), opacity .25s, visibility 0s .32s; font-family:var(--font-body, Vazirmatn), sans-serif}
 [dir="rtl"] .rt-panel{transform:translateX(calc(-100% - 24px))}
 .rt-panel.is-on{transform:none; opacity:1; visibility:visible; transition:transform .32s cubic-bezier(.2,.8,.2,1), opacity .25s}
-html.rt-focus .rt-panel{top:12px}
+@media (min-width:701px){ html.rt-focus .rt-panel{top:12px} } /* phones keep the sheet at the bottom (2026-12-01: it jumped to the top when focus was turned on) */
 .rt-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:16px 18px 12px; border-bottom:1px solid rgba(216,178,74,.18)}
 .rt-head h2{margin:0; font-size:17px; font-weight:700; color:#f1d27a}
 .rt-x{display:grid; place-items:center; width:34px; height:34px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:none; color:#e9dcc0; cursor:pointer}

@@ -376,6 +376,11 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   alignment, listening, contents, reset; text width hidden on phones — .rt-wide-only); folds back each time it opens.
   Desktop unchanged. Checked in a 375×812 same-origin iframe on the live article: sheet 409px of 812 (634 with «بیشتر»),
   button hides on the way down and returns on the way up, ring 21%.
+  Round 7 (owner; live TG 1.13.5): (1) on phones the sheet jumped to the top when focus was turned on — the desktop rule
+  `html.rt-focus .rt-panel{top:12px}` also applied to the bottom sheet; now only ≥701px (checked at 415px: sheet stays
+  494–903 with focus on). (2) The reading bar (ui21.css .read-progress, under the menu, right to left) is now vertical:
+  4px (3px on phones) along the right edge (inset-inline-start) from under the menu to the bottom, filling top → bottom
+  (scaleY, gold glow); top:0 in focus mode, admin-bar offsets kept. ui21.js unchanged (same --p).
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves

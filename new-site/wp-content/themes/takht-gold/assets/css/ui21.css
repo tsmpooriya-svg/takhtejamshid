@@ -133,11 +133,16 @@ html:not(.no-js) .photo-wall figure.in.settled{transition-delay:0ms}
 @media (max-width:900px){ .cards-featured .card:nth-child(9){display:none} }
 
 /* ---------- article: reading progress ---------- */
-.read-progress{position:fixed; inset-inline:0; top:var(--nav-h); z-index:89; height:3px; pointer-events:none; opacity:0; transition:opacity .3s var(--ease)}
+/* 2026-12-01 (owner): the reading bar runs top to bottom along the right edge instead of across under the menu */
+.read-progress{position:fixed; inset-inline-start:0; top:var(--nav-h); bottom:0; z-index:89; width:4px; pointer-events:none; opacity:0; transition:opacity .3s var(--ease), top .35s var(--ease); background:rgba(216,178,74,.08)}
 .read-progress.on{opacity:1}
-.read-progress i{display:block; height:100%; background:linear-gradient(90deg,var(--gold-bright),var(--gold-deep)); transform:scaleX(var(--p,0)); transform-origin:right; border-radius:0 0 0 3px}
+.read-progress i{position:relative; display:block; width:100%; height:100%; background:linear-gradient(180deg,var(--gold-deep),var(--gold-bright)); transform:scaleY(var(--p,0)); transform-origin:top; border-radius:0 0 3px 3px; box-shadow:0 0 10px rgba(241,210,122,.35)}
 body.admin-bar .read-progress{top:calc(var(--nav-h) + 32px)}
+html.rt-focus .read-progress{top:0}
+html.rt-focus body.admin-bar .read-progress{top:32px}
 @media (max-width:782px){ body.admin-bar .read-progress{top:calc(var(--nav-h) + 46px)} }
+@media (max-width:782px){ html.rt-focus body.admin-bar .read-progress{top:46px} }
+@media (max-width:700px){ .read-progress{width:3px} }
 
 @media (prefers-reduced-motion:reduce){
   .search-panel,.photo-wall figure,.hero-title .line.reveal,.card,.legend-name,.nav-pill,.seasons-grid .season-card,.plate,.sp-card{transition:none !important; animation:none !important}
