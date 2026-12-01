@@ -7,6 +7,34 @@
 	if (!form) return;
 	form.classList.add('lg-card');
 
+	/* round 4 (2026-12-02): background lines like the copy-code screen (calmer, blurred), a glow round the screen and a light
+	   running round the card, both coloured by the state on <body data-st>: idle gold, wait yellow, ok green, bad red. */
+	var body = d.body;
+	var setSt = function (st) { body.setAttribute('data-st', st); };
+	var lines = function (pos) {
+		var h = '<svg viewBox="0 0 696 316" preserveAspectRatio="xMidYMid slice" aria-hidden="true">';
+		for (var i = 0; i < 36; i += 3) { // every third line: soft and light to draw
+			var x = function (n) { return n - i * 5 * pos; };
+			h += '<path pathLength="1" style="stroke-width:' + (0.5 + i * 0.03).toFixed(2) + ';stroke-opacity:' + (0.08 + i * 0.016).toFixed(3) + ';animation-duration:' + (42 + ((i * 7919) % 160) / 10).toFixed(1) + 's;animation-delay:-' + ((i * 3571) % 300) / 10 + 's" d="M' + x(-380) + ' ' + (-189 - i * 6) + 'C' + x(-380) + ' ' + (-189 - i * 6) + ' ' + x(-312) + ' ' + (216 - i * 6) + ' ' + x(152) + ' ' + (343 - i * 6) + 'C' + x(616) + ' ' + (470 - i * 6) + ' ' + x(684) + ' ' + (875 - i * 6) + ' ' + x(684) + ' ' + (875 - i * 6) + '"/>';
+		}
+		return h + '</svg>';
+	};
+	var bg = d.createElement('div'); bg.className = 'lg-lines'; bg.setAttribute('aria-hidden', 'true'); bg.innerHTML = lines(1) + lines(-1);
+	var halo = d.createElement('div'); halo.className = 'lg-halo'; halo.setAttribute('aria-hidden', 'true');
+	body.insertBefore(halo, body.firstChild); body.insertBefore(bg, body.firstChild);
+	var edge = d.createElement('span'); edge.className = 'lg-edge'; edge.setAttribute('aria-hidden', 'true');
+	var shine = d.createElement('span'); shine.className = 'lg-shine'; shine.setAttribute('aria-hidden', 'true');
+	form.insertBefore(shine, form.firstChild); form.insertBefore(edge, form.firstChild);
+	var h1 = d.querySelector('.login h1');
+	if (h1) {
+		var badge = d.createElement('span'); badge.className = 'lg-badge'; badge.setAttribute('aria-hidden', 'true');
+		badge.innerHTML = '<i></i><svg class="is-ok" viewBox="0 0 24 24"><path class="k" d="M6 12.5l4 4L18 8"/></svg><svg class="is-bad" viewBox="0 0 24 24"><path class="k" d="M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg>';
+		h1.appendChild(badge);
+	}
+	// WordPress answered with an error (wrong password, lockout…): red for a moment, then back to gold
+	if (d.getElementById('login_error')) { setSt('bad'); setTimeout(function () { setSt('idle'); }, 4200); }
+	else setSt('idle');
+
 	var beams = d.createElement('div');
 	beams.className = 'lg-beams';
 	beams.setAttribute('aria-hidden', 'true');
@@ -26,7 +54,7 @@
 	head.appendChild(s);
 	form.insertBefore(head, beams.nextSibling);
 
-	form.addEventListener('submit', function () { form.classList.add('is-loading'); });
+	form.addEventListener('submit', function () { form.classList.add('is-loading'); setSt('wait'); });
 
 	/* 2026-12-01 (owner: animation when the sign-in is accepted + a transition into the panel). Only the sign-in form:
 	   it is sent in the background with the browser's own cookies. WordPress answers a right password with a redirect
@@ -56,6 +84,7 @@
 		form.classList.remove('is-loading');
 		form.style.transform = '';
 		form.classList.add('is-ok');
+		setSt('ok');
 		d.body.classList.add('lg-done');
 		var iris = d.createElement('div');
 		iris.className = 'lg-iris';
@@ -71,7 +100,7 @@
 		setTimeout(function () { location.href = to; }, reduce ? 500 : 2300);
 	}
 	// If the browser restores the page from its cache (Back button), drop the loading state.
-	addEventListener('pageshow', function () { form.classList.remove('is-loading'); });
+	addEventListener('pageshow', function (e) { form.classList.remove('is-loading'); if (e.persisted) setSt('idle'); });
 
 	var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 	var fine = matchMedia('(pointer: fine)').matches;

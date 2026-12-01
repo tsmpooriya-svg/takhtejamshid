@@ -490,6 +490,17 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   TG 1.17.2 (owner): the hero «تازه» ribbon is hidden on phones (phone.css end; grid without the ribbon row). Checked at 375 px.
   TG 1.17.3 (owner): staff sign-in page darker (login.css «round 3»): page #0f0c08 with a soft gold light behind the trophy,
   card dark solid glass with a thin gold edge, darker fields. Checked live.
+  TG 1.17.4 (2026-12-02, owner: like the copy-code screen; calmer blurred centred background; trophy higher, card centred;
+  bigger text; dot of «ن» in «پنل» cut; a soft glow round the whole screen that changes colour with the card): login.css
+  «round 4» + login.js. `.lg-lines` = the copy-code screen's flowing gold lines (every 3rd of 36 per side, 42–58 s, blur
+  2.2px, own layer); `.lg-halo` = fixed inset box-shadow glow round the screen; `.lg-edge` = conic light running round the
+  card; trophy badge `.lg-badge` (spinner / tick / ✕). State on `<body data-st>`: idle gold, wait yellow (on submit),
+  ok green (success → tick + iris), bad red (WordPress page with #login_error, back to idle after 4.2 s); halo, edge and
+  badge share the --e1..--e4 / --halo variables. Centring: body border-box, padding top = trophy room, bottom 41 px less
+  (the links row) → card mid = 430 of 860, 370 of 700 (short screens shift it down so the trophy fits). Title 3rem with
+  padding .85em/.6em cancelled by margins (gold background-clip text paints only its padding box). Checked locally in the
+  built-in browser on a copy of the live page (positions, four state colours); NOT yet uploaded when written: the cPanel
+  session had expired.
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves
