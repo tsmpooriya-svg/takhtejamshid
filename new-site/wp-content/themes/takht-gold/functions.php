@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TG_VERSION', '1.12.5' );
+define( 'TG_VERSION', '1.12.6' );
 
 /* ============================================================
    Setup and assets
@@ -955,6 +955,9 @@ function tg_keep_ink( $html ) {
 					$val  = strtolower( preg_replace( '/\s+/', '', $d[3] ) );
 					if ( 'inherit' === $val || 'transparent' === $val || 0 === strpos( $val, 'rgba(0,0,0,0' ) ) {
 						return $d[0];
+					}
+					if ( 'font-size' === $prop && $marks[ $prop ] && preg_match( '/^([\d.]+)px$/', $val, $px ) ) {
+						return $d[1] . ' font-size: ' . round( (float) $px[1] / 16, 4 ) . 'rem !important'; // sizes saved in px before 2026-12-01 round 3
 					}
 					if ( $marks[ $prop ] || in_array( $val, $pal[ $prop ] ?? array(), true ) ) {
 						return $d[1] . ' ' . $prop . ': ' . trim( $d[3] ) . ' !important';

@@ -1170,11 +1170,11 @@
 							<button type="button" data-cmd="insertOrderedList" title="فهرست شماره‌دار" aria-label="فهرست شماره‌دار"><b>۱.</b></button>
 							<span class="tp-tsep"></span>
 							<span class="tp-colwrap tp-fswrap">
-								<button type="button" data-fsbtn title="اندازهٔ نوشتهٔ انتخاب‌شده" aria-label="اندازهٔ نوشتهٔ انتخاب‌شده" aria-haspopup="dialog" aria-expanded="false"><b class="tp-fsnow" data-fsnow>عادی</b>${icon('down', 13)}</button>
+								<button type="button" data-fsbtn title="اندازهٔ نوشتهٔ انتخاب‌شده" aria-label="اندازهٔ نوشتهٔ انتخاب‌شده" aria-haspopup="dialog" aria-expanded="false"><b class="tp-fsnow" data-fsnow>۱۷</b>${icon('down', 13)}</button>
 								<div class="tp-colpop tp-fspop" role="dialog" aria-label="اندازهٔ نوشته" hidden>
-									<div class="tp-fsstep"><button type="button" data-fsstep="-1" title="یک پله کوچک‌تر" aria-label="یک پله کوچک‌تر"><b>−</b></button><output data-fsval>عادی</output><button type="button" data-fsstep="1" title="یک پله بزرگ‌تر" aria-label="یک پله بزرگ‌تر"><b>+</b></button></div>
+									<div class="tp-fsstep"><button type="button" data-fsstep="-1" title="یک پله کوچک‌تر" aria-label="یک پله کوچک‌تر"><b>−</b></button><output data-fsval>۱۷ (عادی)</output><button type="button" data-fsstep="1" title="یک پله بزرگ‌تر" aria-label="یک پله بزرگ‌تر"><b>+</b></button></div>
 									<div class="tp-fsgrid" data-fsgrid></div>
-									<div class="tp-colfoot"><span class="tp-fine">اندازه به پیکسل؛ تا وقتی خودتان ببندید باز می‌ماند.</span><button type="button" class="tp-colnone" data-fs="0">${icon('x', 13)}<span>عادی</span></button></div>
+									<div class="tp-colfoot"><span class="tp-fine">متن عادی ۱۷ است. این پنجره تا وقتی خودتان ببندید باز می‌ماند.</span><button type="button" class="tp-colnone" data-fs="0">${icon('x', 13)}<span>عادی (۱۷)</span></button></div>
 								</div>
 							</span>
 							<button type="button" data-cmd="justifyRight" title="راست‌چین" aria-label="راست‌چین">${icon('alr', 17)}</button>
@@ -1384,7 +1384,7 @@
 			const v = (el.closest('h2,h3,blockquote') || { nodeName: 'p' }).nodeName.toLowerCase();
 			$('[data-block]').value = ['h2', 'h3', 'blockquote'].includes(v) ? v : 'p';
 			const n = sizeOf(el), fn = $('[data-fsnow]'), fsb = $('[data-fsbtn]'), cp = $('.tp-clrpop'), fp = $('.tp-fspop');
-			if (fn) { fn.textContent = n ? fa(n) : 'عادی'; fsb.classList.toggle('has-val', !!n); }
+			if (fn) { fn.textContent = fa(n || baseOf(el)); fsb.classList.toggle('has-val', !!n); fsb.title = n ? 'اندازهٔ این نوشته: ' + fa(n) : 'اندازهٔ عادی همین نوشته: ' + fa(baseOf(el)); }
 			if (fp && !fp.hidden) paintSize();
 			const ink = el.closest('[style*="color"]'), now = $('[data-colnow]');
 			const fg = ink && ed.contains(ink) && ink.style.color && !/inherit|initial/.test(ink.style.color) ? ink.style.color : '';
@@ -1405,15 +1405,29 @@
 		   only knows 7 steps, so it marks the selection with <font size="7"> and those (only the ones made now) become
 		   <span class="tg-fs" style="font-size:Npx">; the site keeps tg-fs sizes (theme tg_keep_ink). The new text stays
 		   selected, so another size or a step can follow. «عادی» takes the size off the selected text. */
-		const FSIZES = [10, 12, 14, 16, 18, 20, 22, 24, 28, 32, 36, 40, 48];
+		/* round 3 (owner: «عادی یعنی چند؟»): every size is a real number. The site's text follows the visitor's own browser
+		   setting (rem), so a size is stored relative to the text it sits in — font-size in em plus data-fs="N" — where N is
+		   the size in a standard browser: normal text 17, small heading 20, large heading 26, quote 19 (measured on the
+		   site). The same text therefore looks alike on the site, in any browser and in this editor. */
+		const FSIZES = [10, 12, 14, 16, 17, 18, 20, 22, 24, 26, 28, 32, 36, 40, 48];
+		const baseOf = (el) => { const bl = el && el.closest && el.closest('h2,h3,blockquote'); return bl && ed.contains(bl) ? ({ H2: 26, H3: 20, BLOCKQUOTE: 19 })[bl.nodeName] : 17; };
 		const fsw = $('.tp-fswrap'), fsbtn = $('[data-fsbtn]'), fspop = $('.tp-fspop'), fsgrid = $('[data-fsgrid]');
 		fsgrid.innerHTML = FSIZES.map((n) => `<button type="button" data-fs="${n}" style="--fs:${Math.min(n, 26)}px" aria-label="اندازهٔ ${fa(n)}">${fa(n)}</button>`).join('');
 		const elAt = (r) => { if (!r) return null; const n = r.startContainer; const el = n.nodeType === 3 ? n.parentNode : (n.childNodes[r.startOffset] && n.childNodes[r.startOffset].nodeType === 1 ? n.childNodes[r.startOffset] : n); return el && ed.contains(el) ? el : null; };
-		const sizeOf = (el) => { const s = el && el.closest && el.closest('span.tg-fs'); return s && ed.contains(s) ? parseInt(s.style.fontSize, 10) || 0 : 0; };
+		const sizeOf = (el) => { // the chosen size of this text (0 = none chosen)
+			const s = el && el.closest && el.closest('span.tg-fs'); if (!s || !ed.contains(s)) return 0;
+			if (s.dataset.fs) return Number(s.dataset.fs) || 0;
+			const f = s.style.fontSize || '';
+			if (/px$/.test(f)) return parseInt(f, 10) || 0;
+			if (/em$/.test(f)) return Math.round(parseFloat(f) * baseOf(s.parentNode));
+			return 0;
+		};
+		const shownSize = (el) => sizeOf(el) || baseOf(el);
 		function paintSize() {
-			const cur = sizeOf(elAt(range));
-			$('[data-fsval]').textContent = cur ? fa(cur) : 'عادی';
-			fspop.querySelectorAll('[data-fs]').forEach((x) => x.classList.toggle('is-on', Number(x.dataset.fs) === cur));
+			const el = elAt(range), cur = sizeOf(el), base = baseOf(el), now = cur || base;
+			$('[data-fsval]').textContent = fa(now) + (cur ? '' : ' (عادی)');
+			fspop.querySelectorAll('[data-fs]').forEach((x) => x.classList.toggle('is-on', Number(x.dataset.fs) === now && x.dataset.fs !== '0'));
+			const nb = fspop.querySelector('[data-fs="0"] span'); if (nb) nb.textContent = 'عادی (' + fa(base) + ')';
 		}
 		function openSize(open) {
 			if (open) { keep(); openColors(false); }
@@ -1426,7 +1440,7 @@
 			const b = e.target.closest('[data-fs],[data-fsstep]'); if (!b) return;
 			e.preventDefault();
 			if (b.dataset.fsstep) {
-				const cur = sizeOf(elAt(range)) || 18, up = b.dataset.fsstep === '1';
+				const cur = shownSize(elAt(range)), up = b.dataset.fsstep === '1';
 				const next = up ? FSIZES.find((n) => n > cur) : FSIZES.slice().reverse().find((n) => n < cur);
 				if (next) applySize(next);
 			} else applySize(Number(b.dataset.fs));
@@ -1451,7 +1465,7 @@
 			ed.querySelectorAll('font[size="7"]').forEach((f) => {
 				if (before.has(f)) return;
 				const s = document.createElement('span');
-				s.className = 'tg-fs'; s.style.fontSize = v + 'px';
+				s.className = 'tg-fs'; s.dataset.fs = String(v); s.style.fontSize = +(v / baseOf(f)).toFixed(4) + 'em';
 				if (f.getAttribute('color')) s.style.color = f.getAttribute('color');
 				s.append(...f.childNodes); f.replaceWith(s);
 				s.querySelectorAll('span.tg-fs').forEach((inner) => { inner.style.removeProperty('font-size'); inner.classList.remove('tg-fs'); if (!inner.classList.length) inner.removeAttribute('class'); if (!inner.getAttribute('style')) inner.removeAttribute('style'); if (!inner.attributes.length) inner.replaceWith(...inner.childNodes); });

@@ -317,6 +317,12 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   of the selected text is outlined (.is-on). syncToolbar() now reads the selected text itself (computed weight ≥600 =
   bold, italic, underline, ul/ol, block text-align, h2/h3/blockquote, tg-fs size shown on the button, text colour shown
   in the colour button's bar).
+  Round 3 (owner: «عادی یعنی چند؟»; live TG 1.12.6, panel 1.18.9): the site's text is rem-based, so its real size follows
+  the visitor's browser setting (owner's Chrome has a 13px root: body 14px; a standard 16px root: body 17.28px). Measured
+  ratios → standard sizes: normal text / li 17, h3 20, blockquote 19, h2 26 (`baseOf()`). A chosen size N is stored as
+  `data-fs="N"` + font-size in em relative to that block (N / base), so it scales like the rest of the text everywhere,
+  editor included. The button and the box always show a number («۱۷ (عادی)» when none is chosen); sizes 10…48 incl. 17
+  and 26. Spans saved in px earlier are turned into rem (N/16) by tg_keep_ink().
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves
