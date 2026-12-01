@@ -184,7 +184,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none; displa
    «فروشگاه» in the menus (2026-11-17, inc/shop.php; on/off in «پنل ← فروشگاه ← تنظیمات»)
    ============================================================ */
 .nav-links .nav-shop{display:inline-flex; align-items:center; gap:6px; position:relative; color:var(--gold-bright) !important;
-  border:1px solid rgba(216,178,74,.45); border-radius:999px; padding-inline:12px !important; background:radial-gradient(120% 140% at 50% 0%, rgba(216,178,74,.18), transparent 70%)}
+  border:1px solid rgba(216,178,74,.45); border-radius:10px; padding-inline:12px !important; background:radial-gradient(120% 140% at 50% 0%, rgba(216,178,74,.18), transparent 70%)}
 .nav-links .nav-shop::after{display:none}
 .nav-links .nav-shop:hover, .nav-links .nav-shop.active{color:#2a1e08 !important; background:var(--gold); border-color:transparent}
 /* 2026-11-19: the dot sits inside the pill (it used to hang over the border), and the hover keeps its gold fill
@@ -616,3 +616,6 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none; displa
    b / strong their own parchment colour, which hid the chosen colour once the text was made bold). A span inside with
    its own chosen colour keeps it (inline !important wins). */
 .article-body span.tg-ink :is(b,strong,em,i,u,span,mark,small,big,sub,sup){color:inherit !important}
+/* 2026-12-01 (owner): no small red dots anywhere — the shop item in the menu, the «تازه» badge, the videos' «now» and
+   live markers; the header shop box is less rounded (radius 10px above) */
+.nav-links .nav-shop i,.fresh-badge i,.vid-now i,.vid-livebar i{display:none !important}

@@ -397,6 +397,9 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   Round 3 (owner; live TG 1.13.9): focus pill flex-direction:row-reverse = «خروج» on the right, icon + «حالت تمرکز» on
   the left; desktop radius 14px (inner 10/9px). Reading-bar head dimmer than the bar (darker gold, small glow). Phones:
   plain 3px line, no head, no glow. Checked at 444px; desktop not re-checked.
+- No red dots (2026-12-01, owner; live TG 1.14.0): end of style.css hides `.nav-links .nav-shop i` (pulsing dot beside
+  «فروشگاه»), `.fresh-badge i`, `.vid-now i`, `.vid-livebar i`; the header «فروشگاه» box radius 999px → 10px. The archive
+  tree's legend / link dots (gold, meaningful) were kept. Checked live on the home page (radius 10px, dots hidden).
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves
