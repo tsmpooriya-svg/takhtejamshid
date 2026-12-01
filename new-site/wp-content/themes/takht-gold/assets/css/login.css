@@ -267,3 +267,19 @@ body.lg-go .lg-iris::after{opacity:1; transition:opacity .4s}
   body.lg-go .lg-iris{transition:none}
 }
 @media (max-width:480px){ .login form.lg-card{padding:24px 18px 20px} .login h1 a{width:80px; height:146px} }
+
+/* round 3 (2026-12-01, owner: darker background and card, more in keeping with the site): the page is the site's ink with
+   only a soft gold light behind the trophy; the card is dark solid glass with a thin gold edge */
+body.login{background:radial-gradient(70% 42% at 50% 0%, rgba(169,130,44,.16), transparent 70%), radial-gradient(60% 50% at 50% 100%, rgba(120,88,30,.08), transparent 70%), #0f0c08}
+html{background:#0f0c08}
+.lg-glow-top{background:rgba(216,178,74,.07)}
+.lg-glow-pulse{background:rgba(241,210,122,.06)}
+.lg-glow-bottom{background:rgba(169,130,44,.06)}
+.lg-spot{background:rgba(243,232,208,.025)}
+.login form,.login form.lg-card{background:linear-gradient(180deg, rgba(26,20,13,.94), rgba(16,12,8,.96)); border-color:rgba(216,178,74,.18);
+  box-shadow:0 30px 70px -24px rgba(0,0,0,.9), inset 0 1px 0 rgba(241,210,122,.06)}
+.login form:hover{border-color:rgba(216,178,74,.3)}
+.login form .input,.login input[type=text],.login input[type=password],.login input[type=email]{background-color:rgba(10,8,5,.6); border-color:rgba(216,178,74,.14)}
+.login form .input:hover{background-color:rgba(10,8,5,.75)}
+.login form .input:focus,.login input[type=text]:focus,.login input[type=password]:focus{background-color:rgba(10,8,5,.85)}
+.login h1::after{background:radial-gradient(closest-side, rgba(241,210,122,.3), rgba(216,178,74,.08) 60%, transparent)}
