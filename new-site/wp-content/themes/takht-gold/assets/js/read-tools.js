@@ -26,10 +26,19 @@
 	   next article, comments and the footer show) and comes back when they scroll up into the text again — only when the
 	   reader turned it on. A pill at the top turns it off with one tap. ---------- */
 	var focusPaused = false;
-	function syncFocus() {
-		var on = !!S.focus && !focusPaused;
-		H.classList.toggle('rt-focus', on);
-		if (typeof pill !== 'undefined' && pill) pill.classList.toggle('is-on', !!S.focus && !focusPaused);
+	var focusTimer = 0;
+	function syncFocus(soft) {
+		var on = !!S.focus && !focusPaused, was = H.classList.contains('rt-focus');
+		if (typeof pill !== 'undefined' && pill) pill.classList.toggle('is-on', on);
+		clearTimeout(focusTimer); H.classList.remove('rt-hiding');
+		if (!soft || reduce || on === was) { H.classList.toggle('rt-focus', on); return; }
+		if (!on) { // round 4 (owner): the menu, footer and the rest fade and rise in softly instead of popping
+			H.classList.remove('rt-focus'); H.classList.add('rt-reveal');
+			focusTimer = setTimeout(function () { H.classList.remove('rt-reveal'); }, 1100);
+		} else { // fade out first, then hide
+			H.classList.remove('rt-reveal'); H.classList.add('rt-hiding');
+			focusTimer = setTimeout(function () { H.classList.remove('rt-hiding'); H.classList.add('rt-focus'); }, 420);
+		}
 	}
 	// end of the text on screen, or the bottom of the page reached (in focus mode nothing follows the text)
 	function atEnd() { var r = body.getBoundingClientRect(); return r.bottom < innerHeight - 24 || scrollY + innerHeight >= document.documentElement.scrollHeight - 6; }
@@ -47,7 +56,7 @@
 	pill.innerHTML = '<i aria-hidden="true"></i><span>حالت تمرکز</span><b>خروج ✕</b>';
 	pill.setAttribute('aria-label', 'خاموش کردن حالت تمرکز');
 	document.body.appendChild(pill);
-	pill.addEventListener('click', function () { delete S.focus; focusPaused = false; apply(); });
+	pill.addEventListener('click', function () { delete S.focus; focusPaused = false; save('tgRead', S); syncFocus(true); paint(); });
 
 	/* ---------- the panel ---------- */
 	var heads = Array.prototype.slice.call(body.querySelectorAll('h2,h3')).filter(function (h) { return h.textContent.trim().length > 1; });
@@ -87,7 +96,14 @@
 	q('.rt-x').addEventListener('click', function () { open(false); });
 	scrim.addEventListener('click', function () { open(false); });
 	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel.classList.contains('is-on')) open(false); });
-	document.addEventListener('mousedown', function (e) { if (panel.classList.contains('is-on') && innerWidth > 700 && !panel.contains(e.target) && !fab.contains(e.target)) open(false); });
+	// round 4 (owner: the panel closed after switching colours a couple of times): during a colour change the page is a
+	// snapshot and clicks land on <html>; those (and clicks on the focus pill) are not «outside»
+	document.addEventListener('mousedown', function (e) {
+		if (!panel.classList.contains('is-on') || innerWidth <= 700) return;
+		if (H.classList.contains('rt-vt') || e.target === H || e.target === document.body) return;
+		if (panel.contains(e.target) || fab.contains(e.target) || pill.contains(e.target)) return;
+		open(false);
+	});
 
 	function paint() {
 		var fs = Number(S.fs) || 1;
@@ -117,8 +133,11 @@
 			try { t = document.startViewTransition(go); } catch (e) { H.classList.remove('rt-vt'); go(); return; }
 			var done = function () { H.classList.remove('rt-vt'); };
 			t.ready.then(function () {
-				H.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + R + 'px at ' + x + 'px ' + y + 'px)'] },
-					{ duration: 720, easing: 'cubic-bezier(.22,.8,.2,1)', pseudoElement: '::view-transition-new(root)' });
+				// round 4 (owner: slower and softer): a longer, eased circle while the new colours also fade up and the old
+				// ones fade back a little, so the edge of the circle is gentle
+				var o = { duration: 1250, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'both' };
+				H.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + R + 'px at ' + x + 'px ' + y + 'px)'], opacity: [0.35, 1] }, Object.assign({ pseudoElement: '::view-transition-new(root)' }, o));
+				H.animate({ opacity: [1, 0.55] }, Object.assign({ pseudoElement: '::view-transition-old(root)' }, o));
 			}).catch(done);
 			t.finished.then(done, done);
 			t.updateCallbackDone.catch(function () {});
@@ -146,7 +165,7 @@
 		if (tick) return;
 		tick = requestAnimationFrame(function () {
 			tick = 0;
-			if (S.focus) { if (!focusPaused && atEnd()) { focusPaused = true; syncFocus(); } else if (focusPaused && backIn()) { focusPaused = false; syncFocus(); } }
+			if (S.focus) { if (!focusPaused && atEnd()) { focusPaused = true; syncFocus(true); } else if (focusPaused && backIn()) { focusPaused = false; syncFocus(true); } }
 			var p = pct(), mins = Math.ceil(words * (1 - p) / perMin);
 			if (p > 0.04 && p < 0.97 && words > 250) { left.textContent = mins <= 1 ? 'کمتر از یک دقیقه مانده' : fa(mins) + ' دقیقه مانده'; left.classList.add('is-on'); } else left.classList.remove('is-on');
 			var toc = panel.querySelectorAll('.rt-toc a'), here = -1;

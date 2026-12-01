@@ -355,6 +355,14 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   the pressed swatch: same-document View Transition scoped by html.rt-vt (`::view-transition-new(root)` clip-path
   animation, 720ms), every promise caught; without the API a .6s colour fade (html.rt-fade). Checked live: on → end
   paused (footer shown) → back up on → pill off; theme change no errors.
+  Round 4 (owner; live TG 1.13.2): (1) the panel closed after a few colour switches — during a View Transition clicks
+  land on <html>; the outside-click handler now ignores html/body targets and html.rt-vt. (2) Photo corners vanished
+  during the change — lux.css names .article-hero img / .article-title / .nav for page-to-page transitions, so they were
+  lifted out without their rounded frame; html.rt-vt sets view-transition-name:none on them. (3) Focus pausing / returning
+  is soft: html.rt-reveal (menu slides down, .article-foot / .footer rise and fade in, 1.1s) and html.rt-hiding (fade out
+  .4s, then hidden); syncFocus(soft). (4) Colour change slower and softer: 1250ms cubic-bezier(.65,0,.35,1) circle with
+  the new view fading .35→1 and the old .55. Checked live: panel open after 5 switches with page clicks, hero name
+  "none" during rt-vt, reveal/hide classes and animations, no errors; the owner's saved prefs restored after tests.
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves

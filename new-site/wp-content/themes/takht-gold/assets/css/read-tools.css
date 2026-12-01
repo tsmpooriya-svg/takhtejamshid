@@ -160,8 +160,6 @@ html.rt-focus .rt-panel{top:12px}
 .rt-focus-pill:focus-visible{outline:2px solid #f1d27a; outline-offset:3px}
 @keyframes rt-pulse{0%{box-shadow:0 0 0 0 rgba(216,178,74,.55)}70%{box-shadow:0 0 0 8px rgba(216,178,74,0)}100%{box-shadow:0 0 0 0 rgba(216,178,74,0)}}
 body.admin-bar .rt-focus-pill{top:46px}
-/* focus mode in and out: the hidden parts fade instead of jumping */
-.nav,.footer,.article-foot,.to-top{transition:opacity .35s}
 /* page colour reveal (View Transition, only while html.rt-vt) */
 html.rt-vt::view-transition-old(root),html.rt-vt::view-transition-new(root){animation:none; mix-blend-mode:normal}
 html.rt-vt::view-transition-old(root){z-index:1}
@@ -171,3 +169,20 @@ html.rt-fade .article,html.rt-fade .article *,html.rt-fade body{transition:backg
 @media (prefers-reduced-motion:reduce){ .rt-focus-pill{transition:none} .rt-focus-pill i{animation:none} }
 @media (max-width:700px){ .rt-focus-pill{top:10px; font-size:12.5px} body.admin-bar .rt-focus-pill{top:56px} }
 @media print{ .rt-focus-pill{display:none !important} }
+
+/* ---------- round 4 ---------- */
+/* a colour change is one picture of the whole page: the site's named page-to-page pieces (lead photo, title, menu —
+   lux.css) are not lifted out, so the photo keeps its rounded frame during the change */
+html.rt-vt .article-hero img,html.rt-vt .article-title,html.rt-vt .nav{view-transition-name:none !important}
+/* focus pausing at the end: the page around the text comes in softly (menu slides down, the rest rises and fades in) */
+@keyframes rt-in-up{from{opacity:0; transform:translateY(26px)}to{opacity:1; transform:none}}
+@keyframes rt-in-down{from{opacity:0; transform:translateY(-100%)}to{opacity:1; transform:none}}
+@keyframes rt-in-fade{from{opacity:0}to{opacity:1}}
+html.rt-reveal .nav{animation:rt-in-down .7s cubic-bezier(.2,.8,.2,1) both}
+html.rt-reveal :is(.article-foot,.footer){animation:rt-in-up 1s cubic-bezier(.2,.8,.2,1) both}
+html.rt-reveal .footer{animation-delay:.12s}
+html.rt-reveal .to-top{animation:rt-in-fade .8s ease both}
+/* focus returning: fade out first (then hidden) */
+html.rt-hiding :is(.nav,.article-foot,.footer,.to-top){opacity:0; transition:opacity .4s ease}
+html.rt-hiding .nav{transform:translateY(-30%); transition:opacity .4s ease, transform .4s ease}
+@media (prefers-reduced-motion:reduce){ html.rt-reveal :is(.nav,.article-foot,.footer,.to-top){animation:none} }
