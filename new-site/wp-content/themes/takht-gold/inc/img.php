@@ -31,7 +31,7 @@ function tg_img_local( $src ) {
 		return null;
 	}
 	$rel = ltrim( rawurldecode( strtok( $src, '?#' ) ), '/' );
-	if ( false !== strpos( $rel, '..' ) || ! preg_match( '#^(images|wp-content/uploads)/[^\0]+\.(jpe?g|png|gif|webp)$#i', $rel ) || 0 === strpos( $rel, 'wp-content/uploads/tg-img/' ) ) {
+	if ( false !== strpos( $rel, '..' ) || ! preg_match( '#^(images|wp-content/uploads|wp-content/themes/[a-z0-9_-]+/assets/img)/[^\0]+\.(jpe?g|png|gif|webp)$#i', $rel ) || 0 === strpos( $rel, 'wp-content/uploads/tg-img/' ) ) {
 		return null;
 	}
 	foreach ( array( ABSPATH . $rel, dirname( ABSPATH ) . '/' . $rel ) as $path ) {

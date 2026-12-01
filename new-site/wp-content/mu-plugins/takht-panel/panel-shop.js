@@ -150,6 +150,7 @@
 			<div class="tp-item-flags">
 				<em class="tp-pill ${st[1]}">${st[0]}</em>
 				${x.featured ? `<em class="tp-pill gold">${H.icon('star', 12)} ویژه</em>` : ''}
+				${x.ask && x.price != null ? '<em class="tp-pill warn" title="قیمت ثبت شده ولی در سایت «قیمت با استعلام» نوشته می‌شود">استعلامی</em>' : ''}
 				${x.home && x.status === 'avail' ? '<em class="tp-pill dim">صفحهٔ اول</em>' : ''}
 			</div>
 			<span class="tp-actions">
@@ -193,7 +194,7 @@
 	}
 	function nextCode() { return String(P.items.reduce((m, x) => Math.max(m, /^\d+$/.test(x.code) && x.code.length < 6 ? Number(x.code) : 0), 9000) + 1); }
 	function addItem() {
-		const x = { code: nextCode(), kind: 'keyhan', title: '', img: '', price: null, per: '', status: 'hidden', featured: false, home: true, specs: [], points: [], note: '', jid: 0, link: '' };
+		const x = { code: nextCode(), kind: 'keyhan', title: '', img: '', price: null, per: '', ask: false, status: 'hidden', featured: false, home: true, specs: [], points: [], note: '', jid: 0, link: '' };
 		P.items.unshift(x); P.view = 'all'; P.q = ''; P.open = 0; touch(); paintItems();
 		const t = $('.tp-editor-shop [name=title]'); if (t) t.focus();
 	}
@@ -211,6 +212,7 @@
 					<label><span>گونه</span><select name="kind">${Object.entries(P.kinds).map(([k, l]) => `<option value="${k}" ${k === x.kind ? 'selected' : ''}>${H.esc(l)}</option>`).join('')}</select></label>
 					<label><span>وضعیت</span><select name="status">${['avail', 'sold', 'hidden'].map((k) => `<option value="${k}" ${k === x.status ? 'selected' : ''}>${STATUS[k][0]}</option>`).join('')}</select></label>
 					<label><span>قیمت (تومان)</span><input name="price" inputmode="numeric" dir="ltr" value="${x.price == null ? '' : H.esc(x.price)}" placeholder="خالی = قیمت با استعلام"><small data-price-preview>${money(x.price)}</small></label>
+					<label class="tp-check wide"><input type="checkbox" name="ask" ${x.ask ? 'checked' : ''}><span>در سایت «قیمت با استعلام» نوشته شود<small>قیمت همین‌جا می‌ماند ولی به بازدیدکننده نشان داده نمی‌شود و خرید آنی (کارت‌به‌کارت) برای این آیتم خاموش است. هر وقت تیک را بردارید، همین قیمت دوباره دیده می‌شود.</small></span></label>
 					<label><span>پیشوند قیمت (اختیاری)</span><input name="per" value="${H.esc(x.per)}" placeholder="مثلاً: هر شماره"></label>
 					<label class="wide"><span>یادداشت زیر قیمت (اختیاری)</span><input name="note" value="${H.esc(x.note)}" placeholder="مثلاً: پنج صفحه ناقص دارد"></label>
 					<label class="wide"><span>پیوند «متن کامل در آرشیو» (اختیاری)</span><input name="link" dir="ltr" value="${H.esc(x.link)}" placeholder="${x.jid ? 'خودکار: مقالهٔ قدیمی شمارهٔ ' + x.jid : 'https://takhtejamshidcup.com/...'}"></label>
@@ -278,7 +280,8 @@
 					${chk('home_show', 'بخش فروشگاه زیر سربرگ صفحهٔ اول')}
 					<label><span>تعداد کارت‌ها در صفحهٔ اول</span><select name="home_count">${[2, 3, 4, 5, 6, 7, 8].map((n) => `<option ${n === s.home_count ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
 					${chk('hero_badge', 'نوار «تازه · فروشگاه» بالای عنوان صفحهٔ اول')}
-					${chk('nav_item', '«فروشگاه» در منوی بالا و منوی موبایل')}</section>
+					${chk('nav_item', '«فروشگاه» در منوی بالا و منوی موبایل')}
+					${chk('ask_all', 'همهٔ قیمت‌ها با استعلام', 'قیمت هیچ آیتمی نشان داده نمی‌شود و خرید آنی خاموش است؛ قیمت‌های ثبت‌شده پاک نمی‌شوند و با برداشتن تیک برمی‌گردند.')}</section>
 			</div>
 				<section class="tp-card tp-paycard"><h2>${H.icon('bag', 20)} پرداخت کارت‌به‌کارت</h2>
 					<p>وقتی شمارهٔ کارت درست وارد شود، خریدار پس از ثبت سفارشِ آیتمی که قیمت دارد، مبلغ و همین کارت را می‌بیند، واریز می‌کند و شمارهٔ پیگیری را می‌فرستد؛ آیتم تا پایان مهلت برای او رزرو می‌ماند. شما در «سفارش‌ها ← واریز اعلام شد» حساب را بررسی و تأیید می‌کنید. اگر کارت خالی بماند، فروشگاه مثل قبل فقط درخواست خرید می‌گیرد. آیتم‌های «قیمت با استعلام» یا با پیشوند (مثل «هر شماره») همیشه درخواستی می‌مانند.</p>

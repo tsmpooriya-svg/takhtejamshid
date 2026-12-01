@@ -192,7 +192,7 @@ foreach ( $latest as $p ) {
 		<div class="tx-lead">
 			<?php foreach ( $tx_lead as $i => $c ) : $cover = function_exists( 'tg_topic_cover' ) ? tg_topic_cover( $c['slug'] ) : ''; ?>
 			<article class="tx-card reveal<?php echo 0 === $i ? ' is-main' : ''; ?>">
-				<?php if ( $cover ) : ?><img src="<?php echo esc_url( function_exists( 'tg_img' ) ? tg_img( $cover, 800 ) : $cover ); ?>" alt="" loading="lazy" decoding="async"><?php endif; ?>
+				<?php if ( $cover ) : ?><img <?php echo function_exists( 'tg_img_attrs' ) ? tg_img_attrs( $cover, '(max-width:700px) 80vw, 560px', array( 480, 800 ) ) : 'src="' . esc_url( $cover ) . '"'; // phpcs:ignore ?> alt="" loading="lazy" decoding="async"><?php endif; ?>
 				<a class="tx-cover-link" href="<?php echo esc_url( $c['link'] ); ?>" aria-label="<?php echo esc_attr( $c['name'] ); ?>"></a>
 				<div class="tx-card-body">
 					<span class="tx-index"><?php echo esc_html( tg_fa( sprintf( '%02d', $i + 1 ) ) ); ?></span>

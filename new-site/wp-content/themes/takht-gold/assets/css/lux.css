@@ -74,7 +74,7 @@
 @keyframes lc-push{from{transform:scale(1.14)}}
 @keyframes lc-draw{to{stroke-dashoffset:0}}
 @keyframes lc-glow{0%{opacity:0; transform:scale(.6)} 45%{opacity:1; transform:scale(1.08)} 100%{opacity:.75; transform:scale(1)}}
-@keyframes lc-rise{from{opacity:0; transform:translateY(16%) scale(.86); filter:blur(8px) brightness(1.8)}}
+@keyframes lc-rise{from{opacity:.01; transform:translateY(16%) scale(.86); filter:blur(8px) brightness(1.8)}} /* .01, not 0: counted as painted for LCP (2026-12-01) */
 @keyframes lc-shine{to{background-position:-10% 0}}
 @keyframes lc-write{from{clip-path:inset(-60% -10% -60% 100%); opacity:.2; transform:translateY(8px)} to{clip-path:inset(-60% -10% -60% -10%); opacity:1; transform:none}}
 @keyframes lc-line{from{transform:scaleX(0); opacity:0}}
@@ -282,3 +282,12 @@ html.lux-cur textarea, html.lux-cur [contenteditable="true"], html.lux-cur [cont
    the padding box, so give it room above/below and cancel it with negative margins (same fix as .hero-title .line) */
 .lux-curtain .lc-name{padding:.75em .3em .45em; margin-bottom:-.45em}
 .lux-curtain .lc-name{margin-top:calc(var(--S) * .06 - .75em)}
+
+/* 2026-12-01 (phone performance, Lighthouse mobile 65): on phones the decorative loops and blur filters kept the
+   processor busy (8 s of main-thread work in the lab). Static look kept; only the motion that costs most is off. */
+@media (max-width:700px){
+  .lc-shine{display:none}                                   /* a second download of trophy.webp (mask) + a moving gradient */
+  .lux-curtain :not(.lc-cup), .lux-curtain{filter:none !important}
+  .hero-title .gold.in{animation:none !important; background-position:40% 0}
+  .shop-card:not(.is-sold) .shop-buy, #hero .shop-ribbon, #hero .shop-ribbon::before{animation:none !important}
+}

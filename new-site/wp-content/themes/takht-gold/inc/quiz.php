@@ -80,7 +80,7 @@ function tg_quiz_section() {
 	?>
 	<section class="section quiz" id="quiz" aria-labelledby="quizTitle">
 		<div class="quiz-box reveal" data-quiz="<?php echo esc_attr( $q['week'] ); ?>" data-answer="<?php echo esc_attr( base64_encode( $a['name'] ) ); ?>">
-			<figure class="quiz-photo"><img src="<?php echo esc_url( function_exists( 'tg_img' ) ? tg_img( $a['img'], 800 ) : $a['img'] ); ?>" alt="عکس معمای این هفته" loading="lazy" decoding="async"><span class="quiz-q" aria-hidden="true">؟</span></figure>
+			<figure class="quiz-photo"><img <?php echo function_exists( 'tg_img_attrs' ) ? tg_img_attrs( $a['img'], '(max-width:700px) 90vw, 420px', array( 480, 800 ) ) : 'src="' . esc_url( $a['img'] ) . '"'; // phpcs:ignore ?> alt="عکس معمای این هفته" loading="lazy" decoding="async"><span class="quiz-q" aria-hidden="true">؟</span></figure>
 			<div class="quiz-body">
 				<span class="kicker">معمای هفته</span>
 				<h2 class="quiz-title" id="quizTitle">این کیست؟</h2>

@@ -1648,3 +1648,37 @@ html.tk-th-ps #takht-panel .lg-term{background:#1e1e1e}
   #takht-panel .sc-th{width:48px; height:36px}
   #takht-panel .sc-hist li{flex-direction:column; align-items:flex-start}
 }
+
+/* ---------- «قالب‌های پیامک» (2026-12-01, panel-members.js) ---------- */
+#takht-panel label.tp-smsadm{display:grid; gap:6px; margin:4px 0 16px}
+#takht-panel .tp-stpl{border:1px solid var(--line); border-radius:var(--r-sm); background:var(--ink-2); margin-top:10px}
+#takht-panel .tp-stpl.is-on{border-color:rgba(216,178,74,.45)}
+#takht-panel .tp-stpl > summary{display:flex; align-items:center; gap:12px; flex-wrap:wrap; min-height:56px; padding:8px 14px; cursor:pointer; list-style:none}
+#takht-panel .tp-stpl > summary::-webkit-details-marker{display:none}
+#takht-panel .tp-stpl > summary::after{content:'+'; margin-inline-start:auto; color:var(--muted); font-size:20px}
+#takht-panel .tp-stpl[open] > summary::after{content:'−'}
+#takht-panel .tp-stpl > summary b{font-weight:600; color:var(--parchment)}
+#takht-panel .tp-stpl > summary small{color:var(--muted); font-size:12.5px}
+#takht-panel label.tp-stpl-sw{display:inline-flex; position:relative; cursor:pointer}
+#takht-panel label.tp-stpl-sw input{position:absolute; opacity:0; width:1px; height:1px}
+#takht-panel .tp-stpl-sw i{position:relative; width:42px; height:24px; border-radius:999px; background:var(--surface-2); border:1px solid var(--line); transition:.25s var(--ease)}
+#takht-panel .tp-stpl-sw i::after{content:''; position:absolute; top:3px; inset-inline-start:3px; width:16px; height:16px; border-radius:50%; background:var(--muted); transition:.25s var(--ease)}
+#takht-panel .tp-stpl-sw input:checked + i{background:rgba(216,178,74,.3); border-color:var(--gold)}
+#takht-panel .tp-stpl-sw input:checked + i::after{inset-inline-start:21px; background:var(--gold-bright)}
+#takht-panel .tp-stpl-sw input:focus-visible + i{outline:2px solid var(--gold-bright); outline-offset:2px}
+#takht-panel .tp-stpl-b{display:grid; gap:12px; padding:4px 14px 16px; border-top:1px solid var(--line-soft)}
+#takht-panel .tp-stpl-b > label{display:grid; gap:6px; max-width:320px}
+#takht-panel .tp-svars{display:grid; gap:8px}
+#takht-panel .tp-svars > b{font-weight:600; font-size:14px}
+#takht-panel .tp-svar{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+#takht-panel .tp-svar-n{display:inline-flex; align-items:center; gap:2px; padding:0 10px; height:42px; border-radius:var(--r-sm); border:1px solid var(--line); background:var(--ink); color:var(--gold); font:600 14px ui-monospace,Consolas,monospace}
+#takht-panel .tp-svar-n input{width:150px; border:0; background:none; box-shadow:none; padding:0; min-height:0; color:var(--gold-bright); font:inherit; text-transform:uppercase}
+#takht-panel .tp-svar-eq{color:var(--muted)}
+#takht-panel .tp-svar select{width:auto; min-width:170px}
+#takht-panel .tp-svar [data-vt]{width:200px}
+#takht-panel .tp-sstates{display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px}
+#takht-panel .tp-sstates > b{flex-basis:100%; font-weight:600; font-size:14px}
+@media (max-width:640px){
+  #takht-panel .tp-svar-n input{width:110px}
+  #takht-panel .tp-svar select, #takht-panel .tp-svar [data-vt]{flex:1 1 160px; min-width:0}
+}

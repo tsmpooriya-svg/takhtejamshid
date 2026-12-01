@@ -64,10 +64,11 @@
 				<div class="tp-form-grid">
 					<label><span>سرویس پیامک</span><select name="sms_provider">${prov.map(([k, l]) => `<option value="${k}" ${k === s.sms_provider ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
 					<label><span>کلید API</span><input name="sms_key" type="password" dir="ltr" value="${H.esc(s.sms_key)}" autocomplete="off" spellcheck="false" placeholder="کلید را از پنل سرویس پیامک کپی کنید"></label>
-					<label><span>نام قالب (کاوه‌نگار) یا شمارهٔ قالب (sms.ir)</span><input name="sms_template" dir="ltr" value="${H.esc(s.sms_template)}" autocomplete="off"></label>
-					<label data-param ${s.sms_provider === 'smsir' ? '' : 'hidden'}><span>نام متغیر کد در قالب sms.ir</span><input name="sms_param" dir="ltr" value="${H.esc(s.sms_param)}" autocomplete="off"></label>
+					${s.sms_tpl ? '' : `<label><span>نام قالب (کاوه‌نگار) یا شمارهٔ قالب (sms.ir)</span><input name="sms_template" dir="ltr" value="${H.esc(s.sms_template)}" autocomplete="off"></label>
+					<label data-param ${s.sms_provider === 'smsir' ? '' : 'hidden'}><span>نام متغیر کد در قالب sms.ir</span><input name="sms_param" dir="ltr" value="${H.esc(s.sms_param)}" autocomplete="off"></label>`}
 				</div>
-				<div class="tp-row-actions tp-smstest"><input name="test_mobile" dir="ltr" inputmode="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰" aria-label="شماره برای پیامک آزمایشی"><button type="button" class="tp-btn ghost" data-smstest>${H.icon('phone', 15)}<span>فرستادن پیامک آزمایشی</span></button></div></section>
+				<div class="tp-row-actions tp-smstest"><input name="test_mobile" dir="ltr" inputmode="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰" aria-label="شماره برای پیامک آزمایشی"><button type="button" class="tp-btn ghost" data-smstest>${H.icon('phone', 15)}<span>فرستادن پیامک آزمایشی</span></button></div>${s.sms_tpl ? '<p class="tp-fine">قالب کد ورود و بقیهٔ پیام‌ها در بخش «قالب‌های پیامک» پایین همین صفحه است.</p>' : ''}</section>
+			${smsTplHtml(s)}
 			<section class="tp-card"><h2>${H.icon('user', 20)} ورود با گوگل</h2>
 				<div class="tp-switch-row ${s.google_ready ? '' : 'off'}" data-gsw><span>${s.google_ready ? 'دکمهٔ «ورود با گوگل» در صفحهٔ ورود نشان داده می‌شود.' : 'ورود با گوگل خاموش است.'}</span></div>
 				<p class="tp-fine">در console.cloud.google.com یک پروژه بسازید، در «APIs &amp; Services ← OAuth consent screen» نام سایت را بنویسید، بعد در «Credentials ← Create credentials ← OAuth client ID» نوع <b>Web application</b> را انتخاب کنید و دو نشانی زیر را در آن بگذارید. شناسه و رمزی را که گوگل می‌دهد این‌جا بنویسید؛ رمز فقط روی سرور می‌ماند.</p>
@@ -128,15 +129,88 @@
 			H.toast(r.smtp ? 'ایمیل آزمایشی با SMTP فرستاده شد. صندوق ' + f.test_to.value.trim() + ' را ببینید.' : 'ایمیل آزمایشی با روش عادی سرور فرستاده شد.');
 		}));
 	}
+	/* 2026-12-01 (owner: «قالب‌های بیشتر پیامک … با متغیرهای مختلف»): one row per message type. Server: theme inc/sms.php. */
+	const SMS_NAMES = ['OTP', 'CODE', 'TOKEN', 'VERIFICATIONCODE', 'PASSWORD', 'NAME', 'FULLNAME', 'USERNAME', 'PHONE', 'ORDERID', 'ORDER_NUMBER', 'TITLE', 'AMOUNT', 'PRICE', 'STATUS', 'ITEMS_COUNT', 'LINK', 'DATE', 'TIME'];
+	const SMS_GUESS = { OTP: 'code', CODE: 'code', TOKEN: 'code', VERIFICATIONCODE: 'code', PASSWORD: 'code', NAME: 'name', FULLNAME: 'name', USERNAME: 'name', PHONE: 'mobile', ORDERID: 'orderid', ORDER_NUMBER: 'orderid', TITLE: 'title', AMOUNT: 'price', PRICE: 'price', STATUS: 'status', ITEMS_COUNT: 'count', LINK: 'link', DATE: 'date', TIME: 'time' };
+	function smsVarRow(s, ev, v) {
+		const src = s.sms_events[ev].src;
+		return `<div class="tp-svar"><span class="tp-svar-n" dir="ltr">#<input value="${H.esc(v[0])}" list="tpSmsNames" data-vn placeholder="NAME" aria-label="نام متغیر در قالب" autocomplete="off" spellcheck="false">#</span>
+			<span class="tp-svar-eq" aria-hidden="true">←</span>
+			<select data-vs aria-label="مقداری که جای متغیر می‌نشیند">${src.map((k) => `<option value="${k}" ${k === v[1] ? 'selected' : ''}>${H.esc(s.sms_sources[k])}</option>`).join('')}</select>
+			<input data-vt value="${H.esc(v[2] || '')}" placeholder="متن ثابت" aria-label="متن ثابت" ${v[1] === 'text' ? '' : 'hidden'}>
+			<button type="button" class="tp-icon" data-vx aria-label="برداشتن این متغیر">${H.icon('x', 15)}</button></div>`;
+	}
+	function smsTplHtml(s) {
+		if (!s.sms_tpl) return '';
+		const T = s.sms_tpl, E = s.sms_events;
+		const who = { person: 'به خود کاربر', buyer: 'به خریدار', admin: 'به مدیر' };
+		return `<section class="tp-card tp-smstpl"><h2>${H.icon('chat', 20)} قالب‌های پیامک</h2>
+			<p class="tp-fine">برای هر پیام، در پنل سرویس پیامک یک قالب بسازید و متغیرهایش را مثل <bdi dir="ltr">#NAME#</bdi> بنویسید. بعد این‌جا شمارهٔ قالب (در کاوه‌نگار: نام قالب) را بنویسید و بگویید هر متغیر با چه چیزی پر شود. در کاوه‌نگار نام متغیرها فقط <bdi dir="ltr">token، token2، token3، token10، token20</bdi> است. پیش از «آزمایش» تنظیمات را ذخیره کنید.</p>
+			<label class="tp-smsadm"><span>شمارهٔ موبایل مدیر (برای پیام‌های «به مدیر»؛ چند شماره را با ویرگول جدا کنید)</span><input name="sms_admin" dir="ltr" inputmode="tel" value="${H.esc(T._admin || '')}" placeholder="09120000000"></label>
+			<datalist id="tpSmsNames">${SMS_NAMES.map((n) => `<option value="${n}">`).join('')}</datalist>
+			${Object.keys(E).map((ev) => { const t = T[ev], e = E[ev]; return `<details class="tp-stpl ${t.on ? 'is-on' : ''}" data-ev="${ev}" ${t.on && t.tpl ? '' : ''}>
+				<summary><label class="tp-stpl-sw" title="روشن / خاموش"><input type="checkbox" data-on ${t.on ? 'checked' : ''}><i aria-hidden="true"></i></label>
+					<b>${H.esc(e.label)}</b><em class="tp-pill dim">${who[e.to]}</em>${t.tpl ? `<small dir="ltr">${H.esc(t.tpl)}</small>` : '<small>قالب ندارد</small>'}</summary>
+				<div class="tp-stpl-b"><p class="tp-fine">${H.esc(e.desc)}${t.legacy ? ' (از تنظیمات قبلی «ورود با پیامک» خوانده شد)' : ''}</p>
+					<label><span>شمارهٔ قالب / نام قالب</span><input data-tpl dir="ltr" value="${H.esc(t.tpl)}" autocomplete="off" placeholder="مثلاً 198940"></label>
+					<div class="tp-svars"><b>متغیرهای قالب</b>${t.vars.map((v) => smsVarRow(s, ev, v)).join('')}</div>
+					<button type="button" class="tp-btn ghost sm" data-vadd>${H.icon('plus', 14)}<span>افزودن متغیر</span></button>
+					${ev === 'order_state' ? `<div class="tp-sstates"><b>برای این وضعیت‌ها بفرست</b>${Object.entries(s.sms_states || {}).map(([k, l]) => `<label class="tp-check"><input type="checkbox" data-st="${k}" ${t.states.includes(k) ? 'checked' : ''}><span>${H.esc(l)}</span></label>`).join('')}</div>` : ''}
+					<div class="tp-row-actions"><button type="button" class="tp-btn ghost sm" data-stest>${H.icon('phone', 14)}<span>آزمایش این قالب</span></button><small class="tp-fine">به شمارهٔ «پیامک آزمایشی» بالا، با مقدارهای نمونه.</small></div></div></details>`; }).join('')}
+		</section>`;
+	}
+	function wireSmsTpl(s, f) {
+		const box = f.querySelector('.tp-smstpl'); if (!box) return;
+		box.addEventListener('click', (e) => {
+			const det = e.target.closest('[data-ev]'); if (!det) return;
+			if (e.target.closest('[data-vadd]')) { const ev = det.dataset.ev; const wrap = det.querySelector('.tp-svars'); if (wrap.querySelectorAll('.tp-svar').length >= 10) return H.toast('بیشتر از ۱۰ متغیر جا نمی‌شود.', true); wrap.insertAdjacentHTML('beforeend', smsVarRow(s, ev, ['', s.sms_events[ev].src[0], ''])); wrap.lastElementChild.querySelector('[data-vn]').focus(); }
+			if (e.target.closest('[data-vx]')) e.target.closest('.tp-svar').remove();
+			const tb = e.target.closest('[data-stest]');
+			if (tb) H.busy(tb, async () => {
+				if (!f.test_mobile.value.trim()) { f.test_mobile.focus(); throw new Error('شمارهٔ «پیامک آزمایشی» را بنویسید.'); }
+				await H.apiAny({ path: '/takht-panel/v1/members/sms-test', method: 'POST', data: { mobile: f.test_mobile.value, event: det.dataset.ev } });
+				H.toast('پیامک آزمایشی «' + s.sms_events[det.dataset.ev].label + '» فرستاده شد.');
+			});
+		});
+		box.addEventListener('change', (e) => {
+			const det = e.target.closest('[data-ev]');
+			if (e.target.matches('[data-on]')) det.classList.toggle('is-on', e.target.checked);
+			if (e.target.matches('[data-vs]')) { const t = e.target.parentNode.querySelector('[data-vt]'); t.hidden = e.target.value !== 'text'; if (!t.hidden) t.focus(); }
+		});
+		box.addEventListener('input', (e) => {
+			if (!e.target.matches('[data-vn]')) return;
+			const n = e.target.value.replace(/#/g, '').toUpperCase().replace(/[^A-Z0-9_]/g, ''); if (n !== e.target.value) e.target.value = n;
+			const sel = e.target.closest('.tp-svar').querySelector('[data-vs]'), g = SMS_GUESS[n];
+			if (g && [...sel.options].some((o) => o.value === g)) { sel.value = g; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+		});
+		// the switch sits in the row's <summary>: a click on it must not open / close the row
+		box.querySelectorAll('.tp-stpl-sw').forEach((l) => l.addEventListener('click', (e) => {
+			const c = l.querySelector('input'); e.stopPropagation();
+			if (e.target === c) return;
+			e.preventDefault(); c.checked = !c.checked; c.dispatchEvent(new Event('change', { bubbles: true }));
+		}));
+	}
+	function smsTplOut(f) {
+		const out = { _admin: f.sms_admin ? f.sms_admin.value : '' };
+		f.querySelectorAll('.tp-stpl[data-ev]').forEach((d) => {
+			out[d.dataset.ev] = {
+				on: d.querySelector('[data-on]').checked, tpl: d.querySelector('[data-tpl]').value.trim(),
+				vars: [...d.querySelectorAll('.tp-svar')].map((r) => [r.querySelector('[data-vn]').value.trim(), r.querySelector('[data-vs]').value, r.querySelector('[data-vt]').value]).filter((v) => v[0]),
+				states: [...d.querySelectorAll('[data-st]:checked')].map((c) => c.dataset.st),
+			};
+		});
+		return out;
+	}
 	function wireSettings(s) {
 		wireMail();
 		const f = $('.tp-memset');
-		f.sms_provider.addEventListener('change', () => { $('[data-param]').hidden = f.sms_provider.value !== 'smsir'; });
+		f.sms_provider.addEventListener('change', () => { const p = $('[data-param]'); if (p) p.hidden = f.sms_provider.value !== 'smsir'; });
+		wireSmsTpl(s, f);
 		f.addEventListener('submit', (e) => {
 			e.preventDefault();
 			H.busy(f.querySelector('[type=submit]'), async () => {
-				const out = { register: f.register.checked, comments: f.comments.checked, sms_provider: f.sms_provider.value, sms_key: f.sms_key.value, sms_template: f.sms_template.value, sms_param: f.sms_param.value, google_id: f.google_id.value, google_secret: f.google_secret.value };
-				const r = await H.apiAny({ path: '/takht-panel/v1/members/settings', method: 'POST', data: { settings: out } });
+				const out = { register: f.register.checked, comments: f.comments.checked, sms_provider: f.sms_provider.value, sms_key: f.sms_key.value, sms_template: f.sms_template ? f.sms_template.value : s.sms_template, sms_param: f.sms_param ? f.sms_param.value : s.sms_param, google_id: f.google_id.value, google_secret: f.google_secret.value };
+				const r = await H.apiAny({ path: '/takht-panel/v1/members/settings', method: 'POST', data: { settings: out, sms_tpl: s.sms_tpl ? smsTplOut(f) : null } });
 				H.toast('تنظیمات ذخیره شد.' + (r.settings.sms_ready ? ' ورود با پیامک روشن است.' : ''));
 				f.sms_key.value = r.settings.sms_key;
 				f.google_secret.value = r.settings.google_secret;

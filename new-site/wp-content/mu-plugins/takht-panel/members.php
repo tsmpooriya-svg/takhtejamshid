@@ -38,6 +38,12 @@ function takht_members_settings_out() {
 	$s['google_back']   = function_exists( 'tg_acc_google_back' ) ? tg_acc_google_back() : '';
 	$s['google_origin'] = home_url();
 	$s['sms_ready'] = function_exists( 'tg_acc_sms_on' ) && tg_acc_sms_on();
+	if ( function_exists( 'tg_sms_tpls' ) ) { // 2026-12-01: «قالب‌های پیامک»
+		$s['sms_tpl']     = tg_sms_tpls();
+		$s['sms_events']  = tg_sms_events();
+		$s['sms_sources'] = tg_sms_sources();
+		$s['sms_states']  = function_exists( 'takht_shop_states' ) ? takht_shop_states() : array();
+	}
 	$s['mail']      = takht_members_mail_out();
 	return $s;
 }
@@ -218,6 +224,20 @@ function takht_members_settings( WP_REST_Request $req ) {
 		'google_secret' => str_starts_with( $gs, '••••' ) ? (string) ( $old['google_secret'] ?? '' ) : preg_replace( '/\s+/', '', $gs ),
 	);
 	update_option( 'takht_account', $new, false );
+	if ( function_exists( 'tg_sms_events' ) && is_array( $req['sms_tpl'] ) ) {
+		$in  = (array) $req['sms_tpl'];
+		$tpl = array( '_admin' => sanitize_text_field( (string) ( $in['_admin'] ?? '' ) ) );
+		foreach ( array_keys( tg_sms_events() ) as $k ) {
+			$e         = is_array( $in[ $k ] ?? null ) ? $in[ $k ] : array();
+			$tpl[ $k ] = array(
+				'on'     => ! empty( $e['on'] ),
+				'tpl'    => sanitize_text_field( (string) ( $e['tpl'] ?? '' ) ),
+				'vars'   => array_map( fn( $v ) => array_map( 'strval', array_slice( (array) $v, 0, 3 ) ), array_slice( (array) ( $e['vars'] ?? array() ), 0, 10 ) ),
+				'states' => array_map( 'sanitize_key', (array) ( $e['states'] ?? array() ) ),
+			);
+		}
+		update_option( 'takht_sms_tpl', $tpl, false ); // checked again when read (tg_sms_tpls)
+	}
 	if ( function_exists( 'takht_log' ) ) {
 		takht_log( 'member', 0, 'تنظیمات حساب‌های کاربری ذخیره شد' );
 	}
@@ -233,6 +253,11 @@ function takht_members_sms_test( WP_REST_Request $req ) {
 		return new WP_Error( 'takht_nosms', 'اول سرویس پیامک، کلید و قالب را ذخیره کنید.', array( 'status' => 400 ) );
 	}
 	$GLOBALS['tg_sms_err'] = '';
+	$ev = sanitize_key( (string) $req['event'] );
+	if ( $ev && 'login' !== $ev && function_exists( 'tg_sms_send' ) ) { // a sample message for one template
+		$sample = array( 'name' => 'علی رضایی', 'mobile' => $m, 'orderid' => tg_fa( '1104' ), 'title' => 'یک جلد صحافی کیهان ورزشی سال ۱۳۴۷', 'price' => '۱٬۶۰۰٬۰۰۰', 'status' => 'فرستاده شد', 'link' => home_url( '/shop/' ) );
+		return tg_sms_send( $ev, $m, $sample ) ? array( 'ok' => true ) : new WP_Error( 'takht_smsfail', ( $GLOBALS['tg_sms_err'] ?: 'این قالب روشن نیست یا شمارهٔ قالب ندارد.' ) . ' — شمارهٔ قالب، نام متغیرها و اعتبار حساب پیامک را بررسی کنید.', array( 'status' => 502 ) );
+	}
 	return tg_acc_sms_send( $m, '12345' ) ? array( 'ok' => true ) : new WP_Error( 'takht_smsfail', ( $GLOBALS['tg_sms_err'] ?: 'سرویس پیامک پیام را نپذیرفت.' ) . ' — کلید، شمارهٔ قالب، نام متغیر قالب و اعتبار حساب پیامک را بررسی کنید.', array( 'status' => 502 ) );
 }
 

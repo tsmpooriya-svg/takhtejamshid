@@ -58,7 +58,7 @@ function tg_shop_pay_on( $s = null ) {
 function tg_shop_item( $code ) {
 	foreach ( tg_shop_all_items( true ) as $it ) {
 		if ( (string) $it['code'] === (string) $code ) {
-			return $it;
+			return function_exists( 'tg_shop_site_price' ) ? tg_shop_site_price( $it ) : $it;
 		}
 	}
 	return null;

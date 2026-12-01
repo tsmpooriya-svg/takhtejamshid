@@ -426,6 +426,28 @@ Project: redesign of takhtejamshidcup.com (Persian, RTL archive of Iranian footb
   «ویترین صفحهٔ اول» at the end of panel.css (container queries on .sc-body). Tested in a mock harness (local Playground
   would not start: SQLite lock) and live in the owner's signed-in Chrome without saving: preview follows count / fill,
   undo works, no console errors. Nothing was saved on the host by Claude.
+- Phone performance, «استعلام», SMS templates (2026-12-01, owner sent Lighthouse mobile 65 / desktop 93; live TG 1.15.0,
+  panel 1.20.0). Mobile LCP 9.9 s = the CURTAIN trophy `.lc-cup` (render delay 2.65 s: lc-rise started at opacity 0) →
+  keyframe from opacity .01. Phones (≤700px, end of lux.css): no .lc-shine (its CSS mask fetched trophy.webp a second
+  time), no filters inside the curtain, no hero-title shimmer, no looping box-shadow on .shop-buy / #hero .shop-ribbon.
+  inc/img.php: tg_img copies now also for `wp-content/themes/*/assets/img/` (season-1352/1353 were 1100 px originals);
+  season cards, topic lead cards and the quiz photo use tg_img_attrs srcset. Scripts had NO cache lifetime (served as
+  text/javascript, the host's default covers css/images only): `public_html/takht-new/.htaccess` got a «takht cache»
+  block above «BEGIN WordPress» (mod_expires + Cache-Control 7 days for .js, both in IfModule); backup of the old file =
+  `.htaccess-backup-2026-12-01` in the same folder. Checked: home 200, app.js max-age=604800. «Unused JS» 351 KB in the
+  reports = Chrome extensions; app.js long tasks at ~6 s (forced reflow line 39) not changed.
+  Shop: item field `ask` («در سایت قیمت با استعلام نوشته شود», price kept) + setting `ask_all` («همهٔ قیمت‌ها با
+  استعلام»); `tg_shop_site_price()` nulls the price for tg_shop_items() and tg_shop_item() (so no card-to-card step);
+  the panel list shows a «استعلامی» pill. SMS: `inc/sms.php` (required after account.php): option `takht_sms_tpl` =
+  event → {on, tpl, vars [[NAME, source, text]], states} + `_admin` mobiles; events login (falls back to the old
+  sms_template/sms_param until saved), welcome (added_user_meta tg_mobile), order_new / order_admin
+  (takht_order_received), order_state (new action `takht_order_state` fired by takht-panel/shop.php; default states
+  paid/sent/cancelled), pay_admin (takht_pay_reported). Sources: code, name, mobile, orderid, title, price, status, count,
+  link, date (own Jalali converter tg_sms_jdate), time, site, text. Kavenegar: names must be token/token2/token3/token10/
+  token20 (spaces → ZWNJ in token…token3). Filter `tg_sms_pre` for tests. Panel «کاربران سایت ← قالب‌های پیامک»
+  (panel-members.js smsTplHtml / wireSmsTpl / smsTplOut; datalist of sms.ir names, name typed → value guessed), test per
+  template via POST members/sms-test {event} with sample values. Not sent for real: the owner creates the templates in
+  sms.ir and tests. Checked live (viewing only): login row read 198940 / OTP, 6 rows, shop switches present, no errors.
 - Outgoing mail (2026-11-30, owner: «کد ورود با info@takhtejamshidcup.com ارسال شه که اسپم نشه»; live TG 1.12.1, panel
   1.18.3): option `takht_mail` (theme `tg_mail_settings()` in inc/account.php: from = info@<domain>, name, smtp, host
   mail.<domain>, port 465, secure ssl|tls|'', user (empty = from), pass). All mail from wordpress@ / no-reply@ now leaves

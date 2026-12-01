@@ -306,7 +306,9 @@ function takht_shop_order_update( WP_REST_Request $req ) {
 	}
 	$state = sanitize_key( (string) $req['state'] );
 	if ( isset( takht_shop_states()[ $state ] ) ) {
+		$was = (string) get_post_meta( $id, '_tr_state', true );
 		update_post_meta( $id, '_tr_state', $state );
+		do_action( 'takht_order_state', $id, $state, $was ); // SMS to the buyer (theme inc/sms.php)
 		// «تازه» and «واریز اعلام شد» need the owner (pending = in the badge count); every other state is answered.
 		wp_update_post( array( 'ID' => $id, 'post_status' => in_array( $state, array( 'new', 'reported' ), true ) ? 'pending' : 'private' ) );
 		// a cancelled order, or one settled by the owner, no longer keeps its item reserved

@@ -45,7 +45,14 @@ function tg_acc_settings() {
 
 function tg_acc_sms_on( $s = null ) {
 	$s = $s ?: tg_acc_settings();
-	return in_array( $s['sms_provider'], array( 'kavenegar', 'smsir' ), true ) && '' !== trim( $s['sms_key'] ) && '' !== trim( $s['sms_template'] );
+	if ( ! in_array( $s['sms_provider'], array( 'kavenegar', 'smsir' ), true ) || '' === trim( $s['sms_key'] ) ) {
+		return false;
+	}
+	if ( function_exists( 'tg_sms_tpls' ) ) { // 2026-12-01: the login template lives with the other templates (inc/sms.php)
+		$l = tg_sms_tpls()['login'];
+		return $l['on'] && '' !== $l['tpl'];
+	}
+	return '' !== trim( $s['sms_template'] );
 }
 
 function tg_acc_google_on( $s = null ) {
@@ -220,6 +227,9 @@ function tg_acc_sms_send( $mobile, $code ) {
 	if ( null !== $pre ) {
 		return (bool) $pre;
 	}
+	if ( function_exists( 'tg_sms_send' ) ) { // 2026-12-01: template + variables from «قالب‌های پیامک» (inc/sms.php)
+		return tg_sms_send( 'login', $mobile, array( 'code' => $code ) );
+	}
 	$s = tg_acc_settings();
 	if ( 'kavenegar' === $s['sms_provider'] ) {
 		$url = 'https://api.kavenegar.com/v1/' . rawurlencode( trim( $s['sms_key'] ) ) . '/verify/lookup.json?' . http_build_query( array( 'receptor' => $mobile, 'token' => $code, 'template' => trim( $s['sms_template'] ) ) );
@@ -253,7 +263,7 @@ function tg_acc_sms_send( $mobile, $code ) {
 /* 2026-12-01 (owner: «کد پیامکی نیومد»): the gateway's own answer was thrown away, so a refusal (template not approved,
    wrong parameter name, no credit, key limited to other IPs…) only showed «فرستادن پیامک ممکن نشد». Now the answer is
    kept for the panel's test button ($GLOBALS['tg_sms_err']) and written to «گزارش رویدادها» (channel http, level 3). */
-function tg_acc_sms_fail( $who, $r, $status, $msg ) {
+function tg_acc_sms_fail( $who, $r, $status, $msg, $what = 'کد ورود' ) {
 	if ( is_wp_error( $r ) ) {
 		$why = 'سرور سایت به ' . $who . ' وصل نشد: ' . $r->get_error_message();
 	} else {
@@ -261,7 +271,7 @@ function tg_acc_sms_fail( $who, $r, $status, $msg ) {
 	}
 	$GLOBALS['tg_sms_err'] = $why;
 	if ( function_exists( 'takht_audit' ) ) {
-		takht_audit( 'http', 'sms_failed', 'پیامک کد ورود فرستاده نشد', array( 'level' => 3, 'meta' => array( 'پاسخ سرویس پیامک' => mb_substr( $why, 0, 300 ) ) ) );
+		takht_audit( 'http', 'sms_failed', 'پیامک «' . $what . '» فرستاده نشد', array( 'level' => 3, 'meta' => array( 'پاسخ سرویس پیامک' => mb_substr( $why, 0, 300 ) ) ) );
 	}
 }
 

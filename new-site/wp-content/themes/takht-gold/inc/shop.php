@@ -137,6 +137,7 @@ function tg_shop_normalize( $it ) {
 		'img'      => (string) ( $it['img'] ?? '' ),
 		'price'    => isset( $it['price'] ) && '' !== $it['price'] && null !== $it['price'] ? max( 0, (int) $it['price'] ) : null,
 		'per'      => (string) ( $it['per'] ?? '' ),
+		'ask'      => ! empty( $it['ask'] ), // 2026-12-01: price kept in the panel but shown as «قیمت با استعلام»
 		'status'   => in_array( $status, array( 'avail', 'sold', 'hidden', 'trash' ), true ) ? $status : 'avail',
 		'featured' => ! empty( $it['featured'] ),
 		'home'     => array_key_exists( 'home', $it ) ? ! empty( $it['home'] ) : true,
@@ -151,7 +152,16 @@ function tg_shop_normalize( $it ) {
 
 /** Items shown on the site: available and sold, in order (hidden and trashed ones are left out). */
 function tg_shop_items() {
-	return array_values( array_filter( tg_shop_all_items(), fn( $i ) => in_array( $i['status'], array( 'avail', 'sold' ), true ) ) );
+	return array_values( array_map( 'tg_shop_site_price', array_filter( tg_shop_all_items(), fn( $i ) => in_array( $i['status'], array( 'avail', 'sold' ), true ) ) ) );
+}
+
+/** On the site an item marked «استعلام» (or every item, with the store-wide switch) has no price: «قیمت با استعلام»,
+ *  no card-to-card step. The panel still keeps and shows the stored price. */
+function tg_shop_site_price( $it ) {
+	if ( ! empty( $it['ask'] ) || tg_shop_settings()['ask_all'] ) {
+		$it['price'] = null;
+	}
+	return $it;
 }
 
 /** The featured item: the one marked featured, else the first available one. */
@@ -197,6 +207,7 @@ function tg_shop_settings() {
 		'success'      => 'به‌زودی برای تأیید موجودی و قیمت با شما تماس می‌گیریم. سپاس از همراهی‌تان با جام تخت جمشید.',
 		'terms'        => tg_shop_default_terms(),
 		'home_show'    => true,
+		'ask_all'      => false, // 2026-12-01: every price shown as «قیمت با استعلام» (stored prices kept)
 		'home_count'   => 4,
 		'hero_badge'   => true,
 		'nav_item'     => true,
@@ -217,7 +228,7 @@ function tg_shop_settings() {
 	$s['home_count'] = min( 8, max( 2, (int) $s['home_count'] ) );
 	$s['pay_hold']   = min( 72, max( 1, (int) $s['pay_hold'] ) );
 	$s['pay_ship']   = max( 0, (int) $s['pay_ship'] );
-	foreach ( array( 'enabled', 'home_show', 'hero_badge', 'nav_item', 'notify' ) as $b ) {
+	foreach ( array( 'enabled', 'home_show', 'hero_badge', 'nav_item', 'notify', 'ask_all' ) as $b ) {
 		$s[ $b ] = (bool) $s[ $b ];
 	}
 	return $s;
